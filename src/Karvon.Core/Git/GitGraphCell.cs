@@ -61,7 +61,7 @@ public sealed class GitGraphCell : Control
         if (IsHead)
             context.DrawEllipse(null, new Pen(brush, 1.5), center, 6.5, 6.5);
         if (IsMerge)
-            context.DrawEllipse(new SolidColorBrush(Color.Parse("#1E1E1E")), new Pen(brush, 2), center, 3.5, 3.5);
+            context.DrawEllipse(new SolidColorBrush(Color.Parse("#222225")), new Pen(brush, 2), center, 3.5, 3.5);
         else
             context.DrawEllipse(brush, null, center, 4, 4);
     }

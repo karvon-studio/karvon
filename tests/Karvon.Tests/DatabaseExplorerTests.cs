@@ -111,7 +111,7 @@ public class DatabaseExplorerTests
                 foreach (var group in new[] { window.FindControl<TabControl>("LeftTabs")!, window.FindControl<TabControl>("RightTabs")! })
                 {
                     var tops = group.Items.OfType<TabItem>().Select(t => t.Bounds.Y).ToList();
-                    Assert.Equal(Enumerable.Range(0, tops.Count).Select(i => i * 44d), tops);
+                    Assert.Equal(Enumerable.Range(0, tops.Count).Select(i => i * 42d), tops);
                 }
             }
             await Moved(Karvon.Database.DatabaseModule.ToolWindowId, DockSide.Left);

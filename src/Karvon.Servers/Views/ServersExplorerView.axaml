@@ -52,7 +52,7 @@
   </UserControl.Styles>
 
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+    <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
       <TextBlock Classes="toolTitle" Text="Servers" />
     </Border>
     <Border DockPanel.Dock="Top" Padding="4,2">
@@ -85,7 +85,7 @@
             <Grid Classes="node" ColumnDefinitions="Auto,*">
               <v:VsIcon Kind="ToolServers" Width="15" Height="15" Foreground="#4DAAFC" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Name}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Count}" Foreground="#9D9D9D" />
+                <Run Text="{Binding Name}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Count}" Foreground="#A7A7AE" />
               </TextBlock>
             </Grid>
           </TreeDataTemplate>
@@ -126,10 +126,10 @@
                          Classes.failing="{Binding DotKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=failing}" />
               </Panel>
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding Target}" Foreground="#9D9D9D" />
+                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding Target}" Foreground="#A7A7AE" />
               </TextBlock>
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" Margin="6,0,0,0">
-                <TextBlock Text="{Binding LatencyText}" FontSize="11" Foreground="#9D9D9D" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding LatencyText}" FontSize="11" Foreground="#A7A7AE" VerticalAlignment="Center" />
                 <Border Classes="pill red" IsVisible="{Binding IsProduction}" Padding="6,0" ToolTip.Tip="Production: every change on it asks">
                   <TextBlock Text="prod" FontSize="10" />
                 </Border>

@@ -10,7 +10,7 @@
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <!-- As Jira's board draws a card: raised a little, its summary over its type, key, priority and assignee. -->
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="#333337" />
+      <Setter Property="Background" Value="#2B2B2F" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="12,10" />
       <Setter Property="Margin" Value="0,0,0,8" />
@@ -41,7 +41,7 @@
           <ComboBox Name="SprintBox" ItemsSource="{Binding Sprints}" SelectedItem="{Binding Sprint}" MinWidth="180" IsVisible="{Binding HasSprints}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="j:JiraSprint">
-                <TextBlock><Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding State}" Foreground="#9D9D9D" /></TextBlock>
+                <TextBlock><Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding State}" Foreground="#A7A7AE" /></TextBlock>
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>

@@ -26,9 +26,9 @@ public sealed class FilePasswordWindow : Window
         CanResize = false;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush("VsEnvironmentBrush", "#2D2D30");
-        Foreground = Brush("VsTextBrush", "#F1F1F1");
-        var muted = Brush("VsGrayTextBrush", "#9D9D9D");
+        Background = Brush("VsEnvironmentBrush", "#1B1B1D");
+        Foreground = Brush("VsTextBrush", "#E6E6E8");
+        var muted = Brush("VsGrayTextBrush", "#A7A7AE");
 
         _password = new TextBox { Name = "Password", PasswordChar = '•', PlaceholderText = "Password" };
         _eye = new VsIcon { Kind = "Eye", Width = 14, Height = 14 };

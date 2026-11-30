@@ -39,7 +39,7 @@ public class ActivityBarTests
         var git = Tab(window, ToolWindows.Git);
         var docker = Tab(window, Karvon.Docker.DockerModule.ToolWindowId);
         Assert.Equal(Dock.Right, rightTabs.TabStripPlacement);
-        Assert.All(rightTabs.Items.OfType<TabItem>(), t => Assert.Equal(44, t.Bounds.Width));
+        Assert.All(rightTabs.Items.OfType<TabItem>(), t => Assert.Equal(47, t.Bounds.Width));
         Assert.Equal(solution.Bounds.X, docker.Bounds.X);
         Assert.True(docker.Bounds.Y > solution.Bounds.Y);
         Assert.Equal("ToolGit", ToolWindowTabs.IconOf(ToolWindows.GitChanges));
@@ -59,7 +59,7 @@ public class ActivityBarTests
         Click(window, solution);
         Assert.True(window.IsCollapsed(DockSide.Right));
         await WaitUntil(() => false, TimeSpan.FromMilliseconds(100));
-        Assert.Equal(45, columns[4].Width.Value);
+        Assert.Equal(48, columns[4].Width.Value);
         Assert.False(window.IsToolWindowShowing(ToolWindows.SolutionExplorer));
         Snapshot(window, "activity-bar-folded");
         Click(window, git);
@@ -80,7 +80,7 @@ public class ActivityBarTests
         window.MoveToolWindow(Karvon.Docker.DockerModule.ToolWindowId, DockSide.Left);
         Assert.Equal("VsActivityTab", ThemeKey(window, docker));
         Assert.False(docker.Classes.Contains("right"));
-        Assert.True(columns[0].Width.Value > 45);
+        Assert.True(columns[0].Width.Value > 48);
         window.MoveToolWindow(Karvon.Database.DatabaseModule.ToolWindowId, DockSide.Left);
         await WaitUntil(() => false, TimeSpan.FromMilliseconds(150));
         Snapshot(window, "activity-bar-left");
@@ -151,7 +151,7 @@ public class ActivityBarTests
         window.MouseMove(start + new Point(0, -20), RawInputModifiers.LeftMouseButton);
         window.MouseMove(At(window, docker, 22, 4), RawInputModifiers.LeftMouseButton);
         Assert.True(marker.IsVisible);
-        Assert.Equal(36, marker.Width, 1);
+        Assert.Equal(39, marker.Width, 1);
         await WaitUntil(() => false, TimeSpan.FromMilliseconds(100));
         Snapshot(window, "activity-bar-dragging");
         window.MouseMove(At(window, claude, 22, 22), RawInputModifiers.LeftMouseButton);
@@ -289,9 +289,9 @@ public class ActivityBarTests
         await Layout();
         Assert.Equal(250, rows[2].Height.Value);
         Assert.Equal("Minimize", ToolTip.GetTip(minimize));
-        // The buttons sit at the right of the tabs, on their row.
+        // The buttons sit at the right of the tabs, on their row (in its middle).
         var output = Tab(window, ToolWindows.Output);
-        Assert.InRange(minimize.TranslatePoint(default, dock)!.Value.Y - output.TranslatePoint(default, dock)!.Value.Y, -4, 4);
+        Assert.InRange(minimize.TranslatePoint(new Point(0, minimize.Bounds.Height / 2), dock)!.Value.Y - output.TranslatePoint(new Point(0, output.Bounds.Height / 2), dock)!.Value.Y, -4, 4);
 
         // Minimized: its tabs only, the documents taller; a tab opens it again at its height.
         Click(window, minimize);

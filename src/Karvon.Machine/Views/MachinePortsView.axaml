@@ -55,7 +55,7 @@
         </Grid.ColumnDefinitions>
         <Panel>
           <TextBox Name="SearchBox" Classes="dkSearch" Text="{Binding Search}" PlaceholderText="Search" />
-          <v:VsIcon Kind="Search" Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="#9D9D9D" />
+          <v:VsIcon Kind="Search" Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="#A7A7AE" />
         </Panel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="18,0,0,0">
           <ToggleSwitch Name="MineOnlySwitch" Classes="dkSwitch" IsChecked="{Binding MineOnly}" />

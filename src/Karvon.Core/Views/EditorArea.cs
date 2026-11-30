@@ -21,7 +21,7 @@ public sealed class EditorArea : DockPanel
     public static readonly StyledProperty<bool> PreviewBelowProperty = AvaloniaProperty.Register<EditorArea, bool>(nameof(PreviewBelow));
 
     readonly ControlPresenter _editor = new();
-    readonly GridSplitter _splitter = new() { Background = new SolidColorBrush(Color.Parse("#3F3F46")) };
+    readonly GridSplitter _splitter = new() { Background = new SolidColorBrush(Color.Parse("#333338")) };
     readonly MarkdownPreview _preview = new();
     readonly ControlPresenter _pane = new();
     readonly Grid _panes = new();
@@ -37,8 +37,8 @@ public sealed class EditorArea : DockPanel
         _positionButton = ToolbarButton(_positionIcon, null, () => Vm?.ToggleMarkdownPreviewBelow());
         _toolbar = new Border
         {
-            Background = new SolidColorBrush(Color.Parse("#2D2D30")),
-            BorderBrush = new SolidColorBrush(Color.Parse("#3F3F46")),
+            Background = new SolidColorBrush(Color.Parse("#1B1B1D")),
+            BorderBrush = new SolidColorBrush(Color.Parse("#333338")),
             BorderThickness = new Thickness(0, 0, 0, 1),
             Height = 26,
             Child = new StackPanel

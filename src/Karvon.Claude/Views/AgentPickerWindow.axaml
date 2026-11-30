@@ -14,7 +14,7 @@
         Foreground="{StaticResource VsTextBrush}">
   <Window.Styles>
     <Style Selector="TextBlock.gray">
-      <Setter Property="Foreground" Value="#A0A0A0" />
+      <Setter Property="Foreground" Value="#A7A7AE" />
     </Style>
     <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
       <Setter Property="FontFamily" Value="{StaticResource VsCodeFont}" />
@@ -22,12 +22,12 @@
     </Style>
     <Style Selector="TextBox">
       <Setter Property="MinHeight" Value="26" />
-      <Setter Property="Background" Value="#333337" />
-      <Setter Property="BorderBrush" Value="#434346" />
+      <Setter Property="Background" Value="#2B2B2F" />
+      <Setter Property="BorderBrush" Value="#333338" />
     </Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="#333337" />
-      <Setter Property="BorderBrush" Value="#007ACC" />
+      <Setter Property="Background" Value="#2B2B2F" />
+      <Setter Property="BorderBrush" Value="#5B8DEF" />
     </Style>
     <Style Selector="ListBox.picker">
       <Setter Property="Background" Value="{StaticResource VsToolWindowBrush}" />
@@ -43,15 +43,15 @@
       <Setter Property="Padding" Value="14,5" />
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#0E639C" />
+      <Setter Property="Background" Value="#5B8DEF" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#1177BB" />
+      <Setter Property="Background" Value="#7AA5F5" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.secondary">
-      <Setter Property="Background" Value="#3F3F46" />
+      <Setter Property="Background" Value="#333338" />
     </Style>
   </Window.Styles>
 

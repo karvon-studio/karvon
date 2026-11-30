@@ -45,7 +45,7 @@
           <DataTemplate x:DataType="git:MergeConflictRow">
             <StackPanel Spacing="4">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock><Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  line " Foreground="#9D9D9D" /><Run Text="{Binding Line}" Foreground="#9D9D9D" /></TextBlock>
+                <TextBlock><Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  line " Foreground="#A7A7AE" /><Run Text="{Binding Line}" Foreground="#A7A7AE" /></TextBlock>
                 <Border Grid.Column="1" Classes="pill" Classes.green="{Binding IsResolved}" Classes.red="{Binding !IsResolved}">
                   <TextBlock Text="{Binding State}" />
                 </Border>
@@ -65,20 +65,20 @@
       <Grid ColumnDefinitions="*,5,*">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Classes="paneTitle" Text="{Binding IncomingLabel}" Foreground="#75BEFF" />
-          <ae:TextEditor Name="IncomingEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="#1E1E1E" Foreground="#DCDCDC"
+          <ae:TextEditor Name="IncomingEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="#222225" Foreground="#E6E6E8"
                          ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
         </DockPanel>
         <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{StaticResource VsBorderBrush}" />
         <DockPanel Grid.Column="2">
           <TextBlock DockPanel.Dock="Top" Classes="paneTitle" Text="{Binding CurrentLabel}" Foreground="#89D185" />
-          <ae:TextEditor Name="CurrentEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="#1E1E1E" Foreground="#DCDCDC"
+          <ae:TextEditor Name="CurrentEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="#222225" Foreground="#E6E6E8"
                          ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
         </DockPanel>
       </Grid>
       <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="{StaticResource VsBorderBrush}" />
       <DockPanel Grid.Row="2">
         <TextBlock DockPanel.Dock="Top" Classes="paneTitle" Text="Result" />
-        <ae:TextEditor Name="ResultEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="#1E1E1E" Foreground="#DCDCDC"
+        <ae:TextEditor Name="ResultEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="#222225" Foreground="#E6E6E8"
                        ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
       </DockPanel>
     </Grid>

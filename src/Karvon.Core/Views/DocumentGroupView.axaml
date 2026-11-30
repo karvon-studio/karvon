@@ -9,10 +9,10 @@
   <UserControl.Styles>
     <!-- Only the group the user works in shows its tab and frame in the accent color, as in VS. -->
     <Style Selector="TabControl.inactive TabItem:selected">
-      <Setter Property="Background" Value="#3F3F46" />
+      <Setter Property="Background" Value="#333338" />
     </Style>
     <Style Selector="TabControl.inactive Border.docframe">
-      <Setter Property="BorderBrush" Value="#3F3F46" />
+      <Setter Property="BorderBrush" Value="#333338" />
     </Style>
   </UserControl.Styles>
 
@@ -46,10 +46,10 @@
     </TabControl.ItemTemplate>
     <TabControl.DataTemplates>
       <DataTemplate DataType="vm:DocumentViewModel" x:DataType="vm:DocumentViewModel">
-        <Border Classes="docframe" BorderBrush="#007ACC" BorderThickness="0,2,0,0">
+        <Border Classes="docframe">
           <DockPanel>
             <!-- VS's editor footer: zoom drop-down and the document health indicator -->
-            <Border DockPanel.Dock="Bottom" Background="#2D2D30" Height="20">
+            <Border DockPanel.Dock="Bottom" Background="#1B1B1D" Height="20">
               <StackPanel Orientation="Horizontal" Spacing="10" Margin="2,0">
                 <Button Classes="tb" Padding="6,0" MinHeight="18" Click="OnZoomButtonClick"
                         ToolTip.Tip="Zoom (Ctrl+Wheel, Ctrl+Shift+. / Ctrl+Shift+, , Ctrl+0)">
@@ -68,37 +68,37 @@
         </Border>
       </DataTemplate>
       <DataTemplate DataType="vm:DiffViewModel" x:DataType="vm:DiffViewModel">
-        <Border Classes="docframe" BorderBrush="#007ACC" BorderThickness="0,2,0,0">
+        <Border Classes="docframe">
           <v:ControlPresenter Control="{Binding View}" />
         </Border>
       </DataTemplate>
       <DataTemplate DataType="git:GitHistoryViewModel" x:DataType="git:GitHistoryViewModel">
-        <Border Classes="docframe" BorderBrush="#007ACC" BorderThickness="0,2,0,0">
+        <Border Classes="docframe">
           <git:GitHistoryView />
         </Border>
       </DataTemplate>
       <DataTemplate DataType="git:GitRebaseViewModel" x:DataType="git:GitRebaseViewModel">
-        <Border Classes="docframe" BorderBrush="#007ACC" BorderThickness="0,2,0,0">
+        <Border Classes="docframe">
           <git:GitRebaseView />
         </Border>
       </DataTemplate>
       <DataTemplate DataType="git:GitWorktreesViewModel" x:DataType="git:GitWorktreesViewModel">
-        <Border Classes="docframe" BorderBrush="#007ACC" BorderThickness="0,2,0,0">
+        <Border Classes="docframe">
           <git:GitWorktreesView />
         </Border>
       </DataTemplate>
       <DataTemplate DataType="git:MergeEditorViewModel" x:DataType="git:MergeEditorViewModel">
-        <Border Classes="docframe" BorderBrush="#007ACC" BorderThickness="0,2,0,0">
+        <Border Classes="docframe">
           <git:MergeEditorView />
         </Border>
       </DataTemplate>
       <DataTemplate DataType="vm:SettingsDocument" x:DataType="vm:SettingsDocument">
-        <Border Classes="docframe" BorderBrush="#007ACC" BorderThickness="0,2,0,0">
+        <Border Classes="docframe">
           <v:SettingsView />
         </Border>
       </DataTemplate>
       <DataTemplate DataType="pkg:PackagesViewModel" x:DataType="pkg:PackagesViewModel">
-        <Border Classes="docframe" BorderBrush="#007ACC" BorderThickness="0,2,0,0">
+        <Border Classes="docframe">
           <pkg:PackagesView />
         </Border>
       </DataTemplate>

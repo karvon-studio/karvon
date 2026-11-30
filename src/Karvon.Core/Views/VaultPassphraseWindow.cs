@@ -33,9 +33,9 @@ public sealed class VaultPassphraseWindow : Window
         CanResize = false;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush("VsEnvironmentBrush", "#2D2D30");
-        Foreground = Brush("VsTextBrush", "#F1F1F1");
-        var muted = Brush("VsGrayTextBrush", "#9D9D9D");
+        Background = Brush("VsEnvironmentBrush", "#1B1B1D");
+        Foreground = Brush("VsTextBrush", "#E6E6E8");
+        var muted = Brush("VsGrayTextBrush", "#A7A7AE");
 
         _first = new TextBox { Name = "Passphrase", PasswordChar = '•', Watermark = "Passphrase" };
         _again = new TextBox { Name = "Again", PasswordChar = '•', Watermark = "The passphrase again" };
@@ -114,10 +114,10 @@ public sealed class VaultPassphraseWindow : Window
         var again = _again.Text ?? "";
         var longEnough = first.Length >= SecretVault.MinPassphrase;
         _length.Text = longEnough ? $"✓ {SecretVault.MinPassphrase} characters at least" : $"{SecretVault.MinPassphrase} characters at least: {first.Length} so far";
-        _length.Foreground = longEnough ? Good : first.Length > 0 ? Bad : Brush("VsGrayTextBrush", "#9D9D9D");
+        _length.Foreground = longEnough ? Good : first.Length > 0 ? Bad : Brush("VsGrayTextBrush", "#A7A7AE");
         var same = again.Length > 0 && again == first;
         _same.Text = again.Length == 0 ? "Typed again below, the same" : same ? "✓ The two are the same" : "The two are not the same";
-        _same.Foreground = same ? Good : again.Length > 0 ? Bad : Brush("VsGrayTextBrush", "#9D9D9D");
+        _same.Foreground = same ? Good : again.Length > 0 ? Bad : Brush("VsGrayTextBrush", "#A7A7AE");
         _set.IsEnabled = Problem(first, again) is null;
     }
 

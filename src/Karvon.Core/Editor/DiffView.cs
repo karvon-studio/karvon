@@ -92,7 +92,7 @@ public sealed class DiffView : DockPanel
         var header = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto,*"),
-            Background = new SolidColorBrush(Color.Parse("#2D2D30")),
+            Background = new SolidColorBrush(Color.Parse("#1B1B1D")),
             Height = 26,
             Children =
             {
@@ -172,8 +172,8 @@ public sealed class DiffView : DockPanel
             ShowLineNumbers = false,
             FontFamily = Application.Current?.FindResource("VsCodeFont") as FontFamily ?? new FontFamily("monospace"),
             FontSize = EditorHost.BaseFontSize * EditorHost.DefaultZoom,
-            Background = new SolidColorBrush(Color.Parse("#1E1E1E")),
-            Foreground = new SolidColorBrush(Color.Parse("#DCDCDC")),
+            Background = new SolidColorBrush(Color.Parse("#222225")),
+            Foreground = new SolidColorBrush(Color.Parse("#D4D4D4")),
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         };

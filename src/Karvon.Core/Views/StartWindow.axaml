@@ -29,8 +29,8 @@
 
     <!-- Get started cards -->
     <Style Selector="Button.card">
-      <Setter Property="Background" Value="#333337" />
-      <Setter Property="BorderBrush" Value="#333337" />
+      <Setter Property="Background" Value="#2B2B2F" />
+      <Setter Property="BorderBrush" Value="#2B2B2F" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="2" />
       <Setter Property="Padding" Value="14,12" />
@@ -38,8 +38,8 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
     <Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#3E3E40" />
-      <Setter Property="BorderBrush" Value="#007ACC" />
+      <Setter Property="Background" Value="#333338" />
+      <Setter Property="BorderBrush" Value="#5B8DEF" />
     </Style>
 
     <!-- Recent entries -->
@@ -52,7 +52,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
     <Style Selector="Button.recent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#3E3E40" />
+      <Setter Property="Background" Value="#333338" />
     </Style>
     <Style Selector="Button.recent Button.pin">
       <Setter Property="Opacity" Value="0" />
@@ -77,15 +77,15 @@
       <Setter Property="Padding" Value="16,6" />
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#0E639C" />
+      <Setter Property="Background" Value="#5B8DEF" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#1177BB" />
+      <Setter Property="Background" Value="#7AA5F5" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.secondary">
-      <Setter Property="Background" Value="#3F3F46" />
+      <Setter Property="Background" Value="#333338" />
     </Style>
     <Style Selector="Border.tag">
       <Setter Property="BorderBrush" Value="#5A5A5E" />
@@ -100,12 +100,12 @@
     </Style>
     <Style Selector="TextBox, ComboBox">
       <Setter Property="MinHeight" Value="28" />
-      <Setter Property="Background" Value="#333337" />
-      <Setter Property="BorderBrush" Value="#434346" />
+      <Setter Property="Background" Value="#2B2B2F" />
+      <Setter Property="BorderBrush" Value="#333338" />
     </Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="#333337" />
-      <Setter Property="BorderBrush" Value="#007ACC" />
+      <Setter Property="Background" Value="#2B2B2F" />
+      <Setter Property="BorderBrush" Value="#5B8DEF" />
     </Style>
     <Style Selector="ListBox.templates">
       <Setter Property="Background" Value="Transparent" />

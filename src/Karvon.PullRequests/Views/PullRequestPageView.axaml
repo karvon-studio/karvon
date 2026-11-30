@@ -73,7 +73,7 @@
                 <DataTemplate x:DataType="prvm:ReviewRow">
                   <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
                     <v:VsIcon Kind="{Binding Icon}" Width="13" Height="13" />
-                    <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Text}" Foreground="#9D9D9D" /></TextBlock>
+                    <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Text}" Foreground="#A7A7AE" /></TextBlock>
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -82,15 +82,15 @@
         </Border>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="20,14" Spacing="10">
-            <Border Background="#2D2D30" CornerRadius="4" Padding="12,8">
+            <Border Background="#1B1B1D" CornerRadius="4" Padding="12,8">
               <v:MarkdownView Name="Description" Markdown="{Binding Body}" />
             </Border>
             <ItemsControl Name="Comments" ItemsSource="{Binding Comments}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="prvm:CommentRow">
-                  <Border Background="#2D2D30" CornerRadius="4" Padding="12,8" Margin="0,0,0,8">
+                  <Border Background="#1B1B1D" CornerRadius="4" Padding="12,8" Margin="0,0,0,8">
                     <StackPanel Spacing="4">
-                      <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding When}" Foreground="#9D9D9D" /></TextBlock>
+                      <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding When}" Foreground="#A7A7AE" /></TextBlock>
                       <TextBlock Text="{Binding Where}" IsVisible="{Binding HasWhere}" Foreground="#4DAAFC" FontSize="11" />
                       <v:MarkdownView Markdown="{Binding Body}" />
                     </StackPanel>

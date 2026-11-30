@@ -325,7 +325,7 @@ public sealed class VsIcon : Control
                 break;
             case "EnumMember":
                 Fill(dc, "M1.5,6 L14.5,6 L14.5,11 L1.5,11 Z", Blue);
-                Stroke(dc, "M4,8.5 L12,8.5", Color.Parse("#1E1E1E"), 1.2);
+                Stroke(dc, "M4,8.5 L12,8.5", Color.Parse("#222225"), 1.2);
                 break;
             case "Event":
                 Fill(dc, "M9,1 L3,9 L7.5,9 L6,15 L13,6 L8.5,6 Z", Color.Parse("#E8AB53"));
@@ -421,7 +421,7 @@ public sealed class VsIcon : Control
                 break;
             case "OpenProject":
                 FolderIcon(dc, open: true);
-                Fill(dc, "M8.5,8.5 L15.5,8.5 L15.5,15.5 L8.5,15.5 Z", Color.Parse("#252526"));
+                Fill(dc, "M8.5,8.5 L15.5,8.5 L15.5,15.5 L8.5,15.5 Z", Color.Parse("#222225"));
                 Fill(dc, "M9,9 L15,9 L15,15 L9,15 Z M9.8,10.8 L9.8,14.2 L14.2,14.2 L14.2,10.8 Z", Purple);
                 Fill(dc, "M10.6,11.6 L11.8,11.6 L11.8,13.4 L10.6,13.4 Z M12.2,11.6 L13.4,11.6 L13.4,13.4 L12.2,13.4 Z", Purple);
                 break;

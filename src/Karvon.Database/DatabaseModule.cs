@@ -60,7 +60,7 @@ public sealed class DatabaseModule : KarvonModule, IDatabaseService, IDatabaseTo
             var frame = new Border
             {
                 Classes = { "docframe", "dbx" },
-                BorderBrush = new SolidColorBrush(Color.Parse("#007ACC")),
+                BorderBrush = new SolidColorBrush(Color.Parse("#5B8DEF")),
                 BorderThickness = new Thickness(0, 2, 0, 0),
                 Child = new DatabaseDocumentHost { Content = document.Inner },
             };

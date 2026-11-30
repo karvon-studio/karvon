@@ -25,8 +25,8 @@ namespace Karvon.Editor;
 /// </summary>
 public sealed partial class EditorHost : IDisposable, IDebugLineSource
 {
-    static readonly IBrush EditorBackground = new SolidColorBrush(Color.Parse("#1E1E1E"));
-    static readonly IBrush EditorForeground = new SolidColorBrush(Color.Parse("#DCDCDC"));
+    static readonly IBrush EditorBackground = new SolidColorBrush(Color.Parse("#222225"));
+    static readonly IBrush EditorForeground = new SolidColorBrush(Color.Parse("#D4D4D4"));
     static readonly IBrush LineNumberBrush = new SolidColorBrush(Color.Parse("#2B91AF"));
     static readonly IBrush SelectionBrush = new SolidColorBrush(Color.Parse("#264F78"));
 
@@ -1522,7 +1522,7 @@ public static class QuickInfo
                         {
                             Text = code,
                             FontFamily = Application.Current?.FindResource("VsCodeFont") as FontFamily ?? FontFamily.Default,
-                            Foreground = new SolidColorBrush(Color.Parse("#DCDCDC")),
+                            Foreground = new SolidColorBrush(Color.Parse("#D4D4D4")),
                             TextWrapping = TextWrapping.Wrap,
                         });
                 }

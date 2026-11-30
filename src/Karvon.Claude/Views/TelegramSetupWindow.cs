@@ -41,9 +41,9 @@ public sealed class TelegramSetupWindow : Window
         CanResize = false;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush("VsEnvironmentBrush", "#2D2D30");
-        Foreground = Brush("VsTextBrush", "#F1F1F1");
-        var muted = Brush("VsGrayTextBrush", "#9D9D9D");
+        Background = Brush("VsEnvironmentBrush", "#1B1B1D");
+        Foreground = Brush("VsTextBrush", "#E6E6E8");
+        var muted = Brush("VsGrayTextBrush", "#A7A7AE");
 
         _token = new TextBox { Name = "Token", PasswordChar = '•', Watermark = "123456789:AA…" };
         _eye = new VsIcon { Kind = "Eye", Width = 14, Height = 14 };
@@ -166,7 +166,7 @@ public sealed class TelegramSetupWindow : Window
             return;
         _check.IsEnabled = false;
         _tokenState.Text = "Asking Telegram…";
-        _tokenState.Foreground = Brush("VsGrayTextBrush", "#9D9D9D");
+        _tokenState.Foreground = Brush("VsGrayTextBrush", "#A7A7AE");
         var problem = await _remote.SetTokenAsync(token);
         _check.IsEnabled = true;
         if (problem is not null)
@@ -208,7 +208,7 @@ public sealed class TelegramSetupWindow : Window
             _code.Text = code is null ? "" : "/pair " + code;
             _code.IsVisible = _copy.IsVisible = true;
             _pairState.Text = !hasToken ? "" : _remote.State.StartsWith("Waiting", StringComparison.Ordinal) ? "Waiting for it to be sent… (the code is good for 15 minutes)" : _remote.State;
-            _pairState.Foreground = Brush("VsGrayTextBrush", "#9D9D9D");
+            _pairState.Foreground = Brush("VsGrayTextBrush", "#A7A7AE");
             _again.IsVisible = false;
         }
         _session.IsVisible = hasToken && _remote.IsForSession;

@@ -3,13 +3,13 @@
         xmlns:v="using:Karvon.Views">
   <!-- The Docker Explorer: Docker Desktop's dashboard (cards, tables, pills) in Visual Studio's dark colors. -->
   <Styles.Resources>
-    <SolidColorBrush x:Key="DkPage" Color="#1E1E1E" />
-    <SolidColorBrush x:Key="DkCard" Color="#252526" />
-    <SolidColorBrush x:Key="DkLine" Color="#333337" />
-    <SolidColorBrush x:Key="DkBorder" Color="#3F3F46" />
+    <SolidColorBrush x:Key="DkPage" Color="#222225" />
+    <SolidColorBrush x:Key="DkCard" Color="#222225" />
+    <SolidColorBrush x:Key="DkLine" Color="#2B2B2F" />
+    <SolidColorBrush x:Key="DkBorder" Color="#333338" />
     <SolidColorBrush x:Key="DkHover" Color="#2A2D2E" />
-    <SolidColorBrush x:Key="DkText" Color="#E6E6E6" />
-    <SolidColorBrush x:Key="DkMuted" Color="#9D9D9D" />
+    <SolidColorBrush x:Key="DkText" Color="#E6E6E8" />
+    <SolidColorBrush x:Key="DkMuted" Color="#A7A7AE" />
     <SolidColorBrush x:Key="DkAccent" Color="#1D63ED" />
     <SolidColorBrush x:Key="DkAccentHover" Color="#3A7BF0" />
     <SolidColorBrush x:Key="DkLink" Color="#4DAAFC" />
@@ -149,7 +149,7 @@
     <Setter Property="TextDecorations" Value="Underline" />
   </Style>
   <Style Selector="Button.dkLink.plain">
-    <Setter Property="Foreground" Value="#E6E6E6" />
+    <Setter Property="Foreground" Value="#E6E6E8" />
   </Style>
   <Style Selector="Button.dkLink.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Foreground" Value="White" />
@@ -203,7 +203,7 @@
   </Style>
   <Style Selector="Button.dkSort:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="#E6E6E6" />
+    <Setter Property="Foreground" Value="#E6E6E8" />
   </Style>
 
   <!-- State dots and pills -->
@@ -276,7 +276,7 @@
   </Style>
   <Style Selector="Button.dkTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="#E6E6E6" />
+    <Setter Property="Foreground" Value="#E6E6E8" />
   </Style>
   <Style Selector="Button.dkTab.selected">
     <Setter Property="BorderBrush" Value="#5B8DEF" />

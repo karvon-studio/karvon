@@ -46,13 +46,13 @@ public sealed partial class MarkdownPreview : Decorator
         .Build();
 
     static readonly FontFamily CodeFont = new("avares://Karvon.Core/Assets/Fonts#Cascadia Mono, DejaVu Sans Mono, monospace");
-    static readonly IBrush Background1 = new SolidColorBrush(Color.Parse("#1E1E1E"));
-    static readonly IBrush CodeBackground = new SolidColorBrush(Color.Parse("#252526"));
+    static readonly IBrush Background1 = new SolidColorBrush(Color.Parse("#222225"));
+    static readonly IBrush CodeBackground = new SolidColorBrush(Color.Parse("#222225"));
     static readonly IBrush InlineCodeBackground = new SolidColorBrush(Color.Parse("#33FFFFFF"));
-    static readonly IBrush HeaderBackground = new SolidColorBrush(Color.Parse("#2D2D30"));
+    static readonly IBrush HeaderBackground = new SolidColorBrush(Color.Parse("#1B1B1D"));
     static readonly IBrush LinkBrush = new SolidColorBrush(Color.Parse("#4DAAFC"));
-    static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#A0A0A0"));
-    static readonly IBrush RuleBrush = new SolidColorBrush(Color.Parse("#3F3F46"));
+    static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#A7A7AE"));
+    static readonly IBrush RuleBrush = new SolidColorBrush(Color.Parse("#333338"));
     static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".ico"];
     const double BodySize = 14;
 

@@ -83,7 +83,7 @@ public sealed partial class EditorHost
     /// <summary>The sticky lines over the text, on a background of their own.</summary>
     sealed class StickyScrollRenderer(EditorHost host, TextEditor view) : IBackgroundRenderer
     {
-        static readonly IBrush Background = new SolidColorBrush(Color.Parse("#252526"));
+        static readonly IBrush Background = new SolidColorBrush(Color.Parse("#222225"));
         static readonly IBrush Text = new SolidColorBrush(Color.Parse("#C8C8C8"));
         static readonly IPen Shadow = new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.5), 2);
 

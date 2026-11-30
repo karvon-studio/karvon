@@ -27,7 +27,7 @@ public interface IDebugLineSource
 /// <summary>Visual Studio's indicator margin: red breakpoint dots and the yellow current-statement arrow.</summary>
 public sealed class BreakpointMargin(IDebugLineSource source) : AbstractMargin
 {
-    static readonly IBrush MarginBrush = new SolidColorBrush(Color.Parse("#333337"));
+    static readonly IBrush MarginBrush = new SolidColorBrush(Color.Parse("#2B2B2F"));
     static readonly IBrush BreakpointBrush = new SolidColorBrush(Color.Parse("#E51400"));
     static readonly IPen BreakpointPen = new Pen(new SolidColorBrush(Color.Parse("#E51400")), 1.5);
     static readonly IBrush ArrowBrush = new SolidColorBrush(Color.Parse("#FFE400"));

@@ -48,7 +48,7 @@ public static class JiraConverters
 {
     public static readonly IValueConverter Bold = new FuncValueConverter<bool, FontWeight>(bold => bold ? FontWeight.SemiBold : FontWeight.Normal);
 
-    public static readonly IValueConverter Muted = new FuncValueConverter<bool, IBrush>(muted => muted ? new SolidColorBrush(Color.Parse("#9D9D9D")) : new SolidColorBrush(Color.Parse("#F1F1F1")));
+    public static readonly IValueConverter Muted = new FuncValueConverter<bool, IBrush>(muted => muted ? new SolidColorBrush(Color.Parse("#A7A7AE")) : new SolidColorBrush(Color.Parse("#E6E6E8")));
 
     /// <summary>A secret box's hint: an edited site's secret stays unless a new one is typed.</summary>
     public static readonly IValueConverter SecretPlaceholder = new FuncValueConverter<bool, string>(known => known ? "Unchanged (type a new one to replace it)" : "");

@@ -22,7 +22,7 @@
       <Setter Property="Foreground" Value="#79A6F6" />
     </Style>
     <Style Selector="Border.ref.remote">
-      <Setter Property="Background" Value="#2D2D30" />
+      <Setter Property="Background" Value="#1B1B1D" />
     </Style>
     <Style Selector="Border.ref.remote TextBlock">
       <Setter Property="Foreground" Value="#B4B4B4" />

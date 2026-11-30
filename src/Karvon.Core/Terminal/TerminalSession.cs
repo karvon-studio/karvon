@@ -259,7 +259,7 @@ public sealed class TerminalSession : IAsyncDisposable
     /// <summary>Visual Studio's dark terminal palette.</summary>
     static TerminalTheme VsDarkTheme() => new()
     {
-        Background = Color.Parse("#1E1E1E"),
+        Background = Color.Parse("#222225"),
         Foreground = Color.Parse("#CCCCCC"),
         Cursor = Color.Parse("#AEAFAD"),
         AnsiColors =

@@ -1686,7 +1686,7 @@ public class UiTests
         Assert.Equal("#D8A0DF", ColorOf("return total"));
         Assert.Equal("#569CD6", ColorOf("var total"));
         Assert.Equal("#86C691", ColorOf("DateTime"));
-        Assert.Equal("#DCDCDC", ColorOf("Now"));
+        Assert.Equal("#D4D4D4", ColorOf("Now"));
         Assert.Equal("#DCDCAA", ColorOf("Count("));
         Assert.Equal("#4EC9B0", ColorOf("Greeting"));
         Assert.Equal("#D69D85", ColorOf("\"world\""));

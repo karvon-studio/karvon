@@ -227,7 +227,7 @@ public sealed partial class EditorHost
     /// <summary>The other carets, drawn as the editor's own is, their selections as its selection.</summary>
     sealed class ExtraCaretRenderer(EditorHost host) : IBackgroundRenderer
     {
-        static readonly IBrush CaretBrush = new SolidColorBrush(Color.Parse("#DCDCDC"));
+        static readonly IBrush CaretBrush = new SolidColorBrush(Color.Parse("#D4D4D4"));
         static readonly IBrush SelectionBrush = new SolidColorBrush(Color.Parse("#264F78"));
 
         public KnownLayer Layer => KnownLayer.Caret;

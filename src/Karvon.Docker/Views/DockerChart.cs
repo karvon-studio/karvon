@@ -51,7 +51,7 @@ public sealed class DockerChart : Control
     public override void Render(DrawingContext context)
     {
         var bounds = new Rect(Bounds.Size);
-        var grid = new Pen(new SolidColorBrush(Color.Parse("#333337")), 1);
+        var grid = new Pen(new SolidColorBrush(Color.Parse("#2B2B2F")), 1);
         for (var i = 1; i < 4; i++)
         {
             var y = Math.Round(bounds.Height * i / 4) + 0.5;

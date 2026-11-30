@@ -31,7 +31,7 @@ public sealed partial class MarkdownView : Decorator
     static readonly IBrush InlineCodeBackground = new SolidColorBrush(Color.Parse("#33FFFFFF"));
     static readonly IBrush InlineCodeForeground = new SolidColorBrush(Color.Parse("#E8B887"));
     static readonly IBrush LinkBrush = new SolidColorBrush(Color.Parse("#4DAAFC"));
-    static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#A0A0A0"));
+    static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#A7A7AE"));
     static readonly IBrush RuleBrush = new SolidColorBrush(Color.Parse("#3C3C3C"));
 
     DispatcherTimer? _throttle;

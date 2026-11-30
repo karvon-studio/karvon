@@ -180,7 +180,7 @@ public sealed partial class EditorHost
             view.TextArea.TextView.Redraw();
     }
 
-    static readonly IBrush HintForeground = new SolidColorBrush(Color.Parse("#9D9D9D"));
+    static readonly IBrush HintForeground = new SolidColorBrush(Color.Parse("#A7A7AE"));
     static readonly IBrush HintBackground = new SolidColorBrush(Color.Parse("#2E2E33"));
     static readonly IBrush LensForeground = new SolidColorBrush(Color.Parse("#8A8A8A"));
 

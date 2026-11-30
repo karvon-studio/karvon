@@ -28,15 +28,15 @@ public sealed class UpdateNotification : Border
         Width = 380;
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Bottom;
-        Background = Brush("VsMenuBrush", "#1B1B1C");
-        BorderBrush = Brush("VsAccentBrush", "#007ACC");
+        Background = Brush("VsMenuBrush", "#1B1B1D");
+        BorderBrush = Brush("VsAccentBrush", "#5B8DEF");
         BorderThickness = new Thickness(3, 1, 1, 1);
         Padding = new Thickness(12, 10);
         BoxShadow = BoxShadows.Parse("0 2 10 0 #80000000");
         IsVisible = false;
 
         _title = new TextBlock { Name = "UpdateNotificationTitle", FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-        _text = new TextBlock { Name = "UpdateNotificationText", TextWrapping = TextWrapping.Wrap, Foreground = Brush("VsGrayTextBrush", "#9D9D9D") };
+        _text = new TextBlock { Name = "UpdateNotificationText", TextWrapping = TextWrapping.Wrap, Foreground = Brush("VsGrayTextBrush", "#A7A7AE") };
         _update = new Button { Name = "UpdateNotificationUpdate", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         var notesButton = new Button { Name = "UpdateNotificationNotes", Content = "Release notes", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         var close = new Button

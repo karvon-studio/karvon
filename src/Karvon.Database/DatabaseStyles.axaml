@@ -6,14 +6,14 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
-    <SolidColorBrush x:Key="Bg">#1E1E1E</SolidColorBrush>
-    <SolidColorBrush x:Key="Panel">#252526</SolidColorBrush>
-    <SolidColorBrush x:Key="Panel2">#2D2D30</SolidColorBrush>
-    <SolidColorBrush x:Key="Line">#3F3F46</SolidColorBrush>
-    <SolidColorBrush x:Key="LineSoft">#333337</SolidColorBrush>
-    <SolidColorBrush x:Key="Dim">#A0A0A0</SolidColorBrush>
+    <SolidColorBrush x:Key="Bg">#222225</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel">#222225</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel2">#1B1B1D</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#333338</SolidColorBrush>
+    <SolidColorBrush x:Key="LineSoft">#2B2B2F</SolidColorBrush>
+    <SolidColorBrush x:Key="Dim">#A7A7AE</SolidColorBrush>
     <SolidColorBrush x:Key="Faint">#7A7A7A</SolidColorBrush>
-    <SolidColorBrush x:Key="Accent">#007ACC</SolidColorBrush>
+    <SolidColorBrush x:Key="Accent">#5B8DEF</SolidColorBrush>
     <SolidColorBrush x:Key="Danger">#F48771</SolidColorBrush>
     <SolidColorBrush x:Key="Ok">#89D185</SolidColorBrush>
     <FontFamily x:Key="Mono">avares://Karvon.Core/Assets/Fonts#Cascadia Mono, DejaVu Sans Mono, Noto Sans Mono, monospace</FontFamily>
@@ -27,12 +27,12 @@
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
   </Style>
   <Style Selector=".dbx Button.primary">
-    <Setter Property="Background" Value="#0E639C" />
+    <Setter Property="Background" Value="#5B8DEF" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector=".dbx Button.primary:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#1177BB" />
+    <Setter Property="Background" Value="#7AA5F5" />
     <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Button.tool">

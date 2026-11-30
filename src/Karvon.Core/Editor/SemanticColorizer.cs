@@ -14,7 +14,7 @@ public sealed class SemanticColorizer : DocumentColorizingTransformer
     /// <summary>Visual Studio 2022 Dark's colors for Roslyn's classification names (the server's token types).</summary>
     static readonly Dictionary<string, IBrush> Colors = new(StringComparer.Ordinal)
     {
-        ["namespace"] = Brush("#DCDCDC"),
+        ["namespace"] = Brush("#D4D4D4"),
         ["type"] = Brush("#4EC9B0"),
         ["class"] = Brush("#4EC9B0"),
         ["recordClass"] = Brush("#4EC9B0"),
@@ -25,21 +25,21 @@ public sealed class SemanticColorizer : DocumentColorizingTransformer
         ["interface"] = Brush("#B8D7A3"),
         ["enum"] = Brush("#B8D7A3"),
         ["typeParameter"] = Brush("#B8D7A3"),
-        ["enumMember"] = Brush("#DCDCDC"),
+        ["enumMember"] = Brush("#D4D4D4"),
         ["parameter"] = Brush("#9CDCFE"),
         ["variable"] = Brush("#9CDCFE"),
         ["local"] = Brush("#9CDCFE"),
-        ["property"] = Brush("#DCDCDC"),
-        ["field"] = Brush("#DCDCDC"),
-        ["event"] = Brush("#DCDCDC"),
-        ["constant"] = Brush("#DCDCDC"),
+        ["property"] = Brush("#D4D4D4"),
+        ["field"] = Brush("#D4D4D4"),
+        ["event"] = Brush("#D4D4D4"),
+        ["constant"] = Brush("#D4D4D4"),
         ["label"] = Brush("#C8C8C8"),
         ["function"] = Brush("#DCDCAA"),
         ["method"] = Brush("#DCDCAA"),
         ["extensionMethod"] = Brush("#DCDCAA"),
         ["macro"] = Brush("#9B9B9B"),
         ["preprocessorKeyword"] = Brush("#9B9B9B"),
-        ["preprocessorText"] = Brush("#DCDCDC"),
+        ["preprocessorText"] = Brush("#D4D4D4"),
         ["excludedCode"] = Brush("#9B9B9B"),
         ["keyword"] = Brush("#569CD6"),
         ["modifier"] = Brush("#569CD6"),
@@ -62,7 +62,7 @@ public sealed class SemanticColorizer : DocumentColorizingTransformer
         ["number"] = Brush("#B5CEA8"),
         ["operator"] = Brush("#B4B4B4"),
         ["operatorOverloaded"] = Brush("#B4B4B4"),
-        ["punctuation"] = Brush("#DCDCDC"),
+        ["punctuation"] = Brush("#D4D4D4"),
     };
 
     readonly Dictionary<int, List<(int Start, int Length, IBrush Brush, string Type)>> _lines = [];

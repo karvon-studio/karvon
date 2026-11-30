@@ -7,7 +7,7 @@
              x:DataType="vm:ClaudeViewModel">
   <UserControl.Styles>
     <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
-      <Setter Property="Foreground" Value="#9D9D9D" />
+      <Setter Property="Foreground" Value="#A7A7AE" />
     </Style>
     <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
       <Setter Property="FontFamily" Value="{StaticResource VsCodeFont}" />
@@ -105,7 +105,7 @@
     </Style>
     <!-- Show more / less under a long prompt; a chevron that points up once it is open -->
     <Style Selector="Button.row.more">
-      <Setter Property="Foreground" Value="#9D9D9D" />
+      <Setter Property="Foreground" Value="#A7A7AE" />
     </Style>
     <Style Selector="v|VsIcon.up">
       <Setter Property="RenderTransform" Value="rotate(180deg)" />
@@ -116,7 +116,7 @@
       <Setter Property="Height" Value="32" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="CornerRadius" Value="16" />
-      <Setter Property="Background" Value="#2D2D30" />
+      <Setter Property="Background" Value="#1B1B1D" />
       <Setter Property="BorderBrush" Value="#55808080" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Foreground" Value="#D0D0D0" />
@@ -209,7 +209,7 @@
       <Setter Property="Fill" Value="#4EC9B0" />
     </Style>
     <Style Selector="Ellipse.remoteDot.connecting">
-      <Setter Property="Fill" Value="#9D9D9D" />
+      <Setter Property="Fill" Value="#A7A7AE" />
     </Style>
     <Style Selector="Border.card">
       <Setter Property="Background" Value="#2E808080" />
@@ -222,14 +222,14 @@
       <Setter Property="Height" Value="18" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="CornerRadius" Value="9" />
-      <Setter Property="Background" Value="#252526" />
+      <Setter Property="Background" Value="#222225" />
       <Setter Property="BorderBrush" Value="#50808080" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="FlyoutPresenter.modelmenu">
-      <Setter Property="Background" Value="#252526" />
+      <Setter Property="Background" Value="#222225" />
       <Setter Property="BorderBrush" Value="#50808080" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="4" />
@@ -291,7 +291,7 @@
       <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style Selector="TextBox.feedback">
-      <Setter Property="Background" Value="#1E1E1E" />
+      <Setter Property="Background" Value="#222225" />
       <Setter Property="MinHeight" Value="28" />
       <Setter Property="FontSize" Value="12" />
     </Style>
@@ -595,9 +595,9 @@
             <StackPanel Name="ContextMeter" DockPanel.Dock="Left" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="6,0,8,0"
                         IsVisible="{Binding HasContextMeter}" Background="Transparent" ToolTip.Tip="{v:Tr ContextMeterTip}">
               <Panel Width="14" Height="14" VerticalAlignment="Center">
-                <Ellipse Width="12" Height="12" Stroke="#4A4A4F" StrokeThickness="2" />
+                <Ellipse Width="12" Height="12" Stroke="#333338" StrokeThickness="2" />
                 <Arc Width="12" Height="12" StartAngle="-90" SweepAngle="{Binding ContextSweep}" StrokeThickness="2" StrokeLineCap="Round"
-                     Stroke="#9D9D9D" Classes.warn="{Binding IsContextWarning}" Classes.full="{Binding IsContextFull}" Classes="contextFill" />
+                     Stroke="#A7A7AE" Classes.warn="{Binding IsContextWarning}" Classes.full="{Binding IsContextFull}" Classes="contextFill" />
               </Panel>
               <TextBlock Name="ContextMeterText" Text="{Binding ContextMeterText}" FontSize="11" Classes="muted" VerticalAlignment="Center" />
             </StackPanel>
@@ -972,7 +972,7 @@
             <DataTemplate DataType="vm:CompactChatItem" x:DataType="vm:CompactChatItem">
               <StackPanel Margin="0,14,0,4" Spacing="6">
                 <Grid ColumnDefinitions="*,Auto,*">
-                  <Border Height="1" Background="#3F3F46" VerticalAlignment="Center" />
+                  <Border Height="1" Background="#333338" VerticalAlignment="Center" />
                   <Button Grid.Column="1" Classes="row" Margin="8,0" IsEnabled="{Binding HasSummary}" ToolTip.Tip="{v:L 'The summary that replaced the earlier messages'}"
                           Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ToggleExpandCommand}" CommandParameter="{Binding}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
@@ -980,9 +980,9 @@
                       <TextBlock Text="{v:L 'Conversation compacted'}" Classes="muted" FontSize="12" />
                     </StackPanel>
                   </Button>
-                  <Border Grid.Column="2" Height="1" Background="#3F3F46" VerticalAlignment="Center" />
+                  <Border Grid.Column="2" Height="1" Background="#333338" VerticalAlignment="Center" />
                 </Grid>
-                <Border IsVisible="{Binding IsExpanded}" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="5" Padding="12,4,12,8" Background="#1F1F21">
+                <Border IsVisible="{Binding IsExpanded}" BorderBrush="#333338" BorderThickness="1" CornerRadius="5" Padding="12,4,12,8" Background="#1F1F21">
                   <v:MarkdownView Markdown="{Binding Summary}" />
                 </Border>
               </StackPanel>
@@ -1046,7 +1046,7 @@
       </Border>
 
       <!-- ===== Past conversations ===== -->
-      <Border IsVisible="{Binding IsHistoryOpen}" Background="#252526">
+      <Border IsVisible="{Binding IsHistoryOpen}" Background="#222225">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{v:L 'Past conversations'}" FontWeight="SemiBold" Margin="12,8,12,4" />
           <!-- What Claude asked for in this session, what decided each call and what ran -->

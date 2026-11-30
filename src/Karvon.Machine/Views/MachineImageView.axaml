@@ -6,7 +6,7 @@
              x:DataType="mvm:ImagePage"
              Focusable="True">
   <DockPanel>
-    <Border DockPanel.Dock="Top" Padding="10,6" BorderBrush="#333337" BorderThickness="0,0,0,1">
+    <Border DockPanel.Dock="Top" Padding="10,6" BorderBrush="#2B2B2F" BorderThickness="0,0,0,1">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
           <TextBlock Text="{Binding Place}" Classes="dkMuted" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />

@@ -6,13 +6,13 @@
              xmlns:ae="using:AvaloniaEdit"
              x:Class="Karvon.Mcp.Views.McpServerPageView"
              x:DataType="mvm:McpServerPageViewModel"
-             Background="#1E1E1E">
+             Background="#222225">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="TextBlock.section">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#9D9D9D" />
+      <Setter Property="Foreground" Value="#A7A7AE" />
       <Setter Property="Margin" Value="0,14,0,6" />
     </Style>
     <Style Selector="TextBlock.itemName">
@@ -22,7 +22,7 @@
     </Style>
     <Style Selector="ListBox.items">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="#3F3F46" />
+      <Setter Property="BorderBrush" Value="#333338" />
       <Setter Property="BorderThickness" Value="0,0,1,0" />
     </Style>
     <Style Selector="ListBox.items ListBoxItem">
@@ -38,8 +38,8 @@
       <Setter Property="MinHeight" Value="80" />
       <Setter Property="MaxHeight" Value="520" />
       <Setter Property="Margin" Value="0,10,0,0" />
-      <Setter Property="Background" Value="#181818" />
-      <Setter Property="BorderBrush" Value="#3F3F46" />
+      <Setter Property="Background" Value="#1B1B1D" />
+      <Setter Property="BorderBrush" Value="#333338" />
     </Style>
     <Style Selector="TextBox.reply.error">
       <Setter Property="BorderBrush" Value="#7A2E32" />
@@ -54,7 +54,7 @@
         <StackPanel Orientation="Horizontal">
           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
           <TextBlock Text=" *" Foreground="#FF7B72" FontWeight="SemiBold" IsVisible="{Binding IsRequired}" />
-          <TextBlock Text="{Binding Type}" Margin="8,0,0,0" FontFamily="{StaticResource VsCodeFont}" FontSize="11" Foreground="#9D9D9D" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Type}" Margin="8,0,0,0" FontFamily="{StaticResource VsCodeFont}" FontSize="11" Foreground="#A7A7AE" VerticalAlignment="Center" />
         </StackPanel>
         <TextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasDescription}" />
         <TextBox Name="ArgumentText" Classes="dkField" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" IsVisible="{Binding IsText}" />
@@ -112,7 +112,7 @@
         </StackPanel>
       </Grid>
 
-      <Border BorderBrush="#3F3F46" BorderThickness="0,0,0,1">
+      <Border BorderBrush="#333338" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
           <Button Name="McpToolsTab" Classes="dkTab" Classes.selected="{Binding IsTools}" Command="{Binding ShowTabCommand}" CommandParameter="tools" Content="Tools" />
           <Button Name="McpResourcesTab" Classes="dkTab" Classes.selected="{Binding IsResources}" Command="{Binding ShowTabCommand}" CommandParameter="resources" Content="Resources" />
@@ -124,7 +124,7 @@
 
     <Panel Margin="0,12,0,14">
       <!-- Not connected: what it is, where the lists would be -->
-      <StackPanel IsVisible="{Binding ShowsWaiting}" Spacing="10" Margin="2,4" ZIndex="1" Background="#1E1E1E">
+      <StackPanel IsVisible="{Binding ShowsWaiting}" Spacing="10" Margin="2,4" ZIndex="1" Background="#222225">
         <SelectableTextBlock Text="{Binding Waiting}" TextWrapping="Wrap" Classes="dkMuted" />
         <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap" Text="The Log says what the server said (its stderr too)." />
       </StackPanel>
@@ -246,8 +246,8 @@
       </Grid>
 
       <!-- ===== Log: requests (→), responses (←), the server's stderr, errors ===== -->
-      <Border IsVisible="{Binding IsLog}" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#181818" Foreground="#D4D4D4"
+      <Border IsVisible="{Binding IsLog}" BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+        <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Foreground="#D4D4D4"
                        Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="True" />
       </Border>
     </Panel>

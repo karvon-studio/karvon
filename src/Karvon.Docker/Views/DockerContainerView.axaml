@@ -103,7 +103,7 @@
       </Border>
 
       <!-- Tabs -->
-      <Border BorderBrush="#3F3F46" BorderThickness="0,0,0,1">
+      <Border BorderBrush="#333338" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
           <Button Name="LogsTab" Classes="dkTab" Classes.selected="{Binding IsLogs}" Command="{Binding ShowTabCommand}" CommandParameter="logs" Content="Logs" />
           <Button Name="InspectTab" Classes="dkTab" Classes.selected="{Binding IsInspect}" Command="{Binding ShowTabCommand}" CommandParameter="inspect" Content="Inspect" />
@@ -120,7 +120,7 @@
         <Grid DockPanel.Dock="Top" ColumnDefinitions="280,*,Auto" Margin="0,0,0,8">
           <Panel>
             <TextBox Name="LogSearch" Classes="dkSearch" PlaceholderText="Search the logs (Enter finds the next)" KeyDown="OnLogSearchKeyDown" />
-            <v:VsIcon Kind="Search" Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="#9D9D9D" />
+            <v:VsIcon Kind="Search" Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="#A7A7AE" />
           </Panel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14">
             <CheckBox Content="Timestamps" IsChecked="{Binding Timestamps}" />
@@ -133,15 +133,15 @@
             </Button>
           </StackPanel>
         </Grid>
-        <Border BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-          <ae:TextEditor Name="LogsEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#181818" Foreground="#D4D4D4"
+        <Border BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+          <ae:TextEditor Name="LogsEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Foreground="#D4D4D4"
                          Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
         </Border>
       </DockPanel>
 
       <!-- Inspect -->
-      <Border IsVisible="{Binding IsInspect}" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="InspectEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#181818" Padding="10,6"
+      <Border IsVisible="{Binding IsInspect}" BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+        <ae:TextEditor Name="InspectEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Padding="10,6"
                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
       </Border>
 
@@ -182,7 +182,7 @@
 
       <!-- A shell in the container -->
       <Panel IsVisible="{Binding IsExec}">
-        <Border BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Background="#1E1E1E"
+        <Border BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Background="#222225"
                 IsVisible="{Binding Terminal, Converter={x:Static ObjectConverters.IsNotNull}}">
           <v:ControlPresenter Name="ExecHost" Control="{Binding Terminal.Control, FallbackValue={x:Null}}" Margin="6,4" />
         </Border>

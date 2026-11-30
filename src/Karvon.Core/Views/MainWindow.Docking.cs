@@ -20,7 +20,7 @@ public partial class MainWindow
     const double DragThreshold = 8;
 
     /// <summary>A side group folded to its activity bar: the icons (44) and the group's border.</summary>
-    const double ActivityBarWidth = 45;
+    const double ActivityBarWidth = 48;
 
     TabItem? _dragItem;
     Point _dragStart;

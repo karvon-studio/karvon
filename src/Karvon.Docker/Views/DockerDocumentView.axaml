@@ -5,7 +5,7 @@
              xmlns:dv="using:Karvon.Docker.Views"
              x:Class="Karvon.Docker.Views.DockerDocumentView"
              x:DataType="dvm:DockerDocument"
-             Background="#1E1E1E">
+             Background="#222225">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
   </UserControl.Styles>

@@ -306,7 +306,7 @@ public sealed class PostmanOAuth(SealedStore store, Action<Uri> openBrowser, Fun
 
     static async Task AnswerAsync(HttpListenerResponse response, string body)
     {
-        var html = Encoding.UTF8.GetBytes("<!doctype html><meta charset=utf-8><title>Karvon</title><body style=\"font:15px system-ui;margin:3em;background:#1e1e1e;color:#ddd\">" + body);
+        var html = Encoding.UTF8.GetBytes("<!doctype html><meta charset=utf-8><title>Karvon</title><body style=\"font:15px system-ui;margin:3em;background:#222225;color:#ddd\">" + body);
         response.ContentType = "text/html; charset=utf-8";
         response.Headers["Cache-Control"] = "no-store";
         response.Headers["Referrer-Policy"] = "no-referrer";

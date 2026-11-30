@@ -5,7 +5,7 @@
              xmlns:mod="using:Karvon.Modules"
              x:Class="Karvon.Views.SettingsView"
              x:DataType="vm:SettingsDocument"
-             Background="#1E1E1E">
+             Background="#222225">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="ListBox#Pages">
@@ -17,12 +17,12 @@
     </Style>
     <Style Selector="TextBlock.settingTitle">
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#E6E6E6" />
+      <Setter Property="Foreground" Value="#E6E6E8" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.settingText">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#9D9D9D" />
+      <Setter Property="Foreground" Value="#A7A7AE" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.settingProblem">
@@ -34,7 +34,7 @@
 
   <!-- Settings: the pages at the left, the chosen one's settings (or what a search found in all of them) at the right. -->
   <Grid ColumnDefinitions="230,*">
-    <Border BorderBrush="#333337" BorderThickness="0,0,1,0" Background="#252526">
+    <Border BorderBrush="#2B2B2F" BorderThickness="0,0,1,0" Background="#222225">
       <DockPanel>
         <TextBox Name="SearchBox" DockPanel.Dock="Top" Classes="search" Margin="10,12,10,8" Text="{Binding Search}" PlaceholderText="Search settings" />
         <ListBox Name="Pages" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
@@ -128,8 +128,8 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SettingsSection">
               <StackPanel Margin="0,16,0,0" IsVisible="{Binding IsShown}">
-                <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold" Foreground="#E6E6E6" />
-                <Border Height="1" Background="#333337" Margin="0,5,0,5" />
+                <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold" Foreground="#E6E6E8" />
+                <Border Height="1" Background="#2B2B2F" Margin="0,5,0,5" />
                 <ItemsControl ItemsSource="{Binding Settings}" />
               </StackPanel>
             </DataTemplate>

@@ -323,6 +323,10 @@ public partial class ClaudeView : UserControl
             return;
         if (e.OffsetDelta.Y != 0 && IsUserScrolling)
             _stickToBottom = IsAtBottom;
+        // The conversation's own window smaller or larger (the prompt grown by a line, the panel resized): its end stays at
+        // once, before a frame shows it moved up (its scroll anchor moves the offset with the viewport).
+        else if (_stickToBottom && e.ViewportDelta.Y != 0 && !IsAtEnd)
+            ChatScroll.ScrollToEnd();
         else if (_stickToBottom && !IsAtEnd)
             ScrollToEndSoon();
         JumpToBottomButton.IsVisible = !_stickToBottom && !IsAtBottom;

@@ -25,15 +25,15 @@
       <Setter Property="CornerRadius" Value="2" />
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#0E639C" />
+      <Setter Property="Background" Value="#5B8DEF" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#1177BB" />
+      <Setter Property="Background" Value="#7AA5F5" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.secondary">
-      <Setter Property="Background" Value="#3F3F46" />
+      <Setter Property="Background" Value="#333338" />
     </Style>
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
@@ -59,17 +59,17 @@
     </Style>
     <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#1C97EA" />
+      <Setter Property="Foreground" Value="#7AA5F5" />
     </Style>
     <Style Selector="Button.tab.selected">
-      <Setter Property="BorderBrush" Value="#007ACC" />
-      <Setter Property="Foreground" Value="#1C97EA" />
+      <Setter Property="BorderBrush" Value="#5B8DEF" />
+      <Setter Property="Foreground" Value="#7AA5F5" />
     </Style>
 
     <!-- A workload's card: its icon, name, description and check box; chosen, it is outlined -->
     <Style Selector="Button.workload">
-      <Setter Property="Background" Value="#2D2D30" />
-      <Setter Property="BorderBrush" Value="#3F3F46" />
+      <Setter Property="Background" Value="#1B1B1D" />
+      <Setter Property="BorderBrush" Value="#333338" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="2" />
       <Setter Property="Padding" Value="12,10" />
@@ -80,11 +80,11 @@
       <Setter Property="VerticalContentAlignment" Value="Stretch" />
     </Style>
     <Style Selector="Button.workload:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#3E3E40" />
+      <Setter Property="Background" Value="#333338" />
       <Setter Property="BorderBrush" Value="#5A5A5E" />
     </Style>
     <Style Selector="Button.workload.selected /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="BorderBrush" Value="#007ACC" />
+      <Setter Property="BorderBrush" Value="#5B8DEF" />
     </Style>
   </Window.Styles>
 
@@ -106,12 +106,12 @@
         <StackPanel Spacing="14">
           <StackPanel Orientation="Horizontal" Spacing="26">
             <StackPanel Spacing="4">
-              <TextBlock Text="Installed" FontSize="15" Foreground="#1C97EA" />
-              <Border Height="2" Background="#007ACC" />
+              <TextBlock Text="Installed" FontSize="15" Foreground="#7AA5F5" />
+              <Border Height="2" Background="#5B8DEF" />
             </StackPanel>
           </StackPanel>
 
-          <Border Name="ProductCard" Background="#2D2D30" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="22,18">
+          <Border Name="ProductCard" Background="#1B1B1D" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="22,18">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Image Source="/Assets/karvon-small.png" Width="56" Height="56" VerticalAlignment="Top" Margin="0,2,18,0" />
               <StackPanel Grid.Column="1" Spacing="5">
@@ -140,7 +140,7 @@
           </Border>
 
           <!-- Update settings, as Visual Studio Installer's More > Update settings -->
-          <Border Background="#2D2D30" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="22,14">
+          <Border Background="#1B1B1D" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="22,14">
             <StackPanel Spacing="6">
               <TextBlock Text="Update settings" FontWeight="SemiBold" />
               <CheckBox Name="CheckUpdates" Content="Check for updates when Karvon Studio starts" IsChecked="{Binding UpdatesCheck}" />
@@ -152,7 +152,7 @@
       </DockPanel>
 
       <!-- The newest release's notes, where Visual Studio Installer has its news -->
-      <Border Grid.Column="1" Background="#2D2D30" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="20,22">
+      <Border Grid.Column="1" Background="#1B1B1D" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="20,22">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="Release notes" FontSize="15" Margin="0,0,0,12" />
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -192,7 +192,7 @@
       </Border>
 
       <!-- Installation details -->
-      <Border DockPanel.Dock="Right" Width="330" Background="#2D2D30" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="18,16">
+      <Border DockPanel.Dock="Right" Width="330" Background="#1B1B1D" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="18,16">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="Installation details" FontSize="15" Margin="0,0,0,12" />
           <TextBlock DockPanel.Dock="Top" Classes="gray" Text="No changes." IsVisible="{Binding !HasChanges}" />

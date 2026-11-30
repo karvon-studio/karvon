@@ -34,8 +34,8 @@ public sealed class VaultUnlockWindow : Window
         SizeToContent = SizeToContent.Height;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Background = Brush("VsEnvironmentBrush", "#2D2D30");
-        Foreground = Brush("VsTextBrush", "#F1F1F1");
+        Background = Brush("VsEnvironmentBrush", "#1B1B1D");
+        Foreground = Brush("VsTextBrush", "#E6E6E8");
 
         _passphrase = new TextBox { Name = "Passphrase", PasswordChar = '•', Watermark = "Passphrase" };
         _error = new TextBlock { Name = "Error", Foreground = new SolidColorBrush(Color.Parse("#F48771")), TextWrapping = TextWrapping.Wrap, IsVisible = false };
@@ -54,7 +54,7 @@ public sealed class VaultUnlockWindow : Window
                 new TextBlock { Text = "Unlock Karvon's vault", FontSize = 17, FontWeight = FontWeight.SemiBold },
                 new TextBlock
                 {
-                    TextWrapping = TextWrapping.Wrap, Foreground = Brush("VsGrayTextBrush", "#9D9D9D"),
+                    TextWrapping = TextWrapping.Wrap, Foreground = Brush("VsGrayTextBrush", "#A7A7AE"),
                     Text = "Its passphrase opens the sign-ins Karvon keeps for you (Jira, the data sources, the servers, the tunnels, GitLab). "
                         + "Not now: Karvon starts with the vault locked, and asks for each of them this time.",
                 },

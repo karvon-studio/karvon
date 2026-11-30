@@ -22,7 +22,7 @@
   </UserControl.Styles>
 
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+    <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
       <TextBlock Classes="toolTitle" Text="Pull Requests" />
     </Border>
     <Border DockPanel.Dock="Top" Padding="4,2">

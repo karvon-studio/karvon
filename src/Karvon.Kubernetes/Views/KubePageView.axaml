@@ -117,7 +117,7 @@
                 <Grid ColumnDefinitions="Auto,*" Margin="0,3">
                   <v:VsIcon Kind="{Binding IsWarning, Converter={x:Static kvm:KubeConverters.WarningIcon}}" Width="12" Height="12" Margin="0,2,6,0" VerticalAlignment="Top" />
                   <StackPanel Grid.Column="1">
-                    <TextBlock><Run Text="{Binding Heading}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding When}" Foreground="#9D9D9D" /></TextBlock>
+                    <TextBlock><Run Text="{Binding Heading}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding When}" Foreground="#A7A7AE" /></TextBlock>
                     <TextBlock Text="{Binding Message}" Classes="dkMuted" TextWrapping="Wrap" />
                   </StackPanel>
                 </Grid>
@@ -134,20 +134,20 @@
           <CheckBox Content="The run before (a crash's)" IsChecked="{Binding Previous}" VerticalAlignment="Center" />
           <Button Classes="dkLink" Content="Clear" Command="{Binding ClearLogsCommand}" VerticalAlignment="Center" />
         </StackPanel>
-        <Border BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-          <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#181818" Foreground="#D4D4D4"
+        <Border BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+          <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Foreground="#D4D4D4"
                          Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="False" />
         </Border>
       </DockPanel>
 
       <!-- Its YAML (a secret described) -->
-      <Border IsVisible="{Binding IsYaml}" Margin="16,10" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="YamlEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#181818" Foreground="#D4D4D4"
+      <Border IsVisible="{Binding IsYaml}" Margin="16,10" BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+        <ae:TextEditor Name="YamlEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Foreground="#D4D4D4"
                        Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ShowLineNumbers="True" />
       </Border>
 
       <!-- A shell in the pod -->
-      <Border IsVisible="{Binding IsTerminal}" Background="#1E1E1E">
+      <Border IsVisible="{Binding IsTerminal}" Background="#222225">
         <v:ControlPresenter Name="TerminalHost" Control="{Binding Terminal.Control, FallbackValue={x:Null}}" Margin="6,4" />
       </Border>
     </Panel>

@@ -4,7 +4,7 @@
              xmlns:mvm="using:Karvon.Mcp.ViewModels"
              x:Class="Karvon.Mcp.Views.McpBuiltInView"
              x:DataType="mvm:McpBuiltInDocument"
-             Background="#1E1E1E">
+             Background="#222225">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
   </UserControl.Styles>
@@ -77,7 +77,7 @@
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
                   <TextBlock>
-                    <Run Text="{Binding Name}" FontFamily="{StaticResource VsCodeFont}" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{Binding Access}" Foreground="#9D9D9D" FontSize="11.5" />
+                    <Run Text="{Binding Name}" FontFamily="{StaticResource VsCodeFont}" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{Binding Access}" Foreground="#A7A7AE" FontSize="11.5" />
                   </TextBlock>
                   <TextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12" TextWrapping="Wrap" />
                 </StackPanel>

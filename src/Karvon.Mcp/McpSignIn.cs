@@ -121,7 +121,7 @@ sealed class LoopbackSignIn(string server, Action<Uri> openBrowser, int? port = 
 
     static async Task RespondAsync(HttpListenerResponse response, string text)
     {
-        var html = Encoding.UTF8.GetBytes($"<!doctype html><meta charset=utf-8><title>Karvon</title><body style=\"font:15px system-ui;margin:3em;background:#1e1e1e;color:#ddd\"><p>{WebUtility.HtmlEncode(text)}</p>");
+        var html = Encoding.UTF8.GetBytes($"<!doctype html><meta charset=utf-8><title>Karvon</title><body style=\"font:15px system-ui;margin:3em;background:#222225;color:#ddd\"><p>{WebUtility.HtmlEncode(text)}</p>");
         response.ContentType = "text/html; charset=utf-8";
         response.ContentLength64 = html.Length;
         await response.OutputStream.WriteAsync(html);

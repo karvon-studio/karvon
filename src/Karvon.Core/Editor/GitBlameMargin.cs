@@ -18,13 +18,13 @@ namespace Karvon.Editor;
 public sealed class GitBlameMargin(Func<IReadOnlyList<GitBlameCommit>?> blame) : AbstractMargin
 {
     const double Characters = 44;
-    static readonly IBrush Background = new SolidColorBrush(Color.Parse("#252526"));
-    static readonly IBrush HoverBrush = new SolidColorBrush(Color.Parse("#2D2D30"));
-    static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#9D9D9D"));
-    static readonly IBrush HoverTextBrush = new SolidColorBrush(Color.Parse("#DCDCDC"));
+    static readonly IBrush Background = new SolidColorBrush(Color.Parse("#222225"));
+    static readonly IBrush HoverBrush = new SolidColorBrush(Color.Parse("#1B1B1D"));
+    static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#A7A7AE"));
+    static readonly IBrush HoverTextBrush = new SolidColorBrush(Color.Parse("#D4D4D4"));
     static readonly IBrush UncommittedBrush = new SolidColorBrush(Color.Parse("#1B81A8"));
-    static readonly IPen Separator = new Pen(new SolidColorBrush(Color.Parse("#3F3F46")), 1);
-    static readonly Color Old = Color.Parse("#3F3F46"), New = Color.Parse("#E2A355");
+    static readonly IPen Separator = new Pen(new SolidColorBrush(Color.Parse("#333338")), 1);
+    static readonly Color Old = Color.Parse("#333338"), New = Color.Parse("#E2A355");
 
     GitBlameCommit? _hovered;
 

@@ -3,30 +3,32 @@
         xmlns:v="using:Karvon.Views">
   <Style Selector="Window">
     <Setter Property="FontFamily" Value="{StaticResource VsUiFont}" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="13" />
   </Style>
 
   <Style Selector="Menu">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="Menu > MenuItem">
-    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="Padding" Value="8,7" />
+    <Setter Property="CornerRadius" Value="6" />
   </Style>
   <Style Selector="MenuItem">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="13" />
   </Style>
 
   <!-- Flat toolbar buttons -->
   <Style Selector="Button.tb">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="5,2" />
-    <Setter Property="MinHeight" Value="22" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="6,3" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.tb:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#3E3E40" />
+    <Setter Property="Background" Value="#333338" />
   </Style>
   <Style Selector="Button.tb:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
@@ -38,26 +40,26 @@
   <Style Selector="Button.tbi">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Width" Value="24" />
-    <Setter Property="Height" Value="22" />
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
     <Setter Property="MinHeight" Value="22" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="CornerRadius" Value="6" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.tbi:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#3E3E40" />
+    <Setter Property="Background" Value="#333338" />
   </Style>
   <Style Selector="Button.tbi:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#007ACC" />
+    <Setter Property="Background" Value="#3A3A40" />
   </Style>
   <Style Selector="Button.tbi:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="Button.tb:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#007ACC" />
+    <Setter Property="Background" Value="#3A3A40" />
   </Style>
 
   <!-- Toolbar separator -->
@@ -66,7 +68,7 @@
     <Setter Property="Height" Value="16" />
     <Setter Property="Margin" Value="5,0" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Background" Value="#4A4A4F" />
+    <Setter Property="Background" Value="#333338" />
   </Style>
 
   <!-- Close / pin buttons inside document tabs -->
@@ -88,8 +90,8 @@
 
   <!-- Dock guide zones -->
   <Style Selector="Border.dockzone">
-    <Setter Property="Background" Value="#18007ACC" />
-    <Setter Property="BorderBrush" Value="#007ACC" />
+    <Setter Property="Background" Value="#185B8DEF" />
+    <Setter Property="BorderBrush" Value="#5B8DEF" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Margin" Value="6" />
@@ -98,11 +100,11 @@
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Foreground" Value="#9CDCFE" />
-    <Setter Property="Background" Value="#2D2D30" />
+    <Setter Property="Background" Value="#1B1B1D" />
     <Setter Property="Padding" Value="10,4" />
   </Style>
   <Style Selector="Border.dockzone.hot">
-    <Setter Property="Background" Value="#55007ACC" />
+    <Setter Property="Background" Value="#555B8DEF" />
   </Style>
   <!-- Git Changes: the repository and branch boxes, and chevrons turned right while collapsed -->
   <Style Selector="Button.gitbox">
@@ -111,8 +113,8 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Background" Value="#333337" />
-    <Setter Property="BorderBrush" Value="#434346" />
+    <Setter Property="Background" Value="#2B2B2F" />
+    <Setter Property="BorderBrush" Value="#333338" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="FontSize" Value="12" />
@@ -122,8 +124,8 @@
   </Style>
   <!-- Where a dragged document tab would land: a bar between tabs, or the part of a group it would take -->
   <Style Selector="Border.droppreview">
-    <Setter Property="Background" Value="#40007ACC" />
-    <Setter Property="BorderBrush" Value="#007ACC" />
+    <Setter Property="Background" Value="#405B8DEF" />
+    <Setter Property="BorderBrush" Value="#5B8DEF" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
@@ -136,29 +138,33 @@
     <Setter Property="FontSize" Value="12" />
   </Style>
   <Style Selector="ToggleButton.tb:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#3E3E40" />
-    <Setter Property="BorderBrush" Value="#007ACC" />
+    <Setter Property="Background" Value="#333338" />
+    <Setter Property="BorderBrush" Value="#5B8DEF" />
   </Style>
 
   <Style Selector="ComboBox.tb">
     <Setter Property="MinHeight" Value="22" />
-    <Setter Property="Height" Value="22" />
-    <Setter Property="Padding" Value="6,0" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Background" Value="#333337" />
-    <Setter Property="BorderBrush" Value="#434346" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Background" Value="#2B2B2F" />
+    <Setter Property="BorderBrush" Value="#333338" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
   <!-- Dense tree and lists, like VS tool windows -->
   <Style Selector="TreeViewItem">
-    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="MinHeight" Value="26" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="ListBox.dense > ListBoxItem">
-    <Setter Property="Padding" Value="4,1" />
-    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="CornerRadius" Value="6" />
   </Style>
   <!-- Git Changes rows: Undo / Stage buttons appear on hover or selection, as in VS. -->
   <Style Selector="ListBoxItem StackPanel.rowActions">
@@ -173,15 +179,38 @@
 
   <Style Selector="TextBox.search">
     <Setter Property="MinHeight" Value="22" />
-    <Setter Property="Height" Value="24" />
-    <Setter Property="Padding" Value="6,2" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Background" Value="#333337" />
-    <Setter Property="BorderBrush" Value="#434346" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Background" Value="#2B2B2F" />
+    <Setter Property="BorderBrush" Value="#333338" />
   </Style>
 
+  <!-- Between the panels a 1px line, as the design's; the splitter around it is where it is dragged from. -->
   <Style Selector="GridSplitter">
-    <Setter Property="Background" Value="#2D2D30" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <Border Name="PART_Line" Background="#333338" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="GridSplitter[ResizeDirection=Columns] /template/ Border#PART_Line">
+    <Setter Property="Width" Value="1" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="GridSplitter[ResizeDirection=Rows] /template/ Border#PART_Line">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <!-- A document under its tabs: a line between them. -->
+  <Style Selector="Border.docframe">
+    <Setter Property="BorderBrush" Value="#333338" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
   </Style>
 
   <!-- A side tool group folded to its activity bar (VS Code: clicking the icon in front hides the side bar) -->
@@ -263,12 +292,14 @@
     <Setter Property="IsVisible" Value="False" />
   </Style>
   <Style Selector="TabControl#BottomTabs /template/ ItemsPresenter#PART_ItemsPresenter">
-    <Setter Property="Margin" Value="0,0,48,0" />
+    <Setter Property="Margin" Value="0,0,44,0" />
   </Style>
 
+  <!-- A tool window's name at its top, as the design's panels' headers. -->
   <Style Selector="TextBlock.toolTitle">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Foreground" Value="#D0D0D0" />
-    <Setter Property="Margin" Value="8,4" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="#E6E6E8" />
+    <Setter Property="Margin" Value="14,11,14,10" />
   </Style>
 </Styles>

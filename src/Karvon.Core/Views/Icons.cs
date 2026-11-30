@@ -31,9 +31,9 @@ public sealed class StatusBrushConverter : IValueConverter
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value switch
     {
-        StatusKind.Busy or StatusKind.Running => new SolidColorBrush(Color.Parse("#CA5100")),
+        StatusKind.Busy or StatusKind.Running => new SolidColorBrush(Color.Parse("#B5622A")),
         StatusKind.NoSolution => new SolidColorBrush(Color.Parse("#68217A")),
-        _ => new SolidColorBrush(Color.Parse("#007ACC")),
+        _ => new SolidColorBrush(Color.Parse("#1F5FBF")),
     };
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();

@@ -45,7 +45,7 @@ public sealed class UsageChart : Control
     public override void Render(DrawingContext context)
     {
         var (width, height) = (Bounds.Width, Bounds.Height);
-        var grid = new Pen(new SolidColorBrush(Color.Parse("#2D2D30")), 1);
+        var grid = new Pen(new SolidColorBrush(Color.Parse("#1B1B1D")), 1);
         for (var i = 1; i < 4; i++)
             context.DrawLine(grid, new Point(0, height * i / 4), new Point(width, height * i / 4));
         if (Values is not { Count: > 1 } values || Stroke is not ISolidColorBrush stroke)

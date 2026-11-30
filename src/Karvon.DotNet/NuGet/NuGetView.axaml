@@ -4,12 +4,12 @@
              xmlns:v="using:Karvon.Views"
              x:Class="Karvon.DotNet.NuGet.NuGetView"
              x:DataType="vm:NuGetViewModel"
-             Background="#1E1E1E">
+             Background="#222225">
   <UserControl.Styles>
     <!-- Browse / Installed / Updates, styled like VS's NuGet tabs -->
     <Style Selector="RadioButton.ngtab">
       <Setter Property="FontSize" Value="14" />
-      <Setter Property="Foreground" Value="#A0A0A0" />
+      <Setter Property="Foreground" Value="#A7A7AE" />
       <Setter Property="Padding" Value="0,2" />
       <Setter Property="Template">
         <ControlTemplate>
@@ -21,13 +21,13 @@
       </Setter>
     </Style>
     <Style Selector="RadioButton.ngtab:checked">
-      <Setter Property="Foreground" Value="#F1F1F1" />
+      <Setter Property="Foreground" Value="#E6E6E8" />
     </Style>
     <Style Selector="RadioButton.ngtab:checked /template/ Border#PART_Underline">
       <Setter Property="Background" Value="#3794FF" />
     </Style>
     <Style Selector="RadioButton.ngtab:pointerover">
-      <Setter Property="Foreground" Value="#F1F1F1" />
+      <Setter Property="Foreground" Value="#E6E6E8" />
     </Style>
   </UserControl.Styles>
 
@@ -56,7 +56,7 @@
         <Button Classes="tb" Content="Update All" Command="{Binding UpdateAllCommand}" IsVisible="{Binding IsUpdatesTab}" />
       </StackPanel>
       <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Height="24">
-        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Foreground="#A0A0A0" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Foreground="#A7A7AE" TextTrimming="CharacterEllipsis" />
         <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="120" IsVisible="{Binding IsBusy}" />
       </Grid>
       <ListBox ItemsSource="{Binding Packages}" SelectedItem="{Binding SelectedPackage}" Background="Transparent">
@@ -67,7 +67,7 @@
               <StackPanel Grid.Column="1" Spacing="2">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <TextBlock Text="{Binding Id}" FontWeight="SemiBold" />
-                  <TextBlock Text="{Binding Byline}" Foreground="#A0A0A0" />
+                  <TextBlock Text="{Binding Byline}" Foreground="#A7A7AE" />
                 </StackPanel>
                 <TextBlock Text="{Binding Description}" Foreground="#C0C0C0" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" />
               </StackPanel>
@@ -87,7 +87,7 @@
     <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
 
     <!-- Details -->
-    <Border Grid.Column="2" Background="#252526">
+    <Border Grid.Column="2" Background="#222225">
       <ScrollViewer>
         <StackPanel Margin="16,12" Spacing="10" IsVisible="{Binding HasSelection}">
           <StackPanel Orientation="Horizontal" Spacing="10">
@@ -98,8 +98,8 @@
           <!-- Solution scope: pick the projects -->
           <StackPanel Spacing="4" IsVisible="{Binding IsSolutionScope}">
             <Grid ColumnDefinitions="*,120">
-              <TextBlock Text="Project" Foreground="#A0A0A0" />
-              <TextBlock Grid.Column="1" Text="Installed" Foreground="#A0A0A0" />
+              <TextBlock Text="Project" Foreground="#A7A7AE" />
+              <TextBlock Grid.Column="1" Text="Installed" Foreground="#A7A7AE" />
             </Grid>
             <ItemsControl ItemsSource="{Binding ProjectChoices}">
               <ItemsControl.ItemTemplate>
@@ -114,26 +114,26 @@
           </StackPanel>
 
           <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding SelectedPackage.IsInstalled}">
-            <TextBlock Text="Installed:" VerticalAlignment="Center" Foreground="#A0A0A0" Width="70" />
+            <TextBlock Text="Installed:" VerticalAlignment="Center" Foreground="#A7A7AE" Width="70" />
             <TextBlock Grid.Column="1" Text="{Binding SelectedPackage.InstalledVersion}" VerticalAlignment="Center" />
             <Button Grid.Column="2" Content="Uninstall" Command="{Binding UninstallCommand}" MinWidth="90" HorizontalContentAlignment="Center" />
           </Grid>
           <Grid ColumnDefinitions="Auto,*,Auto">
-            <TextBlock Text="Version:" VerticalAlignment="Center" Foreground="#A0A0A0" Width="70" />
+            <TextBlock Text="Version:" VerticalAlignment="Center" Foreground="#A7A7AE" Width="70" />
             <ComboBox Grid.Column="1" ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}" HorizontalAlignment="Stretch" Margin="0,0,8,0" />
             <Button Grid.Column="2" Content="{Binding InstallButtonText}" Command="{Binding InstallCommand}" MinWidth="90"
-                    HorizontalContentAlignment="Center" Background="#0E639C" Foreground="White" />
+                    HorizontalContentAlignment="Center" Background="#5B8DEF" Foreground="White" />
           </Grid>
 
-          <Border Height="1" Background="#3F3F46" Margin="0,6" />
+          <Border Height="1" Background="#333338" Margin="0,6" />
           <TextBlock Text="Description" FontWeight="SemiBold" />
           <TextBlock Text="{Binding SelectedPackage.Description}" TextWrapping="Wrap" Foreground="#C8C8C8" />
           <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4,0,0">
-            <TextBlock Text="Owner(s):" Foreground="#A0A0A0" />
+            <TextBlock Text="Owner(s):" Foreground="#A7A7AE" />
             <TextBlock Grid.Column="1" Text="{Binding SelectedPackage.Owners}" TextWrapping="Wrap" />
-            <TextBlock Grid.Row="1" Text="Downloads:" Foreground="#A0A0A0" />
+            <TextBlock Grid.Row="1" Text="Downloads:" Foreground="#A7A7AE" />
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedPackage.DownloadsText}" />
-            <TextBlock Grid.Row="2" Text="Project URL:" Foreground="#A0A0A0" />
+            <TextBlock Grid.Row="2" Text="Project URL:" Foreground="#A7A7AE" />
             <Button Grid.Row="2" Grid.Column="1" Classes="tb" Padding="0" HorizontalAlignment="Left" Click="OnProjectUrlClick"
                     IsVisible="{Binding SelectedPackage.ProjectUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
               <TextBlock Text="{Binding SelectedPackage.ProjectUrl}" Foreground="#3794FF" TextDecorations="Underline" TextTrimming="CharacterEllipsis" MaxWidth="300" />

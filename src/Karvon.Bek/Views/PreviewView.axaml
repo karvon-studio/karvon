@@ -54,7 +54,7 @@
     </StackPanel>
 
     <!-- The log beside the phone: a document is wide, and the phone keeps the whole height. -->
-    <Border DockPanel.Dock="Right" Width="380" BorderBrush="#3F3F46" BorderThickness="1,0,0,0">
+    <Border DockPanel.Dock="Right" Width="380" BorderBrush="#333338" BorderThickness="1,0,0,0">
       <ListBox Name="LogList" Classes="log" ItemsSource="{Binding Log}" Background="Transparent"
                FontFamily="{StaticResource VsCodeFont}" FontSize="11.5" />
     </Border>
@@ -63,7 +63,7 @@
       <TextBlock Name="MessageText" Text="{Binding Message}" IsVisible="{Binding !HasApp}" TextWrapping="Wrap" Margin="16" Classes="dkMuted" />
       <Viewbox IsVisible="{Binding HasApp}" Margin="12" Stretch="Uniform" StretchDirection="DownOnly">
         <!-- The phone around the page: its status bar above it, its navigation bar below. -->
-        <Border Background="#0C0C0E" CornerRadius="22" Padding="8,26,8,34" BorderBrush="#3F3F46" BorderThickness="1">
+        <Border Background="#0C0C0E" CornerRadius="22" Padding="8,26,8,34" BorderBrush="#333338" BorderThickness="1">
           <Panel>
             <Image Name="ScreenImage" Source="{Binding Screen}" Stretch="None" Focusable="True" Cursor="Hand" />
             <Border Name="ErrorPanel" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#E6140000">

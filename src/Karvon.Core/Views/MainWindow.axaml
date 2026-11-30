@@ -378,7 +378,7 @@
     </Menu>
 
     <!-- ===== Standard toolbar (VS layout: files | undo | configuration | start | debug | build) ===== -->
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1" Padding="6,3">
+    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1" Padding="8,5">
       <DockPanel>
       <Button Name="SettingsButton" DockPanel.Dock="Right" Classes="tbi" Command="{Binding ShowSettingsCommand}" ToolTip.Tip="Settings (Ctrl+,)"><v:VsIcon Kind="Settings" /></Button>
       <!-- The modules' buttons, before Settings (Telegram's remote control) -->
@@ -470,7 +470,7 @@
     </Border>
 
     <!-- ===== Status bar ===== -->
-    <Border DockPanel.Dock="Bottom" Height="23" Background="{Binding Status, Converter={x:Static v:StatusBrushConverter.Instance}}">
+    <Border DockPanel.Dock="Bottom" Height="28" TextElement.FontWeight="Medium" TextElement.FontSize="12" Background="{Binding Status, Converter={x:Static v:StatusBrushConverter.Instance}}">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="8,0">
         <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Foreground="White" TextTrimming="CharacterEllipsis" />
         <TextBlock Grid.Column="1" Text="{Binding ServerStatus}" VerticalAlignment="Center" Foreground="White" Margin="0,0,24,0" />
@@ -555,19 +555,19 @@
             <TextBlock Text="Karvon Studio" FontSize="34" FontWeight="Light" />
             <TextBlock Text="Integrated Development Environment" FontSize="16" Foreground="{StaticResource VsGrayTextBrush}" />
             <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,16,0,0">
-              <Button Command="{Binding OpenSolutionCommand}" Padding="16,10" Background="#333337">
+              <Button Command="{Binding OpenSolutionCommand}" Padding="16,10" Background="#2B2B2F">
                 <StackPanel Spacing="2">
                   <TextBlock Text="Open a project or solution" FontSize="14" />
                   <TextBlock Text="Open a local .sln, .slnx or project file" Foreground="{StaticResource VsGrayTextBrush}" />
                 </StackPanel>
               </Button>
-              <Button Click="OnNewProject" Padding="16,10" Background="#333337">
+              <Button Click="OnNewProject" Padding="16,10" Background="#2B2B2F">
                 <StackPanel Spacing="2">
                   <TextBlock Text="Create a new project" FontSize="14" />
                   <TextBlock Text="Start from a project template" Foreground="{StaticResource VsGrayTextBrush}" />
                 </StackPanel>
               </Button>
-              <Button Click="OnCloneRepository" Padding="16,10" Background="#333337">
+              <Button Click="OnCloneRepository" Padding="16,10" Background="#2B2B2F">
                 <StackPanel Spacing="2">
                   <TextBlock Text="Clone a repository" FontSize="14" />
                   <TextBlock Text="Get code from GitHub or another Git server" Foreground="{StaticResource VsGrayTextBrush}" />
@@ -622,7 +622,7 @@
                       <TextBlock Text="Build + IntelliSense" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
                     </StackPanel>
                   </Border>
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="28,90,*,130,200,60" Background="#2D2D30" Height="22">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="28,90,*,130,200,60" Background="#1B1B1D" Height="22">
                     <TextBlock Grid.Column="1" Text="Code" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="2" Text="Description" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="3" Text="Project" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
@@ -661,8 +661,8 @@
                                  IsReadOnly="True"
                                  FontFamily="{StaticResource VsCodeFont}"
                                  FontSize="12"
-                                 Background="#1E1E1E"
-                                 Foreground="#DCDCDC"
+                                 Background="#222225"
+                                 Foreground="#E6E6E8"
                                  HorizontalScrollBarVisibility="Auto"
                                  VerticalScrollBarVisibility="Auto" />
                 </DockPanel>
@@ -682,7 +682,7 @@
               <!-- Locals -->
               <TabItem Header="Locals" Tag="Locals">
                 <DockPanel>
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220" Background="#2D2D30" Height="22">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220" Background="#1B1B1D" Height="22">
                     <TextBlock Text="Name" Margin="24,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="2" Text="Type" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
@@ -711,7 +711,7 @@
                 <DockPanel>
                   <TextBox Name="WatchInput" DockPanel.Dock="Top" Classes="search" Margin="4"
                            PlaceholderText="Add item to watch (Enter)" KeyDown="OnWatchInputKeyDown" />
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220,28" Background="#2D2D30" Height="22">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220,28" Background="#1B1B1D" Height="22">
                     <TextBlock Text="Name" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="2" Text="Type" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
@@ -736,7 +736,7 @@
               <!-- Call Stack -->
               <TabItem Header="Call Stack" Tag="CallStack">
                 <DockPanel>
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="24,*,200" Background="#2D2D30" Height="22">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="24,*,200" Background="#1B1B1D" Height="22">
                     <TextBlock Grid.Column="1" Text="Name" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="2" Text="Location" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                   </Grid>
@@ -762,7 +762,7 @@
                     <Button Classes="tb" Command="{Binding EnableAllBreakpointsCommand}" CommandParameter="false" ToolTip.Tip="Disable All Breakpoints"><v:VsIcon Kind="Pause" Width="14" Height="14" /></Button>
                     <Button Classes="tb" Command="{Binding DeleteAllBreakpointsCommand}" ToolTip.Tip="Delete All Breakpoints"><v:VsIcon Kind="Trash" Width="14" Height="14" /></Button>
                   </StackPanel>
-                  <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasSelectedBreakpoint}" BorderBrush="#3F3F46" BorderThickness="0,1,0,0" Padding="8,6">
+                  <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasSelectedBreakpoint}" BorderBrush="#333338" BorderThickness="0,1,0,0" Padding="8,6">
                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
                       <TextBlock Text="Condition (is true)" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource VsGrayTextBrush}" />
                       <TextBox Grid.Column="1" Name="BreakpointConditionBox" Text="{Binding BreakpointCondition}" PlaceholderText="total &gt; 100" Margin="0,2"
@@ -850,7 +850,7 @@
                 </DockPanel>
               </TabItem>
             </TabControl>
-            <StackPanel Name="BottomButtons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,0">
+            <StackPanel Name="BottomButtons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,5">
               <Button Name="BottomAutoHideButton" Classes="tbi" Width="20" Height="20" MinHeight="20" Click="OnBottomAutoHide" ToolTip.Tip="Auto Hide">
                 <v:VsIcon Name="BottomAutoHideIcon" Kind="Pin" Width="14" Height="14" />
               </Button>
@@ -874,7 +874,7 @@
           </TabControl.ItemsPanel>
           <TabItem Header="Solution Explorer" Tag="SolutionExplorer">
             <DockPanel>
-              <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+              <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
                 <TextBlock Classes="toolTitle" Text="Solution Explorer" />
               </Border>
               <Border DockPanel.Dock="Top" Padding="4,2" Background="{StaticResource VsToolWindowBrush}">
@@ -926,7 +926,7 @@
           <!-- Test Explorer -->
           <TabItem Header="Test Explorer" Tag="TestExplorer">
             <Grid RowDefinitions="Auto,Auto,Auto,*,4,170">
-              <Border Background="{StaticResource VsEnvironmentBrush}">
+              <Border Background="{StaticResource VsToolWindowBrush}">
                 <TextBlock Classes="toolTitle" Text="Test Explorer" />
               </Border>
               <Border Grid.Row="1" Padding="4,2">
@@ -992,7 +992,7 @@
           <!-- Git Changes -->
           <TabItem Header="Git Changes" Tag="GitChanges" v:ToolWindowTabs.Badge="{Binding GitChangeCount}">
             <DockPanel>
-              <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+              <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
                 <TextBlock Classes="toolTitle" Text="Git Changes" />
               </Border>
               <StackPanel DockPanel.Dock="Top" Margin="8,6" Spacing="6" IsVisible="{Binding HasGit}">
@@ -1048,7 +1048,7 @@
                 <!-- The message, with Claude's pen in its corner -->
                 <Grid>
                   <TextBox Name="CommitMessageBox" Text="{Binding CommitMessage}" PlaceholderText="Enter a message &lt;Required&gt;" AcceptsReturn="True" TextWrapping="Wrap"
-                           MinHeight="64" MaxHeight="160" Background="#333337" BorderBrush="#434346" Padding="6,6,30,6" />
+                           MinHeight="64" MaxHeight="160" Background="#2B2B2F" BorderBrush="#333338" Padding="6,6,30,6" />
                   <Button Classes="tbi" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" Command="{Binding WriteCommitMessageCommand}"
                           ToolTip.Tip="Claude writes the message from the changes (you review it before committing)">
                     <Panel>
@@ -1058,7 +1058,7 @@
                   </Button>
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto">
-                  <Button Command="{Binding CommitCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#0E639C" Foreground="White">
+                  <Button Command="{Binding CommitCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#5B8DEF" Foreground="White">
                     <TextBlock Text="{Binding CommitButtonText}" />
                   </Button>
                   <!-- Stash, with the message's text, as Visual Studio's Commit dropdown -->
@@ -1189,7 +1189,7 @@
           <!-- Code Coverage Results: each file's lines covered, the least covered first -->
           <TabItem Header="Code Coverage Results" Tag="CoverageResults">
             <DockPanel>
-              <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+              <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
                 <TextBlock Classes="toolTitle" Text="Code Coverage Results" />
               </Border>
               <Border DockPanel.Dock="Top" Padding="4,2">
@@ -1227,7 +1227,7 @@
           <!-- Diagnostic Tools: the program's CPU and memory as it runs; a memory snapshot, a CPU profile -->
           <TabItem Header="Diagnostic Tools" Tag="DiagnosticTools">
             <DockPanel>
-              <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+              <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
                 <TextBlock Classes="toolTitle" Text="Diagnostic Tools" />
               </Border>
               <StackPanel DockPanel.Dock="Top" Margin="8,4" Spacing="6">

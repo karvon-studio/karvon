@@ -16,7 +16,7 @@
   </UserControl.Styles>
 
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+    <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
       <TextBlock Classes="toolTitle" Text="Endpoints Explorer" />
     </Border>
     <DockPanel DockPanel.Dock="Top" Margin="4,2">

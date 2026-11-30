@@ -34,7 +34,7 @@
           <StackPanel Spacing="4">
             <Grid ColumnDefinitions="110,80,*">
               <ComboBox ItemsSource="{x:Static git:RebaseStep.Actions}" SelectedItem="{Binding Action}" MinWidth="100" />
-              <TextBlock Grid.Column="1" Text="{Binding ShortHash}" FontFamily="{StaticResource VsCodeFont}" Foreground="#9D9D9D" VerticalAlignment="Center" Margin="8,0" />
+              <TextBlock Grid.Column="1" Text="{Binding ShortHash}" FontFamily="{StaticResource VsCodeFont}" Foreground="#A7A7AE" VerticalAlignment="Center" Margin="8,0" />
               <TextBlock Grid.Column="2" Text="{Binding Subject}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes.dkMuted="{Binding IsDropped}"
                          TextDecorations="{Binding IsDropped, Converter={x:Static git:GitRebaseView.Strike}}" />
             </Grid>

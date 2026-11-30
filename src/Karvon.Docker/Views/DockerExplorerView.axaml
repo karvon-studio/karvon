@@ -19,7 +19,7 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Grid.dkNode TextBlock.detail">
-      <Setter Property="Foreground" Value="#9D9D9D" />
+      <Setter Property="Foreground" Value="#A7A7AE" />
     </Style>
     <!-- A container's start / stop shows on hover, as Git Changes' row buttons. -->
     <Style Selector="Grid.dkNode StackPanel.rowActions">
@@ -39,7 +39,7 @@
   </UserControl.Styles>
 
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+    <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
       <TextBlock Classes="toolTitle" Text="Docker Explorer" />
     </Border>
     <Border DockPanel.Dock="Top" Padding="4,2">
@@ -56,7 +56,7 @@
              IsVisible="{Binding IsEngineRunning}" />
 
     <!-- The engine, and what the running containers use (Docker Desktop's status bar) -->
-    <Border DockPanel.Dock="Bottom" BorderBrush="#3F3F46" BorderThickness="0,1,0,0" Padding="8,4,8,5" ToolTip.Tip="{Binding MachineText}">
+    <Border DockPanel.Dock="Bottom" BorderBrush="#333338" BorderThickness="0,1,0,0" Padding="8,4,8,5" ToolTip.Tip="{Binding MachineText}">
       <StackPanel Spacing="2">
         <Grid ColumnDefinitions="Auto,*">
           <StackPanel Orientation="Horizontal" Spacing="6">
@@ -107,7 +107,7 @@
               </Grid.ContextMenu>
               <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" Foreground="#4DAAFC" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Count}" Foreground="#9D9D9D" />
+                <Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Count}" Foreground="#A7A7AE" />
               </TextBlock>
             </Grid>
           </TreeDataTemplate>
@@ -128,7 +128,7 @@
                         Classes.paused="{Binding StateKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=paused}"
                         Classes.failing="{Binding StateKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=failing}" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding TreeText}" Foreground="#9D9D9D" />
+                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding TreeText}" Foreground="#A7A7AE" />
               </TextBlock>
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0">
                 <v:VsIcon Kind="Warning" Width="13" Height="13" IsVisible="{Binding HasProblems}" ToolTip.Tip="{Binding ProblemsText}" />
@@ -173,7 +173,7 @@
                         Classes.paused="{Binding StateKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=paused}"
                         Classes.failing="{Binding StateKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=failing}" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding TreeText}" Foreground="#9D9D9D" /><Run Text="  " /><Run Text="{Binding BusyText}" Foreground="#79A6F6" />
+                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding TreeText}" Foreground="#A7A7AE" /><Run Text="  " /><Run Text="{Binding BusyText}" Foreground="#79A6F6" />
               </TextBlock>
               <v:VsIcon Grid.Column="2" Kind="Warning" Width="13" Height="13" Margin="4,0,0,0" IsVisible="{Binding HasProblems}" ToolTip.Tip="{Binding ProblemsText}" />
               <StackPanel Grid.Column="3" Classes="rowActions" Orientation="Horizontal" Margin="4,0,0,0">
@@ -201,7 +201,7 @@
               </Grid.ContextMenu>
               <v:VsIcon Kind="DockerImage" Width="15" Height="15" Classes="state" Classes.running="{Binding InUse}" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Reference}" /><Run Text="  " /><Run Text="{Binding SizeText}" Foreground="#9D9D9D" />
+                <Run Text="{Binding Reference}" /><Run Text="  " /><Run Text="{Binding SizeText}" Foreground="#A7A7AE" />
               </TextBlock>
             </Grid>
           </DataTemplate>
@@ -219,7 +219,7 @@
               </Grid.ContextMenu>
               <v:VsIcon Kind="DockerVolume" Width="15" Height="15" Classes="state" Classes.running="{Binding InUse}" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding TreeName}" /><Run Text="  " /><Run Text="{Binding SizeText}" Foreground="#9D9D9D" />
+                <Run Text="{Binding TreeName}" /><Run Text="  " /><Run Text="{Binding SizeText}" Foreground="#A7A7AE" />
               </TextBlock>
             </Grid>
           </DataTemplate>
@@ -237,7 +237,7 @@
               </Grid.ContextMenu>
               <v:VsIcon Kind="DockerNetwork" Width="15" Height="15" Classes="state" Classes.running="{Binding HasContainers}" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding Driver}" Foreground="#9D9D9D" />
+                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding Driver}" Foreground="#A7A7AE" />
               </TextBlock>
             </Grid>
           </DataTemplate>
