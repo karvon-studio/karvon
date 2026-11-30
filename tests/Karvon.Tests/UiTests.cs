@@ -70,6 +70,10 @@ public class UiTests
         // Every module on, and the IDE as it always was (not the OS view), unless the test says otherwise.
         settings.DisabledModules = [];
         settings.OsView = false;
+        // Claude's sandboxes off unless a test is about them: on a machine without socat the first says so in the
+        // conversation, and the strict one does not start Claude Code at all.
+        settings.ClaudeSandbox = false;
+        settings.StrictSandbox = false;
         configure?.Invoke(settings);
         var vm = new MainViewModel(settings, modules);
         // A file of bytes is never opened with the desktop's own program from a test.
@@ -559,7 +563,7 @@ public class UiTests
         File.WriteAllText(existing, "<Solution />");
         var missing = Path.Combine(root, "Gone", "Gone.sln");
         var now = DateTime.Now;
-        var settings = new Karvon.Services.Settings { NewProjectLocation = root };
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false, NewProjectLocation = root };
         settings.RecentSolutions.AddRange([existing, missing, "/home/user/source/repos/Api/Api.csproj"]);
         settings.RecentOpened[existing] = now.AddMinutes(-5);
         settings.RecentOpened[missing] = now.AddDays(-3);
@@ -643,7 +647,7 @@ public class UiTests
     [AvaloniaFact]
     public void Start_window_s_X_closes_it_and_Karvon_without_opening_the_ide()
     {
-        var closing = new StartWindow { DataContext = new StartViewModel(new Karvon.Services.Settings { InMemory = true }) };
+        var closing = new StartWindow { DataContext = new StartViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false, InMemory = true }) };
         var finished = new List<string?>();
         closing.Finished += finished.Add;
         closing.Show();
@@ -652,7 +656,7 @@ public class UiTests
         Assert.Empty(finished);
         Assert.False(closing.IsVisible);
 
-        var going = new StartWindow { DataContext = new StartViewModel(new Karvon.Services.Settings { InMemory = true }) };
+        var going = new StartWindow { DataContext = new StartViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false, InMemory = true }) };
         going.Finished += finished.Add;
         going.Show();
         ((StartViewModel)going.DataContext!).ContinueWithoutCodeCommand.Execute(null);
@@ -691,7 +695,7 @@ public class UiTests
     public async Task Claude_panel_runs_conversations_with_tools_and_approvals()
     {
         var (dir, log) = FakeClaude.Workspace();
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var context = new ClaudeEditorContext(Path.Combine(dir, "Program.cs"), 1, 1, "Console.WriteLine(\"Hello\");");
         var vm = new ClaudeViewModel(settings, () => dir, () => context, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
         var window = new Avalonia.Controls.Window { Width = 560, Height = 980, Content = new ClaudeView { DataContext = vm } };
@@ -916,7 +920,7 @@ public class UiTests
     public async Task Claude_modes_effort_usage_and_mcp_servers()
     {
         var (dir, log) = FakeClaude.Workspace();
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => FakeClaude.Executable);
         var window = new Avalonia.Controls.Window { Width = 560, Height = 980, Content = new ClaudeView { DataContext = vm } };
         window.Show();
@@ -1011,7 +1015,7 @@ public class UiTests
     public async Task Claude_prompt_pastes_images_and_text()
     {
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         var view = new ClaudeView { DataContext = vm };
         var window = new Avalonia.Controls.Window { Width = 480, Height = 700, Content = view };
         window.Show();

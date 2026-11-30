@@ -57,7 +57,8 @@ Homepage: https://github.com/karvon-studio/karvon
 Installed-Size: $(du -sk "$DEB" | cut -f1)
 Depends: libc6, libstdc++6, libfontconfig1, libx11-6, libice6, libsm6,
  libssl3t64 | libssl3,
- libicu78 | libicu77 | libicu76 | libicu75 | libicu74 | libicu72 | libicu71 | libicu70
+ libicu78 | libicu77 | libicu76 | libicu75 | libicu74 | libicu72 | libicu71 | libicu70,
+ bubblewrap, socat
 Recommends: git
 Suggests: dotnet-sdk-10.0
 Description: Karvon Studio

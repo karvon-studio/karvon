@@ -139,7 +139,7 @@ public class ClaudeToolPolicyTests
         var trusted = new Tool("trusted", ToolAccess.Write);
         var server = KarvonTools.Create([change, refused, trusted]);
         server.Rules = () => new Dictionary<string, string> { ["refused"] = "deny", ["trusted"] = "allow" };
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings { TrustedFolders = [dir] }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Tools = server };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false, TrustedFolders = [dir] }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Tools = server };
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
 
         vm.Prompt = "karvonrules please";
@@ -209,7 +209,7 @@ public class ClaudeToolPolicyTests
     public async Task A_folder_not_trusted_yet_says_so_until_the_user_trusts_it()
     {
         var (dir, log) = FakeClaude.Workspace();
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var build = new Tool("run_build", ToolAccess.Run);
         var server = KarvonTools.Create([build]);
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => FakeClaude.Executable) { Tools = server };
@@ -245,7 +245,7 @@ public class ClaudeToolPolicyTests
         var server = KarvonTools.Create([new Tool("change", ToolAccess.Write), new Tool("refused", ToolAccess.Read),
             new Tool("trusted", ToolAccess.Write, output: $"deployed with {token}")]);
         server.Rules = () => new Dictionary<string, string> { ["refused"] = "deny", ["trusted"] = "allow" };
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings { TrustedFolders = [dir] }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Tools = server };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false, TrustedFolders = [dir] }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Tools = server };
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
         vm.Prompt = "karvonrules please";
         await vm.SendCommand.ExecuteAsync(null);

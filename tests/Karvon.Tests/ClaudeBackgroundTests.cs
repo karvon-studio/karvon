@@ -18,7 +18,7 @@ public class ClaudeBackgroundTests
     static async Task<(ClaudeViewModel Vm, Window Window, List<string> Asked)> PanelAsync(string dir, Func<bool?> answer)
     {
         List<string> asked = [];
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable)
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable)
         {
             Confirm = (_, question) =>
             {
@@ -143,7 +143,7 @@ public class ClaudeBackgroundTests
     public async Task A_message_streamed_without_the_internal_id_shows_once()
     {
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
         var window = new Window { Width = 560, Height = 900, Content = new ClaudeView { DataContext = vm } };
         window.Show();
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
@@ -161,7 +161,7 @@ public class ClaudeBackgroundTests
     public async Task PowerShell_shows_as_the_command_it_runs()
     {
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
         var window = new Window { Width = 560, Height = 900, Content = new ClaudeView { DataContext = vm } };
         window.Show();
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
@@ -189,7 +189,7 @@ public class ClaudeBackgroundTests
     {
         var (dir, _) = FakeClaude.Workspace();
         File.WriteAllText(Path.Combine(dir, ".fake-claude-sessions"), "0");
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
         var window = new Window { Width = 560, Height = 900, Content = new ClaudeView { DataContext = vm } };
         window.Show();
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
@@ -240,7 +240,7 @@ public class ClaudeBackgroundTests
     {
         var (dir, _) = FakeClaude.Workspace();
         File.WriteAllText(Path.Combine(dir, ".fake-claude-sessions"), "0");
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
 
         // Claude's turn is over, but the command it started in the background runs on in its CLI...

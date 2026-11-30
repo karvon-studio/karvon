@@ -276,7 +276,7 @@ public class CodexPanelTests
     public async Task Codex_answers_in_the_Agents_panel_and_its_patch_is_asked_and_shown_as_an_edit()
     {
         var (dir, log) = FakeCodex.Workspace();
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => null) { Backends = [new CodexBackend()] };
         Assert.False(vm.IsClaude);
         Assert.Equal(FakeCodex.Executable, vm.CliPath);

@@ -30,7 +30,7 @@ public class AgentsModuleTests
         Assert.False(agents.Agents.IsClaude);
         Assert.Equal(["codex", "anthropic", "openrouter", "byteplus", "deepseek", "groq", "mistral", "ollama", "lmstudio", "acp:gemini"], agents.Agents.Backends.Select(b => b.Id));
         // The user's own ACP agents follow.
-        var settings = new Karvon.Services.Settings { AcpAgents = [new() { Name = "My Agent", Command = "my-agent", Arguments = ["acp"] }] };
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false, AcpAgents = [new() { Name = "My Agent", Command = "my-agent", Arguments = ["acp"] }] };
         Assert.Equal("acp:my-agent", AgentsModule.Backends(settings).Last().Id);
     }
 
@@ -41,7 +41,7 @@ public class AgentsModuleTests
         _ = FakeCodex.Executable;
         var missing = new AcpBackend(new AcpAgent("missing", "Missing Agent", "Not here", [Path.Combine(dir, "no-such-agent")], [], [], "npm install -g missing"));
         var openRouter = new ModelBackend(ModelProvider.OpenRouter with { EnvironmentKey = "KARVON_TEST_NO_SUCH_KEY" });
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => null)
         {
             Backends = [new CodexBackend(), openRouter, new AcpBackend(FakeAcp.Agent), missing],
@@ -103,8 +103,8 @@ public class AgentsModuleTests
     public async Task The_Agents_panel_says_its_agent_s_name_and_keeps_Claude_s_own_buttons_to_Claude()
     {
         var (dir, _) = FakeCodex.Workspace();
-        var agents = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => null) { Backends = [new CodexBackend()] };
-        var claude = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var agents = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => null) { Backends = [new CodexBackend()] };
+        var claude = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         var window = new Window { Width = 560, Height = 900, Content = new ClaudeView { DataContext = agents } };
         window.Show();
         await WaitUntil(() => false, TimeSpan.FromMilliseconds(100));
@@ -144,7 +144,7 @@ public class AgentsModuleTests
     public async Task A_past_conversation_with_an_agent_is_listed_reopened_and_goes_on_with_the_agent_s_own()
     {
         var (dir, log) = FakeCodex.Workspace();
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         bool? answer = true;
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => null)
         {
@@ -201,7 +201,7 @@ public class AgentsModuleTests
     public void The_context_meter_shows_what_is_used_of_the_window_as_lolo_does()
     {
         var (dir, _) = FakeCodex.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         Assert.False(vm.HasContextMeter);
 
         vm.ContextWindow = 32768;
@@ -234,7 +234,7 @@ public class AgentsModuleTests
     public async Task A_long_model_name_takes_the_free_width_before_the_context_meter_and_is_cut_short_only_when_there_is_none()
     {
         var (dir, _) = FakeCodex.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => null) { Backends = [new CodexBackend()] };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => null) { Backends = [new CodexBackend()] };
         var window = new Window { Width = 560, Height = 900, Content = new ClaudeView { DataContext = vm } };
         window.Show();
         // Once the agent has said its own model.

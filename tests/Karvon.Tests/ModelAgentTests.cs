@@ -691,7 +691,7 @@ public class ModelAgentTests
     [Fact]
     public async Task The_keyed_providers_are_the_agents_and_Mistral_is_asked_without_a_field_it_refuses()
     {
-        var backends = AgentsModule.Backends(new Karvon.Services.Settings()).OfType<ModelBackend>().ToDictionary(b => b.Id);
+        var backends = AgentsModule.Backends(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }).OfType<ModelBackend>().ToDictionary(b => b.Id);
         foreach (var (id, name, url, variable) in new[]
         {
             ("byteplus", "BytePlus ModelArk", "https://ark.ap-southeast.bytepluses.com/api/coding/v3", "ARK_API_KEY"),
@@ -743,7 +743,7 @@ public class ModelAgentPanelTests
         var dir = Path.Combine(Path.GetTempPath(), "karvon-model-panel-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var provider = ModelProvider.OpenRouter with { Url = server.Url, EnvironmentKey = "KARVON_TEST_NO_SUCH_KEY" };
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => null) { Backends = [new ModelBackend(provider)] };
         Assert.True(vm.IsCliMissing);
         Assert.Equal("OpenRouter needs an API key", vm.MissingTitle);
@@ -795,7 +795,7 @@ public class ModelAgentPanelTests
         var dir = Path.Combine(Path.GetTempPath(), "karvon-model-copy-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, "a.txt"), "content");
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var backend = new ModelBackend(ModelProvider.OpenRouter with { Url = server.Url, EnvironmentKey = "KARVON_TEST_NO_SUCH_KEY" });
         backend.SetKey("sk-test");
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => null) { Backends = [backend] };
