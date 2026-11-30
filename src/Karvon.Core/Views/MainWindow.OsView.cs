@@ -91,6 +91,7 @@ public partial class MainWindow
         _osView = Vm?.OsView == true;
         LeftTabs.Classes.Set("os", _osView);
         RightTabs.Classes.Set("os", _osView);
+        BottomTabs.Classes.Set("os", _osView);
         OsDock.IsVisible = _osView;
         if (!_osView)
             HideApps();

@@ -66,6 +66,24 @@ public class OsViewTests
         Assert.True(window.IsCollapsed(DockSide.Right));
         // Folded, a side group leaves no activity bar behind in the OS view.
         Assert.Equal(0, window.FindControl<Grid>("MainGrid")!.ColumnDefinitions[4].Width.Value);
+        // The bottom group shows its app without its tabs or their buttons (the dock stands for them); closed, it is not
+        // there at all, not even as its tabs.
+        var bottom = window.FindControl<TabControl>("BottomTabs")!;
+        var bottomDock = window.FindControl<Border>("BottomDock")!;
+        Assert.True(window.IsAppOpen("ErrorList"));
+        Assert.False(TabStrip(bottom).IsVisible);
+        Assert.False(window.FindControl<StackPanel>("BottomButtons")!.IsVisible);
+        Click(Button(window, "Dock_ErrorList"));
+        Assert.False(window.IsAppOpen("ErrorList"));
+        Assert.False(bottomDock.IsVisible);
+        await WaitUntil(() => false, TimeSpan.FromMilliseconds(100));
+        Assert.Equal(0, window.FindControl<Grid>("LeftGrid")!.RowDefinitions[2].Height.Value);
+        Snapshot(window, "os-view-bottom-closed");
+        // Not pinned, it left the dock as it closed; from the apps grid it comes back.
+        Assert.DoesNotContain("ErrorList", window.DockApps);
+        window.ToggleApp("ErrorList");
+        Assert.True(window.IsAppOpen("ErrorList"));
+        Assert.True(bottomDock.IsVisible);
 
         // An app not pinned is on the dock while it is open: Docker Explorer, from the apps grid.
         window.ShowApps();
@@ -122,6 +140,8 @@ public class OsViewTests
         vm.OsView = false;
         Assert.False(dock.IsVisible);
         Assert.DoesNotContain("os", right.Classes);
+        Assert.True(TabStrip(bottom).IsVisible);
+        Assert.True(window.FindControl<StackPanel>("BottomButtons")!.IsVisible);
         window.Close();
     }
 
@@ -233,6 +253,9 @@ public class OsViewTests
 
     static Avalonia.Point CenterOf(Avalonia.Visual visual, Avalonia.Visual relativeTo) =>
         visual.TranslatePoint(new Avalonia.Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), relativeTo)!.Value;
+
+    static Control TabStrip(TabControl tabs) =>
+        tabs.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ItemsPresenter>().First(p => p.Name == "PART_ItemsPresenter");
 
     static Button Button(Window window, string name) =>
         window.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == name) ?? throw new InvalidOperationException($"No {name}.");

@@ -97,14 +97,17 @@ public partial class MainWindow
         _bottomHeight = BottomHeight;
         var docked = bottom && !_bottomCollapsed && !_bottomAutoHide;
         var over = bottom && !_bottomCollapsed && _bottomAutoHide;
+        // In the OS view the dock stands for the group's tabs: closed (minimized), it is not there at all.
+        var shown = bottom && !(_osView && _bottomCollapsed);
         if (over && !BottomDock.Classes.Contains("over"))
-            rows[2].Height = new GridLength(BottomTabsHeight);
+            rows[2].Height = new GridLength(_osView ? 0 : BottomTabsHeight);
         else if (!over)
-            rows[2].Height = !bottom ? new GridLength(0) : _bottomCollapsed ? GridLength.Auto : new GridLength(_bottomHeight);
+            rows[2].Height = !shown ? new GridLength(0) : _bottomCollapsed ? GridLength.Auto : new GridLength(_bottomHeight);
         _bottomRowDocked = docked;
         rows[1].Height = new GridLength(docked ? 4 : 0);
         BottomSplitter.IsVisible = docked;
-        BottomDock.IsVisible = bottom;
+        BottomDock.IsVisible = shown;
+        BottomButtons.IsVisible = !_osView;
         BottomTabs.Classes.Set("collapsed", bottom && _bottomCollapsed);
 
         BottomDock.Classes.Set("over", over);
