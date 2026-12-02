@@ -57,39 +57,64 @@ public sealed partial class TelegramRemote
 
     string SocketPath => Path.ChangeExtension(LockFile, ".sock");
 
-    /// <summary>Polls the bot when no other window does; else is handed its own by the one that does, until that one closes.</summary>
-    async Task RunAsync(CancellationToken cancel)
+    /// <summary>
+    /// Polls the bot when no other window does; else is handed its own by the one that does, until that one closes. Ended by
+    /// itself (the bot gone: forgotten, refused, the vault locked), it lets go of the bot (<see cref="Ended"/>).
+    /// </summary>
+    async Task RunAsync(CancellationTokenSource polling)
     {
-        while (!cancel.IsCancellationRequested)
+        var cancel = polling.Token;
+        try
         {
-            if (TakeLock())
+            while (!cancel.IsCancellationRequested && Token is not null)
             {
-                Changed?.Invoke();
-                await OwnAsync(cancel);
-                return;
+                if (TakeLock())
+                {
+                    Changed?.Invoke();
+                    await OwnAsync(cancel);
+                    return;
+                }
+                await LinkAsync(cancel);
+                try
+                {
+                    await Task.Delay(LinkRetry, cancel);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
             }
-            await LinkAsync(cancel);
-            try
-            {
-                await Task.Delay(LinkRetry, cancel);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
+        }
+        finally
+        {
+            if (!cancel.IsCancellationRequested)
+                Ended(polling);
         }
     }
 
     // ---- The window that polls ------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// The key the windows prove they know, made by the one that polls when there is none (the first time, or after the bot
+    /// was forgotten in a window, which forgets it too).
+    /// </summary>
+    byte[] LinkSecret()
+    {
+        if (_store.Get(LinkKey) is { } kept)
+            try
+            {
+                return Convert.FromBase64String(kept);
+            }
+            catch (FormatException)
+            {
+            }
+        var secret = RandomNumberGenerator.GetBytes(32);
+        _store.Set(LinkKey, "Telegram windows", Convert.ToBase64String(secret));
+        return secret;
+    }
+
     async Task OwnAsync(CancellationToken cancel)
     {
-        var secret = _store.Get(LinkKey) is { } kept ? Convert.FromBase64String(kept) : null;
-        if (secret is null)
-        {
-            secret = RandomNumberGenerator.GetBytes(32);
-            _store.Set(LinkKey, "Telegram windows", Convert.ToBase64String(secret));
-        }
         using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         Task serving = Task.CompletedTask;
         try
@@ -99,7 +124,7 @@ public sealed partial class TelegramRemote
             if (!OperatingSystem.IsWindows())
                 File.SetUnixFileMode(SocketPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
             listener.Listen(8);
-            serving = Task.Run(() => ServeAsync(listener, secret, cancel), CancellationToken.None);
+            serving = Task.Run(() => ServeAsync(listener, cancel), CancellationToken.None);
         }
         catch (Exception ex) when (ex is SocketException or IOException or UnauthorizedAccessException)
         {
@@ -129,7 +154,7 @@ public sealed partial class TelegramRemote
         }
     }
 
-    async Task ServeAsync(Socket listener, byte[] secret, CancellationToken cancel)
+    async Task ServeAsync(Socket listener, CancellationToken cancel)
     {
         while (!cancel.IsCancellationRequested)
         {
@@ -142,6 +167,8 @@ public sealed partial class TelegramRemote
             {
                 return;
             }
+            // The key as it is now: made again after the bot was forgotten in another window.
+            var secret = LinkSecret();
             _ = Task.Run(() => PeerAsync(socket, secret, cancel), CancellationToken.None);
         }
     }

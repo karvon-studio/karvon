@@ -507,6 +507,129 @@ public class TelegramTests
         await Until(() => b.Items.OfType<UserChatItem>().Any(u => u.IsRemote && u.Text == "and now"), Wait);
     }
 
+    /// <summary>Two windows over one vault (as two Karvon processes are), the first polling the bot and the second handed its own.</summary>
+    static async Task<(TelegramRemote First, TelegramRemote Second, Karvon.Services.SealedStore FirstStore, Karvon.Services.SealedStore SecondStore)> TwoWindowsAsync(FakeTelegram telegram)
+    {
+        var firstStore = PostmanTests.Sealed(out var vault);
+        var secondStore = new Karvon.Services.SealedStore(() => vault);
+        var lockFile = Path.Combine(PostmanTests.Folder(), "telegram.lock");
+        var first = new TelegramRemote(firstStore, lockFile, api: telegram.Url) { EditEvery = TimeSpan.FromMilliseconds(200), LinkRetry = TimeSpan.FromMilliseconds(200) };
+        var second = new TelegramRemote(secondStore, lockFile, api: telegram.Url) { EditEvery = TimeSpan.FromMilliseconds(200), LinkRetry = TimeSpan.FromMilliseconds(200) };
+        Assert.Null(await first.SetTokenAsync(FakeTelegram.Token));
+        await Until(() => first.IsPolling, Wait);
+        await firstStore.Written;
+        second.Start();
+        await Until(() => second.IsLinked, Wait);
+        return (first, second, firstStore, secondStore);
+    }
+
+    [AvaloniaFact]
+    public async Task The_bot_forgotten_in_one_window_is_let_go_of_by_the_one_that_polls_and_set_up_again_it_works_in_both()
+    {
+        using var telegram = new FakeTelegram();
+        var (first, second, _, secondStore) = await TwoWindowsAsync(telegram);
+        await using var _1 = first;
+        await using var _2 = second;
+
+        // Forgotten in the window that does not poll: the one that does lets the bot go, instead of holding it with no one polling.
+        await second.ForgetAsync();
+        await secondStore.Written;
+        await Until(() => !first.IsPolling && !second.IsPolling && !second.IsLinked, Wait);
+        await Until(() => first.State == "Not set up", Wait);
+
+        // Set up again there: one window polls, the other is handed its own by it, and the code sent in the group pairs both.
+        Assert.Null(await second.SetTokenAsync(FakeTelegram.Token));
+        await secondStore.Written;
+        await Until(() => first.IsPolling && second.IsLinked || second.IsPolling && first.IsLinked, Wait);
+        var code = second.BeginPairing();
+        await secondStore.Written;
+        telegram.Message(FakeTelegram.Group, FakeTelegram.Me, "/pair " + code);
+        await Until(() => first.IsActive && second.IsActive, Wait);
+        Assert.Equal(FakeTelegram.Group, second.Pairing?.ChatId);
+    }
+
+    [AvaloniaFact]
+    public async Task Turned_off_in_one_window_what_another_shows_in_Telegram_goes_and_it_comes_back_when_turned_on()
+    {
+        using var telegram = new FakeTelegram();
+        var (first, second, firstStore, secondStore) = await TwoWindowsAsync(telegram);
+        await using var _1 = first;
+        await using var _2 = second;
+        var code = second.BeginPairing();
+        await secondStore.Written;
+        telegram.Message(FakeTelegram.Group, FakeTelegram.Me, "/pair " + code);
+        await Until(() => first.IsActive && second.IsActive, Wait);
+
+        // The second window's question, in Telegram.
+        var (dir, _) = FakeClaude.Workspace();
+        var b = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = second };
+        second.AddHost("claude", () => b, () => dir);
+        second.Asked(b, new QuietSession(), "claude", new RemoteAsk("req-off", "Allow Claude to run this command?", "ls", null, true, false));
+        await Until(() => telegram.CallsOf("sendMessage").Any(m => m["reply_markup"] is not null), Wait);
+        var ask = telegram.CallsOf("sendMessage").Single(m => m["reply_markup"] is not null);
+        var told = 0;
+        second.Changed += () => Interlocked.Increment(ref told);
+
+        // Off in the first window: the second's question goes from Telegram too, and the second says it is off.
+        first.IsPaused = true;
+        await firstStore.Written;
+        await Until(() => Deleted(telegram, ask), Wait);
+        Assert.False(second.IsActive);
+        Assert.Equal("Off", second.State);
+        Assert.True(told > 0);
+
+        // On again there: the second shows its conversations again.
+        first.IsPaused = false;
+        await firstStore.Written;
+        await Until(() => second.IsActive, Wait);
+    }
+
+    [AvaloniaFact]
+    public async Task Karvon_started_with_its_vault_locked_polls_the_bot_once_the_vault_is_opened()
+    {
+        using var telegram = new FakeTelegram();
+        var path = Path.Combine(PostmanTests.Folder(), "vault.db");
+        var lockFile = Path.Combine(PostmanTests.Folder(), "telegram.lock");
+        var before = Karvon.Services.SecretVault.Open(new Keyring(), path)!;
+        before.SetPassphrase("correct horse battery");
+        var store = new Karvon.Services.SealedStore(() => before);
+        await using (var setUp = new TelegramRemote(store, lockFile, api: telegram.Url))
+            Assert.Null(await setUp.SetTokenAsync(FakeTelegram.Token));
+        await store.Written;
+
+        // Started again: the vault locked until its passphrase is given, so the bot is not there yet.
+        var vault = Karvon.Services.SecretVault.Open(new Keyring(), path)!;
+        Assert.True(vault.IsLocked);
+        await using var remote = new TelegramRemote(new Karvon.Services.SealedStore(() => vault), lockFile, api: telegram.Url);
+        remote.Start();
+        await Task.Delay(1500, TestContext.Current.CancellationToken);
+        Assert.False(remote.IsPolling);
+        Assert.Equal("Off: the vault is locked", remote.State);
+
+        // Opened: it polls by itself, with nothing turned off and on again.
+        Assert.True(vault.Unlock("correct horse battery"));
+        await Until(() => remote.IsPolling, Wait);
+        Assert.Equal("Not paired with a group yet", remote.State);
+    }
+
+    /// <summary>A keyring in memory: the vault's key, before it has a passphrase.</summary>
+    sealed class Keyring : Bengine.Introspection.Servers.ICredentialStore
+    {
+        readonly Dictionary<string, string> _entries = [];
+
+        public string Name => "memory";
+
+        public string? Get(string key) => _entries.GetValueOrDefault(key);
+
+        public bool Set(string key, string label, string secret)
+        {
+            _entries[key] = secret;
+            return true;
+        }
+
+        public void Delete(string key) => _entries.Remove(key);
+    }
+
     [Fact]
     public void An_agents_Markdown_is_shown_as_Telegram_shows_HTML()
     {

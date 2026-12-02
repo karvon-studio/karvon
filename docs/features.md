@@ -605,7 +605,9 @@ Karvon's warning over Allow and Deny (once, never for the session); a plan is to
 polling): nothing reaches Karvon. With several Karvon windows open, one polls the bot and hands each of the others what
 is theirs (a question of theirs answered, a message in their conversation's topic, a past conversation of their folder)
 over a socket of the user's, where each side proves it knows a key kept in the vault's sealed part; when it closes,
-another takes the bot over. A message sent while no Karvon was running is not done hours later: Karvon says so. Its
+or lets the bot go (forgotten in another window, its token refused, the vault locked), another takes the bot over. The
+others follow what one window does within a second (turned off or on, forgotten, set up again, paired with another
+group), and a window whose vault is opened after it started polls then, by itself. A message sent while no Karvon was running is not done hours later: Karvon says so. Its
 button's menu turns it **off and on** (in every Karvon window): off, what it shows of the turns that run goes, nothing is
 told, and a message written there is answered, once, that it is off. Settings keeps answering to Karvon alone, or leaves
 out the progress.

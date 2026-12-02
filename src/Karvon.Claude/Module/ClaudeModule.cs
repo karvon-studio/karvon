@@ -102,7 +102,7 @@ public sealed class ClaudeModule : AgentPanelModule, IClaudeService
                         + "the bot stays set up. The Telegram button by Settings turns it on and off too.", () => !Remote.IsPaused, on => Remote.IsPaused = !on)
                     { ShownWhen = SetUp },
                     new SwitchSetting("Answer questions from Telegram",
-                        "Allow and Deny on an agent's questions there. Karvon's own about a destructive call (a DROP, a pod deleted) are answered at the computer alone.",
+                        "Allow and Deny on an agent's questions there. Karvon's own about a destructive call (a DROP, a pod deleted, a command outside the sandbox) come with Karvon's warning, and are allowed once, never for the session.",
                         () => settings.TelegramApproves, on =>
                         {
                             settings.TelegramApproves = on;

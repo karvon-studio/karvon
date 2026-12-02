@@ -89,13 +89,22 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     readonly List<Chat> _chats = [];
     readonly ConcurrentDictionary<string, Ask> _asks = new();
     readonly Lock _lock = new();
+    readonly Lock _run = new();
     FileStream? _owner;
     CancellationTokenSource? _polling;
     Task _poll = Task.CompletedTask;
     Timer? _ticker;
-    bool _wasPaired;
+    int _ticking;
     string? _problem;
     TelegramUser? _me;
+
+    // What Watch saw last: the bot, whether it is on, the group it is paired with.
+    string? _seenToken;
+    bool _seenOn;
+    long? _seenChat;
+
+    /// <summary>A token Telegram said it does not know: not polled with again until it is set up again.</summary>
+    string? _refused;
 
     public TelegramRemote(SealedStore store, string lockFile, HttpMessageHandler? handler = null, Uri? api = null)
     {
@@ -262,6 +271,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             _store.Delete(TopicsKey);
             _me = me;
             _problem = null;
+            _refused = null;
             Start();
             return null;
         }
@@ -294,8 +304,9 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     /// <summary>The bot, its group and its topics forgotten here (the topics stay in Telegram).</summary>
     public async Task ForgetAsync()
     {
-        await StopAsync();
+        // The token first: nothing starts it again while it stops.
         _store.Delete(TokenKey);
+        await StopAsync();
         _store.Delete(PairingKey);
         _store.Delete(TopicsKey);
         _store.Delete(CodeKey);
@@ -308,32 +319,64 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Polls the bot when it is set up and on and no other Karvon window does; else gets its own from the one that does.</summary>
+    /// <summary>
+    /// Polls the bot when it is set up and on and no other Karvon window does; else gets its own from the one that does.
+    /// From then on it also watches what changes elsewhere (<see cref="Watch"/>), and starts again by itself when it can.
+    /// </summary>
     public void Start()
     {
-        if (Token is null || !IsOn() || _polling is { IsCancellationRequested: false })
-            return;
-        _polling = new CancellationTokenSource();
         _ticker ??= new Timer(_ => Tick(), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
-        var cancel = _polling.Token;
-        _poll = Task.Run(() => RunAsync(cancel), CancellationToken.None);
+        lock (_run)
+        {
+            // Running, or still being stopped (StopAsync lets go of it once its run has ended).
+            if (_polling is not null || Token is null || !IsOn())
+                return;
+            var polling = _polling = new CancellationTokenSource();
+            _poll = Task.Run(() => RunAsync(polling), CancellationToken.None);
+        }
         Changed?.Invoke();
     }
 
     public async Task StopAsync()
     {
-        _polling?.Cancel();
+        CancellationTokenSource? polling;
+        Task poll;
+        lock (_run)
+            (polling, poll) = (_polling, _poll);
+        polling?.Cancel();
         try
         {
-            await _poll;
+            await poll;
         }
         catch (OperationCanceledException)
         {
         }
-        _polling = null;
-        _link = null;
-        _owner?.Dispose();
-        _owner = null;
+        lock (_run)
+        {
+            if (_polling == polling)
+                _polling = null;
+            _link = null;
+            _owner?.Dispose();
+            _owner = null;
+        }
+        Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Its run ended by itself (the bot forgotten, its token refused, the vault locked): the bot let go of, so that this window
+    /// takes it again when it can, or another one does. Holding on to it would leave every window waiting for one that polls.
+    /// </summary>
+    void Ended(CancellationTokenSource polling)
+    {
+        lock (_run)
+        {
+            if (_polling != polling)
+                return;
+            _polling = null;
+            _link = null;
+            _owner?.Dispose();
+            _owner = null;
+        }
         Changed?.Invoke();
     }
 
@@ -358,10 +401,15 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     async Task PollAsync(CancellationToken cancel)
     {
         long offset = 0;
+        string? polled = null;
         while (!cancel.IsCancellationRequested)
         {
             if (Token is not { } token)
                 return;
+            // Another bot set up meanwhile (in another window): its name asked again.
+            if (polled is not null && polled != token)
+                _me = null;
+            polled = token;
             var bot = Bot(token);
             try
             {
@@ -384,12 +432,15 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             }
             catch (Exception ex) when (ex is TelegramException or HttpRequestException or TaskCanceledException)
             {
-                _problem = ex is TelegramException { Code: 401 } ? "Telegram does not know the bot's token any more: set it up again."
-                    : ex is TelegramException { Code: 409 } ? "Another program polls this bot: Karvon waits for it to stop."
-                    : "Telegram could not be reached: " + ex.Message;
+                _problem = ex is TelegramException { Code: 401 } ? L.T("Telegram does not know the bot's token any more: set it up again.")
+                    : ex is TelegramException { Code: 409 } ? L.T("Another program polls this bot: Karvon waits for it to stop.")
+                    : L.F("Telegram could not be reached: {0}", ex.Message);
                 Changed?.Invoke();
                 if (ex is TelegramException { Code: 401 })
+                {
+                    _refused = token;
                     return;
+                }
                 try
                 {
                     await Task.Delay(TimeSpan.FromSeconds(ex is TelegramException { Code: 409 } ? 30 : 5), cancel);
@@ -943,15 +994,81 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         }
     }
 
-    /// <summary>The status messages of the conversations that work, edited when something changed (not more often than <see cref="EditEvery"/>).</summary>
+    /// <summary>
+    /// Each second: what changed elsewhere taken here (<see cref="Watch"/>), and the status messages of the conversations that
+    /// work edited when something changed (not more often than <see cref="EditEvery"/>).
+    /// </summary>
     void Tick()
     {
-        // Paired, or let go, in another window.
-        if ((Pairing is not null) != _wasPaired)
+        // A tick that takes long (the disk, a lock) is not overtaken by the next.
+        if (Interlocked.Exchange(ref _ticking, 1) == 1)
+            return;
+        try
         {
-            _wasPaired = !_wasPaired;
-            Changed?.Invoke();
+            Watch();
+            EditStatus();
         }
+        finally
+        {
+            Volatile.Write(ref _ticking, 0);
+        }
+    }
+
+    /// <summary>
+    /// What another Karvon window changed (they share the vault's sealed part), or the vault itself (opened, locked): the bot
+    /// set up or forgotten, turned on or off, another group paired. Taken here as if it was done here: what this window shows
+    /// in Telegram goes when it is off, what it knew of a bot or a group that is not there any more is dropped, and it polls
+    /// again (or links to the window that does) once it can.
+    /// </summary>
+    void Watch()
+    {
+        var token = Token;
+        var on = token is not null && IsOn();
+        var chat = Pairing?.ChatId;
+        var changed = false;
+        if (token != _seenToken)
+        {
+            if (_seenToken is not null)
+                Drop();
+            _seenToken = token;
+            changed = true;
+        }
+        if (chat != _seenChat)
+        {
+            if (_seenChat is not null)
+                Drop();
+            _seenChat = chat;
+            changed = true;
+        }
+        if (on != _seenOn)
+        {
+            if (!on)
+                Hush();
+            _seenOn = on;
+            changed = true;
+        }
+        if (on && token != _refused && _polling is null)
+            Start();
+        if (_owner is not null)
+            LinkSecret();
+        if (changed)
+            Changed?.Invoke();
+    }
+
+    /// <summary>What it knew of the bot's group (its conversations' topics, their questions), dropped: the bot or the group is another now.</summary>
+    void Drop()
+    {
+        foreach (var ask in _asks.Values)
+            ask.Done = true;
+        _asks.Clear();
+        lock (_lock)
+            _chats.Clear();
+        _problem = null;
+        Announce();
+    }
+
+    void EditStatus()
+    {
         Announce();
         if (!IsActive || !ShowsProgress())
             return;

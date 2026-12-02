@@ -9,7 +9,7 @@ namespace Karvon.ViewModels;
 /// <summary>
 /// The panel's conversations in Telegram (<see cref="TelegramRemote"/>): what they do and ask is told there, and what the
 /// user answers or writes there is taken as if it were done here: a card answered, a prompt sent, a past conversation
-/// opened again. Karvon's own questions about a destructive call are answered here alone.
+/// opened again. Karvon's own questions about a destructive call are answered there too, with its warning, once at a time.
 /// </summary>
 public partial class ClaudeViewModel : IRemoteHost
 {

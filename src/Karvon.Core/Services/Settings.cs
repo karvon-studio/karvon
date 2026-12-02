@@ -82,7 +82,7 @@ public sealed class Settings
     /// <summary>Remote Control was left on: each conversation's CLI turns it on as it starts.</summary>
     public bool ClaudeRemoteControl { get; set; }
 
-    /// <summary>An agent's questions may be answered from Telegram (Karvon's own about a destructive call never are).</summary>
+    /// <summary>An agent's questions may be answered from Telegram (Karvon's own about a destructive call too, with its warning, once).</summary>
     public bool TelegramApproves { get; set; } = true;
 
     /// <summary>What an agent does shows in Telegram as it goes (one message, edited); off, only its questions and its answer.</summary>
