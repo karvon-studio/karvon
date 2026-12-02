@@ -56,7 +56,7 @@ public sealed class MiniPlayerWindow : Window
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
                 EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Color.Parse("#00000000"), 0), new GradientStop(Color.Parse("#CC000000"), 1) },
+                GradientStops = { new GradientStop(Karvon.Views.KarvonTheme.Color("#00000000"), 0), new GradientStop(Karvon.Views.KarvonTheme.Color("#CC000000"), 1) },
             },
             Padding = new Thickness(6, 14, 14, 4),
             Child = bar,
@@ -175,7 +175,7 @@ public sealed class MiniPlayerWindow : Window
         {
             Name = name,
             Content = new VsIcon { Kind = icon, Width = 14, Height = 14, Foreground = Brushes.White },
-            Background = new SolidColorBrush(Color.Parse("#99000000")),
+            Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#99000000")),
             BorderThickness = new Thickness(0),
             Padding = new Thickness(6),
             CornerRadius = new CornerRadius(4),

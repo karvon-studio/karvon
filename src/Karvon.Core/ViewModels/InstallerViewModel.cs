@@ -40,7 +40,13 @@ public sealed partial class WorkloadItem(KarvonModule module, bool on, Action<Wo
     public bool WasOn => on;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTurningOn), nameof(IsTurningOff))]
     public partial bool IsSelected { get; set; } = on;
+
+    /// <summary>Turned on in this Modify (the design's blue "Installs"), or off (its red "Removed on restart").</summary>
+    public bool IsTurningOn => IsSelected && !on;
+
+    public bool IsTurningOff => !IsSelected && on;
 
     partial void OnIsSelectedChanged(bool value) => changed(this);
 

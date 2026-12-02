@@ -54,9 +54,9 @@ public sealed class SqlEditor : TextEditor
         ShowLineNumbers = true;
         FontFamily = new FontFamily("Cascadia Code, JetBrains Mono, DejaVu Sans Mono, Consolas, Menlo, monospace");
         FontSize = 13;
-        Background = new SolidColorBrush(Color.Parse("#0b1015"));
-        Foreground = new SolidColorBrush(Color.Parse("#d6deeb"));
-        LineNumbersForeground = new SolidColorBrush(Color.Parse("#3d4a5c"));
+        Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225"));
+        Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#D4D4D4"));
+        LineNumbersForeground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5E5E66"));
         Padding = new Thickness(6, 6, 0, 0);
         Options.ConvertTabsToSpaces = true;
         Options.IndentationSize = 4;
@@ -64,9 +64,9 @@ public sealed class SqlEditor : TextEditor
         Options.EnableHyperlinks = false;
         Options.EnableEmailHyperlinks = false;
         Options.AllowScrollBelowDocument = true;
-        TextArea.TextView.CurrentLineBackground = new SolidColorBrush(Color.Parse("#111a24"));
+        TextArea.TextView.CurrentLineBackground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#28282C"));
         TextArea.TextView.CurrentLineBorder = new Pen(Brushes.Transparent);
-        TextArea.SelectionBrush = new SolidColorBrush(Color.Parse("#5a2f6fd6"));
+        TextArea.SelectionBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#2B3A54"));
         TextArea.SelectionForeground = null;
 
         _markers = new MarkerRenderer(this);
@@ -190,10 +190,21 @@ public sealed class SqlEditor : TextEditor
                 using var stream = AssetLoader.Open(new Uri("avares://Karvon.Database/Assets/SQL.xshd"));
                 using var reader = XmlReader.Create(stream);
                 _highlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);
+                ThemeColors(_highlighting);
             }
 
             return _highlighting;
         }
+    }
+
+    /// <summary>A definition's colors (written for the dark theme) as the light theme's when it is on.</summary>
+    private static void ThemeColors(IHighlightingDefinition definition)
+    {
+        if (!Karvon.Views.KarvonTheme.IsLight)
+            return;
+        foreach (var color in definition.NamedHighlightingColors)
+            if (color.Foreground?.GetColor(null) is { } foreground)
+                color.Foreground = new SimpleHighlightingBrush(Karvon.Views.KarvonTheme.Map(foreground));
     }
 
     private static IHighlightingDefinition MongoHighlighting
@@ -205,6 +216,7 @@ public sealed class SqlEditor : TextEditor
                 using var stream = AssetLoader.Open(new Uri("avares://Karvon.Database/Assets/MongoShell.xshd"));
                 using var reader = XmlReader.Create(stream);
                 _mongoHighlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);
+                ThemeColors(_mongoHighlighting);
             }
 
             return _mongoHighlighting;
@@ -529,8 +541,8 @@ public sealed class SqlEditor : TextEditor
     /// <summary>Draws wavy underlines under the markers.</summary>
     private sealed class MarkerRenderer(SqlEditor editor) : IBackgroundRenderer
     {
-        private static readonly IPen ErrorPen = new Pen(new SolidColorBrush(Color.Parse("#ff6b6b")), 1.2);
-        private static readonly IPen WarningPen = new Pen(new SolidColorBrush(Color.Parse("#e0b341")), 1.2);
+        private static readonly IPen ErrorPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E5636E")), 1.2);
+        private static readonly IPen WarningPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#e0b341")), 1.2);
 
         public IReadOnlyList<EditorMarker> Markers { get; set; } = [];
 
@@ -580,8 +592,8 @@ public sealed class SqlEditor : TextEditor
     /// <summary>Shades the statement under the caret when the editor holds several.</summary>
     private sealed class StatementRenderer(SqlEditor editor) : IBackgroundRenderer
     {
-        private static readonly IBrush Shade = new SolidColorBrush(Color.Parse("#0f1a26"));
-        private static readonly IPen Bar = new Pen(new SolidColorBrush(Color.Parse("#2f6fd6")), 2);
+        private static readonly IBrush Shade = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#26292F"));
+        private static readonly IPen Bar = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5B8DEF")), 2);
         private (int Start, int End)? _range;
         private bool _dirty = true;
 
@@ -660,7 +672,7 @@ internal sealed class SqlCompletionData(CompletionItem item) : ICompletionData
                     new TextBlock
                     {
                         Text = item.Detail ?? string.Empty,
-                        Foreground = new SolidColorBrush(Color.Parse("#5d6a7d")),
+                        Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#75757D")),
                         Margin = new Thickness(18, 0, 4, 0),
                         [DockPanel.DockProperty] = Dock.Right,
                     },
@@ -669,7 +681,7 @@ internal sealed class SqlCompletionData(CompletionItem item) : ICompletionData
                         Text = glyph,
                         Width = 16,
                         FontWeight = FontWeight.Bold,
-                        Foreground = new SolidColorBrush(Color.Parse(color)),
+                        Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color(color)),
                         [DockPanel.DockProperty] = Dock.Left,
                     },
                     new TextBlock { Text = item.Label, VerticalAlignment = VerticalAlignment.Center },

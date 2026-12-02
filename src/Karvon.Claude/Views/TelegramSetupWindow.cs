@@ -29,8 +29,8 @@ public sealed class TelegramSetupWindow : Window
     readonly Border _session;
     readonly VsIcon _eye;
 
-    static readonly IBrush Good = new SolidColorBrush(Color.Parse("#89D185"));
-    static readonly IBrush Bad = new SolidColorBrush(Color.Parse("#F48771"));
+    static readonly IBrush Good = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#89D185"));
+    static readonly IBrush Bad = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#F48771"));
 
     public TelegramSetupWindow(TelegramRemote remote)
     {
@@ -102,7 +102,7 @@ public sealed class TelegramSetupWindow : Window
         _session = new Border
         {
             Name = "ForSession",
-            Background = new SolidColorBrush(Color.Parse("#3A2A1E")),
+            Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3A2A1E")),
             CornerRadius = new CornerRadius(4),
             Padding = new Thickness(12, 8),
             Child = new TextBlock
@@ -225,5 +225,5 @@ public sealed class TelegramSetupWindow : Window
     }
 
     static IBrush Brush(string resource, string fallback) =>
-        Application.Current?.TryFindResource(resource, out var found) == true && found is IBrush brush ? brush : new SolidColorBrush(Color.Parse(fallback));
+        Application.Current?.TryFindResource(resource, out var found) == true && found is IBrush brush ? brush : new SolidColorBrush(Karvon.Views.KarvonTheme.Color(fallback));
 }

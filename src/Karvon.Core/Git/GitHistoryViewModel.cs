@@ -20,6 +20,22 @@ public sealed class GitHistoryRow(GitCommit commit, GitGraphRow graph)
 
     public string Date => commit.Date.ToString("yyyy-MM-dd HH:mm");
 
+    /// <summary>When, as the design's list says it: "2 min ago", "3 h ago", "Yesterday", "4 days", the date before.</summary>
+    public string When
+    {
+        get
+        {
+            var ago = DateTimeOffset.Now - commit.Date;
+            return ago.TotalMinutes < 1 ? "just now"
+                : ago.TotalHours < 1 ? $"{(int)ago.TotalMinutes} min ago"
+                : ago.TotalDays < 1 ? $"{(int)ago.TotalHours} h ago"
+                : ago.TotalDays < 2 ? "Yesterday"
+                : ago.TotalDays < 7 ? $"{(int)ago.TotalDays} days"
+                : ago.TotalDays < 30 ? $"{(int)(ago.TotalDays / 7)} week{((int)(ago.TotalDays / 7) == 1 ? "" : "s")}"
+                : commit.Date.ToLocalTime().ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
     public IReadOnlyList<GitRef> Refs => commit.Refs;
 
     public bool HasRefs => commit.Refs.Count > 0;
@@ -62,6 +78,8 @@ public sealed partial class GitHistoryViewModel : DocumentTab
     public bool IsFileHistory => File is not null;
 
     public override string Key => File is null ? $"git-history:{Repository.Root}" : $"git-history:{File}";
+
+    public override string? TabIcon => "History";
 
     public override string Title => File is null ? $"History - {Path.GetFileName(Repository.Root.TrimEnd('/', '\\'))}" : $"History - {Path.GetFileName(File)}";
 

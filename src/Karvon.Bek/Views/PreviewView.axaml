@@ -1,74 +1,264 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:bvm="using:Karvon.Bek.ViewModels"
+             xmlns:bv="using:Karvon.Bek.Views"
              x:Class="Karvon.Bek.Views.PreviewView"
              x:DataType="bvm:PreviewViewModel">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
-    <Style Selector="ComboBox.setting">
-      <Setter Property="MinHeight" Value="22" />
-      <Setter Property="Padding" Value="6,0" />
-      <Setter Property="FontSize" Value="11.5" />
+    <!-- The toolbar's settings at its right: a pill each. -->
+    <Style Selector="Border.setting">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="8,0,2,0" />
+      <Setter Property="Margin" Value="6,0,0,0" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="ListBox.log ListBoxItem">
+    <Style Selector="Border.setting v|VsIcon">
+      <Setter Property="Width" Value="15" />
+      <Setter Property="Height" Value="15" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    </Style>
+    <Style Selector="ComboBox.setting">
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton#DarkButton">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton#DarkButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+    </Style>
+    <Style Selector="ToggleButton#DarkButton Border.track">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+    </Style>
+    <Style Selector="ToggleButton#DarkButton:checked Border.track">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
+    </Style>
+    <Style Selector="ToggleButton#DarkButton Ellipse.knob">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="ToggleButton#DarkButton:checked Ellipse.knob">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Button.textTool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.textTool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+    </Style>
+    <Style Selector="Border.sep">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Margin" Value="6,0" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- The log's filters: a chip each, checked while its lines show. -->
+    <Style Selector="ToggleButton.chip">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="MinHeight" Value="22" />
       <Setter Property="Padding" Value="8,1" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+    </Style>
+    <Style Selector="ToggleButton.chip v|VsIcon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked v|VsIcon">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ListBox.log ListBoxItem">
+      <Setter Property="Padding" Value="0" />
       <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="Border.logLine">
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Border.logLine.warn">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26E0B341'}" />
+    </Style>
+    <Style Selector="Border.logLine.warn TextBlock.text">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E0B341'}" />
+    </Style>
+    <Style Selector="Border.logLine.error">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26E5636E'}" />
+    </Style>
+    <Style Selector="Border.logLine.error TextBlock.text">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E5636E'}" />
     </Style>
   </UserControl.Styles>
 
   <DockPanel>
-    <Border DockPanel.Dock="Top" Padding="4,2">
-      <WrapPanel Orientation="Horizontal">
-        <Button Name="OpenButton" Classes="tbi" Command="{Binding OpenCommand}" ToolTip.Tip="Preview an App's Component…">
-          <v:VsIcon Kind="Plus" />
-        </Button>
-        <Button Name="ReloadButton" Classes="tbi" Command="{Binding ReloadCommand}" ToolTip.Tip="Start Again (its store kept)">
-          <v:VsIcon Kind="Refresh" />
-        </Button>
-        <Button Name="ResetButton" Classes="tbi" Command="{Binding ResetCommand}" ToolTip.Tip="Start Again with Its Store Emptied">
-          <v:VsIcon Kind="Trash" />
-        </Button>
-        <Button Name="BackButton" Classes="tbi" Command="{Binding BackCommand}" ToolTip.Tip="Back (Esc)">
-          <TextBlock Text="◁" FontSize="12" />
-        </Button>
-        <Button Name="StopButton" Classes="tbi" Command="{Binding StopCommand}" ToolTip.Tip="Stop">
-          <v:VsIcon Kind="Stop" />
-        </Button>
-        <Button Name="BrowserButton" Classes="tbi" Command="{Binding OpenInBrowserCommand}" ToolTip.Tip="Elements, Styles and Store in the Browser">
-          <v:VsIcon Kind="Globe" />
-        </Button>
-        <ToggleButton Name="DarkButton" IsChecked="{Binding Dark}" IsEnabled="{Binding HasApp}" Content="Dark" FontSize="11.5"
-                      Padding="8,1" Margin="6,0,2,0" VerticalAlignment="Center" ToolTip.Tip="The Dark Theme" />
-        <ComboBox Name="LocaleBox" Classes="setting" ItemsSource="{x:Static bvm:PreviewViewModel.Locales}" SelectedItem="{Binding Locale}"
-                  IsEnabled="{Binding HasApp}" ToolTip.Tip="The Phone's Language" Margin="2,0" />
-        <ComboBox Name="SizeBox" Classes="setting" ItemsSource="{x:Static bvm:PreviewViewModel.Sizes}" SelectedItem="{Binding Size}"
-                  IsEnabled="{Binding HasApp}" ToolTip.Tip="The Page's Size" Margin="2,0" />
-      </WrapPanel>
+    <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <!-- The phone's settings at the right: its theme, its language, its size. -->
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <ToggleButton Name="DarkButton" IsChecked="{Binding Dark}" IsEnabled="{Binding HasApp}" ToolTip.Tip="The Dark Theme">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <v:VsIcon Kind="Moon" Width="15" Height="15" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+              <TextBlock Text="Dark" VerticalAlignment="Center" />
+              <Border Classes="track" Width="24" Height="14" CornerRadius="7" Padding="2" VerticalAlignment="Center">
+                <Ellipse Classes="knob" Width="10" Height="10" Fill="White" />
+              </Border>
+            </StackPanel>
+          </ToggleButton>
+          <Border Classes="setting" ToolTip.Tip="The Phone's Language">
+            <StackPanel Orientation="Horizontal">
+              <v:VsIcon Kind="Globe" />
+              <ComboBox Name="LocaleBox" Classes="setting" ItemsSource="{x:Static bvm:PreviewViewModel.Locales}" SelectedItem="{Binding Locale}"
+                        IsEnabled="{Binding HasApp}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="setting" ToolTip.Tip="The Page's Size">
+            <StackPanel Orientation="Horizontal">
+              <v:VsIcon Kind="Phone" />
+              <ComboBox Name="SizeBox" Classes="setting" ItemsSource="{x:Static bvm:PreviewViewModel.Sizes}" SelectedItem="{Binding Size}"
+                        IsEnabled="{Binding HasApp}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Name="OpenButton" Classes="dkOutline" Command="{Binding OpenCommand}" ToolTip.Tip="Pick an app's component (a .wasm)" Height="28" Margin="0,0,6,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <v:VsIcon Kind="Plus" Width="14" Height="14" />
+              <TextBlock Text="Preview an App's Component…" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Name="ReloadButton" Classes="tbi" Command="{Binding ReloadCommand}" ToolTip.Tip="Start Again (its store kept)">
+            <v:VsIcon Kind="Refresh" />
+          </Button>
+          <Button Name="ResetButton" Classes="tbi" Command="{Binding ResetCommand}" ToolTip.Tip="Start Again with Its Store Emptied">
+            <v:VsIcon Kind="Trash" />
+          </Button>
+          <Button Name="BackButton" Classes="tbi" Command="{Binding BackCommand}" ToolTip.Tip="Back (Esc)">
+            <v:VsIcon Kind="ArrowLeft" />
+          </Button>
+          <Button Name="StopButton" Classes="tbi" Command="{Binding StopCommand}" ToolTip.Tip="Stop">
+            <v:VsIcon Kind="Stop" />
+          </Button>
+          <Border Classes="sep" />
+          <Button Name="BrowserButton" Classes="textTool" Command="{Binding OpenInBrowserCommand}" ToolTip.Tip="Elements, Styles and Store in the Browser">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <v:VsIcon Kind="Globe" Width="15" Height="15" />
+              <TextBlock Text="Elements, Styles and Store" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+      </DockPanel>
     </Border>
 
-    <StackPanel DockPanel.Dock="Top" Margin="10,2,10,4" IsVisible="{Binding HasApp}">
-      <TextBlock Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" />
-      <TextBlock Name="TimingText" Text="{Binding Timing}" Classes="dkMuted" FontSize="11" />
-    </StackPanel>
+    <!-- The app: its title, name, whether it runs, and how long it takes. -->
+    <Border DockPanel.Dock="Top" Padding="11,9" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1" IsVisible="{Binding HasApp}">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+        <v:VsIcon Kind="Phone" Width="16" Height="16" Foreground="{kt:ThemeBrush '#A7A7AE'}" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Name="TitleText" Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{Binding AppName}" Foreground="{kt:ThemeBrush '#75757D'}" FontSize="12.5" Margin="8,0,0,0" VerticalAlignment="Center" />
+        <Border Grid.Column="3" Background="{kt:ThemeBrush '#2B2B2F'}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="11" Padding="9,2" Margin="10,0,0,0"
+                HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding IsRunning}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Ellipse Width="7" Height="7" Fill="{kt:ThemeBrush '#4FB97F'}" VerticalAlignment="Center" />
+            <TextBlock Text="running" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <TextBlock Grid.Column="4" Name="TimingText" Text="{Binding Timing}" Foreground="{kt:ThemeBrush '#A7A7AE'}" FontSize="12.5" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
 
     <!-- The log beside the phone: a document is wide, and the phone keeps the whole height. -->
-    <Border DockPanel.Dock="Right" Width="380" BorderBrush="#333338" BorderThickness="1,0,0,0">
-      <ListBox Name="LogList" Classes="log" ItemsSource="{Binding Log}" Background="Transparent"
-               FontFamily="{StaticResource VsCodeFont}" FontSize="11.5" />
+    <Border DockPanel.Dock="Right" Width="400" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1,0,0,0" Background="{kt:ThemeBrush '#1F1F22'}">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto" Margin="10,8,8,6">
+          <TextBlock Text="Log" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding LogCountText}" Foreground="{kt:ThemeBrush '#75757D'}" FontSize="12" Margin="8,0,8,0" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+            <ToggleButton Classes="chip" IsChecked="{Binding ShowAppLines}" ToolTip.Tip="The app's lines">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <v:VsIcon Kind="Check" Width="11" Height="11" />
+                <TextBlock Text="app" />
+              </StackPanel>
+            </ToggleButton>
+            <ToggleButton Classes="chip" IsChecked="{Binding ShowPreviewLines}" ToolTip.Tip="bek-preview's lines">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <v:VsIcon Kind="Check" Width="11" Height="11" />
+                <TextBlock Text="preview" />
+              </StackPanel>
+            </ToggleButton>
+          </StackPanel>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2">
+            <Button Classes="tbi" Click="OnSaveLog" ToolTip.Tip="Save the Log…"><v:VsIcon Kind="Download" /></Button>
+            <Button Classes="tbi" Command="{Binding ClearLogCommand}" ToolTip.Tip="Clear the Log"><v:VsIcon Kind="Trash" /></Button>
+          </StackPanel>
+        </Grid>
+        <ListBox Name="LogList" Classes="log" ItemsSource="{Binding ShownLog}" Background="Transparent" Padding="4,0,4,6"
+                 FontFamily="{StaticResource VsCodeFont}" FontSize="12" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="bvm:PreviewLogItem">
+              <Border Classes="logLine" Classes.warn="{Binding IsWarning}" Classes.error="{Binding IsError}">
+                <Grid ColumnDefinitions="44,62,*">
+                  <TextBlock Text="{Binding Time}" Foreground="{kt:ThemeBrush '#75757D'}" HorizontalAlignment="Right" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Source}" Foreground="{kt:ThemeBrush '#75757D'}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Classes="text" Text="{Binding Text}" Foreground="{kt:ThemeBrush '#D4D4D4'}" TextTrimming="CharacterEllipsis"
+                             ToolTip.Tip="{Binding Text}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
     </Border>
 
     <Panel>
-      <TextBlock Name="MessageText" Text="{Binding Message}" IsVisible="{Binding !HasApp}" TextWrapping="Wrap" Margin="16" Classes="dkMuted" />
-      <Viewbox IsVisible="{Binding HasApp}" Margin="12" Stretch="Uniform" StretchDirection="DownOnly">
+      <bv:DotGrid />
+      <TextBlock Name="MessageText" Text="{Binding Message}" IsVisible="{Binding !HasApp}" TextWrapping="Wrap" Margin="17" Classes="dkMuted"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" MaxWidth="460" />
+      <Viewbox IsVisible="{Binding HasApp}" Margin="17" Stretch="Uniform" StretchDirection="DownOnly">
         <!-- The phone around the page: its status bar above it, its navigation bar below. -->
-        <Border Background="#0C0C0E" CornerRadius="22" Padding="8,26,8,34" BorderBrush="#333338" BorderThickness="1">
+        <Border Background="{kt:ThemeBrush '#0C0C0E'}" CornerRadius="34" Padding="8,20,8,31" BorderBrush="{kt:ThemeBrush '#3A3A40'}" BorderThickness="2" BoxShadow="0 18 48 0 #66000000">
           <Panel>
             <Image Name="ScreenImage" Source="{Binding Screen}" Stretch="None" Focusable="True" Cursor="Hand" />
-            <Border Name="ErrorPanel" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#E6140000">
-              <TextBlock Text="{Binding Error}" Foreground="#FFD7D5" TextWrapping="Wrap" Margin="20" FontFamily="{StaticResource VsCodeFont}" />
+            <Border Name="ErrorPanel" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" Background="{kt:ThemeBrush '#E6140000'}">
+              <TextBlock Text="{Binding Error}" Foreground="{kt:ThemeBrush '#FFD7D5'}" TextWrapping="Wrap" Margin="14" FontFamily="{StaticResource VsCodeFont}" />
             </Border>
+            <!-- Its navigation bar's three keys, under the page. -->
+            <Grid ColumnDefinitions="*,*,*" Height="44" Margin="0,0,0,-31" VerticalAlignment="Bottom" IsHitTestVisible="False">
+              <Path Data="M7,0 L0,6 L7,12 Z" Stroke="{kt:ThemeBrush '#75757D'}" StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Ellipse Grid.Column="1" Width="14" Height="14" Stroke="{kt:ThemeBrush '#75757D'}" StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Rectangle Grid.Column="2" Width="12" Height="12" RadiusX="2" RadiusY="2" Stroke="{kt:ThemeBrush '#75757D'}" StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
           </Panel>
         </Border>
       </Viewbox>

@@ -52,6 +52,10 @@ public sealed partial class ResourcesPage : ObservableObject
     [ObservableProperty]
     public partial string CpuDetail { get; set; } = "";
 
+    /// <summary>The CPU's share now, for its card's ring.</summary>
+    [ObservableProperty]
+    public partial double CpuShare { get; set; }
+
     [ObservableProperty]
     public partial string UptimeText { get; set; } = "";
 
@@ -65,6 +69,7 @@ public sealed partial class ResourcesPage : ObservableObject
     internal void Update(ResourceUsage usage)
     {
         CpuText = $"{usage.Cpu.Total:0.0}%";
+        CpuShare = usage.Cpu.Total;
         CpuDetail = $"of {Environment.ProcessorCount} CPUs";
         UptimeText = Took(usage.Uptime);
         while (Cores.Count > usage.Cpu.Cores.Count)

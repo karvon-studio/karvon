@@ -27,11 +27,11 @@ public interface IDebugLineSource
 /// <summary>Visual Studio's indicator margin: red breakpoint dots and the yellow current-statement arrow.</summary>
 public sealed class BreakpointMargin(IDebugLineSource source) : AbstractMargin
 {
-    static readonly IBrush MarginBrush = new SolidColorBrush(Color.Parse("#2B2B2F"));
-    static readonly IBrush BreakpointBrush = new SolidColorBrush(Color.Parse("#E51400"));
-    static readonly IPen BreakpointPen = new Pen(new SolidColorBrush(Color.Parse("#E51400")), 1.5);
-    static readonly IBrush ArrowBrush = new SolidColorBrush(Color.Parse("#FFE400"));
-    static readonly IPen ArrowPen = new Pen(new SolidColorBrush(Color.Parse("#5A5000")), 1);
+    static readonly IBrush MarginBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#2B2B2F"));
+    static readonly IBrush BreakpointBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E5484D"));
+    static readonly IPen BreakpointPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E5484D")), 1.5);
+    static readonly IBrush ArrowBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E0B341"));
+    static readonly IPen ArrowPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#8A6A20")), 1);
     static readonly IPen PlusPen = new Pen(Brushes.White, 1.6);
 
     protected override Size MeasureOverride(Size availableSize) => new(18, 0);
@@ -138,8 +138,8 @@ public sealed class BreakpointMargin(IDebugLineSource source) : AbstractMargin
 /// <summary>Line backgrounds: dark red for breakpoints, yellow for the current statement.</summary>
 public sealed class DebugLineRenderer(IDebugLineSource source) : IBackgroundRenderer
 {
-    static readonly IBrush BreakpointLineBrush = new SolidColorBrush(Color.Parse("#7A2626"));
-    static readonly IBrush ExecutionLineBrush = new SolidColorBrush(Color.Parse("#66FFE400"));
+    static readonly IBrush BreakpointLineBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#33E5636E"));
+    static readonly IBrush ExecutionLineBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#29D9A03F"));
 
     public KnownLayer Layer => KnownLayer.Background;
 
@@ -168,9 +168,9 @@ public sealed class DebugLineRenderer(IDebugLineSource source) : IBackgroundRend
 /// <summary>Git change bars between the line numbers and the text: added (green), modified (blue), deleted (red).</summary>
 public sealed class GitChangeMargin(Func<IReadOnlyList<Karvon.Git.LineChange>> changes) : AbstractMargin
 {
-    static readonly IBrush AddedBrush = new SolidColorBrush(Color.Parse("#57A64A"));
-    static readonly IBrush ModifiedBrush = new SolidColorBrush(Color.Parse("#1B81A8"));
-    static readonly IBrush DeletedBrush = new SolidColorBrush(Color.Parse("#E51400"));
+    static readonly IBrush AddedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4FB97F"));
+    static readonly IBrush ModifiedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5B8DEF"));
+    static readonly IBrush DeletedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E5636E"));
 
     protected override Size MeasureOverride(Size availableSize) => new(5, 0);
 

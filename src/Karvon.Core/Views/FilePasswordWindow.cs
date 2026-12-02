@@ -67,7 +67,7 @@ public sealed class FilePasswordWindow : Window
                 new TextBlock
                 {
                     Name = "Problem", Text = problem ?? "", IsVisible = problem is not null, TextWrapping = TextWrapping.Wrap,
-                    Foreground = new SolidColorBrush(Color.Parse("#F48771")),
+                    Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#F48771")),
                 },
                 new DockPanel { Children = { Docked(show, Dock.Right), _password } },
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { cancel, _open } },
@@ -83,5 +83,5 @@ public sealed class FilePasswordWindow : Window
     }
 
     static IBrush Brush(string resource, string fallback) =>
-        Application.Current?.TryFindResource(resource, out var found) == true && found is IBrush brush ? brush : new SolidColorBrush(Color.Parse(fallback));
+        Application.Current?.TryFindResource(resource, out var found) == true && found is IBrush brush ? brush : new SolidColorBrush(Karvon.Views.KarvonTheme.Color(fallback));
 }

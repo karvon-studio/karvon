@@ -119,7 +119,7 @@ public class SettingsPageTests
         Assert.Equal("135", zoom.Choice!.Value);
         // The check box of the window follows a change made elsewhere.
         Dispatcher.UIThread.RunJobs();
-        var box = window.GetVisualDescendants().OfType<CheckBox>().Single(c => c.DataContext is SwitchSetting { Title: "Inlay hints" });
+        var box = window.GetVisualDescendants().OfType<ToggleSwitch>().Single(c => c.DataContext is SwitchSetting { Title: "Inlay hints" });
         Assert.True(box.IsChecked);
         vm.ToggleInlayHintsCommand.Execute(null);
         await WaitUntil(() => box.IsChecked == false, TimeSpan.FromSeconds(5));

@@ -287,6 +287,14 @@ public class CompletionsTests
         Assert.False(Named<TextBox>(window, "OllamaModelBox").IsEffectivelyVisible);
         Assert.True(dialog.IsClaude);
         Assert.Equal("claude-haiku-5-5", dialog.ClaudeModel);
+        Snapshot(window, "completions-settings");
+        // Its providers are cards: the Ollama one clicked chooses it.
+        dialog.ChooseProviderCommand.Execute("ollama");
+        Assert.True(dialog.IsOllama);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(Named<TextBox>(window, "OllamaModelBox").IsEffectivelyVisible);
+        dialog.ChooseProviderCommand.Execute("claude");
+        Assert.True(dialog.IsClaude);
         dialog.ProviderIndex = 1;
         dialog.OllamaModel = "qwen2.5-coder:7b";
         dialog.Confirm();

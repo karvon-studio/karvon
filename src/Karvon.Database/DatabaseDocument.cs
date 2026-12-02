@@ -21,6 +21,15 @@ public sealed class DatabaseDocument : DocumentTab
 
     public override string Title => Inner.Title;
 
+    /// <summary>The design's tab icons: a console's SQL, a table's grid, a diagram's, the rest the database's.</summary>
+    public override string? TabIcon => Inner switch
+    {
+        Database.ViewModels.QueryDocumentViewModel or Database.ViewModels.SqlDocumentViewModel => "sql",
+        Database.ViewModels.DataDocumentViewModel => "Table",
+        Database.ViewModels.DiagramDocumentViewModel => "Diagram",
+        _ => "ToolDatabase",
+    };
+
     public override string ToolTip => Inner.ToolTip ?? Inner.Title;
 
     void OnInnerChanged(object? sender, PropertyChangedEventArgs e)

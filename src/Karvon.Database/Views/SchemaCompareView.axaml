@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
              xmlns:s="clr-namespace:Bengine.Introspection.Servers;assembly=Bengine.Introspection"
@@ -31,7 +32,7 @@
     <Border DockPanel.Dock="Top" Classes="toolbar" Padding="12,8">
       <StackPanel Spacing="6">
         <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Source}" x:DataType="vm:CompareEndpoint">
-          <TextBlock Classes="side" Text="Source" Foreground="#3ccf7e" ToolTip.Tip="The desired structure" />
+          <TextBlock Classes="side" Text="Source" Foreground="{kt:ThemeBrush '#3ccf7e'}" ToolTip.Tip="The desired structure" />
           <CheckBox Content="File" IsChecked="{Binding UseFile}" />
           <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" IsVisible="{Binding !UseFile}" PlaceholderText="server" />
           <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" IsVisible="{Binding !UseFile}" PlaceholderText="database" />
@@ -40,7 +41,7 @@
           <Button Classes="ghost" Content="Browse…" IsVisible="{Binding UseFile}" Command="{Binding $parent[UserControl].((vm:SchemaCompareViewModel)DataContext).BrowseSourceCommand}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Target}" x:DataType="vm:CompareEndpoint">
-          <TextBlock Classes="side" Text="Target" Foreground="#e0862f" ToolTip.Tip="The database to migrate" />
+          <TextBlock Classes="side" Text="Target" Foreground="{kt:ThemeBrush '#e0862f'}" ToolTip.Tip="The database to migrate" />
           <CheckBox Content="File" IsChecked="{Binding UseFile}" />
           <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" IsVisible="{Binding !UseFile}" PlaceholderText="server" />
           <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" IsVisible="{Binding !UseFile}" PlaceholderText="database" />

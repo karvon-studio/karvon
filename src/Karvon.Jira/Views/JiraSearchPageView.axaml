@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:j="using:Karvon.Jira"
@@ -24,7 +25,7 @@
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="j:JiraIssueSummary">
           <Grid ColumnDefinitions="110,*,140,150,90" Height="26">
-            <TextBlock Text="{Binding Key}" Foreground="#4DAAFC" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Key}" Foreground="{kt:ThemeBrush '#4DAAFC'}" VerticalAlignment="Center" />
             <TextBlock Grid.Column="1" Text="{Binding Summary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
             <Border Grid.Column="2" CornerRadius="3" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
                     Background="{Binding StatusCategory, Converter={x:Static jv:JiraConverters.StatusBrush}}">

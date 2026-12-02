@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -73,6 +74,14 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
 
     [ObservableProperty]
     public partial string Timing { get; private set; } = "";
+
+    /// <summary>The app's name (its manifest's), beside its title.</summary>
+    [ObservableProperty]
+    public partial string AppName { get; private set; } = "";
+
+    /// <summary>Whether the app shown runs (not ended with an error).</summary>
+    [ObservableProperty]
+    public partial bool IsRunning { get; private set; }
 
     /// <summary>Why the app is not running, over its last screen.</summary>
     [ObservableProperty]
@@ -201,6 +210,8 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         ShowScreen(null);
         Error = null;
         Title = "Bek Preview";
+        AppName = "";
+        IsRunning = false;
         Timing = "";
     }
 
@@ -257,7 +268,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or OperationCanceledException or System.Text.Json.JsonException)
         {
-            AddLog($"preview: {ex.Message}");
+            AddLog("preview", ex.Message);
             return null;
         }
     }
@@ -305,7 +316,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
                 {
                     foreach (var line in await client.LogAsync(lastLine, cancellationToken))
                     {
-                        AddLog($"{line.Source}: {line.Text}");
+                        AddLog(line.Source, line.Text, line.Millis);
                         lastLine = Math.Max(lastLine, line.Number);
                     }
                 }
@@ -327,7 +338,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
                     return;
                 }
                 if (ex is not HttpRequestException)
-                    AddLog($"preview: {ex.Message}");
+                    AddLog("preview", ex.Message);
                 // A moment's wait before asking again; a stop meanwhile ends the loop at its top.
                 await Task.Delay(TimeSpan.FromSeconds(1), CancellationToken.None);
             }
@@ -340,6 +351,8 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
             return;
         State = state;
         Title = state.App.Title;
+        AppName = state.App.Name;
+        IsRunning = state.Running;
         Error = state.Running ? null : state.Error;
         Timing = $"start {state.Timing.Start:0} ms · update {state.Timing.Update:0.0} ms · draw {state.Timing.Draw:0.0} ms";
         _showing = true;
@@ -349,12 +362,73 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         _showing = false;
     }
 
-    void AddLog(string line)
+    void AddLog(string source, string text, long? millis = null)
     {
-        Log.Add(line);
+        Log.Add($"{source}: {text}");
+        var item = new PreviewLogItem(millis is { } ms ? Seconds(ms) : "", source, text);
+        LogItems.Add(item);
+        if (Shows(item))
+            ShownLog.Add(item);
         while (Log.Count > LogKept)
+        {
             Log.RemoveAt(0);
+            if (ShownLog.Count > 0 && ReferenceEquals(ShownLog[0], LogItems[0]))
+                ShownLog.RemoveAt(0);
+            LogItems.RemoveAt(0);
+        }
+        OnPropertyChanged(nameof(LogCountText));
     }
+
+    /// <summary>A time since the app started as the log shows it, four digits at most: 0.038, 12.40, 125.3.</summary>
+    static string Seconds(long millis) => (millis / 1000.0) switch
+    {
+        < 10 and var s => s.ToString("0.000", CultureInfo.InvariantCulture),
+        < 100 and var s => s.ToString("0.00", CultureInfo.InvariantCulture),
+        < 1000 and var s => s.ToString("0.0", CultureInfo.InvariantCulture),
+        var s => s.ToString("0", CultureInfo.InvariantCulture),
+    };
+
+    bool Shows(PreviewLogItem item) => item.IsPreview ? ShowPreviewLines : ShowAppLines;
+
+    void FilterLog()
+    {
+        ShownLog.Clear();
+        foreach (var item in LogItems.Where(Shows))
+            ShownLog.Add(item);
+    }
+
+    partial void OnShowAppLinesChanged(bool value) => FilterLog();
+
+    partial void OnShowPreviewLinesChanged(bool value) => FilterLog();
+
+    /// <summary>The log's lines, all of them (the window shows <see cref="ShownLog"/>).</summary>
+    public ObservableCollection<PreviewLogItem> LogItems { get; } = [];
+
+    /// <summary>The log's lines the filters let through.</summary>
+    public ObservableCollection<PreviewLogItem> ShownLog { get; } = [];
+
+    /// <summary>Whether the app's own lines show.</summary>
+    [ObservableProperty]
+    public partial bool ShowAppLines { get; set; } = true;
+
+    /// <summary>Whether bek-preview's lines show.</summary>
+    [ObservableProperty]
+    public partial bool ShowPreviewLines { get; set; } = true;
+
+    public string LogCountText => LogItems.Count == 1 ? "1 line" : $"{LogItems.Count} lines";
+
+    /// <summary>The log emptied.</summary>
+    [RelayCommand]
+    void ClearLog()
+    {
+        Log.Clear();
+        LogItems.Clear();
+        ShownLog.Clear();
+        OnPropertyChanged(nameof(LogCountText));
+    }
+
+    /// <summary>The log as text, a line each (Save Log).</summary>
+    public string LogText() => string.Join('\n', LogItems.Select(i => $"{i.Time,6}  {i.Source,-7}  {i.Text}")) + "\n";
 
     public async ValueTask DisposeAsync()
     {
@@ -362,4 +436,14 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         _acting.Dispose();
         _opening.Dispose();
     }
+}
+
+/// <summary>A log line as the window shows it: when (seconds since the app started), from whom, what.</summary>
+public sealed record PreviewLogItem(string Time, string Source, string Text)
+{
+    public bool IsPreview => Source == "preview";
+
+    public bool IsWarning => Text.StartsWith("warn", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsError => Text.StartsWith("error", StringComparison.OrdinalIgnoreCase) || Text.StartsWith("panic", StringComparison.OrdinalIgnoreCase);
 }

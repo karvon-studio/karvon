@@ -104,5 +104,5 @@ public sealed class UpdateNotification : Border
     }
 
     static IBrush Brush(string key, string fallback) =>
-        Application.Current?.TryFindResource(key, out var found) == true && found is IBrush brush ? brush : new SolidColorBrush(Color.Parse(fallback));
+        Application.Current?.TryFindResource(key, out var found) == true && found is IBrush brush ? brush : new SolidColorBrush(Karvon.Views.KarvonTheme.Color(fallback));
 }

@@ -25,9 +25,9 @@ public sealed class UsageRings : Control, Avalonia.Rendering.ICustomHitTest
 
     static readonly Color[] Colors = [.. new[] { "#4DAAFC", "#B180D7", "#4EC9B0", "#DCDCAA", "#CE9178", "#6A9955", "#C586C0", "#F14C4C" }.Select(Color.Parse)];
 
-    static readonly IBrush Middle = new SolidColorBrush(Color.Parse("#222225"));
+    static readonly IBrush Middle = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225"));
 
-    static readonly IPen Gap = new Pen(new SolidColorBrush(Color.Parse("#222225")), 1);
+    static readonly IPen Gap = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225")), 1);
 
     /// <summary>What was drawn last: each folder's ring and angles (where the pointer is found).</summary>
     readonly List<(FolderSize Folder, int Ring, double Start, double Sweep, Color Color)> _drawn = [];
@@ -147,7 +147,7 @@ public sealed class UsageRings : Control, Avalonia.Rendering.ICustomHitTest
         { MaxTextWidth = inner * 1.7, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
         var share = shown == root || root.Size <= 0 ? "" : $" · {100.0 * shown.Size / root.Size:0.#}%";
         var size = new FormattedText(ResourceSampler.Bytes(shown.Size) + share, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(FontFamily.Default), 12, new SolidColorBrush(Color.Parse("#A7A7AE")));
+            new Typeface(FontFamily.Default), 12, new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE")));
         context.DrawText(name, new Point(center.X - name.Width / 2, center.Y - name.Height));
         context.DrawText(size, new Point(center.X - size.Width / 2, center.Y + 2));
     }

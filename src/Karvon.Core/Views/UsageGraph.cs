@@ -12,7 +12,7 @@ public sealed class UsageGraph : Control
     /// <summary>The top of the scale (CPU's 100); 0: the largest value's, rounded up.</summary>
     public static readonly StyledProperty<double> MaximumProperty = AvaloniaProperty.Register<UsageGraph, double>(nameof(Maximum));
 
-    public static readonly StyledProperty<Color> ColorProperty = AvaloniaProperty.Register<UsageGraph, Color>(nameof(Color), Color.Parse("#3794FF"));
+    public static readonly StyledProperty<Color> ColorProperty = AvaloniaProperty.Register<UsageGraph, Color>(nameof(Color), Karvon.Views.KarvonTheme.Color("#3794FF"));
 
     static UsageGraph() => AffectsRender<UsageGraph>(ValuesProperty, MaximumProperty, ColorProperty);
 
@@ -37,12 +37,12 @@ public sealed class UsageGraph : Control
     /// <summary>How many samples the width holds.</summary>
     public const int Points = 60;
 
-    static readonly IPen Grid = new Pen(new SolidColorBrush(Color.Parse("#333338")), 1);
+    static readonly IPen Grid = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#333338")), 1);
 
     public override void Render(DrawingContext dc)
     {
         var (width, height) = (Bounds.Width, Bounds.Height);
-        dc.FillRectangle(new SolidColorBrush(Color.Parse("#222225")), new Rect(Bounds.Size));
+        dc.FillRectangle(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225")), new Rect(Bounds.Size));
         for (var i = 1; i < 4; i++)
             dc.DrawLine(Grid, new Point(0, Math.Round(height * i / 4) + 0.5), new Point(width, Math.Round(height * i / 4) + 0.5));
         if (Values is not { Count: > 0 } values || width <= 0 || height <= 0)

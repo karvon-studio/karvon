@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:dvm="using:Karvon.Docker.ViewModels"
@@ -44,7 +45,7 @@
       </Grid>
 
       <!-- A pull in progress -->
-      <Border IsVisible="{Binding IsPulling}" Background="#1C2E50" CornerRadius="6" Padding="12,7" MaxWidth="880" HorizontalAlignment="Left">
+      <Border IsVisible="{Binding IsPulling}" Background="{kt:ThemeBrush '#1C2E50'}" CornerRadius="6" Padding="8,7" MaxWidth="880" HorizontalAlignment="Left">
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ProgressBar IsIndeterminate="True" Width="80" Height="4" VerticalAlignment="Center" />
           <TextBlock Text="{Binding PullStatus}" TextTrimming="CharacterEllipsis" MaxWidth="700" />
@@ -61,18 +62,18 @@
           </Grid.ColumnDefinitions>
           <Panel>
             <TextBox Name="SearchBox" Classes="dkSearch" Text="{Binding Search}" PlaceholderText="Search" />
-            <v:VsIcon Kind="Search" Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="#A7A7AE" />
+            <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
           </Panel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="18,0,0,0">
             <ToggleSwitch Classes="dkSwitch" IsChecked="{Binding OnlyUnused}" />
             <TextBlock Text="Only show unused images" VerticalAlignment="Center" />
           </StackPanel>
         </Grid>
-        <Border IsVisible="{Binding HasSelection}" Background="#1F2E4D" CornerRadius="6" Padding="12,0">
+        <Border IsVisible="{Binding HasSelection}" Background="{kt:ThemeBrush '#1F2E4D'}" CornerRadius="6" Padding="8,0">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
-              <Button Classes="dkOutline" Command="{Binding DeleteSelectedCommand}" Content="Delete" Foreground="#FF7B72" />
+              <Button Classes="dkOutline" Command="{Binding DeleteSelectedCommand}" Content="Delete" Foreground="{kt:ThemeBrush '#FF7B72'}" />
             </StackPanel>
             <Button Grid.Column="2" Classes="dkIcon" Width="26" Height="26" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="Clear selection">
               <v:VsIcon Kind="Close" Width="12" Height="12" />
@@ -124,7 +125,7 @@
                         <Button Classes="dkLink plain" Command="{Binding OpenCommand}" ToolTip.Tip="View details">
                           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                         </Button>
-                        <TextBlock Text="{Binding BusyText}" FontSize="11" Foreground="#79A6F6" IsVisible="{Binding IsBusy}" />
+                        <TextBlock Text="{Binding BusyText}" FontSize="11" Foreground="{kt:ThemeBrush '#79A6F6'}" IsVisible="{Binding IsBusy}" />
                       </StackPanel>
                     </StackPanel>
                     <TextBlock dv:DockerColumns.Column="2" Classes="dkCell" Text="{Binding Tag}" Margin="0,0,8,0" />
@@ -163,7 +164,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="0,56,0,0" Spacing="8">
-            <v:VsIcon Kind="DockerImage" Width="40" Height="40" Foreground="#5A6270" HorizontalAlignment="Center" />
+            <v:VsIcon Kind="DockerImage" Width="40" Height="40" Foreground="{kt:ThemeBrush '#5A6270'}" HorizontalAlignment="Center" />
             <TextBlock Text="No images yet" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
             <TextBlock Text="Pull one by its name above, or build one from a Dockerfile." Classes="dkMuted" HorizontalAlignment="Center" />
           </StackPanel>

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
              xmlns:a="clr-namespace:Bengine.Introspection.Activity;assembly=Bengine.Introspection"
@@ -32,7 +33,7 @@
           <DataGridTextColumn Header="State" Binding="{Binding State}" x:DataType="a:ActivitySession" Width="130" />
           <DataGridTextColumn Header="Seconds" Binding="{Binding Seconds, StringFormat='{}{0:0.#}'}" x:DataType="a:ActivitySession" Width="80" />
           <DataGridTextColumn Header="Waiting on" Binding="{Binding Wait}" x:DataType="a:ActivitySession" Width="150" />
-          <DataGridTextColumn Header="Blocked by" Binding="{Binding BlockedBy}" x:DataType="a:ActivitySession" Width="90" Foreground="#ff8f8f" />
+          <DataGridTextColumn Header="Blocked by" Binding="{Binding BlockedBy}" x:DataType="a:ActivitySession" Width="90" Foreground="{kt:ThemeBrush '#ff8f8f'}" />
           <DataGridTextColumn Header="Statement" Binding="{Binding Query}" x:DataType="a:ActivitySession" Width="*" FontFamily="{StaticResource Mono}" />
         </DataGrid.Columns>
       </DataGrid>

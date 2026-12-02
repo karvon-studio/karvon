@@ -1,40 +1,47 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:kvm="using:Karvon.Skills.ViewModels"
              x:Class="Karvon.Skills.Views.SkillsMarketplaceView"
              x:DataType="kvm:SkillsMarketplaceViewModel"
-             Background="#222225">
+             Background="{kt:ThemeBrush '#222225'}">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="11.5" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#A7A7AE" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
+      <Setter Property="LetterSpacing" Value="0.6" />
       <Setter Property="Margin" Value="0,16,0,6" />
     </Style>
     <Style Selector="TextBlock.label">
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Width" Value="80" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+      <Setter Property="Width" Value="130" />
     </Style>
     <Style Selector="TextBlock.warn">
-      <Setter Property="Foreground" Value="#E8A84B" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E0B341'}" />
     </Style>
     <Style Selector="ListBox.items">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="#333338" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
       <Setter Property="BorderThickness" Value="0,0,1,0" />
     </Style>
     <Style Selector="ListBox.items ListBoxItem">
-      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Margin" Value="0,1,8,1" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="ListBox.items ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="10" />
     </Style>
   </UserControl.Styles>
 
-  <DockPanel Margin="20,14,20,10">
+  <DockPanel Margin="20,14,20,8">
     <StackPanel DockPanel.Dock="Top" Spacing="6">
       <StackPanel Orientation="Horizontal" Spacing="10">
-        <v:VsIcon Kind="Package" Width="20" Height="20" Foreground="#4DAAFC" />
-        <TextBlock Text="Skills Marketplace" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <v:VsIcon Kind="Package" Width="20" Height="20" Foreground="{kt:ThemeBrush '#5B8DEF'}" />
+        <TextBlock Text="Skills Marketplace" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" />
       </StackPanel>
       <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap"
                  Text="Skills from GitHub repositories (github:owner/repo[/folder][@ref]), teams' registries (a registry.json's URL, or its folder) and Agensi (agensi.io). Read what a skill asks for before you install or use it." />
@@ -86,7 +93,7 @@
                   <ColumnDefinition Width="*" MaxWidth="760" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Spacing="4">
-                  <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold" />
                   <TextBlock Text="{Binding Meta}" Classes="dkMuted" FontSize="12" TextWrapping="Wrap" />
                   <SelectableTextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,4,0,0" />
 
@@ -128,7 +135,7 @@
                             <TextBlock Text="{Binding Path, StringFormat='Show {0}'}" />
                           </ToggleButton>
                           <TextBox Text="{Binding Text}" IsReadOnly="True" AcceptsReturn="True" IsVisible="{Binding IsShown}" MaxHeight="260"
-                                   FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" />
+                                   FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" />
                         </StackPanel>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>

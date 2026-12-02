@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:v="using:Karvon.Views">
   <!-- The Karvon IDE design's dark palette (karvon-ide-design.vectorcraft): the frame, the panels with 1px lines between
@@ -7,59 +8,79 @@
   <Color x:Key="SystemAccentColorDark1">#4A7BE0</Color>
   <Color x:Key="SystemAccentColorLight1">#7AA5F5</Color>
 
-  <SolidColorBrush x:Key="VsEnvironmentBrush" Color="#1B1B1D" />
-  <SolidColorBrush x:Key="VsToolWindowBrush" Color="#222225" />
-  <SolidColorBrush x:Key="VsEditorBrush" Color="#222225" />
-  <SolidColorBrush x:Key="VsBorderBrush" Color="#333338" />
-  <SolidColorBrush x:Key="VsMenuBrush" Color="#1B1B1D" />
-  <SolidColorBrush x:Key="VsTextBrush" Color="#E6E6E8" />
-  <SolidColorBrush x:Key="VsGrayTextBrush" Color="#A7A7AE" />
-  <SolidColorBrush x:Key="VsDimTextBrush" Color="#75757D" />
-  <SolidColorBrush x:Key="VsInputBrush" Color="#2B2B2F" />
-  <SolidColorBrush x:Key="VsAccentBrush" Color="#5B8DEF" />
-  <SolidColorBrush x:Key="VsAccentHoverBrush" Color="#7AA5F5" />
-  <SolidColorBrush x:Key="VsTabInactiveBrush" Color="#333338" />
-  <SolidColorBrush x:Key="VsHoverBrush" Color="#2E2E33" />
-  <SolidColorBrush x:Key="VsSelectionBrush" Color="#2B3A54" />
-  <SolidColorBrush x:Key="VsStatusReadyBrush" Color="#1F5FBF" />
-  <SolidColorBrush x:Key="VsStatusBusyBrush" Color="#B5622A" />
-  <SolidColorBrush x:Key="VsStatusEmptyBrush" Color="#68217A" />
-  <SolidColorBrush x:Key="VsErrorBrush" Color="#F14C4C" />
-  <SolidColorBrush x:Key="VsWarningBrush" Color="#CCA700" />
-  <SolidColorBrush x:Key="VsInfoBrush" Color="#3794FF" />
+  <SolidColorBrush x:Key="VsEnvironmentBrush" Color="{kt:ThemeColor '#1B1B1D'}" />
+  <SolidColorBrush x:Key="VsToolWindowBrush" Color="{kt:ThemeColor '#222225'}" />
+  <SolidColorBrush x:Key="VsEditorBrush" Color="{kt:ThemeColor '#222225'}" />
+  <SolidColorBrush x:Key="VsBorderBrush" Color="{kt:ThemeColor '#333338'}" />
+  <SolidColorBrush x:Key="VsMenuBrush" Color="{kt:ThemeColor '#1B1B1D'}" />
+  <SolidColorBrush x:Key="VsTextBrush" Color="{kt:ThemeColor '#E6E6E8'}" />
+  <SolidColorBrush x:Key="VsGrayTextBrush" Color="{kt:ThemeColor '#A7A7AE'}" />
+  <SolidColorBrush x:Key="VsDimTextBrush" Color="{kt:ThemeColor '#75757D'}" />
+  <SolidColorBrush x:Key="VsInputBrush" Color="{kt:ThemeColor '#2B2B2F'}" />
+  <SolidColorBrush x:Key="VsAccentBrush" Color="{kt:ThemeColor '#5B8DEF'}" />
+  <SolidColorBrush x:Key="VsAccentHoverBrush" Color="{kt:ThemeColor '#7AA5F5'}" />
+  <SolidColorBrush x:Key="VsTabInactiveBrush" Color="{kt:ThemeColor '#333338'}" />
+  <SolidColorBrush x:Key="VsHoverBrush" Color="{kt:ThemeColor '#2E2E33'}" />
+  <SolidColorBrush x:Key="VsSelectionBrush" Color="{kt:ThemeColor '#2B3A54'}" />
+  <SolidColorBrush x:Key="VsStatusReadyBrush" Color="{kt:ThemeColor '#1F5FBF'}" />
+  <SolidColorBrush x:Key="VsStatusBusyBrush" Color="{kt:ThemeColor '#B5622A'}" />
+  <SolidColorBrush x:Key="VsStatusEmptyBrush" Color="{kt:ThemeColor '#68217A'}" />
+  <SolidColorBrush x:Key="VsErrorBrush" Color="{kt:ThemeColor '#F14C4C'}" />
+  <SolidColorBrush x:Key="VsWarningBrush" Color="{kt:ThemeColor '#CCA700'}" />
+  <SolidColorBrush x:Key="VsInfoBrush" Color="{kt:ThemeColor '#3794FF'}" />
+
+  <!-- Inputs (text boxes, combo boxes): the design's raised field, a 1px line, the accent when focused. -->
+  <SolidColorBrush x:Key="TextControlBackground" Color="{kt:ThemeColor '#2B2B2F'}" />
+  <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="{kt:ThemeColor '#2E2E33'}" />
+  <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{kt:ThemeColor '#2B2B2F'}" />
+  <SolidColorBrush x:Key="TextControlBorderBrush" Color="{kt:ThemeColor '#333338'}" />
+  <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="{kt:ThemeColor '#3A3A40'}" />
+  <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="{kt:ThemeColor '#5B8DEF'}" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{kt:ThemeColor '#75757D'}" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="{kt:ThemeColor '#75757D'}" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="{kt:ThemeColor '#75757D'}" />
+  <SolidColorBrush x:Key="ComboBoxBackground" Color="{kt:ThemeColor '#2B2B2F'}" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{kt:ThemeColor '#2E2E33'}" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{kt:ThemeColor '#3A3A40'}" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="{kt:ThemeColor '#2B2B2F'}" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="{kt:ThemeColor '#333338'}" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="{kt:ThemeColor '#3A3A40'}" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{kt:ThemeColor '#3A3A40'}" />
+  <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{kt:ThemeColor '#2B2B2F'}" />
+  <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{kt:ThemeColor '#3A3A40'}" />
 
   <!-- Lists' and trees' rows: hovered, and selected in the design's dark blue (not the accent's). -->
-  <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="#2A2A2E" />
-  <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="#2B3A54" />
-  <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="#31415E" />
-  <SolidColorBrush x:Key="TreeViewItemBackgroundPressed" Color="#2B3A54" />
-  <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPressed" Color="#2B3A54" />
-  <SolidColorBrush x:Key="TreeViewItemForegroundSelected" Color="#E6E6E8" />
-  <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#2A2A2E" />
-  <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#2B3A54" />
-  <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#31415E" />
-  <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#2B3A54" />
+  <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="{kt:ThemeColor '#2A2A2E'}" />
+  <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="{kt:ThemeColor '#2B3A54'}" />
+  <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="{kt:ThemeColor '#31415E'}" />
+  <SolidColorBrush x:Key="TreeViewItemBackgroundPressed" Color="{kt:ThemeColor '#2B3A54'}" />
+  <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPressed" Color="{kt:ThemeColor '#2B3A54'}" />
+  <SolidColorBrush x:Key="TreeViewItemForegroundSelected" Color="{kt:ThemeColor '#E6E6E8'}" />
+  <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="{kt:ThemeColor '#2A2A2E'}" />
+  <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="{kt:ThemeColor '#2B3A54'}" />
+  <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="{kt:ThemeColor '#31415E'}" />
+  <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="{kt:ThemeColor '#2B3A54'}" />
 
   <FontFamily x:Key="VsUiFont">fonts:Inter#Inter, Ubuntu, Noto Sans, sans-serif</FontFamily>
   <FontFamily x:Key="VsCodeFont">avares://Karvon.Core/Assets/Fonts#Cascadia Mono, DejaVu Sans Mono, Noto Sans Mono, monospace</FontFamily>
 
   <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
-  <x:Double x:Key="TreeViewItemMinHeight">26</x:Double>
-  <x:Double x:Key="ListBoxItemMinHeight">24</x:Double>
+  <x:Double x:Key="TreeViewItemMinHeight">22</x:Double>
+  <x:Double x:Key="ListBoxItemMinHeight">22</x:Double>
 
   <!-- Document well tab, as the design's: on the frame's colour, the one in front on the panels' with a blue bar at its
        top; a line between each. -->
   <ControlTheme x:Key="VsDocumentTab" TargetType="TabItem">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="#A7A7AE" />
-    <Setter Property="Padding" Value="14,0,8,0" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    <Setter Property="Padding" Value="12,0,6,0" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="FontWeight" Value="Medium" />
-    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="MinHeight" Value="32" />
     <Setter Property="Margin" Value="0" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="PART_LayoutRoot" Background="{TemplateBinding Background}" BorderBrush="#333338" BorderThickness="0,0,1,0" MinHeight="{TemplateBinding MinHeight}">
+        <Border Name="PART_LayoutRoot" Background="{TemplateBinding Background}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,1,0" MinHeight="{TemplateBinding MinHeight}">
           <Panel>
             <Border Name="PART_Indicator" Height="2" VerticalAlignment="Top" Background="Transparent" />
             <ContentPresenter Name="PART_ContentPresenter"
@@ -73,15 +94,15 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:pointerover">
-      <Setter Property="Foreground" Value="#E6E6E8" />
-      <Setter Property="Background" Value="#1F1F22" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1F1F22'}" />
     </Style>
     <Style Selector="^:selected">
-      <Setter Property="Background" Value="#222225" />
-      <Setter Property="Foreground" Value="#E6E6E8" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#222225'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
     </Style>
     <Style Selector="^:selected /template/ Border#PART_Indicator">
-      <Setter Property="Background" Value="#5B8DEF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
     </Style>
   </ControlTheme>
 
@@ -89,10 +110,10 @@
        blue bar under it. -->
   <ControlTheme x:Key="VsToolTab" TargetType="TabItem">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="#A7A7AE" />
-    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    <Setter Property="Padding" Value="6,0" />
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="MinHeight" Value="26" />
     <Setter Property="Template">
       <ControlTemplate>
         <Panel Name="PART_LayoutRoot" Background="{TemplateBinding Background}" MinHeight="{TemplateBinding MinHeight}">
@@ -107,14 +128,14 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:pointerover">
-      <Setter Property="Foreground" Value="#E6E6E8" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
     </Style>
     <Style Selector="^:selected">
-      <Setter Property="Background" Value="#222225" />
-      <Setter Property="Foreground" Value="#E6E6E8" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#222225'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
     </Style>
     <Style Selector="^:selected /template/ Border#PART_Indicator">
-      <Setter Property="Background" Value="#5B8DEF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
     </Style>
   </ControlTheme>
 
@@ -122,12 +143,12 @@
        the one in front on a rounded square with a short bar at the outer edge (the "right" class puts it on the right). -->
   <ControlTheme x:Key="VsActivityTab" TargetType="TabItem">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="#A7A7AE" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Panel Name="PART_LayoutRoot" Width="47" Height="42" Background="Transparent" ToolTip.Tip="{TemplateBinding Header}">
-          <Border Name="PART_Plate" Width="36" Height="36" CornerRadius="8" Background="{TemplateBinding Background}" />
+        <Panel Name="PART_LayoutRoot" Width="47" Height="38" Background="Transparent" ToolTip.Tip="{TemplateBinding Header}">
+          <Border Name="PART_Plate" Width="34" Height="34" CornerRadius="8" Background="{TemplateBinding Background}" />
           <Border Name="PART_Indicator" Width="2" Height="20" CornerRadius="1" HorizontalAlignment="Left" Background="Transparent" />
           <!-- A module's 2D picture when it has one, else its drawn icon. -->
           <v:VsIcon Kind="{TemplateBinding Tag, Converter={x:Static v:ToolWindowTabs.Icon}}" Width="20" Height="20" Foreground="{TemplateBinding Foreground}"
@@ -135,7 +156,7 @@
           <Image Name="PART_Icon2D" Source="{TemplateBinding Tag, Converter={x:Static v:ToolWindowTabs.Icon2D}}" Width="22" Height="22" Opacity="0.85"
                  RenderOptions.BitmapInterpolationMode="HighQuality" IsVisible="{TemplateBinding Tag, Converter={x:Static v:ToolWindowTabs.HasIcon2D}}" />
           <Border Name="PART_Badge" IsVisible="{TemplateBinding v:ToolWindowTabs.Badge, Converter={x:Static v:ToolWindowTabs.HasBadge}}"
-                  Background="#5B8DEF" CornerRadius="8" MinWidth="16" Height="16" Padding="4,0"
+                  Background="{kt:ThemeBrush '#5B8DEF'}" CornerRadius="8" MinWidth="16" Height="16" Padding="4,0"
                   HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,4,0">
             <TextBlock Text="{TemplateBinding v:ToolWindowTabs.Badge, Converter={x:Static v:ToolWindowTabs.BadgeText}}" FontSize="9.5" FontWeight="SemiBold"
                        Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -144,12 +165,12 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:pointerover">
-      <Setter Property="Foreground" Value="#E6E6E8" />
-      <Setter Property="Background" Value="#2B2B2F" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
     </Style>
     <Style Selector="^:selected">
-      <Setter Property="Foreground" Value="#FFFFFF" />
-      <Setter Property="Background" Value="#3A3A40" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#FFFFFF'}" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
     </Style>
     <Style Selector="^:pointerover /template/ Image#PART_Icon2D">
       <Setter Property="Opacity" Value="1" />
@@ -158,7 +179,7 @@
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="^:selected /template/ Border#PART_Indicator">
-      <Setter Property="Background" Value="#5B8DEF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
     </Style>
     <Style Selector="^.right /template/ Border#PART_Indicator">
       <Setter Property="HorizontalAlignment" Value="Right" />

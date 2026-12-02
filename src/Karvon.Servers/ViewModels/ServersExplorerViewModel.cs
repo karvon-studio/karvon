@@ -66,16 +66,25 @@ public sealed partial class ServerNode(ServersExplorerViewModel explorer, Server
         + (IsForClaude ? "\nClaude may reach it in this folder." : "") + (Error is { } error ? "\n" + error : "");
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(DotKind), nameof(IsConnected))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(DotKind), nameof(IsConnected), nameof(RightText))]
     public partial ServerStatus Status { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(ToolTip))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(ToolTip), nameof(RightText))]
     public partial string? Error { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LatencyText), nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(LatencyText), nameof(StatusText), nameof(RightText))]
     public partial TimeSpan? Latency { get; set; }
+
+    /// <summary>What its row shows at its right: the latency while connected, Connecting…, or why it failed.</summary>
+    public string RightText => Status switch
+    {
+        ServerStatus.Connected => LatencyText,
+        ServerStatus.Connecting => "Connecting…",
+        ServerStatus.Failed => Error is { } e ? e.Split('\n')[0].TrimEnd('.') : "Not connected",
+        _ => "",
+    };
 
     public bool IsConnected => Status == ServerStatus.Connected;
 
@@ -152,6 +161,9 @@ public sealed partial class ServerGroupNode(string name) : ObservableObject
 
     [ObservableProperty]
     public partial int Count { get; set; }
+
+    /// <summary>~/.ssh/config's hosts show a file's icon, a group a folder's.</summary>
+    public string Icon => Name == "SSH config" ? "FileCode" : "FolderLine";
 }
 
 /// <summary>A machine's page in the document well (Overview, Terminal, Files, Services, Logs).</summary>
@@ -263,7 +275,11 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
             nodes.Add(node);
         }
         ObservableSync.Sync(Groups, nodes);
+        OnPropertyChanged(nameof(ClaudeText));
     }
+
+    /// <summary>"Claude may reach 5 of 17 servers here" (in this folder), at the window's foot.</summary>
+    public string ClaudeText => $"Claude may reach {_nodes.Values.Count(n => n.IsForClaude)} of {_nodes.Count} server{(_nodes.Count == 1 ? "" : "s")} here";
 
     [RelayCommand]
     void CollapseAll()

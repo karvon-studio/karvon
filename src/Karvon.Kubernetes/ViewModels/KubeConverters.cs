@@ -9,7 +9,7 @@ public static class KubeConverters
     public static readonly IValueConverter KindIcon = new FuncValueConverter<KubeKind, string>(kind => kind.Icon());
 
     public static readonly IValueConverter ProblemBrush = new FuncValueConverter<bool, IBrush>(problem =>
-        new SolidColorBrush(Color.Parse(problem ? "#F14C4C" : "#A7A7AE")));
+        new SolidColorBrush(Karvon.Views.KarvonTheme.Color(problem ? "#E5636E" : "#E6E6E8")));
 
     public static readonly IValueConverter TrueIcon = new FuncValueConverter<bool, string>(yes => yes ? "Ok" : "Pending");
 

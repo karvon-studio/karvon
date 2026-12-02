@@ -133,4 +133,11 @@ public sealed partial class CompletionsSettingsDialog : OverlayDialog
 
     [RelayCommand]
     void ShowSite() => OpenSite?.Invoke(ConsoleSite);
+
+    /// <summary>A provider's card clicked: "claude" or "ollama".</summary>
+    [RelayCommand]
+    void ChooseProvider(string provider) => ProviderIndex = (int)(provider == "ollama" ? CompletionProvider.Ollama : CompletionProvider.Claude);
+
+    /// <summary>The key's site without its https:// (the link's text).</summary>
+    public static string ConsoleSiteText => ConsoleSite["https://".Length..];
 }

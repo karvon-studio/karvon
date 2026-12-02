@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:jvm="using:Karvon.Jira.ViewModels"
@@ -22,22 +23,21 @@
     <Style Selector="Ellipse.status">
       <Setter Property="Width" Value="8" />
       <Setter Property="Height" Value="8" />
-      <Setter Property="Fill" Value="#8C8C8C" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#8C8C8C'}" />
     </Style>
     <Style Selector="Ellipse.status.indeterminate">
-      <Setter Property="Fill" Value="#4DAAFC" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#4DAAFC'}" />
     </Style>
     <Style Selector="Ellipse.status.done">
-      <Setter Property="Fill" Value="#3FB950" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#3FB950'}" />
     </Style>
   </UserControl.Styles>
 
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
+    <!-- Its name, and its actions at the right of it (the design's header) -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
       <TextBlock Classes="toolTitle" Text="Jira" />
-    </Border>
-    <Border DockPanel.Dock="Top" Padding="4,2">
-      <StackPanel Orientation="Horizontal" Spacing="2">
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
         <Button Name="AddSiteButton" Classes="tbi" Command="{Binding AddSiteCommand}" ToolTip.Tip="Add Jira Site…">
           <v:VsIcon Kind="Plus" />
         </Button>
@@ -51,7 +51,7 @@
           <v:VsIcon Kind="Refresh" />
         </Button>
       </StackPanel>
-    </Border>
+    </Grid>
 
     <Panel>
       <StackPanel IsVisible="{Binding IsEmpty}" Margin="12,10" Spacing="8">
@@ -77,15 +77,21 @@
                 </ContextMenu>
               </Grid.ContextMenu>
               <Panel Width="16" Height="16" VerticalAlignment="Center">
-                <v:VsIcon Kind="ToolJira" Width="15" Height="15" Foreground="#4DAAFC" IsVisible="{Binding IsSite}" />
+                <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" IsVisible="{Binding HasIcon}"
+                          Foreground="{Binding Kind, Converter={x:Static jv:JiraConverters.NodeIconBrush}}" />
                 <Ellipse Classes="status" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsIssue}"
                          Classes.indeterminate="{Binding StatusCategory, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=indeterminate}"
                          Classes.done="{Binding StatusCategory, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=done}" />
               </Panel>
-              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Title}" FontWeight="{Binding IsSite, Converter={x:Static jv:JiraConverters.Bold}}" Foreground="{Binding IsMessage, Converter={x:Static jv:JiraConverters.Muted}}" />
-                <Run Text="  " /><Run Text="{Binding Detail}" Foreground="#A7A7AE" />
-              </TextBlock>
+              <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" Margin="8,0,6,0">
+                <TextBlock Text="{Binding IssueKey}" FontWeight="Medium" Margin="0,0,7,0" VerticalAlignment="Center" IsVisible="{Binding IsIssue}" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                  <Run Text="{Binding Name}" FontWeight="{Binding IsSite, Converter={x:Static jv:JiraConverters.Bold}}"
+                       Foreground="{Binding IsMessage, Converter={x:Static jv:JiraConverters.Muted}}" /><Run Text="  " /><Run
+                       Text="{Binding InlineDetail}" Foreground="{kt:ThemeBrush '#75757D'}" FontSize="12.5" />
+                </TextBlock>
+                <TextBlock Grid.Column="2" Text="{Binding RightText}" Foreground="{kt:ThemeBrush '#75757D'}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
             </Grid>
           </TreeDataTemplate>
         </TreeView.DataTemplates>

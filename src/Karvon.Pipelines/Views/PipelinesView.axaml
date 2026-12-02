@@ -56,13 +56,13 @@
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="pvm:PipelineRow">
           <Grid Classes="run" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Pipeline.Url}">
-            <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" VerticalAlignment="Top" Margin="0,2,8,0" />
-            <StackPanel Grid.Column="1" Spacing="1">
-              <TextBlock Text="{Binding Heading}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding Detail}" Classes="dkMuted" FontSize="11" TextTrimming="CharacterEllipsis" />
+            <v:VsIcon Kind="{Binding Icon}" Width="17" Height="17" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Text="{Binding Heading}" FontSize="14" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Detail}" Classes="dkMuted" FontSize="12" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <Panel Grid.Column="2" Margin="8,0,0,0">
-              <TextBlock Text="{Binding Duration}" Classes="dkMuted" FontSize="11" VerticalAlignment="Top" Margin="0,2,0,0" HorizontalAlignment="Right" />
+              <TextBlock Text="{Binding Duration}" Classes="dkMuted" FontSize="12" VerticalAlignment="Top" Margin="0,2,0,0" HorizontalAlignment="Right" />
               <StackPanel Classes="rowActions" Orientation="Horizontal" Spacing="1" VerticalAlignment="Bottom" Background="{StaticResource VsToolWindowBrush}">
                 <Button Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PipelinesViewModel)DataContext).RetryCommand}" CommandParameter="{Binding}"
                         IsVisible="{Binding IsFailed}" ToolTip.Tip="Re-run Failed Jobs"><v:VsIcon Kind="Restart" /></Button>

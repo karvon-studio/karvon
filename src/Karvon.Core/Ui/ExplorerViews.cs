@@ -27,6 +27,6 @@ public static class ExplorerViews
         editor.ShowLineNumbers = false;
         editor.Options.AllowScrollBelowDocument = false;
         editor.Options.EnableHyperlinks = true;
-        editor.TextArea.TextView.LinkTextForegroundBrush = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#4DAAFC"));
+        editor.TextArea.TextView.LinkTextForegroundBrush = new Avalonia.Media.SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4DAAFC"));
     }
 }

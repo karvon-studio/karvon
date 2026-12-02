@@ -21,10 +21,10 @@ public sealed record GitFileItem(GitFileChange Change, GitRepoItem? Repository =
 
     public string LetterColor => Change.Kind switch
     {
-        GitChangeKind.Added or GitChangeKind.Untracked or GitChangeKind.Renamed => "#73C991",
-        GitChangeKind.Deleted => "#C74E39",
-        GitChangeKind.Conflicted => "#E4676B",
-        _ => "#E2C08D",
+        GitChangeKind.Added or GitChangeKind.Untracked or GitChangeKind.Renamed => Karvon.Views.KarvonTheme.Hex("#73C991"),
+        GitChangeKind.Deleted => Karvon.Views.KarvonTheme.Hex("#C74E39"),
+        GitChangeKind.Conflicted => Karvon.Views.KarvonTheme.Hex("#E4676B"),
+        _ => Karvon.Views.KarvonTheme.Hex("#E2C08D"),
     };
 }
 

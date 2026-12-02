@@ -14,7 +14,23 @@ public partial class App : Application
 
     static Services.UiWatchdog? _watchdog;
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        // The theme first: the styles and windows take their colors as they are made (KARVON_THEME over the setting).
+        var theme = Environment.GetEnvironmentVariable("KARVON_THEME") is { Length: > 0 } forced ? forced : Services.Settings.Load().ColorTheme;
+        var light = theme == KarvonTheme.Light
+            || theme == KarvonTheme.System && PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Light;
+        KarvonTheme.Use(light);
+        AvaloniaXamlLoader.Load(this);
+        if (!light)
+            return;
+        RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+        // The colors the resources hold as colors (Fluent's accent), as the light theme's.
+        foreach (var dictionary in Resources.MergedDictionaries.OfType<Avalonia.Markup.Xaml.Styling.ResourceInclude>().Select(r => r.Loaded).OfType<Avalonia.Controls.IResourceDictionary>())
+            foreach (var key in dictionary.Keys.ToList())
+                if (dictionary[key] is Avalonia.Media.Color color)
+                    dictionary[key] = KarvonTheme.Map(color);
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -107,6 +123,8 @@ public partial class App : Application
             main.Show();
             if (path is not null)
                 _ = vm.OpenSolutionAsync(path);
+            else if (start.DataContext is StartViewModel { Then: not StartThen.Nothing } startVm)
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => main.ShowFromStart(startVm.Then));
         });
         desktop.MainWindow = start;
         return start;

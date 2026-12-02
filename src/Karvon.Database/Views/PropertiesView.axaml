@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
              xmlns:c="clr-namespace:Karvon.Database.Controls"
@@ -16,7 +17,7 @@
       <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False"
                 HeadersVisibility="Column" CanUserSortColumns="False" GridLinesVisibility="Horizontal">
         <DataGrid.Columns>
-          <DataGridTextColumn Header="Property" Binding="{Binding Name}" Width="280" Foreground="#8b98ab" />
+          <DataGridTextColumn Header="Property" Binding="{Binding Name}" Width="280" Foreground="{kt:ThemeBrush '#8b98ab'}" />
           <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*" />
         </DataGrid.Columns>
       </DataGrid>

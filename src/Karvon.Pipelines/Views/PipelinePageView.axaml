@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
@@ -8,7 +9,25 @@
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="ListBox#JobList ListBoxItem">
-      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="Margin" Value="8,1" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox#JobList ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Border.status">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.claude">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26344B'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#26344B'}" />
     </Style>
     <Style Selector="Grid.job Button.tbi">
       <Setter Property="Opacity" Value="0" />
@@ -26,20 +45,27 @@
     <!-- The run: its state, commit, and what can be done with it -->
     <Border DockPanel.Dock="Top" Padding="20,14,20,10" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1">
       <StackPanel Spacing="8">
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <v:VsIcon Kind="{Binding Icon}" Width="20" Height="20" VerticalAlignment="Center" />
-          <SelectableTextBlock Name="Heading" Text="{Binding Heading}" FontSize="19" VerticalAlignment="Center" TextWrapping="Wrap" />
-        </StackPanel>
-        <TextBlock Name="Facts" Text="{Binding Facts}" Classes="dkMuted" TextWrapping="Wrap" />
-        <WrapPanel Orientation="Horizontal">
-          <Border Classes="pill" Classes.green="{Binding IsPassed}" Classes.red="{Binding IsFailed}" Classes.blue="{Binding IsActive}" Margin="0,0,8,6">
-            <TextBlock Name="StatusPill" Text="{Binding StatusText}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <v:VsIcon Kind="{Binding Icon}" Width="24" Height="24" VerticalAlignment="Center" />
+          <SelectableTextBlock Name="Heading" Text="{Binding Heading}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Border Classes="status">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Width="7" Height="7" Classes="dot" Classes.running="{Binding IsPassed}" Classes.failing="{Binding IsFailed}" Classes.paused="{Binding IsActive}" />
+              <TextBlock Name="StatusPill" Text="{Binding StatusText}" FontWeight="SemiBold" />
+            </StackPanel>
           </Border>
-          <Button Classes="dkPrimary" Content="Re-run Failed Jobs" Command="{Binding RetryFailedCommand}" IsVisible="{Binding IsFailed}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Re-run All Jobs" Command="{Binding RetryAllCommand}" IsVisible="{Binding CanRetry}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsActive}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Open in Browser" Command="{Binding OpenInBrowserCommand}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" IsVisible="{Binding IsFailed}" Margin="0,0,6,6"
+        </StackPanel>
+        <TextBlock Name="Facts" Text="{Binding Facts}" Classes="dkMuted" TextWrapping="Wrap" FontSize="13.5" />
+        <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+          <Button Classes="dkPrimary" Command="{Binding RetryFailedCommand}" IsVisible="{Binding IsFailed}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="Restart" Width="14" Height="14" /><TextBlock Text="Re-run Failed Jobs" /></StackPanel>
+          </Button>
+          <Button Classes="dkOutline" Content="Re-run All Jobs" Command="{Binding RetryAllCommand}" IsVisible="{Binding CanRetry}" Margin="0,0,8,6" />
+          <Button Classes="dkOutline" Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsActive}" Margin="0,0,8,6" />
+          <Button Classes="dkOutline" Command="{Binding OpenInBrowserCommand}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock Text="Open in Browser" /></StackPanel>
+          </Button>
+          <Button Classes="dkOutline claude" Command="{Binding AskClaudeCommand}" IsVisible="{Binding IsFailed}" Margin="0,0,8,6"
                   ToolTip.Tip="The failed run as Claude Code's task: it reads the log with its pipeline tools">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Claude" Width="14" Height="14" />
@@ -49,21 +75,21 @@
           <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Height="3" MinWidth="0" VerticalAlignment="Center" Margin="0,0,0,6" />
         </WrapPanel>
-        <TextBlock Name="Error" Text="{Binding Error}" Foreground="#F14C4C" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#E5636E'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>
     </Border>
 
     <!-- Its jobs (by stage on GitLab) -->
-    <Border DockPanel.Dock="Left" Width="300" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,1,0">
+    <Border DockPanel.Dock="Left" Width="320" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,1,0" Padding="0,8">
       <ListBox Name="JobList" ItemsSource="{Binding Jobs}" SelectedItem="{Binding SelectedJob}" Background="Transparent">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="pvm:JobRow">
             <StackPanel>
-              <TextBlock Text="{Binding Stage}" IsVisible="{Binding ShowsStage}" Classes="dkMuted" FontSize="11" FontWeight="SemiBold" Margin="0,6,0,4" />
-              <Grid Classes="job" ColumnDefinitions="Auto,*,Auto,Auto" ToolTip.Tip="{Binding StatusText}">
-                <v:VsIcon Kind="{Binding Icon}" Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="{Binding Duration}" Classes="dkMuted" FontSize="11" Margin="6,0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Stage}" IsVisible="{Binding ShowsStage}" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" Margin="0,8,0,4" />
+              <Grid Classes="job" ColumnDefinitions="Auto,*,Auto,Auto" ToolTip.Tip="{Binding StatusText}" MinHeight="31">
+                <v:VsIcon Kind="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Duration}" Classes="dkMuted" Margin="6,0" VerticalAlignment="Center" />
                 <Button Grid.Column="3" Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PipelinePageViewModel)DataContext).RetryJobCommand}" CommandParameter="{Binding}"
                         IsVisible="{Binding CanRetry}" ToolTip.Tip="Re-run This Job"><v:VsIcon Kind="Restart" /></Button>
                 <Button Grid.Column="3" Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PipelinePageViewModel)DataContext).RetryJobCommand}" CommandParameter="{Binding}"
@@ -76,27 +102,29 @@
     </Border>
 
     <!-- The job: its steps (GitHub's), its log -->
-    <DockPanel Margin="16,12">
+    <DockPanel Margin="20,13">
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" IsVisible="{Binding HasJob}">
-        <Button DockPanel.Dock="Right" Classes="dkLink" Content="Open Job in Browser" Command="{Binding OpenJobInBrowserCommand}" CommandParameter="{Binding SelectedJob}" />
-        <TextBlock Name="JobTitle" Text="{Binding SelectedJob.Name, FallbackValue=''}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+        <Button DockPanel.Dock="Right" Classes="dkOutline" Command="{Binding OpenJobInBrowserCommand}" CommandParameter="{Binding SelectedJob}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock Text="Open Job in Browser" /></StackPanel>
+        </Button>
+        <TextBlock Name="JobTitle" Text="{Binding SelectedJob.Name, FallbackValue=''}" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center" />
       </DockPanel>
       <ItemsControl Name="Steps" DockPanel.Dock="Top" ItemsSource="{Binding SelectedJob.Steps, FallbackValue={x:Null}}" IsVisible="{Binding HasSteps}" Margin="0,0,0,10">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="pvm:StepRow">
-            <Grid ColumnDefinitions="Auto,*,Auto" Height="22">
-              <v:VsIcon Kind="{Binding Icon}" Width="13" Height="13" Margin="0,0,8,0" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              <TextBlock Grid.Column="2" Text="{Binding Duration}" Classes="dkMuted" FontSize="11" VerticalAlignment="Center" />
+            <Grid ColumnDefinitions="Auto,*,Auto" Height="28">
+              <v:VsIcon Kind="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="2" Text="{Binding Duration}" Classes="dkMuted" VerticalAlignment="Center" />
             </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
       <TextBlock DockPanel.Dock="Top" Name="LogNote" Text="{Binding LogNote}" Classes="dkMuted" TextWrapping="Wrap" Margin="0,0,0,8"
                  IsVisible="{Binding LogNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <Border BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Foreground="#D4D4D4"
-                       Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="False" />
+      <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+        <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+                       Padding="8,8" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="False" />
       </Border>
     </DockPanel>
   </DockPanel>

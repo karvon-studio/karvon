@@ -7,12 +7,12 @@ using Avalonia.Media;
 /// <summary>Small value converters used by the views.</summary>
 public static class Converters
 {
-    private static readonly IBrush Error = new SolidColorBrush(Color.Parse("#ff8f8f"));
-    private static readonly IBrush Ok = new SolidColorBrush(Color.Parse("#3ccf7e"));
-    private static readonly IBrush Line = new SolidColorBrush(Color.Parse("#1f2835"));
-    private static readonly IBrush StatementBrush = new SolidColorBrush(Color.Parse("#82aaff"));
-    private static readonly IBrush InfoBrush = new SolidColorBrush(Color.Parse("#8b98ab"));
-    private static readonly IBrush AmberBrush = new SolidColorBrush(Color.Parse("#e0b341"));
+    private static readonly IBrush Error = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#ff8f8f"));
+    private static readonly IBrush Ok = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3ccf7e"));
+    private static readonly IBrush Line = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#1f2835"));
+    private static readonly IBrush StatementBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5B8DEF"));
+    private static readonly IBrush InfoBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#8b98ab"));
+    private static readonly IBrush AmberBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#e0b341"));
 
     /// <summary>Gets a converter from <c>true</c> to italic text.</summary>
     public static IValueConverter ItalicIfTrue { get; } =

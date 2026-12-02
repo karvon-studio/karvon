@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
         xmlns:c="clr-namespace:Karvon.Database.Controls"
@@ -59,7 +60,7 @@
         <TextBox Text="{Binding ToolDirectory}" Watermark="Folder of the client tools — empty searches the PATH" FontFamily="{StaticResource Mono}" />
       </DockPanel>
       <Border Background="{StaticResource Bg}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" CornerRadius="3" Padding="10,8">
-        <TextBlock Classes="mono" FontSize="12" TextWrapping="Wrap" Text="{Binding Command}" Foreground="#82aaff" />
+        <TextBlock Classes="mono" FontSize="12" TextWrapping="Wrap" Text="{Binding Command}" Foreground="{kt:ThemeBrush '#82aaff'}" />
       </Border>
     </StackPanel>
 

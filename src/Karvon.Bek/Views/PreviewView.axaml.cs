@@ -102,4 +102,39 @@ public partial class PreviewView : UserControl
     }
 
     static double Distance(Point a, Point b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));
+
+    /// <summary>Save the Log…: its lines into a text file the user picks.</summary>
+    async void OnSaveLog(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Preview is not { } preview || TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+            return;
+        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        {
+            Title = "Save the Log",
+            SuggestedFileName = "bek-preview.log",
+            DefaultExtension = "log",
+        });
+        if (file is null)
+            return;
+        await using var stream = await file.OpenWriteAsync();
+        await using var writer = new StreamWriter(stream);
+        await writer.WriteAsync(preview.LogText());
+    }
+}
+
+/// <summary>The design's dotted canvas behind the phone.</summary>
+public sealed class DotGrid : Control
+{
+    const double Step = 18;
+
+    static readonly Avalonia.Media.IBrush Dot = new Avalonia.Media.SolidColorBrush(Karvon.Views.KarvonTheme.Color("#2E2E33"));
+
+    public DotGrid() => IsHitTestVisible = false;
+
+    public override void Render(Avalonia.Media.DrawingContext context)
+    {
+        for (var y = Step / 2; y < Bounds.Height; y += Step)
+            for (var x = Step / 2; x < Bounds.Width; x += Step)
+                context.FillRectangle(Dot, new Rect(x - 0.75, y - 0.75, 1.5, 1.5));
+    }
 }

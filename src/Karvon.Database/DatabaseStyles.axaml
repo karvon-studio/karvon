@@ -4,18 +4,19 @@
   inside them (the "dbx" class on the explorer, the database documents and the database dialogs).
 -->
 <Styles xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
-    <SolidColorBrush x:Key="Bg">#222225</SolidColorBrush>
-    <SolidColorBrush x:Key="Panel">#222225</SolidColorBrush>
-    <SolidColorBrush x:Key="Panel2">#1B1B1D</SolidColorBrush>
-    <SolidColorBrush x:Key="Line">#333338</SolidColorBrush>
-    <SolidColorBrush x:Key="LineSoft">#2B2B2F</SolidColorBrush>
-    <SolidColorBrush x:Key="Dim">#A7A7AE</SolidColorBrush>
-    <SolidColorBrush x:Key="Faint">#7A7A7A</SolidColorBrush>
-    <SolidColorBrush x:Key="Accent">#5B8DEF</SolidColorBrush>
-    <SolidColorBrush x:Key="Danger">#F48771</SolidColorBrush>
-    <SolidColorBrush x:Key="Ok">#89D185</SolidColorBrush>
+    <SolidColorBrush x:Key="Bg" Color="{kt:ThemeColor '#222225'}" />
+    <SolidColorBrush x:Key="Panel" Color="{kt:ThemeColor '#222225'}" />
+    <SolidColorBrush x:Key="Panel2" Color="{kt:ThemeColor '#222225'}" />
+    <SolidColorBrush x:Key="Line" Color="{kt:ThemeColor '#333338'}" />
+    <SolidColorBrush x:Key="LineSoft" Color="{kt:ThemeColor '#2B2B2F'}" />
+    <SolidColorBrush x:Key="Dim" Color="{kt:ThemeColor '#A7A7AE'}" />
+    <SolidColorBrush x:Key="Faint" Color="{kt:ThemeColor '#75757D'}" />
+    <SolidColorBrush x:Key="Accent" Color="{kt:ThemeColor '#5B8DEF'}" />
+    <SolidColorBrush x:Key="Danger" Color="{kt:ThemeColor '#E5636E'}" />
+    <SolidColorBrush x:Key="Ok" Color="{kt:ThemeColor '#4FB97F'}" />
     <FontFamily x:Key="Mono">avares://Karvon.Core/Assets/Fonts#Cascadia Mono, DejaVu Sans Mono, Noto Sans Mono, monospace</FontFamily>
   </Styles.Resources>
 
@@ -27,24 +28,56 @@
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
   </Style>
   <Style Selector=".dbx Button.primary">
-    <Setter Property="Background" Value="#5B8DEF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,5" />
   </Style>
   <Style Selector=".dbx Button.primary:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#7AA5F5" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#7AA5F5'}" />
     <Setter Property="Foreground" Value="White" />
+  </Style>
+  <!-- The console's Run: the design's neutral pill, its play green -->
+  <Style Selector=".dbx Button.primary.run">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+  </Style>
+  <Style Selector=".dbx Button.primary.run:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
   </Style>
   <Style Selector="Button.tool">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="8,4" />
     <Setter Property="MinWidth" Value="28" />
+    <Setter Property="CornerRadius" Value="6" />
   </Style>
   <Style Selector="Button.ghost">
-    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
     <Setter Property="BorderBrush" Value="{StaticResource Line}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Padding" Value="8,5" />
+  </Style>
+  <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+  </Style>
+  <Style Selector="Button.ghost:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
+  </Style>
+  <Style Selector=".dbx ComboBox">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+    <Setter Property="FontWeight" Value="Medium" />
   </Style>
   <Style Selector="Button.danger">
     <Setter Property="Foreground" Value="{StaticResource Danger}" />
@@ -70,14 +103,22 @@
     <Setter Property="Background" Value="{StaticResource Bg}" />
     <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource LineSoft}" />
     <Setter Property="VerticalGridLinesBrush" Value="{StaticResource LineSoft}" />
-    <Setter Property="GridLinesVisibility" Value="All" />
-    <Setter Property="RowHeight" Value="24" />
+    <Setter Property="RowHeight" Value="25" />
     <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="RowHeaderWidth" Value="46" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+  </Style>
+  <Style Selector=".dbx DataGridColumnHeader">
+    <Setter Property="FontFamily" Value="{DynamicResource VsUiFont}" />
+  </Style>
+  <Style Selector=".dbx DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{kt:ThemeBrush '#2B3A54'}" />
+    <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector=".dbx DataGridColumnHeader">
     <Setter Property="Background" Value="{StaticResource Panel2}" />
-    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="Padding" Value="8,5" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector=".dbx TabItem">

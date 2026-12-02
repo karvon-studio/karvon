@@ -44,6 +44,8 @@ public sealed partial class SettingsDocument : DocumentTab
 
     public override string Title => "Settings";
 
+    public override string? TabIcon => "Settings";
+
     public override string ToolTip => "Settings (Ctrl+,)";
 
     public IReadOnlyList<SettingsPage> Pages { get; }

@@ -84,6 +84,9 @@ public sealed class CodeMapIndexer(string root, CodeMapStore store, Func<string,
     /// <summary>A scan's progress: the files read so far, and how many it has to read.</summary>
     public (int Done, int Total) Progress { get; private set; }
 
+    /// <summary>When the last scan went to its end (UTC), or null before the first.</summary>
+    public DateTime? ScannedAt { get; private set; }
+
     public bool IsScanning => _running is { IsCompleted: false };
 
     /// <summary>The scan running, or none: done when it is.</summary>
@@ -196,6 +199,7 @@ public sealed class CodeMapIndexer(string root, CodeMapStore store, Func<string,
                 ProgressChanged?.Invoke();
         }
         IsComplete = true;
+        ScannedAt = DateTime.UtcNow;
         Progress = (0, 0);
         ProgressChanged?.Invoke();
         if (changed || first)

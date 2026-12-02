@@ -27,6 +27,14 @@ public partial class MainWindow
 
     public bool IsAutoHide(DockSide side) => side == DockSide.Bottom && _bottomAutoHide;
 
+    /// <summary>The tabs are one row that scrolls: the chosen one is scrolled to.</summary>
+    void OnBottomTabSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.Source == BottomTabs)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => BottomTabs.ContainerFromIndex(BottomTabs.SelectedIndex)?.BringIntoView(),
+                Avalonia.Threading.DispatcherPriority.Loaded);
+    }
+
     /// <summary>The bottom group's height docked open: the row's while it is so, the one it opens at again otherwise.</summary>
     double BottomHeight =>
         _bottomRowDocked && LeftGrid.RowDefinitions[2].Height is { IsAbsolute: true, Value: > 0 } height ? height.Value : _bottomHeight;

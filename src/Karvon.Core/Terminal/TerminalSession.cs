@@ -256,19 +256,13 @@ public sealed class TerminalSession : IAsyncDisposable
         return text;
     }
 
-    /// <summary>Visual Studio's dark terminal palette.</summary>
+    /// <summary>Visual Studio's terminal palette, dark or light as Karvon's theme is.</summary>
     static TerminalTheme VsDarkTheme() => new()
     {
-        Background = Color.Parse("#222225"),
-        Foreground = Color.Parse("#CCCCCC"),
-        Cursor = Color.Parse("#AEAFAD"),
-        AnsiColors =
-        [
-            Color.Parse("#000000"), Color.Parse("#CD3131"), Color.Parse("#0DBC79"), Color.Parse("#E5E510"),
-            Color.Parse("#2472C8"), Color.Parse("#BC3FBC"), Color.Parse("#11A8CD"), Color.Parse("#E5E5E5"),
-            Color.Parse("#666666"), Color.Parse("#F14C4C"), Color.Parse("#23D18B"), Color.Parse("#F5F543"),
-            Color.Parse("#3B8EEA"), Color.Parse("#D670D6"), Color.Parse("#29B8DB"), Color.Parse("#FFFFFF"),
-        ],
+        Background = Karvon.Views.KarvonTheme.Color("#222225"),
+        Foreground = Karvon.Views.KarvonTheme.Color("#CCCCCC"),
+        Cursor = Karvon.Views.KarvonTheme.Color("#AEAFAD"),
+        AnsiColors = [.. Karvon.Views.KarvonTheme.AnsiPalette().Select(c => (Color?)c)],
     };
 
     public async ValueTask DisposeAsync() => await StopAsync(_adapter);

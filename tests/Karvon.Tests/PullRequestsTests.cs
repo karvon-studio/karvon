@@ -311,6 +311,22 @@ public class PullRequestsTests
         pageWindow.Show();
         Snapshot(pageWindow, "pull-request");
 
+        // Its files: the first one's patch beside the list, numbered on both sides, the comment on its line 3 under it.
+        page.Tab = "files";
+        Assert.Equal("src/Cart.cs", page.SelectedFile?.Path);
+        Assert.Equal((1, true), (page.SelectedFile!.CommentCount, page.SelectedFile.HasComments));
+        Assert.Equal(["@ - - @@ -1,3 +1,3 @@", "  1 1 a", "- 2 - b", "+ - 2 B", "  3 3 c"],
+            page.Patch.Select(l => $"{l.Kind} {l.Old?.ToString() ?? "-"} {l.New?.ToString() ?? "-"} {l.Text}"));
+        Assert.Equal("Off by one?", Assert.Single(page.Patch[^1].Comments).Body);
+        Assert.Equal(("1 file changed", "+1", "−1"), (page.FilesSummary, page.AddedText, page.DeletedText));
+        page.FileFilter = "nothing";
+        Assert.Empty(page.ShownFiles);
+        Assert.Null(page.SelectedFile);
+        page.FileFilter = "cart";
+        Assert.Equal("src/Cart.cs", page.SelectedFile?.Path);
+        Snapshot(pageWindow, "pull-request-files");
+        page.Tab = "conversation";
+
         // A file opens as its diff against what the change started from.
         await page.OpenFileCommand.ExecuteAsync(page.Files[0]);
         Assert.Equal((Path.Combine(repository.Root, "src/Cart.cs"), "a\nb\nc\n", "a\nB\nc\n"), Assert.Single(host.Diffs));

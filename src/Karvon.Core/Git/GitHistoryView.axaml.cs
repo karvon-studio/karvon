@@ -61,11 +61,40 @@ public static class GitHistoryConverters
 
     public static readonly IValueConverter IsTag = new FuncValueConverter<GitRefKind, bool>(k => k == GitRefKind.Tag);
 
-    public static readonly IValueConverter LetterBrush = new FuncValueConverter<string, IBrush>(letter => new SolidColorBrush(Color.Parse(letter switch
+    public static readonly IValueConverter IsNotTag = new FuncValueConverter<GitRefKind, bool>(k => k != GitRefKind.Tag);
+
+    public static readonly IValueConverter LetterBrush = new FuncValueConverter<string, IBrush>(letter => new SolidColorBrush(Karvon.Views.KarvonTheme.Color(letter switch
     {
-        "A" => "#73C991",
-        "D" => "#F14C4C",
-        "R" or "C" => "#4DAAFC",
-        _ => "#E2C08D",
+        "A" => "#4FB97F",
+        "D" => "#E5636E",
+        "R" or "C" => "#5B8DEF",
+        _ => "#E0B341",
     })));
+
+    public static readonly IValueConverter HasRest = new FuncValueConverter<string?, bool>(m => (m ?? "").Trim().Contains('\n'));
+
+    public static readonly IValueConverter HeadWeight = new FuncValueConverter<bool, FontWeight>(head => head ? FontWeight.SemiBold : FontWeight.Normal);
+
+    /// <summary>A message's first line (its subject), and the rest of it.</summary>
+    public static readonly IValueConverter FirstLine = new FuncValueConverter<string?, string>(m => (m ?? "").Split('\n')[0].Trim());
+
+    public static readonly IValueConverter RestLines = new FuncValueConverter<string?, string>(m =>
+        (m ?? "").IndexOf('\n') is var i and >= 0 ? m![(i + 1)..].Trim() : "");
+
+    /// <summary>An author's initials and the color of the circle they are in (the same for the same name).</summary>
+    public static readonly IValueConverter Initials = new FuncValueConverter<string?, string>(name =>
+        string.Concat((name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0]))));
+
+    static readonly string[] AvatarColors = ["#5C6BC0", "#B07A4F", "#8E5D7A", "#4F8A78", "#5A7FB0", "#6E8B4E", "#9A6FB0", "#B0605F"];
+
+    public static readonly IValueConverter AvatarBrush = new FuncValueConverter<string?, IBrush>(name =>
+        new SolidColorBrush(Karvon.Views.KarvonTheme.Color(AvatarColors[(int)((uint)(name ?? "").Aggregate(17, (h, c) => h * 31 + c) % AvatarColors.Length)])));
+
+    public static readonly IValueConverter FileName = new FuncValueConverter<string?, string>(p => System.IO.Path.GetFileName(p ?? ""));
+
+    public static readonly IValueConverter FileFolder = new FuncValueConverter<string?, string>(p => System.IO.Path.GetDirectoryName(p ?? "")?.Replace('\\', '/') ?? "");
+
+    public static readonly IValueConverter FileIcon = new FuncValueConverter<string?, object?>(p =>
+        Views.IconConverter.Instance.Convert("material:" + Views.MaterialIcons.ForFile(System.IO.Path.GetFileName(p ?? "")), typeof(object), null,
+            System.Globalization.CultureInfo.InvariantCulture));
 }

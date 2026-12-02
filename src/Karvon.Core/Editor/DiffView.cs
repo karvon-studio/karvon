@@ -55,12 +55,12 @@ public static class SideBySide
 /// <summary>Visual Studio style side-by-side comparison: baseline on the left, current text on the right.</summary>
 public sealed class DiffView : DockPanel
 {
-    static readonly IBrush RemovedBrush = new SolidColorBrush(Color.Parse("#4B1F1F"));
-    static readonly IBrush AddedBrush = new SolidColorBrush(Color.Parse("#1F3B23"));
-    static readonly IBrush FillerBrush = new SolidColorBrush(Color.Parse("#262626"));
-    static readonly IBrush FillerHatch = new SolidColorBrush(Color.Parse("#303030"));
-    static readonly IBrush RemovedTextBrush = new SolidColorBrush(Color.Parse("#8A3434"));
-    static readonly IBrush AddedTextBrush = new SolidColorBrush(Color.Parse("#2E7D3A"));
+    static readonly IBrush RemovedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4B1F1F"));
+    static readonly IBrush AddedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#1F3B23"));
+    static readonly IBrush FillerBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#262626"));
+    static readonly IBrush FillerHatch = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#303030"));
+    static readonly IBrush RemovedTextBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#8A3434"));
+    static readonly IBrush AddedTextBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#2E7D3A"));
 
     readonly TextEditor _left;
     readonly TextEditor _right;
@@ -87,16 +87,19 @@ public sealed class DiffView : DockPanel
         FollowEachOther(_left, _right);
         FollowEachOther(_right, _left);
 
-        _position = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.Gray, Margin = new Thickness(8, 0) };
+        _position = new TextBlock
+        {
+            VerticalAlignment = VerticalAlignment.Center, Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE")), FontWeight = FontWeight.Medium,
+            Margin = new Thickness(8, 0),
+        };
         UpdatePosition();
-        var header = new Grid
+        // The design's header: each side's name with its icon, and the changes between them in the middle.
+        var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto,*"),
-            Background = new SolidColorBrush(Color.Parse("#1B1B1D")),
-            Height = 26,
             Children =
             {
-                Caption(leftLabel, 0),
+                Caption(leftLabel, 0, "History"),
                 new StackPanel
                 {
                     [Grid.ColumnProperty] = 1,
@@ -104,13 +107,22 @@ public sealed class DiffView : DockPanel
                     Spacing = 2,
                     Children =
                     {
-                        NavButton("Previous Change", "Push", () => Go(-1)),
-                        NavButton("Next Change", "Pull", () => Go(1)),
                         _position,
+                        NavButton("Previous Change", "ChevronUp", () => Go(-1)),
+                        NavButton("Next Change", "Chevron", () => Go(1)),
                     },
                 },
-                Caption(rightLabel, 2),
+                Caption(rightLabel, 2, "Pencil"),
             },
+        };
+        var header = new Border
+        {
+            Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225")),
+            BorderBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#333338")),
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Height = 36,
+            Padding = new Thickness(6, 0),
+            Child = grid,
         };
         SetDock(header, Dock.Top);
         Children.Add(header);
@@ -134,14 +146,25 @@ public sealed class DiffView : DockPanel
 
     public string RightText => _right.Document.Text;
 
-    static Control Caption(string text, int column) => new TextBlock
+    static Control Caption(string text, int column, string icon) => new StackPanel
     {
         [Grid.ColumnProperty] = column,
-        Text = text,
+        Orientation = Orientation.Horizontal,
+        Spacing = 8,
         Margin = new Thickness(10, 0),
         VerticalAlignment = VerticalAlignment.Center,
-        TextTrimming = TextTrimming.CharacterEllipsis,
-        Foreground = new SolidColorBrush(Color.Parse("#D0D0D0")),
+        Children =
+        {
+            new Views.VsIcon { Kind = icon, Width = 14, Height = 14, Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE")) },
+            new TextBlock
+            {
+                Text = text,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                FontWeight = FontWeight.SemiBold,
+                Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E6E6E8")),
+            },
+        },
     };
 
     static Button NavButton(string tip, string icon, Action action)
@@ -172,8 +195,8 @@ public sealed class DiffView : DockPanel
             ShowLineNumbers = false,
             FontFamily = Application.Current?.FindResource("VsCodeFont") as FontFamily ?? new FontFamily("monospace"),
             FontSize = EditorHost.BaseFontSize * EditorHost.DefaultZoom,
-            Background = new SolidColorBrush(Color.Parse("#222225")),
-            Foreground = new SolidColorBrush(Color.Parse("#D4D4D4")),
+            Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225")),
+            Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#D4D4D4")),
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         };
@@ -284,7 +307,7 @@ public sealed class DiffView : DockPanel
     /// <summary>Real file line numbers (fillers have none), in VS's line-number color.</summary>
     sealed class RowNumberMargin(IReadOnlyList<DiffRow> rows, bool left) : AbstractMargin
     {
-        static readonly IBrush NumberBrush = new SolidColorBrush(Color.Parse("#2B91AF"));
+        static readonly IBrush NumberBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5E5E66"));
 
         protected override Size MeasureOverride(Size availableSize) => new(48, 0);
 

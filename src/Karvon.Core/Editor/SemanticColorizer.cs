@@ -67,7 +67,7 @@ public sealed class SemanticColorizer : DocumentColorizingTransformer
 
     readonly Dictionary<int, List<(int Start, int Length, IBrush Brush, string Type)>> _lines = [];
 
-    static IBrush Brush(string color) => new SolidColorBrush(Color.Parse(color)).ToImmutable();
+    static IBrush Brush(string color) => new SolidColorBrush(Karvon.Views.KarvonTheme.Color(color)).ToImmutable();
 
     public static IBrush? ColorOf(string tokenType) => Colors.GetValueOrDefault(tokenType);
 

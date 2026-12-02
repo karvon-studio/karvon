@@ -170,7 +170,7 @@ public class BekTests
             Assert.Equal("image/png", Assert.Single(opened.Images!).MimeType);
             Assert.True(preview.HasApp);
             // The window draws each screen as it comes (the one before it let go of).
-            var window = new Avalonia.Controls.Window { Width = 460, Height = 900, Content = new Bek.Views.PreviewView { DataContext = preview } };
+            var window = new Avalonia.Controls.Window { Width = 1300, Height = 900, Content = new Bek.Views.PreviewView { DataContext = preview } };
             window.Show();
             await WaitUntil(() => preview.Screen is not null, TimeSpan.FromSeconds(10));
             var first = preview.Screen;
@@ -199,6 +199,14 @@ public class BekTests
             using (var frame = Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window))
                 Assert.NotNull(frame);
             Assert.Equal("Counter", preview.Title);
+            // The log in columns: when, from whom, what; its filters hide one side's lines.
+            await WaitUntil(() => preview.LogItems.Any(i => i is { Source: "app", Text: "count 1" }), TimeSpan.FromSeconds(10));
+            Assert.All(preview.LogItems.Where(i => i.Source == "app"), i => Assert.Matches(@"^\d+\.\d+$", i.Time));
+            preview.ShowPreviewLines = false;
+            Assert.All(preview.ShownLog, i => Assert.Equal("app", i.Source));
+            preview.ShowPreviewLines = true;
+            Assert.Equal(preview.LogItems.Count, preview.ShownLog.Count);
+            Snapshot(window, "bek-preview-window");
             window.Close();
         }
         finally

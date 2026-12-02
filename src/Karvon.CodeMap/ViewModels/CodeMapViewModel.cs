@@ -67,6 +67,38 @@ public sealed partial class CodeMapNode : ObservableObject
 public sealed record CodeMapHitItem(string Icon, string Title, string Location, string? Detail, string Path, int Line)
 {
     public bool HasDetail => Detail is { Length: > 0 };
+
+    /// <summary>Whether <see cref="Detail"/> is code (a signature), not a doc comment.</summary>
+    public bool IsSignature { get; init; }
+
+    /// <summary>The title around the part the search matched (the first word of the query found at a word's start).</summary>
+    public string Before { get; init; } = Title;
+
+    public string Match { get; init; } = "";
+
+    public string After { get; init; } = "";
+
+    /// <summary>The hit with the part of its title the query matched split out.</summary>
+    public CodeMapHitItem Matched(string query)
+    {
+        foreach (var word in query.Split([' ', '.', '/', ':'], StringSplitOptions.RemoveEmptyEntries).OrderByDescending(w => w.Length))
+        {
+            var at = WordStart(Title, word);
+            if (at >= 0)
+                return this with { Before = Title[..at], Match = Title.Substring(at, word.Length), After = Title[(at + word.Length)..] };
+        }
+        return this;
+    }
+
+    /// <summary>Where a word of the title starts with <paramref name="word"/> (case ignored), or where it is at all; -1 if nowhere.</summary>
+    static int WordStart(string title, string word)
+    {
+        for (var at = title.IndexOf(word, StringComparison.OrdinalIgnoreCase); at >= 0;
+             at = at + 1 < title.Length ? title.IndexOf(word, at + 1, StringComparison.OrdinalIgnoreCase) : -1)
+            if (at == 0 || !char.IsLetterOrDigit(title[at - 1]) || char.IsUpper(title[at]) && !char.IsUpper(title[at - 1]))
+                return at;
+        return title.IndexOf(word, StringComparison.OrdinalIgnoreCase);
+    }
 }
 
 /// <summary>
@@ -103,6 +135,7 @@ public sealed partial class CodeMapViewModel : ObservableObject, IDisposable
         {
             if (_module.IsShowing)
                 _ = _map?.Indexer.ScanAsync();
+            UpdateStatus();
         });
         _scanTimer.Start();
         SetMap(module.Map);
@@ -125,6 +158,26 @@ public sealed partial class CodeMapViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string Status { get; set; } = "";
 
+    /// <summary>When the map was last read, "read 2 min ago" (empty while it is being read).</summary>
+    [ObservableProperty]
+    public partial string ReadText { get; set; } = "";
+
+    /// <summary>How many hits the search has: "10 found · best first".</summary>
+    [ObservableProperty]
+    public partial string FoundText { get; set; } = "";
+
+    /// <summary>"Claude's code_search read this map 3 times today", or empty.</summary>
+    [ObservableProperty]
+    public partial string ClaudeText { get; set; } = "";
+
+    public bool HasClaudeText => ClaudeText.Length > 0;
+
+    partial void OnClaudeTextChanged(string value) => OnPropertyChanged(nameof(HasClaudeText));
+
+    /// <summary>Whether the map is made (its status is the files and declarations, not a scan's progress).</summary>
+    [ObservableProperty]
+    public partial bool IsReady { get; set; }
+
     partial void OnQueryChanged(string value)
     {
         _searchTimer.Stop();
@@ -135,12 +188,20 @@ public sealed partial class CodeMapViewModel : ObservableObject, IDisposable
     public void SetMap(CodeMapWorkspace? map)
     {
         if (_map is not null)
+        {
             _map.Changed -= OnMapChanged;
+            _map.SearchCounted -= OnSearchCounted;
+        }
         _map = map;
         if (map is not null)
+        {
             map.Changed += OnMapChanged;
+            map.SearchCounted += OnSearchCounted;
+        }
         Reload();
     }
+
+    void OnSearchCounted() => Dispatcher.UIThread.Post(UpdateStatus);
 
     void OnMapChanged() => Dispatcher.UIThread.Post(() =>
     {
@@ -249,11 +310,12 @@ public sealed partial class CodeMapViewModel : ObservableObject, IDisposable
             return;
         }
         foreach (var hit in map.Store.Search(Query, limit: 60))
-            Results.Add(hit.IsFile
+            Results.Add((hit.IsFile
                 ? new CodeMapHitItem("FileCode", hit.Name, hit.Path, null, hit.Path, 1)
                 : new CodeMapHitItem(IconOf(hit.Kind), (hit.Container is { } c ? c + "." : "") + hit.Name, $"{hit.Path}:{hit.Line}",
-                    hit.Doc ?? hit.Detail, hit.Path, hit.Line));
+                    hit.Doc ?? hit.Detail, hit.Path, hit.Line) { IsSignature = hit.Doc is null }).Matched(Query));
         HasNoResults = Results.Count == 0;
+        FoundText = Results.Count == 0 ? "" : $"{Results.Count} found · best first";
     }
 
     void UpdateStatus()
@@ -264,10 +326,27 @@ public sealed partial class CodeMapViewModel : ObservableObject, IDisposable
             return;
         }
         var (done, total) = map.Indexer.Progress;
+        IsReady = total == 0;
         Status = total > 0
             ? $"Reading the workspace: {done:N0} of {total:N0} files…"
             : $"{Files(_files.Count)} · {map.Store.SymbolCount():N0} declarations";
+        ReadText = total == 0 && map.Indexer.ScannedAt is { } at ? "read " + Ago(DateTime.UtcNow - at) : "";
+        var searches = map.SearchesToday;
+        ClaudeText = searches switch
+        {
+            0 => "",
+            1 => "Claude's code_search read this map once today",
+            _ => $"Claude's code_search read this map {searches} times today",
+        };
     }
+
+    static string Ago(TimeSpan since) => since.TotalMinutes switch
+    {
+        < 1 => "just now",
+        < 60 => $"{(int)since.TotalMinutes} min ago",
+        < 60 * 24 => $"{(int)since.TotalHours} h ago",
+        _ => $"{(int)since.TotalDays} d ago",
+    };
 
     [RelayCommand]
     void Refresh() => RefreshMap();

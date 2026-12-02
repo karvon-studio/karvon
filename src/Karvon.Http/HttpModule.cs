@@ -16,6 +16,10 @@ public sealed partial class HttpModule : KarvonModule, IHttpHost
 {
     public const string ToolWindowId = "Endpoints";
 
+    /// <summary>A .http file's colors: its methods, headers, {{variables}}, comments and JSON bodies.</summary>
+    public override IReadOnlyList<Editor.SyntaxGrammar> Grammars =>
+        [new("source.http", [".http", ".rest"], () => typeof(HttpModule).Assembly.GetManifestResourceStream("Grammars/http.tmLanguage.json")!)];
+
     readonly Dictionary<string, HttpPane> _panes = new(StringComparer.Ordinal);
     readonly Dictionary<string, string?> _environments = new(StringComparer.Ordinal);
 

@@ -20,7 +20,7 @@ public sealed record SyntaxGrammar(string ScopeName, IReadOnlyList<string> Exten
 /// <summary>Shared TextMate registry: VS Code's "Visual Studio Dark" theme plus Karvon's Visual Studio overrides.</summary>
 public static class TextMateSupport
 {
-    static readonly Lazy<RegistryOptions> _registry = new(() => new RegistryOptions(ThemeName.VisualStudioDark));
+    static readonly Lazy<RegistryOptions> _registry = new(() => new RegistryOptions(Karvon.Views.KarvonTheme.IsLight ? ThemeName.VisualStudioLight : ThemeName.VisualStudioDark));
     static readonly Lazy<KarvonRegistryOptions> _karvonRegistry = new(() => new KarvonRegistryOptions(_registry.Value));
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SyntaxGrammar> _grammars = new(StringComparer.Ordinal);
 
@@ -87,8 +87,9 @@ public static class TextMateSupport
 
     static IRawTheme BuildTheme()
     {
-        using var stream = typeof(RegistryOptions).Assembly.GetManifestResourceStream("TextMateSharp.Grammars.Resources.Themes.visual-studio-dark-theme.json")
-            ?? throw new InvalidOperationException("Visual Studio Dark theme resource not found.");
+        var name = Karvon.Views.KarvonTheme.IsLight ? "light" : "dark";
+        using var stream = typeof(RegistryOptions).Assembly.GetManifestResourceStream($"TextMateSharp.Grammars.Resources.Themes.visual-studio-{name}-theme.json")
+            ?? throw new InvalidOperationException($"Visual Studio {name} theme resource not found.");
         var theme = JsonNode.Parse(stream, documentOptions: new System.Text.Json.JsonDocumentOptions
         {
             CommentHandling = System.Text.Json.JsonCommentHandling.Skip,
@@ -99,7 +100,7 @@ public static class TextMateSupport
             rules.Add(new JsonObject
             {
                 ["scope"] = scope,
-                ["settings"] = new JsonObject { ["foreground"] = foreground, ["fontStyle"] = fontStyle },
+                ["settings"] = new JsonObject { ["foreground"] = Karvon.Views.KarvonTheme.Hex(foreground), ["fontStyle"] = fontStyle },
             });
         using var reader = new StreamReader(new MemoryStream(Encoding.UTF8.GetBytes(theme.ToJsonString())));
         return ThemeReader.ReadThemeSync(reader);

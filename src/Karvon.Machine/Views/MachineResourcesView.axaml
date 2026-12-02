@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:mvm="using:Karvon.Machine.ViewModels"
@@ -9,137 +10,185 @@
     <Style Selector="ProgressBar.usage">
       <Setter Property="Minimum" Value="0" />
       <Setter Property="Maximum" Value="100" />
-      <Setter Property="Height" Value="8" />
-      <Setter Property="MinHeight" Value="8" />
+      <Setter Property="Height" Value="6" />
+      <Setter Property="MinHeight" Value="6" />
       <Setter Property="MinWidth" Value="0" />
-      <Setter Property="CornerRadius" Value="4" />
-      <Setter Property="Background" Value="#1B1B1D" />
-      <Setter Property="Foreground" Value="#4DAAFC" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#38383E'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#5B8DEF'}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="ProgressBar.usage.high">
-      <Setter Property="Foreground" Value="#F14C4C" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E5636E'}" />
     </Style>
-    <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="14" />
+    <Style Selector="TextBlock.cardHeading">
+      <Setter Property="FontSize" Value="15" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="FontSize" Value="30" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="StackPanel.cardTitle">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="9" />
+    </Style>
+    <Style Selector="StackPanel.cardTitle v|VsIcon">
+      <Setter Property="Width" Value="15" />
+      <Setter Property="Height" Value="15" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    </Style>
+    <Style Selector="StackPanel.cardTitle TextBlock">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
   </UserControl.Styles>
 
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Margin="26,20,26,24" Spacing="14" MaxWidth="1100" HorizontalAlignment="Left">
-      <StackPanel>
-        <TextBlock Classes="dkTitle" Text="Resources" />
-        <TextBlock Classes="dkSubtitle" Text="What this computer uses now: its CPU, memory, disks and network." />
+    <StackPanel Margin="22,17,22,20" Spacing="11">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="dkTitle" FontSize="28" Text="Resources" />
+        <TextBlock Classes="dkSubtitle" FontSize="13.5" Text="What this computer uses now: its CPU, memory, disks and network." />
       </StackPanel>
 
-      <Grid ColumnDefinitions="*,14,*,14,*">
-        <Border Name="CpuCard" Classes="dkCard">
-          <StackPanel Spacing="3">
-            <TextBlock Text="CPU usage" Classes="dkMuted" FontSize="12" />
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="{Binding CpuText}" FontSize="18" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding CpuDetail}" Classes="dkMuted" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+      <!-- The design's three cards: what is used now, with a ring for the CPU's and the memory's share -->
+      <Grid ColumnDefinitions="*,16,*,16,*">
+        <Border Name="CpuCard" Classes="dkCard" Padding="14,13">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="8">
+              <StackPanel Classes="cardTitle"><v:VsIcon Kind="Gauge" /><TextBlock Text="CPU usage" /></StackPanel>
+              <TextBlock Text="{Binding CpuText}" Classes="value" />
+              <TextBlock Text="{Binding CpuDetail}" Classes="dkMuted" />
             </StackPanel>
-          </StackPanel>
+            <Panel Grid.Column="1" Width="64" Height="64" VerticalAlignment="Center">
+              <Ellipse Width="60" Height="60" Stroke="{kt:ThemeBrush '#38383E'}" StrokeThickness="5" />
+              <Arc Width="60" Height="60" StartAngle="-90" SweepAngle="{Binding CpuShare, Converter={x:Static mv:MachineConverters.Sweep}}" StrokeThickness="5"
+                   StrokeLineCap="Round" Stroke="{kt:ThemeBrush '#5B8DEF'}" />
+              <TextBlock Text="{Binding CpuShare, StringFormat='{}{0:0}%'}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Panel>
+          </Grid>
         </Border>
-        <Border Grid.Column="2" Classes="dkCard">
-          <StackPanel Spacing="3">
-            <TextBlock Text="Memory usage" Classes="dkMuted" FontSize="12" />
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="{Binding Memory.Detail}" FontSize="18" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding Memory.Text}" Classes="dkMuted" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+        <Border Grid.Column="2" Classes="dkCard" Padding="14,13">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="8">
+              <StackPanel Classes="cardTitle"><v:VsIcon Kind="Processes" /><TextBlock Text="Memory usage" /></StackPanel>
+              <TextBlock Text="{Binding Memory.Detail}" Classes="value" />
+              <TextBlock Text="{Binding Memory.Text}" Classes="dkMuted" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-          </StackPanel>
+            <Panel Grid.Column="1" Width="64" Height="64" VerticalAlignment="Center">
+              <Ellipse Width="60" Height="60" Stroke="{kt:ThemeBrush '#38383E'}" StrokeThickness="5" />
+              <Arc Width="60" Height="60" StartAngle="-90" SweepAngle="{Binding Memory.Share, Converter={x:Static mv:MachineConverters.Sweep}}" StrokeThickness="5"
+                   StrokeLineCap="Round" Stroke="{kt:ThemeBrush '#5B8DEF'}" />
+              <TextBlock Text="{Binding Memory.Detail}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Panel>
+          </Grid>
         </Border>
-        <Border Grid.Column="4" Classes="dkCard">
-          <StackPanel Spacing="3">
-            <TextBlock Text="Up for" Classes="dkMuted" FontSize="12" />
-            <TextBlock Text="{Binding UptimeText}" FontSize="18" FontWeight="SemiBold" />
+        <Border Grid.Column="4" Classes="dkCard" Padding="14,13">
+          <StackPanel Spacing="8">
+            <StackPanel Classes="cardTitle"><v:VsIcon Kind="History" /><TextBlock Text="Up for" /></StackPanel>
+            <TextBlock Text="{Binding UptimeText}" Classes="value" />
           </StackPanel>
         </Border>
       </Grid>
 
       <!-- The last minutes, the newest at the right -->
-      <Grid ColumnDefinitions="*,14,*">
-        <Border Classes="dkCard" Padding="12,10">
-          <StackPanel Spacing="6">
-            <TextBlock Text="CPU, the last 5 minutes" Classes="dkMuted" FontSize="12" />
-            <mv:UsageChart Name="CpuChart" Values="{Binding CpuHistory}" Height="90" />
+      <Grid ColumnDefinitions="*,16,*">
+        <Border Classes="dkCard" Padding="14,11">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="CPU, the last 5 minutes" Classes="cardHeading" />
+              <TextBlock Grid.Column="1" Text="{Binding CpuText}" FontWeight="SemiBold" />
+            </Grid>
+            <mv:UsageChart Name="CpuChart" Values="{Binding CpuHistory}" Height="170" Stroke="{kt:ThemeBrush '#6E9CF2'}" />
           </StackPanel>
         </Border>
-        <Border Grid.Column="2" Classes="dkCard" Padding="12,10">
-          <StackPanel Spacing="6">
-            <TextBlock Text="Memory, the last 5 minutes" Classes="dkMuted" FontSize="12" />
-            <mv:UsageChart Values="{Binding MemoryHistory}" Height="90" Stroke="#B180D7" />
+        <Border Grid.Column="2" Classes="dkCard" Padding="14,11">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Memory, the last 5 minutes" Classes="cardHeading" />
+              <TextBlock Grid.Column="1" Text="{Binding Memory.Detail}" FontWeight="SemiBold" />
+            </Grid>
+            <mv:UsageChart Values="{Binding MemoryHistory}" Height="170" Stroke="{kt:ThemeBrush '#6E9CF2'}" />
           </StackPanel>
         </Border>
       </Grid>
 
-      <TextBlock Classes="section" Text="Each CPU" IsVisible="{Binding HasCores}" />
-      <ItemsControl Name="CoreBars" ItemsSource="{Binding Cores}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <WrapPanel ItemWidth="260" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="mvm:UsageBar">
-            <Grid ColumnDefinitions="60,*,44" Margin="0,3,24,3">
-              <TextBlock Text="{Binding Name}" Classes="dkMuted" FontSize="12" VerticalAlignment="Center" />
-              <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding IsHigh}" Value="{Binding Share}" />
-              <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
-            </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-
-      <TextBlock Classes="section" Text="Memory" />
-      <StackPanel Spacing="6">
-        <Grid ColumnDefinitions="90,*,260">
-          <TextBlock Text="Memory" VerticalAlignment="Center" />
-          <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding Memory.IsHigh}" Value="{Binding Memory.Share}" />
-          <TextBlock Grid.Column="2" Text="{Binding Memory.Text}" Classes="dkMuted" Margin="12,0,0,0" VerticalAlignment="Center" />
-        </Grid>
-        <Grid ColumnDefinitions="90,*,260" IsVisible="{Binding HasSwap}">
-          <TextBlock Text="Swap" VerticalAlignment="Center" />
-          <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding Swap.IsHigh}" Value="{Binding Swap.Share}" />
-          <TextBlock Grid.Column="2" Text="{Binding Swap.Text}" Classes="dkMuted" Margin="12,0,0,0" VerticalAlignment="Center" />
-        </Grid>
-      </StackPanel>
-
-      <TextBlock Classes="section" Text="Disks" />
-      <ItemsControl Name="DiskBars" ItemsSource="{Binding Disks}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="mvm:UsageBar">
-            <Grid ColumnDefinitions="220,*,330" Margin="0,4">
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
-                <TextBlock Text="{Binding Detail}" Classes="dkMuted" FontSize="11" />
-              </StackPanel>
-              <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding IsHigh}" Value="{Binding Share}" />
-              <TextBlock Grid.Column="2" Text="{Binding Text}" Classes="dkMuted" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-
-      <TextBlock Classes="section" Text="Network" />
-      <ItemsControl Name="NetworkBars" ItemsSource="{Binding Network}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="mvm:UsageBar">
-            <Grid ColumnDefinitions="220,*,330" Margin="0,4">
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Detail}" Classes="dkMuted" FontSize="11" />
-              </StackPanel>
-              <ProgressBar Grid.Column="1" Classes="usage" Value="{Binding Share}" />
-              <TextBlock Grid.Column="2" Text="{Binding Text}" Margin="12,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource VsCodeFont}" FontSize="12" />
-            </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <Grid ColumnDefinitions="*,16,*">
+        <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasCores}" VerticalAlignment="Top">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="cardHeading" Text="Each CPU" />
+            <ItemsControl Name="CoreBars" ItemsSource="{Binding Cores}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="2" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="mvm:UsageBar">
+                  <Grid ColumnDefinitions="62,*,46" Margin="0,7,13,7">
+                    <TextBlock Text="{Binding Name}" Classes="dkMuted" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding IsHigh}" Value="{Binding Share}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Text}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="2" Spacing="11">
+          <Border Classes="dkCard" Padding="14,11">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="cardHeading" Text="Memory and Swap" />
+              <Grid ColumnDefinitions="90,*,Auto">
+                <TextBlock Text="Memory" Classes="dkMuted" VerticalAlignment="Center" />
+                <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding Memory.IsHigh}" Value="{Binding Memory.Share}" />
+                <TextBlock Grid.Column="2" Text="{Binding Memory.Text}" Margin="11,0,0,0" VerticalAlignment="Center" />
+              </Grid>
+              <Grid ColumnDefinitions="90,*,Auto" IsVisible="{Binding HasSwap}">
+                <TextBlock Text="Swap" Classes="dkMuted" VerticalAlignment="Center" />
+                <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding Swap.IsHigh}" Value="{Binding Swap.Share}" />
+                <TextBlock Grid.Column="2" Text="{Binding Swap.Text}" Margin="11,0,0,0" VerticalAlignment="Center" />
+              </Grid>
+            </StackPanel>
+          </Border>
+          <Border Classes="dkCard" Padding="14,11">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="cardHeading" Text="Disks" />
+              <ItemsControl Name="DiskBars" ItemsSource="{Binding Disks}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="mvm:UsageBar">
+                    <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto" Margin="0,4">
+                      <TextBlock Text="{Binding Name}" Classes="dkMono" FontSize="12.5" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" />
+                      <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding IsHigh}" Value="{Binding Share}" />
+                      <TextBlock Grid.Row="1" Text="{Binding Detail}" Classes="dkMuted" FontSize="12" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Text}" Classes="dkMuted" FontSize="12" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border Classes="dkCard" Padding="14,11">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="cardHeading" Text="Network" />
+              <ItemsControl Name="NetworkBars" ItemsSource="{Binding Network}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="mvm:UsageBar">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" Classes="dkMono" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" Classes="dkMuted" FontSize="12" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding Text}" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

@@ -22,7 +22,7 @@ public sealed partial class EditorHost
     /// <summary>The text before the caret a request is given, and after it.</summary>
     const int SuggestionPrefixLength = 8000, SuggestionSuffixLength = 2000;
 
-    static readonly IBrush SuggestionForeground = new SolidColorBrush(Color.Parse("#7F7F7F"));
+    static readonly IBrush SuggestionForeground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#7F7F7F"));
 
     Suggestion? _suggestion;
 

@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Karvon.ViewModels"
         xmlns:git="using:Karvon.Git"
@@ -41,8 +42,10 @@
 
   <Panel Name="OsRoot">
   <DockPanel Name="Shell">
-    <!-- ===== Menu ===== -->
-    <Menu Name="MainMenu" DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}">
+    <!-- ===== Title bar: the logo, the menu, the window's title and its buttons (the design's; on Linux the window's own, the system's elsewhere) ===== -->
+    <Grid Name="TitleBar" DockPanel.Dock="Top" Height="36" ColumnDefinitions="Auto,Auto,*,Auto" Background="{StaticResource VsEnvironmentBrush}">
+      <Image Name="TitleLogo" Source="/Assets/karvon.png" Width="18" Height="18" Margin="12,0,5,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+    <Menu Name="MainMenu" Grid.Column="1" VerticalAlignment="Center" Background="Transparent">
       <MenuItem Header="_File">
         <MenuItem Header="Start _Window" Click="OnStartWindow" />
         <MenuItem Header="_New">
@@ -69,6 +72,7 @@
         <MenuItem Header="_Find..." InputGesture="Ctrl+F" Click="OnFind" />
         <MenuItem Header="Find in _Files..." InputGesture="Ctrl+Shift+F" Click="OnFindInFiles" />
         <MenuItem Header="Go To _Line..." InputGesture="Ctrl+G" Click="OnGoToLine" />
+        <MenuItem Header="Go To _All..." InputGesture="Ctrl+T" Click="OnGoToAll" />
         <Separator />
         <MenuItem Header="_Advanced">
           <!-- Avalonia's KeyGesture cannot express chords, so the chord is shown as text. -->
@@ -376,9 +380,13 @@
         <MenuItem Header="_About Karvon" Click="OnAbout" />
       </MenuItem>
     </Menu>
+      <TextBlock Name="TitleText" Grid.Column="2" Text="{Binding WindowTitle}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,0"
+                 FontWeight="Medium" Foreground="{StaticResource VsGrayTextBrush}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+      <v:CaptionButtons Grid.Column="3" Margin="0,0,13,0" />
+    </Grid>
 
     <!-- ===== Standard toolbar (VS layout: files | undo | configuration | start | debug | build) ===== -->
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1" Padding="8,5">
+    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1" Padding="8,3">
       <DockPanel>
       <Button Name="SettingsButton" DockPanel.Dock="Right" Classes="tbi" Command="{Binding ShowSettingsCommand}" ToolTip.Tip="Settings (Ctrl+,)"><v:VsIcon Kind="Settings" /></Button>
       <!-- The modules' buttons, before Settings (Telegram's remote control) -->
@@ -394,7 +402,7 @@
               <Button Classes="tbi" Command="{Binding ActivateCommand}" IsVisible="{Binding !HasMenu}" ToolTip.Tip="{Binding ToolTip}">
                 <Panel>
                   <v:VsIcon Kind="{Binding Icon}" Opacity="{Binding IsDimmed, Converter={x:Static v:VsConverters.DimmedOpacity}}" />
-                  <Ellipse Width="6" Height="6" Fill="#89D185" Stroke="{StaticResource VsEnvironmentBrush}" StrokeThickness="1"
+                  <Ellipse Width="6" Height="6" Fill="{kt:ThemeBrush '#89D185'}" Stroke="{StaticResource VsEnvironmentBrush}" StrokeThickness="1"
                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-2,-1" IsVisible="{Binding IsOn}" />
                 </Panel>
               </Button>
@@ -415,7 +423,7 @@
                 </Button.Flyout>
                 <Panel>
                   <v:VsIcon Kind="{Binding Icon}" Opacity="{Binding IsDimmed, Converter={x:Static v:VsConverters.DimmedOpacity}}" />
-                  <Ellipse Width="6" Height="6" Fill="#89D185" Stroke="{StaticResource VsEnvironmentBrush}" StrokeThickness="1"
+                  <Ellipse Width="6" Height="6" Fill="{kt:ThemeBrush '#89D185'}" Stroke="{StaticResource VsEnvironmentBrush}" StrokeThickness="1"
                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-2,-1" IsVisible="{Binding IsOn}" />
                 </Panel>
               </Button>
@@ -439,13 +447,18 @@
                   ToolTip.Tip="Startup Item" IsVisible="{Binding IsFolderWorkspace}" />
         <Border Classes="tbsep" />
         <!-- VS's split Start button: run the startup project, ▾ picks the launch profile -->
-        <Button Classes="tb" Padding="6,0,5,0" Command="{Binding StartDebuggingCommand}" ToolTip.Tip="Start Debugging (F5)">
-          <StackPanel Orientation="Horizontal" Spacing="5">
-            <v:VsIcon Kind="Start" Width="14" Height="14" />
-            <TextBlock Text="{Binding StartButtonText}" VerticalAlignment="Center" />
+        <!-- The design's run pill: the green start and the profile's chevron in one rounded box -->
+        <Border Classes="runPill">
+          <StackPanel Orientation="Horizontal">
+            <Button Classes="tb" Padding="8,0,6,0" Command="{Binding StartDebuggingCommand}" ToolTip.Tip="Start Debugging (F5)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <v:VsIcon Kind="Start" Width="14" Height="14" />
+                <TextBlock Text="{Binding StartButtonText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+              </StackPanel>
+            </Button>
+            <Button Classes="tbi" Width="20" Padding="0" Click="OnLaunchProfilesClick" ToolTip.Tip="Launch profiles"><v:VsIcon Kind="Chevron" Width="12" Height="12" /></Button>
           </StackPanel>
-        </Button>
-        <Button Classes="tbi" Width="16" Padding="0" Click="OnLaunchProfilesClick" ToolTip.Tip="Launch profiles"><v:VsIcon Kind="Chevron" Width="12" Height="12" /></Button>
+        </Border>
         <Button Classes="tbi" Command="{Binding StartWithoutDebuggingCommand}" ToolTip.Tip="Start Without Debugging (Ctrl+F5)"><v:VsIcon Kind="StartNoDebug" /></Button>
         <Button Name="HotReloadButton" Classes="tbi" Command="{Binding ApplyHotReloadCommand}" IsVisible="{Binding HotReload}"
                 ToolTip.Tip="Hot Reload (Alt+F10): saves your changes, which the running app applies without restarting (or, where its language cannot, restarts with them)"><v:VsIcon Kind="HotReload" /></Button>
@@ -470,21 +483,67 @@
     </Border>
 
     <!-- ===== Status bar ===== -->
-    <Border DockPanel.Dock="Bottom" Height="28" TextElement.FontWeight="Medium" TextElement.FontSize="12" Background="{Binding Status, Converter={x:Static v:StatusBrushConverter.Instance}}">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="8,0">
-        <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Foreground="White" TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="1" Text="{Binding ServerStatus}" VerticalAlignment="Center" Foreground="White" Margin="0,0,24,0" />
-        <TextBlock Grid.Column="2" Text="{Binding CaretText}" VerticalAlignment="Center" Foreground="White" MinWidth="120" Margin="0,0,16,0" />
+    <Border DockPanel.Dock="Bottom" Height="28" TextElement.FontWeight="Medium" TextElement.FontSize="12" TextElement.Foreground="White"
+            Background="{Binding Status, Converter={x:Static v:StatusBrushConverter.Instance}}">
+      <Border.Styles>
+        <Style Selector="Button.sb">
+          <Setter Property="Padding" Value="7,0" />
+          <Setter Property="MinHeight" Value="22" />
+        </Style>
+        <Style Selector="Button.sb v|VsIcon">
+          <Setter Property="Width" Value="13" />
+          <Setter Property="Height" Value="13" />
+          <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.sb TextBlock, TextBlock.sb">
+          <Setter Property="Foreground" Value="White" />
+          <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+      </Border.Styles>
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" Margin="8,0,4,0">
+        <TextBlock Classes="sb" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="4,0,8,0" />
+        <!-- Git: the branch, how far it is from its upstream, what is changed -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+          <Button Classes="tb sb" Click="OnBranchButtonClick" ToolTip.Tip="Branch" IsVisible="{Binding HasGit}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <v:VsIcon Kind="Branch" />
+              <TextBlock Text="{Binding GitBranch}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tb sb" Click="OnBranchButtonClick" ToolTip.Tip="Ahead and behind its upstream" IsVisible="{Binding GitSyncText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <v:VsIcon Kind="Sync" />
+              <TextBlock Text="{Binding GitSyncText}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tb sb" Command="{Binding ShowGitChangesCommand}" ToolTip.Tip="Pending changes" IsVisible="{Binding HasGit}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <v:VsIcon Kind="Pencil" />
+              <TextBlock Text="{Binding GitChangeCount}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tb sb" Command="{Binding ShowErrorListCommand}" ToolTip.Tip="Error List" IsVisible="{Binding HasSolution}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <v:VsIcon Kind="ErrorLine" />
+              <TextBlock Text="{Binding ErrorCount}" />
+              <v:VsIcon Kind="WarningLine" Margin="8,0,0,0" />
+              <TextBlock Text="{Binding WarningCount}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <TextBlock Grid.Column="3" Classes="sb" Text="{Binding ServerStatus}" Margin="0,0,13,0" />
+        <TextBlock Grid.Column="4" Classes="sb" Text="{Binding CaretText}" Margin="0,0,13,0" />
+        <TextBlock Grid.Column="5" Classes="sb" Text="{Binding EditorInfoText}" Margin="0,0,10,0" xml:space="preserve" />
         <!-- The update, as Visual Studio's notification: a click opens Karvon Studio Installer -->
-        <Button Name="UpdateBadge" Grid.Column="3" Classes="tb" Padding="6,0" MinHeight="20" Margin="0,0,10,0" IsVisible="{Binding HasUpdateBadge}" Click="OnUpdateBadgeClick"
+        <Button Name="UpdateBadge" Grid.Column="6" Classes="tb sb" Margin="0,0,4,0" IsVisible="{Binding HasUpdateBadge}" Click="OnUpdateBadgeClick"
                 ToolTip.Tip="Karvon Studio Installer">
           <StackPanel Orientation="Horizontal" Spacing="5">
-            <v:VsIcon Kind="Pull" Width="13" Height="13" Foreground="White" />
-            <TextBlock Text="{Binding UpdateBadge}" Foreground="White" VerticalAlignment="Center" />
+            <v:VsIcon Kind="Pull" />
+            <TextBlock Text="{Binding UpdateBadge}" />
           </StackPanel>
         </Button>
         <!-- The modules' items (Pipelines: the branch's last run) -->
-        <ItemsControl Name="ModuleStatusItems" Grid.Column="4" ItemsSource="{Binding StatusItems}" Margin="0,0,6,0">
+        <ItemsControl Name="ModuleStatusItems" Grid.Column="7" ItemsSource="{Binding StatusItems}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <StackPanel Orientation="Horizontal" Spacing="2" />
@@ -492,30 +551,15 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="mod:ModuleStatusItem">
-              <Button Classes="tb" Padding="6,0" MinHeight="20" Command="{Binding ActivateCommand}" IsVisible="{Binding IsVisible}" ToolTip.Tip="{Binding ToolTip}">
+              <Button Classes="tb sb" Command="{Binding ActivateCommand}" IsVisible="{Binding IsVisible}" ToolTip.Tip="{Binding ToolTip}">
                 <StackPanel Orientation="Horizontal" Spacing="5">
-                  <v:VsIcon Kind="{Binding Icon}" Width="13" Height="13" Foreground="White" IsVisible="{Binding HasIcon}" />
-                  <TextBlock Text="{Binding Text}" Foreground="White" VerticalAlignment="Center" />
+                  <v:VsIcon Kind="{Binding Icon}" IsVisible="{Binding HasIcon}" />
+                  <TextBlock Text="{Binding Text}" />
                 </StackPanel>
               </Button>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2" IsVisible="{Binding HasGit}">
-          <Button Classes="tb" Padding="6,0" MinHeight="20" Command="{Binding ShowGitChangesCommand}" ToolTip.Tip="Pending changes">
-            <StackPanel Orientation="Horizontal" Spacing="4">
-              <v:VsIcon Kind="Pencil" Width="13" Height="13" Foreground="White" />
-              <TextBlock Text="{Binding GitChangeCount}" Foreground="White" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="tb" Padding="6,0" MinHeight="20" Click="OnBranchButtonClick" ToolTip.Tip="Branch">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="{Binding GitSyncText}" Foreground="White" />
-              <v:VsIcon Kind="Branch" Width="13" Height="13" Foreground="White" />
-              <TextBlock Text="{Binding GitBranch}" Foreground="White" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-        </StackPanel>
       </Grid>
     </Border>
 
@@ -544,7 +588,7 @@
           <Grid Name="DocumentWell" IsVisible="{Binding !!Documents.Count}" />
 
           <!-- Start window (no solution open) -->
-          <StackPanel Margin="60,50" Spacing="14" MaxWidth="720" HorizontalAlignment="Left">
+          <StackPanel Margin="42,35" Spacing="4" MaxWidth="1200" HorizontalAlignment="Left">
             <!-- No solution and nothing open (a Database Explorer document can be open without a solution) -->
             <StackPanel.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -552,36 +596,54 @@
                 <Binding Path="!Documents.Count" />
               </MultiBinding>
             </StackPanel.IsVisible>
-            <TextBlock Text="Karvon Studio" FontSize="34" FontWeight="Light" />
-            <TextBlock Text="Integrated Development Environment" FontSize="16" Foreground="{StaticResource VsGrayTextBrush}" />
-            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,16,0,0">
-              <Button Command="{Binding OpenSolutionCommand}" Padding="16,10" Background="#2B2B2F">
-                <StackPanel Spacing="2">
-                  <TextBlock Text="Open a project or solution" FontSize="14" />
-                  <TextBlock Text="Open a local .sln, .slnx or project file" Foreground="{StaticResource VsGrayTextBrush}" />
-                </StackPanel>
-              </Button>
-              <Button Click="OnNewProject" Padding="16,10" Background="#2B2B2F">
-                <StackPanel Spacing="2">
-                  <TextBlock Text="Create a new project" FontSize="14" />
-                  <TextBlock Text="Start from a project template" Foreground="{StaticResource VsGrayTextBrush}" />
-                </StackPanel>
-              </Button>
-              <Button Click="OnCloneRepository" Padding="16,10" Background="#2B2B2F">
-                <StackPanel Spacing="2">
-                  <TextBlock Text="Clone a repository" FontSize="14" />
-                  <TextBlock Text="Get code from GitHub or another Git server" Foreground="{StaticResource VsGrayTextBrush}" />
-                </StackPanel>
-              </Button>
+            <!-- The start window's look: the logo and name, its cards, the recent list -->
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <Border Width="52" Height="52" CornerRadius="13" ClipToBounds="True" VerticalAlignment="Center">
+                <Image Source="/Assets/karvon.png" Stretch="UniformToFill" />
+              </Border>
+              <TextBlock Text="Karvon Studio" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock Text="Open recent" FontSize="14" Margin="0,16,0,0" />
-            <ItemsControl ItemsSource="{Binding RecentSolutions}">
+            <WrapPanel Margin="0,20,0,0">
+              <Button Classes="startCard" Command="{Binding OpenSolutionCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Classes="startTile"><v:VsIcon Kind="FolderOpenLine" /></Border>
+                  <StackPanel Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="Open a project or solution" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text=".sln, .slnx, .csproj or a project file" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button Classes="startCard" Click="OnNewProject">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Classes="startTile"><v:VsIcon Kind="AddBox" /></Border>
+                  <StackPanel Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="Create a new project" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="dotnet new's templates and the languages' own" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button Classes="startCard" Click="OnCloneRepository">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Classes="startTile"><v:VsIcon Kind="Download" /></Border>
+                  <StackPanel Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="Clone a repository" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="From GitHub, GitLab or any Git address" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+            <TextBlock Text="Open recent" FontSize="20" FontWeight="SemiBold" Margin="0,21,0,8" />
+            <!-- At the left, as wide as its widest row (its rows' 760 at most): wider cards over it leave it there. -->
+            <ItemsControl ItemsSource="{Binding RecentSolutions}" HorizontalAlignment="Left" MinWidth="480" MaxWidth="760">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
-                  <Button Classes="tb" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6"
+                  <Button Classes="recentRow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                           Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenRecentCommand}"
-                          CommandParameter="{Binding}">
-                    <TextBlock Text="{Binding}" />
+                          CommandParameter="{Binding}" ToolTip.Tip="{Binding}">
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{Binding Converter={x:Static v:PathConverters.Name}}" FontSize="14" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Converter={x:Static v:PathConverters.Folder}}" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
                   </Button>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -594,35 +656,36 @@
         <!-- Bottom tool windows, with Auto Hide and Minimize at the right of their tabs -->
         <Border Name="BottomDock" Grid.Row="2" Background="{StaticResource VsToolWindowBrush}" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,1,1,0">
           <Panel>
-            <TabControl Name="BottomTabs" TabStripPlacement="Bottom" Padding="0"
+            <TabControl Name="BottomTabs" TabStripPlacement="Bottom" Padding="0" SelectionChanged="OnBottomTabSelected"
                         ItemContainerTheme="{StaticResource VsToolTab}">
               <!-- Error List -->
               <TabItem Header="Error List" Tag="ErrorList">
                 <DockPanel>
-                  <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" Padding="4,2">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                      <ToggleButton Classes="tb" IsChecked="{Binding ShowErrors}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                          <v:VsIcon Kind="Error" Width="14" Height="14" />
+                  <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}" Padding="8,4">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <ToggleButton Classes="count" IsChecked="{Binding ShowErrors}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <v:VsIcon Kind="ErrorLine" Width="14" Height="14" Foreground="{kt:ThemeBrush '#E5636E'}" />
                           <TextBlock Text="{Binding ErrorCountText}" />
                         </StackPanel>
                       </ToggleButton>
-                      <ToggleButton Classes="tb" IsChecked="{Binding ShowWarnings}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                          <v:VsIcon Kind="Warning" Width="14" Height="14" />
+                      <ToggleButton Classes="count" IsChecked="{Binding ShowWarnings}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <v:VsIcon Kind="WarningLine" Width="14" Height="14" Foreground="{kt:ThemeBrush '#E0B341'}" />
                           <TextBlock Text="{Binding WarningCountText}" />
                         </StackPanel>
                       </ToggleButton>
-                      <ToggleButton Classes="tb" IsChecked="{Binding ShowMessages}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
+                      <ToggleButton Classes="count" IsChecked="{Binding ShowMessages}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
                           <v:VsIcon Kind="Info" Width="14" Height="14" />
                           <TextBlock Text="{Binding MessageCountText}" />
                         </StackPanel>
                       </ToggleButton>
-                      <TextBlock Text="Build + IntelliSense" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
+                      <TextBlock Text="Build + IntelliSense" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="Medium" Foreground="{StaticResource VsGrayTextBrush}" />
                     </StackPanel>
                   </Border>
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="28,90,*,130,200,60" Background="#1B1B1D" Height="22">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="28,90,*,130,200,60" Background="{StaticResource VsToolWindowBrush}" Height="28" Margin="6,0"
+                        TextElement.FontWeight="Medium">
                     <TextBlock Grid.Column="1" Text="Code" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="2" Text="Description" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="3" Text="Project" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
@@ -634,7 +697,7 @@
                       <DataTemplate x:DataType="vm:ErrorItem">
                         <Grid ColumnDefinitions="24,90,*,130,200,60" ToolTip.Tip="{Binding Description}">
                           <v:VsIcon Kind="{Binding SeverityIcon}" Width="14" Height="14" HorizontalAlignment="Center" />
-                          <TextBlock Grid.Column="1" Text="{Binding Code}" Foreground="#3794FF" />
+                          <TextBlock Grid.Column="1" Text="{Binding Code}" Foreground="{StaticResource VsAccentBrush}" />
                           <TextBlock Grid.Column="2" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
                           <TextBlock Grid.Column="3" Text="{Binding Project}" TextTrimming="CharacterEllipsis" />
                           <TextBlock Grid.Column="4" Text="{Binding File}" TextTrimming="CharacterEllipsis" />
@@ -661,8 +724,8 @@
                                  IsReadOnly="True"
                                  FontFamily="{StaticResource VsCodeFont}"
                                  FontSize="12"
-                                 Background="#222225"
-                                 Foreground="#E6E6E8"
+                                 Background="{kt:ThemeBrush '#222225'}"
+                                 Foreground="{kt:ThemeBrush '#E6E6E8'}"
                                  HorizontalScrollBarVisibility="Auto"
                                  VerticalScrollBarVisibility="Auto" />
                 </DockPanel>
@@ -682,10 +745,10 @@
               <!-- Locals -->
               <TabItem Header="Locals" Tag="Locals">
                 <DockPanel>
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220" Background="#1B1B1D" Height="22">
-                    <TextBlock Text="Name" Margin="24,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="2" Text="Type" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220" Classes="tableHeader">
+                    <TextBlock Text="Name" Margin="17,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="Type" VerticalAlignment="Center" />
                   </Grid>
                   <TreeView Name="LocalsTree" ItemsSource="{Binding Locals}" Background="Transparent">
                     <TreeView.Styles>
@@ -695,8 +758,8 @@
                     </TreeView.Styles>
                     <TreeView.ItemTemplate>
                       <TreeDataTemplate x:DataType="vm:VariableNode" ItemsSource="{Binding Children}">
-                        <Grid ColumnDefinitions="236,*,220" Height="20">
-                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="#9CDCFE" TextTrimming="CharacterEllipsis" />
+                        <Grid ColumnDefinitions="236,*,220" Height="26">
+                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                           <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" VerticalAlignment="Center" FontFamily="{StaticResource VsCodeFont}" />
                           <TextBlock Grid.Column="2" Text="{Binding Type}" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" TextTrimming="CharacterEllipsis" />
                         </Grid>
@@ -711,16 +774,16 @@
                 <DockPanel>
                   <TextBox Name="WatchInput" DockPanel.Dock="Top" Classes="search" Margin="4"
                            PlaceholderText="Add item to watch (Enter)" KeyDown="OnWatchInputKeyDown" />
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220,28" Background="#1B1B1D" Height="22">
-                    <TextBlock Text="Name" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="2" Text="Type" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220,28" Classes="tableHeader">
+                    <TextBlock Text="Name" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="Type" VerticalAlignment="Center" />
                   </Grid>
                   <ListBox Classes="dense" ItemsSource="{Binding Watches}">
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:WatchItem">
                         <Grid ColumnDefinitions="256,*,220,28">
-                          <TextBlock Text="{Binding Expression}" Foreground="#9CDCFE" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Expression}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                           <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" VerticalAlignment="Center" FontFamily="{StaticResource VsCodeFont}" />
                           <TextBlock Grid.Column="2" Text="{Binding Type}" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" TextTrimming="CharacterEllipsis" />
                           <Button Grid.Column="3" Classes="tb" Padding="3,0" MinHeight="16" ToolTip.Tip="Delete Watch"
@@ -736,15 +799,15 @@
               <!-- Call Stack -->
               <TabItem Header="Call Stack" Tag="CallStack">
                 <DockPanel>
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="24,*,200" Background="#1B1B1D" Height="22">
-                    <TextBlock Grid.Column="1" Text="Name" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="2" Text="Location" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="24,*,200" Classes="tableHeader">
+                    <TextBlock Grid.Column="1" Text="Name" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="Location" VerticalAlignment="Center" />
                   </Grid>
                   <ListBox Classes="dense" ItemsSource="{Binding CallStack}" SelectedItem="{Binding SelectedFrame}">
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:StackFrameItem">
                         <Grid ColumnDefinitions="24,*,200">
-                          <TextBlock Text="➜" Foreground="#FFE400" IsVisible="{Binding HasSource}" />
+                          <TextBlock Text="➜" Foreground="{kt:ThemeBrush '#E0B341'}" IsVisible="{Binding HasSource}" VerticalAlignment="Center" />
                           <TextBlock Grid.Column="1" Text="{Binding Display}" FontFamily="{StaticResource VsCodeFont}" TextTrimming="CharacterEllipsis" />
                           <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="{StaticResource VsGrayTextBrush}" />
                         </Grid>
@@ -762,7 +825,7 @@
                     <Button Classes="tb" Command="{Binding EnableAllBreakpointsCommand}" CommandParameter="false" ToolTip.Tip="Disable All Breakpoints"><v:VsIcon Kind="Pause" Width="14" Height="14" /></Button>
                     <Button Classes="tb" Command="{Binding DeleteAllBreakpointsCommand}" ToolTip.Tip="Delete All Breakpoints"><v:VsIcon Kind="Trash" Width="14" Height="14" /></Button>
                   </StackPanel>
-                  <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasSelectedBreakpoint}" BorderBrush="#333338" BorderThickness="0,1,0,0" Padding="8,6">
+                  <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasSelectedBreakpoint}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,1,0,0" Padding="8,6">
                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
                       <TextBlock Text="Condition (is true)" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource VsGrayTextBrush}" />
                       <TextBox Grid.Column="1" Name="BreakpointConditionBox" Text="{Binding BreakpointCondition}" PlaceholderText="total &gt; 100" Margin="0,2"
@@ -781,7 +844,7 @@
                       <DataTemplate x:DataType="vm:BreakpointItem">
                         <Grid ColumnDefinitions="26,20,220,*,28">
                           <CheckBox IsChecked="{Binding IsEnabled}" MinWidth="0" Padding="0" VerticalAlignment="Center" ToolTip.Tip="On or off" />
-                          <TextBlock Grid.Column="1" Text="{Binding Glyph}" Foreground="#E51400" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding Glyph}" Foreground="{kt:ThemeBrush '#E51400'}" VerticalAlignment="Center" />
                           <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding File}" />
                           <TextBlock Grid.Column="3" Text="{Binding Conditions}" Foreground="{StaticResource VsGrayTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                           <Button Grid.Column="4" Classes="tb" Padding="3,0" MinHeight="16" ToolTip.Tip="Delete Breakpoint"
@@ -806,7 +869,7 @@
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:ImmediateEntry">
                         <StackPanel>
-                          <TextBlock Text="{Binding Expression, StringFormat='&gt; {0}'}" Foreground="#9CDCFE" FontFamily="{StaticResource VsCodeFont}" />
+                          <TextBlock Text="{Binding Expression, StringFormat='&gt; {0}'}" Foreground="{kt:ThemeBrush '#9CDCFE'}" FontFamily="{StaticResource VsCodeFont}" />
                           <SelectableTextBlock Text="{Binding Result}" FontFamily="{StaticResource VsCodeFont}" TextWrapping="Wrap"
                                                Foreground="{Binding IsError, Converter={x:Static v:DebugConverters.ErrorBrush}}" />
                         </StackPanel>
@@ -874,18 +937,26 @@
           </TabControl.ItemsPanel>
           <TabItem Header="Solution Explorer" Tag="SolutionExplorer">
             <DockPanel>
-              <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
+              <!-- Its name, and its actions at the right of it (the design's header) -->
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
                 <TextBlock Classes="toolTitle" Text="Solution Explorer" />
-              </Border>
-              <Border DockPanel.Dock="Top" Padding="4,2" Background="{StaticResource VsToolWindowBrush}">
-                <StackPanel Orientation="Horizontal" Spacing="2">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
                   <Button Classes="tbi" Click="OnSyncWithActiveDocument" ToolTip.Tip="Sync with Active Document"><v:VsIcon Kind="Sync" /></Button>
                   <Button Classes="tbi" Command="{Binding RefreshExplorerCommand}" ToolTip.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
                   <Button Classes="tbi" Command="{Binding CollapseAllCommand}" ToolTip.Tip="Collapse All"><v:VsIcon Kind="CollapseAll" /></Button>
                 </StackPanel>
-              </Border>
-              <TextBox Name="ExplorerSearch" DockPanel.Dock="Top" Classes="search" Margin="4,0,4,4"
-                       PlaceholderText="Search Solution Explorer (Ctrl+;)" TextChanged="OnExplorerSearchChanged" />
+              </Grid>
+              <TextBox Name="ExplorerSearch" DockPanel.Dock="Top" Classes="search" Margin="8,0,8,6"
+                       PlaceholderText="Search files" TextChanged="OnExplorerSearchChanged">
+                <TextBox.InnerLeftContent>
+                  <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{StaticResource VsDimTextBrush}" />
+                </TextBox.InnerLeftContent>
+                <TextBox.InnerRightContent>
+                  <Border Classes="key" Margin="0,0,5,0">
+                    <TextBlock Text="Ctrl ;" />
+                  </Border>
+                </TextBox.InnerRightContent>
+              </TextBox>
               <Panel>
                 <TreeView Name="ExplorerTree" ItemsSource="{Binding ExplorerRoots}" SelectedItem="{Binding SelectedExplorerNode, Mode=TwoWay}"
                           Background="Transparent">
@@ -893,17 +964,21 @@
                     <Style Selector="TreeViewItem" x:DataType="ws:ExplorerNode">
                       <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                     </Style>
+                    <Style Selector="TextBlock.solution">
+                      <Setter Property="FontWeight" Value="SemiBold" />
+                    </Style>
                   </TreeView.Styles>
                   <TreeView.ItemTemplate>
                     <TreeDataTemplate x:DataType="ws:ExplorerNode" ItemsSource="{Binding Children}">
                       <StackPanel Orientation="Horizontal" Spacing="6" Height="20" Background="Transparent" ContextRequested="OnExplorerContextRequested">
                         <ContentControl Content="{Binding ThemeIcon, Converter={x:Static v:IconConverter.Instance}}" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" IsVisible="{Binding !IsRenaming}" />
+                        <TextBlock Text="{Binding RowName}" VerticalAlignment="Center" IsVisible="{Binding !IsRenaming}"
+                                   Classes.solution="{Binding IsSolutionRow}" />
                         <TextBox Classes="rename" Text="{Binding EditName}" IsVisible="{Binding IsRenaming}" VerticalAlignment="Center"
                                  MinWidth="180" MinHeight="20" Height="20" Padding="3,0" VerticalContentAlignment="Center"
                                  KeyDown="OnRenameKeyDown" LostFocus="OnRenameLostFocus" />
-                        <TextBlock Text="{Binding Detail}" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                        <TextBlock Text="{Binding GitBadge}" VerticalAlignment="Center" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding Detail}" VerticalAlignment="Center" Foreground="{StaticResource VsDimTextBrush}" Margin="2,0,0,0" />
+                        <TextBlock Text="{Binding GitBadge}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="6,0,0,0"
                                    Foreground="{Binding GitBadgeColor, Converter={x:Static v:ColorStringConverter.Instance}}" />
                       </StackPanel>
                     </TreeDataTemplate>
@@ -925,12 +1000,11 @@
           </TabItem>
           <!-- Test Explorer -->
           <TabItem Header="Test Explorer" Tag="TestExplorer">
-            <Grid RowDefinitions="Auto,Auto,Auto,*,4,170">
-              <Border Background="{StaticResource VsToolWindowBrush}">
-                <TextBlock Classes="toolTitle" Text="Test Explorer" />
-              </Border>
-              <Border Grid.Row="1" Padding="4,2">
-                <WrapPanel Orientation="Horizontal">
+            <Grid RowDefinitions="Auto,Auto,*,4,170">
+              <!-- Its name, and its actions at the right of it (the design's header) -->
+              <Grid ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
+                <TextBlock Classes="toolTitle" Text="Test Explorer" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1" Margin="0,0,8,0" VerticalAlignment="Center">
                   <Button Classes="tbi" Command="{Binding RunAllTestsCommand}" ToolTip.Tip="Run All Tests (Ctrl+R, A)"><v:VsIcon Kind="RunAll" /></Button>
                   <Button Classes="tbi" Command="{Binding RunSelectedTestsCommand}" ToolTip.Tip="Run"><v:VsIcon Kind="Start" /></Button>
                   <Button Classes="tbi" Command="{Binding DebugSelectedTestsCommand}" ToolTip.Tip="Debug"><v:VsIcon Kind="DebugTests" /></Button>
@@ -938,23 +1012,34 @@
                   <Button Classes="tbi" Command="{Binding RepeatLastTestRunCommand}" ToolTip.Tip="Repeat Last Run (Ctrl+R, L)"><v:VsIcon Kind="Restart" /></Button>
                   <Button Classes="tbi" Command="{Binding CancelTestRunCommand}" ToolTip.Tip="Cancel"><v:VsIcon Kind="Stop" /></Button>
                   <Button Classes="tbi" Command="{Binding RefreshTestsCommand}" ToolTip.Tip="Build and discover tests"><v:VsIcon Kind="Refresh" /></Button>
-                  <Border Classes="tbsep" />
-                  <StackPanel Orientation="Horizontal" Spacing="4" Margin="4,0" VerticalAlignment="Center" ToolTip.Tip="Passed">
-                    <v:VsIcon Kind="Ok" Width="14" Height="14" />
-                    <TextBlock Text="{Binding PassedCount}" VerticalAlignment="Center" />
-                  </StackPanel>
-                  <StackPanel Orientation="Horizontal" Spacing="4" Margin="4,0" VerticalAlignment="Center" ToolTip.Tip="Failed">
-                    <v:VsIcon Kind="Error" Width="14" Height="14" />
-                    <TextBlock Text="{Binding FailedCount}" VerticalAlignment="Center" />
-                  </StackPanel>
-                  <StackPanel Orientation="Horizontal" Spacing="4" Margin="4,0" VerticalAlignment="Center" ToolTip.Tip="Skipped">
-                    <v:VsIcon Kind="Warning" Width="14" Height="14" />
-                    <TextBlock Text="{Binding SkippedCount}" VerticalAlignment="Center" />
-                  </StackPanel>
-                </WrapPanel>
-              </Border>
-              <TextBlock Grid.Row="2" Text="{Binding TestSummary}" Margin="8,2" TextWrapping="Wrap" Foreground="{StaticResource VsGrayTextBrush}" />
-              <TreeView Grid.Row="3" Name="TestTree" ItemsSource="{Binding TestRoots}" SelectedItem="{Binding SelectedTest}"
+                </StackPanel>
+              </Grid>
+              <!-- Passed, failed, skipped as the design's chips; the run's summary under them, on one line (all of it in its tip) -->
+              <StackPanel Grid.Row="1" Margin="10,0,10,6" Spacing="5">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Classes="resultChip" ToolTip.Tip="Passed">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <v:VsIcon Kind="CheckCircle" Width="14" Height="14" Foreground="{kt:ThemeBrush '#4FB97F'}" />
+                      <TextBlock Text="{Binding PassedCount}" />
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="resultChip" ToolTip.Tip="Failed">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <v:VsIcon Kind="ErrorLine" Width="14" Height="14" Foreground="{kt:ThemeBrush '#E5636E'}" />
+                      <TextBlock Text="{Binding FailedCount}" />
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="resultChip" ToolTip.Tip="Skipped">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <v:VsIcon Kind="Minus" Width="14" Height="14" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+                      <TextBlock Text="{Binding SkippedCount}" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding TestSummary}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{StaticResource VsDimTextBrush}"
+                           ToolTip.Tip="{Binding TestSummary}" IsVisible="{Binding TestSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+              <TreeView Grid.Row="2" Name="TestTree" ItemsSource="{Binding TestRoots}" SelectedItem="{Binding SelectedTest}"
                         DoubleTapped="OnTestDoubleTapped" Background="Transparent">
                 <TreeView.Styles>
                   <Style Selector="TreeViewItem" x:DataType="vm:TestNode">
@@ -971,8 +1056,8 @@
                   </TreeDataTemplate>
                 </TreeView.ItemTemplate>
               </TreeView>
-              <GridSplitter Grid.Row="4" ResizeDirection="Rows" />
-              <ScrollViewer Grid.Row="5" Padding="8,4">
+              <GridSplitter Grid.Row="3" ResizeDirection="Rows" />
+              <ScrollViewer Grid.Row="4" Padding="8,4">
                 <StackPanel Spacing="4" DataContext="{Binding SelectedTest}" x:DataType="vm:TestNode">
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding Location}" Foreground="{StaticResource VsGrayTextBrush}" />
@@ -981,7 +1066,7 @@
                     <TextBlock Text="{Binding State}" />
                     <TextBlock Text="{Binding DurationText}" Foreground="{StaticResource VsGrayTextBrush}" />
                   </StackPanel>
-                  <SelectableTextBlock Text="{Binding ErrorMessage}" Foreground="#F14C4C" TextWrapping="Wrap" FontFamily="{StaticResource VsCodeFont}" />
+                  <SelectableTextBlock Text="{Binding ErrorMessage}" Foreground="{kt:ThemeBrush '#F14C4C'}" TextWrapping="Wrap" FontFamily="{StaticResource VsCodeFont}" />
                   <SelectableTextBlock Text="{Binding StackTrace}" TextWrapping="Wrap" FontFamily="{StaticResource VsCodeFont}" FontSize="11" />
                   <SelectableTextBlock Text="{Binding Output}" TextWrapping="Wrap" FontFamily="{StaticResource VsCodeFont}" FontSize="11" Foreground="{StaticResource VsGrayTextBrush}" />
                 </StackPanel>
@@ -1013,13 +1098,21 @@
                       <v:VsIcon Grid.Column="2" Kind="Chevron" Width="12" Height="12" Margin="4,0,0,0" />
                     </Grid>
                   </Button>
-                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="4,0,0,0">
+                  <!-- Fetch, pull and push at hand; sync, the history and refresh in its "..." (the design's) -->
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="6,0,0,0">
                     <Button Classes="tbi" Command="{Binding FetchCommand}" ToolTip.Tip="Fetch"><v:VsIcon Kind="Fetch" /></Button>
                     <Button Classes="tbi" Command="{Binding PullCommand}" ToolTip.Tip="Pull"><v:VsIcon Kind="Pull" /></Button>
                     <Button Classes="tbi" Command="{Binding PushCommand}" ToolTip.Tip="Push"><v:VsIcon Kind="Push" /></Button>
-                    <Button Classes="tbi" Command="{Binding SyncCommand}" ToolTip.Tip="Sync (Pull then Push)"><v:VsIcon Kind="GitSync" /></Button>
-                    <Button Classes="tbi" Command="{Binding ShowHistoryCommand}" ToolTip.Tip="View Branch History"><v:VsIcon Kind="History" /></Button>
-                    <Button Classes="tbi" Click="OnGitRefreshClick" ToolTip.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
+                    <Button Classes="tbi" ToolTip.Tip="More">
+                      <v:VsIcon Kind="More" />
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                          <MenuItem Header="Sync (Pull then Push)" Command="{Binding SyncCommand}" />
+                          <MenuItem Header="View Branch History" Command="{Binding ShowHistoryCommand}" />
+                          <MenuItem Header="Refresh" Click="OnGitRefreshClick" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
                   </StackPanel>
                 </Grid>
                 <!-- Outgoing / incoming, and who the commits are made as: the user's own git identity, never Claude -->
@@ -1035,37 +1128,40 @@
                   </TextBlock>
                 </DockPanel>
                 <!-- A merge (a cherry-pick, a revert, a rebase) under way: how it stands, abort it or go on -->
-                <Border Name="GitInProgress" Background="#3A2E10" BorderBrush="#7A5F1A" BorderThickness="1" CornerRadius="3" Padding="8,6"
+                <Border Name="GitInProgress" Background="{kt:ThemeBrush '#3A2E10'}" BorderBrush="{kt:ThemeBrush '#7A5F1A'}" BorderThickness="1" CornerRadius="3" Padding="8,6"
                         IsVisible="{Binding IsGitOperationInProgress}">
                   <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="6,0,0,0">
                       <Button Content="Continue" Command="{Binding ContinueGitOperationCommand}" IsVisible="{Binding CanContinueGitOperation}" Padding="8,2" />
                       <Button Content="Abort" Command="{Binding AbortGitOperationCommand}" Padding="8,2" />
                     </StackPanel>
-                    <TextBlock Text="{Binding GitInProgressText}" TextWrapping="Wrap" Foreground="#E2C08D" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding GitInProgressText}" TextWrapping="Wrap" Foreground="{kt:ThemeBrush '#E2C08D'}" VerticalAlignment="Center" />
                   </DockPanel>
                 </Border>
                 <!-- The message, with Claude's pen in its corner -->
                 <Grid>
                   <TextBox Name="CommitMessageBox" Text="{Binding CommitMessage}" PlaceholderText="Enter a message &lt;Required&gt;" AcceptsReturn="True" TextWrapping="Wrap"
-                           MinHeight="64" MaxHeight="160" Background="#2B2B2F" BorderBrush="#333338" Padding="6,6,30,6" />
-                  <Button Classes="tbi" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" Command="{Binding WriteCommitMessageCommand}"
+                           MinHeight="84" MaxHeight="180" Background="{kt:ThemeBrush '#2B2B2F'}" BorderBrush="{kt:ThemeBrush '#333338'}" CornerRadius="10" Padding="8,8,24,8" />
+                  <Button Classes="tbi" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,8" Command="{Binding WriteCommitMessageCommand}"
                           ToolTip.Tip="Claude writes the message from the changes (you review it before committing)">
                     <Panel>
-                      <v:VsIcon Kind="Sparkle" Foreground="#D97757" IsVisible="{Binding !IsWritingCommitMessage}" />
+                      <v:VsIcon Kind="Sparkle" Foreground="{kt:ThemeBrush '#D97757'}" IsVisible="{Binding !IsWritingCommitMessage}" />
                       <v:VsIcon Kind="Claude" IsVisible="{Binding IsWritingCommitMessage}" />
                     </Panel>
                   </Button>
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto">
-                  <Button Command="{Binding CommitCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#5B8DEF" Foreground="White">
-                    <TextBlock Text="{Binding CommitButtonText}" />
+                  <Button Classes="accent" Command="{Binding CommitCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <v:VsIcon Kind="Check" Width="14" Height="14" Foreground="White" />
+                      <TextBlock Text="{Binding CommitButtonText}" />
+                    </StackPanel>
                   </Button>
                   <!-- Stash, with the message's text, as Visual Studio's Commit dropdown -->
-                  <Button Name="StashButton" Grid.Column="1" Margin="4,0,0,0" Padding="8,2" ToolTip.Tip="Stash">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
+                  <Button Name="StashButton" Grid.Column="1" Classes="plain" Margin="8,0,0,0" ToolTip.Tip="Stash">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <v:VsIcon Kind="Chevron" Width="11" Height="11" />
                       <TextBlock Text="Stash" VerticalAlignment="Center" />
-                      <v:VsIcon Kind="Chevron" Width="10" Height="10" />
                     </StackPanel>
                     <Button.Flyout>
                       <MenuFlyout>
@@ -1085,8 +1181,11 @@
                     <Button Classes="tbi gitChevron" Padding="0" Command="{Binding ToggleGitSectionCommand}" CommandParameter="staged">
                       <v:VsIcon Kind="Chevron" Width="12" Height="12" Classes.collapsed="{Binding !IsStagedSectionExpanded}" />
                     </Button>
-                    <TextBlock Grid.Column="1" Text="{Binding StagedChanges.Count, StringFormat=Staged Changes ({0})}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0" />
-                    <Button Grid.Column="2" Classes="tb" Command="{Binding UnstageAllCommand}" ToolTip.Tip="Unstage All"><v:VsIcon Kind="Minus" Width="14" Height="14" /></Button>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="4,0,0,0">
+                      <TextBlock Text="Staged Changes" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Border Classes="count"><TextBlock Text="{Binding StagedChanges.Count}" /></Border>
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="textLink" Content="Unstage All" Command="{Binding UnstageAllCommand}" ToolTip.Tip="Unstage All" />
                   </Grid>
                   <ListBox Name="StagedRowsList" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding StagedRows}" DoubleTapped="OnGitItemDoubleTapped">
                     <ListBox.IsVisible>
@@ -1120,8 +1219,11 @@
                     <Button Classes="tbi gitChevron" Padding="0" Command="{Binding ToggleGitSectionCommand}" CommandParameter="changes">
                       <v:VsIcon Kind="Chevron" Width="12" Height="12" Classes.collapsed="{Binding !IsChangesSectionExpanded}" />
                     </Button>
-                    <TextBlock Grid.Column="1" Text="{Binding UnstagedChanges.Count, StringFormat=Changes ({0})}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0" />
-                    <Button Grid.Column="2" Classes="tb" Command="{Binding StageAllCommand}" ToolTip.Tip="Stage All"><v:VsIcon Kind="Plus" Width="14" Height="14" /></Button>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="4,0,0,0">
+                      <TextBlock Text="Changes" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Border Classes="count"><TextBlock Text="{Binding UnstagedChanges.Count}" /></Border>
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="textLink" Content="Stage All" Command="{Binding StageAllCommand}" ToolTip.Tip="Stage All" />
                   </Grid>
                   <ListBox Name="UnstagedRowsList" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding UnstagedRows}" DoubleTapped="OnGitItemDoubleTapped"
                            IsVisible="{Binding IsChangesSectionExpanded}">
@@ -1236,14 +1338,14 @@
                     <TextBlock Text="CPU (% of all processors)" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="1" Name="CpuUsageText" Text="{Binding CpuText}" />
                   </Grid>
-                  <v:UsageGraph Name="CpuGraph" Height="70" Margin="0,2" Values="{Binding CpuHistory}" Maximum="100" Color="#3794FF" />
+                  <v:UsageGraph Name="CpuGraph" Height="70" Margin="0,2" Values="{Binding CpuHistory}" Maximum="100" Color="{kt:ThemeColor '#3794FF'}" />
                 </DockPanel>
                 <DockPanel>
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
                     <TextBlock Text="Process Memory (MB)" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="1" Name="MemoryUsageText" Text="{Binding MemoryText}" />
                   </Grid>
-                  <v:UsageGraph Name="MemoryGraph" Height="70" Margin="0,2" Values="{Binding MemoryHistory}" Color="#E2A355" />
+                  <v:UsageGraph Name="MemoryGraph" Height="70" Margin="0,2" Values="{Binding MemoryHistory}" Color="{kt:ThemeColor '#E2A355'}" />
                 </DockPanel>
               </StackPanel>
               <WrapPanel DockPanel.Dock="Top" Margin="8,2" Orientation="Horizontal">
@@ -1313,7 +1415,7 @@
         </Border>
         <!-- Where a tab dragged over a tab strip (an activity bar, the bottom tabs) goes -->
         <Canvas Name="ToolDropLayer">
-          <Border Name="ToolDropMarker" Background="#3794FF" CornerRadius="1" IsVisible="False" />
+          <Border Name="ToolDropMarker" Background="{kt:ThemeBrush '#3794FF'}" CornerRadius="1" IsVisible="False" />
         </Canvas>
       </Panel>
       <!-- Notifications in the corner, over the documents (the update's) -->
@@ -1322,5 +1424,7 @@
   </DockPanel>
   <!-- The OS view's apps grid, over the IDE blurred (MainWindow.OsView.cs) -->
   <Panel Name="AppsLayer" IsVisible="False" />
+  <!-- Go To All (Ctrl+T), over the IDE (MainWindow.SearchPalette.cs) -->
+  <Panel Name="PaletteLayer" IsVisible="False" />
   </Panel>
 </Window>

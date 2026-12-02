@@ -18,13 +18,13 @@ namespace Karvon.Editor;
 public sealed class GitBlameMargin(Func<IReadOnlyList<GitBlameCommit>?> blame) : AbstractMargin
 {
     const double Characters = 44;
-    static readonly IBrush Background = new SolidColorBrush(Color.Parse("#222225"));
-    static readonly IBrush HoverBrush = new SolidColorBrush(Color.Parse("#1B1B1D"));
-    static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#A7A7AE"));
-    static readonly IBrush HoverTextBrush = new SolidColorBrush(Color.Parse("#D4D4D4"));
-    static readonly IBrush UncommittedBrush = new SolidColorBrush(Color.Parse("#1B81A8"));
-    static readonly IPen Separator = new Pen(new SolidColorBrush(Color.Parse("#333338")), 1);
-    static readonly Color Old = Color.Parse("#333338"), New = Color.Parse("#E2A355");
+    static readonly IBrush Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225"));
+    static readonly IBrush HoverBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#1B1B1D"));
+    static readonly IBrush TextBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE"));
+    static readonly IBrush HoverTextBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#D4D4D4"));
+    static readonly IBrush UncommittedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#1B81A8"));
+    static readonly IPen Separator = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#333338")), 1);
+    static readonly Color Old = Karvon.Views.KarvonTheme.Color("#333338"), New = Karvon.Views.KarvonTheme.Color("#E2A355");
 
     GitBlameCommit? _hovered;
 

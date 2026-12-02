@@ -15,10 +15,23 @@ public sealed partial class JiraIssuePageViewModel(JiraExplorerViewModel explore
     public string IssueKey => key;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasIssue), nameof(Fields), nameof(Title))]
+    [NotifyPropertyChangedFor(nameof(HasIssue), nameof(Fields), nameof(Title), nameof(UpdatedText), nameof(CommentCount), nameof(HasComments))]
     public partial JiraIssue? Issue { get; private set; }
 
     public bool HasIssue => Issue is not null;
+
+    /// <summary>When it was last changed, as the page's corner says it ("Updated 12 min ago").</summary>
+    public string UpdatedText => Issue?.Summary.Updated is { } updated ? "Updated " + Ago(DateTimeOffset.Now - updated) : "";
+
+    static string Ago(TimeSpan ago) => ago.TotalMinutes < 1 ? "just now"
+        : ago.TotalHours < 1 ? $"{(int)ago.TotalMinutes} min ago"
+        : ago.TotalDays < 1 ? $"{(int)ago.TotalHours} h ago"
+        : ago.TotalDays < 2 ? "yesterday"
+        : $"{(int)ago.TotalDays} days ago";
+
+    public int CommentCount => Issue?.Comments.Count ?? 0;
+
+    public bool HasComments => CommentCount > 0;
 
     public string Title => Issue is { } issue ? $"{issue.Key}  {issue.Summary.Summary}" : key;
 

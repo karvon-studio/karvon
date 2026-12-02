@@ -1,11 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:p="using:Karvon.Postman"
              xmlns:pvm="using:Karvon.Postman.ViewModels"
              x:Class="Karvon.Postman.Views.PostmanCookiesView"
              x:DataType="pvm:PostmanCookiesDocument"
-             Background="#222225">
+             Background="{kt:ThemeBrush '#222225'}">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
   </UserControl.Styles>
@@ -28,7 +29,7 @@
       <ItemsControl Name="CookieList" ItemsSource="{Binding Cookies}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="p:PostmanCookie">
-            <Border BorderBrush="#2B2B2F" BorderThickness="0,0,0,1" Padding="4,3">
+            <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="0,0,0,1" Padding="4,3">
               <Grid ColumnDefinitions="2*,2*,3*,Auto,Auto">
                 <TextBlock Text="{Binding Domain}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />

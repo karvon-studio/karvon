@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
@@ -8,23 +9,39 @@
              x:DataType="hvm:HttpPaneViewModel">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
+    <Style Selector="Border.status">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,3" />
+    </Style>
+    <Style Selector="ListBox#History ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="8,0" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox#History ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
   </UserControl.Styles>
 
   <DockPanel Background="{StaticResource VsToolWindowBrush}">
     <!-- The environment, and the request at the caret sent -->
-    <Border DockPanel.Dock="Top" Background="#1B1B1D" BorderBrush="#333338" BorderThickness="0,0,0,1" Padding="6,3">
+    <Border DockPanel.Dock="Top" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1" Padding="11,8">
       <DockPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4">
-          <Button Name="SendButton" Classes="dkPrimary" Padding="10,2" Command="{Binding SendCurrentCommand}" ToolTip.Tip="Send the request at the caret">
-            <StackPanel Orientation="Horizontal" Spacing="5">
-              <v:VsIcon Kind="Send" Width="12" Height="12" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Name="SendButton" Classes="dkOutline" Command="{Binding SendCurrentCommand}" ToolTip.Tip="Send the request at the caret">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <v:VsIcon Kind="Start" Width="14" Height="14" />
               <TextBlock Text="Send Request" />
             </StackPanel>
           </Button>
           <Button Classes="tbi" Command="{Binding CancelCommand}" IsVisible="{Binding IsSending}" ToolTip.Tip="Cancel"><v:VsIcon Kind="Stop" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsSending}" Width="50" Height="3" MinWidth="0" VerticalAlignment="Center" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <TextBlock Text="Environment" Classes="dkMuted" VerticalAlignment="Center" />
           <ComboBox Name="EnvironmentBox" ItemsSource="{Binding Environments}" SelectedItem="{Binding Environment}" MinWidth="140"
                     ToolTip.Tip="http-client.env.json's environment" />
           <Button Classes="tbi" Command="{Binding LoadEnvironmentsCommand}" CommandParameter="{x:Null}" ToolTip.Tip="Read the environments again"><v:VsIcon Kind="Refresh" /></Button>
@@ -36,11 +53,14 @@
                IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
     <!-- What came back -->
-    <Border DockPanel.Dock="Top" Padding="12,8,12,0" IsVisible="{Binding HasExchange}">
-      <StackPanel Spacing="6">
+    <Border DockPanel.Dock="Top" Padding="11,8,11,0" IsVisible="{Binding HasExchange}">
+      <StackPanel Spacing="8">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Border Classes="pill" Classes.green="{Binding IsSuccess}" Classes.red="{Binding IsFailure}">
-            <TextBlock Name="Status" Text="{Binding StatusText}" />
+          <Border Classes="status">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Width="7" Height="7" Classes="dot" Classes.running="{Binding IsSuccess}" Classes.failing="{Binding IsFailure}" />
+              <TextBlock Name="Status" Text="{Binding StatusText}" FontWeight="SemiBold" />
+            </StackPanel>
           </Border>
           <TextBlock Name="Summary" Text="{Binding Summary}" Classes="dkMuted" VerticalAlignment="Center" />
         </StackPanel>
@@ -53,25 +73,37 @@
     </Border>
 
     <!-- This session's responses of the file -->
-    <Border DockPanel.Dock="Bottom" BorderBrush="#333338" BorderThickness="0,1,0,0" MaxHeight="150" IsVisible="{Binding HasExchange}">
-      <ListBox Name="History" ItemsSource="{Binding History}" Background="Transparent">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="http:HttpExchange">
-            <Button Classes="dkLink" Command="{Binding $parent[UserControl].((hvm:HttpPaneViewModel)DataContext).ShowFromHistoryCommand}" CommandParameter="{Binding}"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
-              <TextBlock TextTrimming="CharacterEllipsis" FontSize="11"><Run Text="{Binding At, StringFormat='{}{0:HH:mm:ss}'}" Foreground="#A7A7AE" /><Run Text="  " /><Run Text="{Binding Method}" /><Run Text=" " /><Run Text="{Binding Url}" /><Run Text="  " /><Run Text="{Binding StatusText}" Foreground="#A7A7AE" /></TextBlock>
-            </Button>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+    <Border DockPanel.Dock="Bottom" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,1,0,0" MaxHeight="220" IsVisible="{Binding HasExchange}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="11,8,11,6">
+          <TextBlock Text="History" FontWeight="SemiBold" FontSize="14" />
+          <TextBlock Text="this session" Classes="dkMuted" VerticalAlignment="Center" />
+        </StackPanel>
+        <ListBox Name="History" ItemsSource="{Binding History}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="http:HttpExchange">
+              <Button Classes="dkLink plain" Command="{Binding $parent[UserControl].((hvm:HttpPaneViewModel)DataContext).ShowFromHistoryCommand}" CommandParameter="{Binding}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6">
+                <Grid ColumnDefinitions="76,64,*,Auto">
+                  <TextBlock Text="{Binding At, StringFormat='{}{0:HH:mm:ss}'}" Foreground="{kt:ThemeBrush '#75757D'}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Method}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center"
+                             Foreground="{Binding Method, Converter={x:Static v:HttpMethodBrush.Instance}}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Url}" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5" FontWeight="Normal" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding StatusText}" Classes="dkMuted" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
     </Border>
 
-    <Panel Margin="8,6" IsVisible="{Binding HasExchange}">
-      <ae:TextEditor Name="BodyEditor" IsVisible="{Binding IsBody}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#222225" Foreground="#E6E6E8"
+    <Panel Margin="8,8" IsVisible="{Binding HasExchange}">
+      <ae:TextEditor Name="BodyEditor" IsVisible="{Binding IsBody}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                      ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="True" />
-      <ae:TextEditor Name="HeadersEditor" IsVisible="{Binding IsHeaders}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#222225" Foreground="#E6E6E8"
+      <ae:TextEditor Name="HeadersEditor" IsVisible="{Binding IsHeaders}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-      <ae:TextEditor Name="RequestEditor" IsVisible="{Binding IsRequest}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#222225" Foreground="#E6E6E8"
+      <ae:TextEditor Name="RequestEditor" IsVisible="{Binding IsRequest}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="True" />
     </Panel>
   </DockPanel>

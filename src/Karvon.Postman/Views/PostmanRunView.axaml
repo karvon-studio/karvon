@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:hvm="using:Karvon.Http.ViewModels"
@@ -6,7 +7,7 @@
              xmlns:pvm="using:Karvon.Postman.ViewModels"
              x:Class="Karvon.Postman.Views.PostmanRunView"
              x:DataType="pvm:PostmanRunDocument"
-             Background="#222225">
+             Background="{kt:ThemeBrush '#222225'}">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
   </UserControl.Styles>
@@ -50,7 +51,7 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="#1B1B1D" />
+      <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="{kt:ThemeBrush '#1B1B1D'}" />
       <Panel Grid.Row="2">
         <TextBlock Text="Choose a request to see its tests and what came back; a double click opens it." Classes="dkMuted" Margin="0,8" IsVisible="{Binding !HasSelected}" />
         <TextBox Text="{Binding SelectedText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="{StaticResource VsCodeFont}" FontSize="12" BorderThickness="0"

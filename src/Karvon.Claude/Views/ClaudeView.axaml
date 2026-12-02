@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Karvon.ViewModels"
              xmlns:c="using:Karvon.Claude"
@@ -7,67 +8,83 @@
              x:DataType="vm:ClaudeViewModel">
   <UserControl.Styles>
     <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
-      <Setter Property="Foreground" Value="#A7A7AE" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
     </Style>
     <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
       <Setter Property="FontFamily" Value="{StaticResource VsCodeFont}" />
       <Setter Property="FontSize" Value="12" />
     </Style>
+    <!-- The user's message: a blue bubble at the right, as the design's. -->
     <Style Selector="Border.user">
-      <Setter Property="Background" Value="#2C2C2E" />
-      <Setter Property="BorderBrush" Value="#3A3A3D" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="12,9" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26344B'}" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.user SelectableTextBlock">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#BCD0F8'}" />
     </Style>
     <Style Selector="Border.chip">
-      <Setter Property="Background" Value="#38383B" />
-      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#303035'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Padding" Value="6,1" />
     </Style>
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="#262628" />
-      <Setter Property="BorderBrush" Value="#D97757" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="12,10" />
-    </Style>
     <Style Selector="Border.box">
-      <Setter Property="Background" Value="#1A1A1A" />
-      <Setter Property="BorderBrush" Value="#333336" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1C1C1F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="CornerRadius" Value="10" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
+    <Style Selector="Border.diffLine">
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+    <Style Selector="Border.diffLine > TextBlock">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#D4D4D4'}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="Border.diffLine.added">
-      <Setter Property="Background" Value="#203A26" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#383F8A5C'}" />
     </Style>
     <Style Selector="Border.diffLine.removed">
-      <Setter Property="Background" Value="#46262A" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#38A9505A'}" />
     </Style>
-    <Style Selector="Border.diffLine.added > TextBlock">
-      <Setter Property="Foreground" Value="#B5E3BE" />
+    <Style Selector="Border.diffLine.added Run.sign">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#4FB97F'}" />
     </Style>
-    <Style Selector="Border.diffLine.removed > TextBlock">
-      <Setter Property="Foreground" Value="#F2B8BE" />
+    <Style Selector="Border.diffLine.removed Run.sign">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E5636E'}" />
     </Style>
     <Style Selector="Border.diffLine.gap > TextBlock">
-      <Setter Property="Foreground" Value="#7A7A7A" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
     </Style>
+    <!-- A tool's state: a ring, green with a tick once done, red when it failed, gray while it runs or was redirected. -->
     <Style Selector="Ellipse.dot">
-      <Setter Property="Fill" Value="#3FB950" />
+      <Setter Property="Stroke" Value="{kt:ThemeBrush '#4FB97F'}" />
+      <Setter Property="StrokeThickness" Value="1.5" />
     </Style>
     <Style Selector="Ellipse.dot.running">
-      <Setter Property="Fill" Value="#8B8B8B" />
+      <Setter Property="Stroke" Value="{kt:ThemeBrush '#75757D'}" />
+      <Setter Property="StrokeDashArray" Value="2,2" />
     </Style>
     <Style Selector="Ellipse.dot.redirected">
-      <Setter Property="Fill" Value="#8B8B8B" />
+      <Setter Property="Stroke" Value="{kt:ThemeBrush '#75757D'}" />
     </Style>
     <Style Selector="Ellipse.dot.error">
-      <Setter Property="Fill" Value="#F85149" />
+      <Setter Property="Stroke" Value="{kt:ThemeBrush '#E5636E'}" />
+    </Style>
+    <!-- Tool rows: each a rounded row of the design's tool card -->
+    <Style Selector="Border.toolRow">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="8,7" />
     </Style>
     <Style Selector="TextBlock.error">
-      <Setter Property="Foreground" Value="#F85149" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E5636E'}" />
     </Style>
     <Style Selector="Button.row">
       <Setter Property="Background" Value="Transparent" />
@@ -82,14 +99,26 @@
     <Style Selector="Button.choice">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Left" />
-      <Setter Property="Background" Value="#333336" />
-      <Setter Property="Padding" Value="10,6" />
-      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#303035'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="8,7" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.choice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
     </Style>
     <Style Selector="Button.choice.first">
-      <Setter Property="Background" Value="#3A2A24" />
-      <Setter Property="BorderBrush" Value="#D97757" />
-      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.choice.first:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#7AA5F5'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#7AA5F5'}" />
+      <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.pill">
       <Setter Property="Background" Value="Transparent" />
@@ -97,15 +126,15 @@
       <Setter Property="Padding" Value="6,3" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#B8B8B8" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#B8B8B8'}" />
     </Style>
     <Style Selector="Button.pill.link">
-      <Setter Property="Foreground" Value="#4DAAFC" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#5B8DEF'}" />
       <Setter Property="Padding" Value="0,2" />
     </Style>
     <!-- Show more / less under a long prompt; a chevron that points up once it is open -->
     <Style Selector="Button.row.more">
-      <Setter Property="Foreground" Value="#A7A7AE" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
     </Style>
     <Style Selector="v|VsIcon.up">
       <Setter Property="RenderTransform" Value="rotate(180deg)" />
@@ -116,34 +145,36 @@
       <Setter Property="Height" Value="32" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="CornerRadius" Value="16" />
-      <Setter Property="Background" Value="#1B1B1D" />
-      <Setter Property="BorderBrush" Value="#55808080" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="#D0D0D0" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#D0D0D0'}" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.jump:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#3E3E42" />
-      <Setter Property="BorderBrush" Value="#80808080" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3E3E42'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#80808080'}" />
     </Style>
     <!-- Prompt toolbar chips: rounded, outlined, the mode tinted in its color. -->
     <Style Selector="Button.chip">
       <Setter Property="Height" Value="26" />
       <Setter Property="MinWidth" Value="26" />
       <Setter Property="Padding" Value="8,0" />
-      <Setter Property="Margin" Value="0,0,4,0" />
+      <Setter Property="Margin" Value="0,0,6,0" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="#50808080" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#303035'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="13" />
-      <Setter Property="Foreground" Value="#C8C8C8" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#2E808080" />
-      <Setter Property="BorderBrush" Value="#70808080" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
     </Style>
     <Style Selector="Button.chip.icon">
       <Setter Property="Width" Value="26" />
@@ -152,86 +183,88 @@
     </Style>
     <Style Selector="Button.chip TextBlock.excluded">
       <Setter Property="TextDecorations" Value="Strikethrough" />
-      <Setter Property="Foreground" Value="#8A8A8A" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#8A8A8A'}" />
     </Style>
     <Style Selector="Button.mode.acceptEdits">
-      <Setter Property="Background" Value="#1FA592E8" />
-      <Setter Property="BorderBrush" Value="#80A592E8" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1FA592E8'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#80A592E8'}" />
     </Style>
     <Style Selector="Button.mode.acceptEdits v|VsIcon#ModeIcon">
-      <Setter Property="Foreground" Value="#A592E8" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A592E8'}" />
     </Style>
     <Style Selector="Button.mode.plan">
-      <Setter Property="Background" Value="#1F3FB8AF" />
-      <Setter Property="BorderBrush" Value="#803FB8AF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1F3FB8AF'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#803FB8AF'}" />
     </Style>
     <Style Selector="Button.mode.plan v|VsIcon#ModeIcon">
-      <Setter Property="Foreground" Value="#3FB8AF" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#3FB8AF'}" />
     </Style>
     <Style Selector="Button.mode.auto">
-      <Setter Property="Background" Value="#1FD97757" />
-      <Setter Property="BorderBrush" Value="#80D97757" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1FD97757'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#80D97757'}" />
     </Style>
     <Style Selector="Button.mode.auto v|VsIcon#ModeIcon">
-      <Setter Property="Foreground" Value="#D97757" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#D97757'}" />
     </Style>
     <!-- The context meter fills amber past 70%, red past 90%. -->
     <Style Selector="Arc.contextFill.warn">
-      <Setter Property="Stroke" Value="#CCA700" />
+      <Setter Property="Stroke" Value="{kt:ThemeBrush '#CCA700'}" />
     </Style>
     <Style Selector="Arc.contextFill.full">
-      <Setter Property="Stroke" Value="#F14C4C" />
+      <Setter Property="Stroke" Value="{kt:ThemeBrush '#F14C4C'}" />
     </Style>
     <!-- Bypass permissions in red: nothing stops Claude. -->
     <Style Selector="Button.mode.bypass">
-      <Setter Property="Background" Value="#26F14C4C" />
-      <Setter Property="BorderBrush" Value="#B0F14C4C" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26F14C4C'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#B0F14C4C'}" />
     </Style>
     <Style Selector="Button.mode.bypass v|VsIcon#ModeIcon">
-      <Setter Property="Foreground" Value="#F14C4C" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#F14C4C'}" />
     </Style>
     <Style Selector="v|VsIcon.modeIcon">
-      <Setter Property="Foreground" Value="#C8C8C8" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#C8C8C8'}" />
     </Style>
     <Style Selector="v|VsIcon.modeIcon.risky">
-      <Setter Property="Foreground" Value="#F14C4C" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#F14C4C'}" />
     </Style>
     <!-- Remote Control: the header button lit while it is on, and the pill that opens the conversation at claude.ai. -->
     <Style Selector="Button.tbi.remoteOn v|VsIcon">
-      <Setter Property="Foreground" Value="#4EC9B0" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#4EC9B0'}" />
     </Style>
     <Style Selector="Button.chip.remote">
-      <Setter Property="BorderBrush" Value="#804EC9B0" />
-      <Setter Property="Background" Value="#1A4EC9B0" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#804EC9B0'}" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1A4EC9B0'}" />
       <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
     <Style Selector="Ellipse.remoteDot">
-      <Setter Property="Fill" Value="#4EC9B0" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#4EC9B0'}" />
     </Style>
     <Style Selector="Ellipse.remoteDot.connecting">
-      <Setter Property="Fill" Value="#A7A7AE" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#A7A7AE'}" />
     </Style>
+    <!-- Cards (a permission, a question, a plan, an attachment): the design's raised panel. -->
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="#2E808080" />
-      <Setter Property="BorderBrush" Value="#50808080" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="10,8" />
     </Style>
     <Style Selector="Button.cardclose">
       <Setter Property="Width" Value="18" />
       <Setter Property="Height" Value="18" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="CornerRadius" Value="9" />
-      <Setter Property="Background" Value="#222225" />
-      <Setter Property="BorderBrush" Value="#50808080" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#222225'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#50808080'}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="FlyoutPresenter.modelmenu">
-      <Setter Property="Background" Value="#222225" />
-      <Setter Property="BorderBrush" Value="#50808080" />
-      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="4" />
     </Style>
     <!-- Menu-like rows: rounded, a soft layer under the pointer and a tinted chosen row. -->
@@ -241,10 +274,10 @@
       <Setter Property="Margin" Value="0,1" />
     </Style>
     <Style Selector="ListBox.menu ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox#SuggestionList ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#2E808080" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
     </Style>
     <Style Selector="ListBox.menu ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox#SuggestionList ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#33D97757" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B3A54'}" />
     </Style>
     <Style Selector="Ellipse.spin">
       <Style.Animations>
@@ -259,28 +292,28 @@
       </Style.Animations>
     </Style>
     <Style Selector="Button.send">
-      <Setter Property="Background" Value="#D97757" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#D97757'}" />
       <Setter Property="Width" Value="30" />
       <Setter Property="Height" Value="30" />
-      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.send:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#E48A6C" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#E48A6C'}" />
     </Style>
     <Style Selector="Button.send:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#5A5A5C" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
     </Style>
     <Style Selector="Border.input">
-      <Setter Property="Background" Value="#2A2A2C" />
-      <Setter Property="BorderBrush" Value="#444447" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="CornerRadius" Value="14" />
     </Style>
     <Style Selector="Border.input:focus-within">
-      <Setter Property="BorderBrush" Value="#D97757" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#4A4A52'}" />
     </Style>
     <Style Selector="TextBox.prompt, TextBox.prompt:focus, TextBox.prompt:pointerover">
       <Setter Property="Background" Value="Transparent" />
@@ -291,39 +324,46 @@
       <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style Selector="TextBox.feedback">
-      <Setter Property="Background" Value="#222225" />
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1C1C1F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="12.5" />
     </Style>
     <Style Selector="Border.menuCard">
-      <Setter Property="Background" Value="#252830" />
-      <Setter Property="BorderBrush" Value="#3A3D47" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="BoxShadow" Value="0 6 18 0 #80000000" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="BoxShadow" Value="0 8 24 0 #80000000" />
     </Style>
     <Style Selector="Border.key">
-      <Setter Property="Background" Value="#3A3D47" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Padding" Value="5,0" />
     </Style>
     <Style Selector="Border.key > TextBlock">
-      <Setter Property="FontSize" Value="10" />
-      <Setter Property="Foreground" Value="#C8C8C8" />
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
     </Style>
     <Style Selector="Button.menuRow">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="12,7" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
     <Style Selector="Button.menuRow.selected /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#30333D" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B3A54'}" />
     </Style>
     <Style Selector="Button.menuRow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#353945" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
     </Style>
     <Style Selector="Button.effortStep">
       <Setter Property="Background" Value="Transparent" />
@@ -333,19 +373,19 @@
       <Setter Property="MinHeight" Value="0" />
     </Style>
     <Style Selector="Ellipse.effortDot">
-      <Setter Property="Fill" Value="#6B6F7D" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#4A4A52'}" />
     </Style>
     <Style Selector="Ellipse.effortDot.reached">
-      <Setter Property="Fill" Value="#A592E8" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#5B8DEF'}" />
     </Style>
     <Style Selector="Border.backdrop">
-      <Setter Property="Background" Value="#99000000" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#99000000'}" />
     </Style>
     <Style Selector="Border.dialog">
-      <Setter Property="Background" Value="#1E2029" />
-      <Setter Property="BorderBrush" Value="#3A3D47" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Margin" Value="16,18" />
       <Setter Property="MaxWidth" Value="460" />
       <Setter Property="VerticalAlignment" Value="Center" />
@@ -354,39 +394,39 @@
     <Style Selector="TextBlock.section">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#A9ABBA" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
       <Setter Property="Margin" Value="0,4,0,0" />
     </Style>
     <Style Selector="ProgressBar.usage">
-      <Setter Property="Foreground" Value="#F2C94C" />
-      <Setter Property="Background" Value="#2E3140" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#5B8DEF'}" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
       <Setter Property="CornerRadius" Value="3" />
     </Style>
     <Style Selector="ProgressBar.usage.high">
-      <Setter Property="Foreground" Value="#F28C4C" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#F28C4C'}" />
     </Style>
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="0,4" />
-      <Setter Property="Foreground" Value="#C7B3FF" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#5B8DEF'}" />
     </Style>
     <Style Selector="Button.segment">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="14,3" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#A9ABBA" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
     </Style>
     <Style Selector="Button.segment.on /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#3A3D47" />
-      <Setter Property="Foreground" Value="#F0F0F0" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#F0F0F0'}" />
     </Style>
     <Style Selector="Border.serverRow">
-      <Setter Property="Background" Value="#252830" />
-      <Setter Property="BorderBrush" Value="#343743" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="12,9" />
     </Style>
     <Style Selector="Border.badge">
@@ -401,35 +441,35 @@
     </Style>
     <Style Selector="Border.badge > TextBlock, Button.badge TextBlock">
       <Setter Property="FontSize" Value="11" />
-      <Setter Property="Foreground" Value="#1A1A1A" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#1A1A1A'}" />
     </Style>
     <Style Selector="Border.badge.ok">
-      <Setter Property="Background" Value="#6FCF97" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#6FCF97'}" />
     </Style>
     <Style Selector="Border.badge.pending">
-      <Setter Property="Background" Value="#8E92A3" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#8E92A3'}" />
     </Style>
     <Style Selector="Border.badge.off">
-      <Setter Property="Background" Value="#5A5D6B" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#5A5D6B'}" />
     </Style>
     <Style Selector="Button.badge.warn">
-      <Setter Property="Background" Value="#F2C94C" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#F2C94C'}" />
     </Style>
     <Style Selector="Button.badge.fail">
-      <Setter Property="Background" Value="#EB6F6F" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#EB6F6F'}" />
     </Style>
     <Style Selector="Button.addServer">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="#3A3D47" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="10,8" />
     </Style>
     <Style Selector="TextBlock.done">
       <Setter Property="TextDecorations" Value="Strikethrough" />
-      <Setter Property="Foreground" Value="#8B8B8B" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#8B8B8B'}" />
     </Style>
     <Style Selector="TextBlock.active">
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -437,13 +477,13 @@
   </UserControl.Styles>
 
   <Panel>
-  <DockPanel Background="#1F1F1F" v:MarkdownView.LinkCommand="{Binding OpenLinkCommand}">
+  <DockPanel Background="{StaticResource VsToolWindowBrush}" v:MarkdownView.LinkCommand="{Binding OpenLinkCommand}">
     <!-- ===== Header ===== -->
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" BorderBrush="#333336" BorderThickness="0,0,0,1">
-      <Grid ColumnDefinitions="Auto,*,Auto" Margin="8,3">
-        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-          <v:VsIcon Kind="{Binding HeaderIcon}" Width="15" Height="15" />
-          <TextBlock Text="{Binding HeaderTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+    <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,6,8,6">
+        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+          <v:VsIcon Kind="{Binding HeaderIcon}" Width="16" Height="16" />
+          <TextBlock Text="{Binding HeaderTitle}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
           <!-- English / O'zbekcha -->
@@ -476,7 +516,7 @@
             <Panel>
               <v:VsIcon Kind="History" />
               <!-- Conversations Claude works on in the background -->
-              <Border IsVisible="{Binding HasBackground}" Background="#D97757" CornerRadius="6" MinWidth="11" Height="11" Padding="2,0"
+              <Border IsVisible="{Binding HasBackground}" Background="{kt:ThemeBrush '#D97757'}" CornerRadius="6" MinWidth="11" Height="11" Padding="2,0"
                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-6,0" ToolTip.Tip="{v:L 'Conversations working in the background'}">
                 <TextBlock Text="{Binding BackgroundCount}" FontSize="8" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
@@ -490,19 +530,19 @@
     </Border>
 
     <!-- ===== A folder not trusted yet ===== -->
-    <Border DockPanel.Dock="Top" Name="TrustBanner" IsVisible="{Binding !IsFolderTrusted}" Background="#2D2A1E" BorderBrush="#5C5230"
+    <Border DockPanel.Dock="Top" Name="TrustBanner" IsVisible="{Binding !IsFolderTrusted}" Background="{kt:ThemeBrush '#2D2A1E'}" BorderBrush="{kt:ThemeBrush '#5C5230'}"
             BorderThickness="0,0,0,1" Padding="12,7">
       <Grid ColumnDefinitions="Auto,*,Auto">
         <v:VsIcon Kind="Warning" Width="13" Height="13" VerticalAlignment="Top" Margin="0,2,8,0" />
         <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="12"
                    Text="{v:L 'This folder is not trusted yet: Claude reads it, and building, testing or running its code and every change ask. Its .claude settings (hooks, allow rules), .mcp.json servers and data sources are not used.'}" />
         <Button Grid.Column="2" Name="TrustButton" Classes="pill" Margin="10,0,0,0" VerticalAlignment="Top" Command="{Binding TrustFolderCommand}"
-                Content="{v:L 'Trust this folder'}" Background="#3A3424" BorderBrush="#8A7A40" BorderThickness="1" Foreground="#E0E0E0" />
+                Content="{v:L 'Trust this folder'}" Background="{kt:ThemeBrush '#3A3424'}" BorderBrush="{kt:ThemeBrush '#8A7A40'}" BorderThickness="1" Foreground="{kt:ThemeBrush '#E0E0E0'}" />
       </Grid>
     </Border>
 
     <!-- ===== Prompt ===== -->
-    <Border DockPanel.Dock="Bottom" Classes="input" Margin="10,2,10,10" IsVisible="{Binding !IsCliMissing}">
+    <Border DockPanel.Dock="Bottom" Classes="input" Margin="8,4,8,8" IsVisible="{Binding !IsCliMissing}">
       <StackPanel>
         <ListBox Name="SuggestionList" ItemsSource="{Binding Suggestions}" IsVisible="{Binding Suggestions.Count}" MaxHeight="220"
                  Background="Transparent" Margin="4,4,4,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -595,9 +635,9 @@
             <StackPanel Name="ContextMeter" DockPanel.Dock="Left" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="6,0,8,0"
                         IsVisible="{Binding HasContextMeter}" Background="Transparent" ToolTip.Tip="{v:Tr ContextMeterTip}">
               <Panel Width="14" Height="14" VerticalAlignment="Center">
-                <Ellipse Width="12" Height="12" Stroke="#333338" StrokeThickness="2" />
+                <Ellipse Width="12" Height="12" Stroke="{kt:ThemeBrush '#333338'}" StrokeThickness="2" />
                 <Arc Width="12" Height="12" StartAngle="-90" SweepAngle="{Binding ContextSweep}" StrokeThickness="2" StrokeLineCap="Round"
-                     Stroke="#A7A7AE" Classes.warn="{Binding IsContextWarning}" Classes.full="{Binding IsContextFull}" Classes="contextFill" />
+                     Stroke="{kt:ThemeBrush '#A7A7AE'}" Classes.warn="{Binding IsContextWarning}" Classes.full="{Binding IsContextFull}" Classes="contextFill" />
               </Panel>
               <TextBlock Name="ContextMeterText" Text="{Binding ContextMeterText}" FontSize="11" Classes="muted" VerticalAlignment="Center" />
             </StackPanel>
@@ -630,7 +670,7 @@
                   </Flyout>
                 </Button.Flyout>
                 <StackPanel Orientation="Horizontal" Spacing="5">
-                  <v:VsIcon Kind="Sparkle" Width="14" Height="14" Foreground="#D97757" />
+                  <v:VsIcon Kind="Sparkle" Width="14" Height="14" Foreground="{kt:ThemeBrush '#D97757'}" />
                   <TextBlock Text="{Binding SelectedModel.ShortLabel, FallbackValue=''}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   <v:VsIcon Kind="ChevronUp" Width="11" Height="11" Opacity="0.7" />
                 </StackPanel>
@@ -640,7 +680,7 @@
                       Command="{Binding PickAgentCommand}" ToolTip.Tip="{v:L 'The agent and the model that answer: click to choose others'}">
                 <!-- The model's name gets what is left of the width (a StackPanel never cuts it short). -->
                 <DockPanel>
-                  <v:VsIcon DockPanel.Dock="Left" Kind="Sparkle" Width="14" Height="14" Foreground="#4FC1FF" Margin="0,0,5,0" />
+                  <v:VsIcon DockPanel.Dock="Left" Kind="Sparkle" Width="14" Height="14" Foreground="{kt:ThemeBrush '#4FC1FF'}" Margin="0,0,5,0" />
                   <TextBlock DockPanel.Dock="Left" Text="{Binding AgentName}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,5,0" />
                   <v:VsIcon DockPanel.Dock="Right" Kind="ChevronUp" Width="11" Height="11" Opacity="0.7" Margin="5,0,0,0" />
                   <TextBlock Text="{Binding SelectedModel.ShortLabel, FallbackValue=''}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -654,7 +694,7 @@
           <Button Name="StopButton" Grid.Column="4" Classes="send" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" ToolTip.Tip="{v:Tr StopTip}">
             <Panel>
               <!-- A ring that keeps turning while Claude works. -->
-              <Ellipse Classes="spin" Width="22" Height="22" StrokeThickness="2" Stroke="#AAFFFFFF" StrokeDashArray="4,6">
+              <Ellipse Classes="spin" Width="22" Height="22" StrokeThickness="2" Stroke="{kt:ThemeBrush '#AAFFFFFF'}" StrokeDashArray="4,6">
                 <Ellipse.RenderTransform>
                   <RotateTransform />
                 </Ellipse.RenderTransform>
@@ -669,7 +709,7 @@
     <!-- ===== Status ===== -->
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="7" Margin="14,4,10,2" IsVisible="{Binding IsRunning}">
       <v:VsIcon Kind="{Binding HeaderIcon}" Width="13" Height="13" />
-      <TextBlock Text="{v:Tr StatusText}" Foreground="#D97757" FontSize="12" VerticalAlignment="Center" />
+      <TextBlock Text="{v:Tr StatusText}" Foreground="{kt:ThemeBrush '#D97757'}" FontSize="12" VerticalAlignment="Center" />
       <TextBlock Text="{v:L 'esc to interrupt'}" Classes="muted" FontSize="11" VerticalAlignment="Center" />
     </StackPanel>
 
@@ -684,7 +724,7 @@
         <ItemsControl Name="ChatItems" Margin="14,6,14,28">
           <ItemsControl.DataTemplates>
             <DataTemplate DataType="vm:UserChatItem" x:DataType="vm:UserChatItem">
-              <Border Classes="user" Margin="0,12,0,4">
+              <Border Classes="user" Margin="28,10,0,6">
                 <StackPanel Spacing="6">
                   <ItemsControl ItemsSource="{Binding Images}" IsVisible="{Binding HasImages}">
                     <ItemsControl.ItemsPanel>
@@ -694,7 +734,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:ClaudeAttachment">
-                        <Border CornerRadius="4" ClipToBounds="True" Margin="0,0,6,4" BorderBrush="#444447" BorderThickness="1" ToolTip.Tip="{Binding Name}">
+                        <Border CornerRadius="4" ClipToBounds="True" Margin="0,0,6,4" BorderBrush="{kt:ThemeBrush '#444447'}" BorderThickness="1" ToolTip.Tip="{Binding Name}">
                           <Image Source="{Binding Thumbnail}" MaxHeight="110" MaxWidth="160" Stretch="Uniform" />
                         </Border>
                       </DataTemplate>
@@ -717,7 +757,7 @@
                   </Border>
                   <Border Classes="chip" IsVisible="{Binding IsRemote}" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                      <v:VsIcon Kind="Remote" Width="11" Height="11" Foreground="#4EC9B0" />
+                      <v:VsIcon Kind="Remote" Width="11" Height="11" Foreground="{kt:ThemeBrush '#4EC9B0'}" />
                       <TextBlock Text="{v:L 'Sent with Remote Control'}" FontSize="11" Classes="muted" />
                     </StackPanel>
                   </Border>
@@ -726,7 +766,11 @@
             </DataTemplate>
 
             <DataTemplate DataType="vm:TextChatItem" x:DataType="vm:TextChatItem">
-              <v:MarkdownView Markdown="{Binding Text}" Margin="0,8,0,2" />
+              <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,2">
+                <v:VsIcon Kind="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).HeaderIcon}" Width="14" Height="14"
+                          VerticalAlignment="Top" Margin="0,3,8,0" />
+                <v:MarkdownView Grid.Column="1" Markdown="{Binding Text}" />
+              </Grid>
             </DataTemplate>
 
             <DataTemplate DataType="vm:AnswerChatItem" x:DataType="vm:AnswerChatItem">
@@ -754,29 +798,41 @@
             </DataTemplate>
 
             <DataTemplate DataType="vm:ToolChatItem" x:DataType="vm:ToolChatItem">
-              <StackPanel Margin="0,6,0,0">
-                <Grid ColumnDefinitions="16,*">
-                  <Ellipse Width="7" Height="7" Margin="0,6,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
-                           Classes="dot" Classes.running="{Binding IsRunning}" Classes.redirected="{Binding IsRedirected}" Classes.error="{Binding IsError}" />
+              <Border Classes="toolRow" Margin="0,4,0,0">
+              <StackPanel>
+                <Grid ColumnDefinitions="24,*">
+                  <Panel Width="15" Height="15" Margin="0,1,0,0" VerticalAlignment="Top" HorizontalAlignment="Left">
+                    <Ellipse Width="14" Height="14"
+                             Classes="dot" Classes.running="{Binding IsRunning}" Classes.redirected="{Binding IsRedirected}" Classes.error="{Binding IsError}" />
+                    <v:VsIcon Kind="Check" Width="9" Height="9" Foreground="{kt:ThemeBrush '#4FB97F'}">
+                      <v:VsIcon.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                          <Binding Path="!IsRunning" />
+                          <Binding Path="!IsError" />
+                          <Binding Path="!IsRedirected" />
+                        </MultiBinding>
+                      </v:VsIcon.IsVisible>
+                    </v:VsIcon>
+                    <v:VsIcon Kind="Close" Width="9" Height="9" Foreground="{kt:ThemeBrush '#E5636E'}" IsVisible="{Binding IsError}" />
+                  </Panel>
                   <Button Grid.Column="1" Classes="row" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ToggleExpandCommand}"
                           CommandParameter="{Binding}" ToolTip.Tip="{v:L 'Show details'}">
-                    <TextBlock TextWrapping="Wrap">
+                    <TextBlock TextWrapping="Wrap" FontSize="12.5">
                       <Run Text="{Binding Title}" FontWeight="SemiBold" />
                       <Run Text=" " />
-                      <Run Text="{Binding Target}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Foreground="#C8C8C8" />
+                      <Run Text="{Binding Target}" FontFamily="{StaticResource VsCodeFont}" FontSize="11.5" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
                     </TextBlock>
                   </Button>
                 </Grid>
-                <Grid ColumnDefinitions="16,Auto,*" IsVisible="{Binding HasSummary}" Margin="0,2,0,0">
-                  <Border Grid.Column="1" Width="9" Height="8" BorderBrush="#5A5A5A" BorderThickness="1,0,0,1" VerticalAlignment="Top" Margin="2,1,6,0" />
-                  <TextBlock Grid.Column="2" Text="{v:Tr Summary}" Classes="muted" Classes.error="{Binding IsError}" FontSize="12" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="24,*" IsVisible="{Binding HasSummary}" Margin="0,3,0,0">
+                  <TextBlock Grid.Column="1" Text="{v:Tr Summary}" Classes="muted" Classes.error="{Binding IsError}" FontSize="12" TextWrapping="Wrap" />
                 </Grid>
                 <!-- What others wrote in the result reads as instructions to Claude -->
                 <Grid ColumnDefinitions="16,Auto,*" IsVisible="{Binding HasInstructions}" Margin="0,3,0,0">
                   <v:VsIcon Grid.Column="1" Kind="Warning" Width="12" Height="12" VerticalAlignment="Top" Margin="0,1,6,0" />
-                  <SelectableTextBlock Grid.Column="2" Text="{v:Tr Instructions}" Foreground="#CCA700" FontSize="12" TextWrapping="Wrap" />
+                  <SelectableTextBlock Grid.Column="2" Text="{v:Tr Instructions}" Foreground="{kt:ThemeBrush '#CCA700'}" FontSize="12" TextWrapping="Wrap" />
                 </Grid>
-                <StackPanel IsVisible="{Binding HasChildren}" Margin="16,3,0,0" Spacing="1">
+                <StackPanel IsVisible="{Binding HasChildren}" Margin="17,3,0,0" Spacing="1">
                   <TextBlock Text="{v:Tr MoreChildrenText}" IsVisible="{Binding HasMoreChildren}" Classes="muted" FontSize="11" Margin="12,0,0,1" />
                   <ItemsControl ItemsSource="{Binding VisibleChildren}">
                     <ItemsControl.ItemTemplate>
@@ -787,22 +843,22 @@
                           <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" FontSize="12">
                             <Run Text="{Binding Title}" FontWeight="SemiBold" />
                             <Run Text=" " />
-                            <Run Text="{Binding Target}" FontFamily="{StaticResource VsCodeFont}" FontSize="11" Foreground="#B8B8B8" />
+                            <Run Text="{Binding Target}" FontFamily="{StaticResource VsCodeFont}" FontSize="11" Foreground="{kt:ThemeBrush '#B8B8B8'}" />
                             <Run Text="  " />
-                            <Run Text="{v:Tr Summary}" Foreground="#8B8B8B" />
+                            <Run Text="{v:Tr Summary}" Foreground="{kt:ThemeBrush '#8B8B8B'}" />
                           </TextBlock>
                         </Grid>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
-                <Border Classes="box" IsVisible="{Binding ShowDiff}" Margin="16,5,0,0">
+                <Border Classes="box" IsVisible="{Binding ShowDiff}" Margin="0,8,0,2">
                   <ItemsControl ItemsSource="{Binding Diff}" Margin="0,3">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="c:DiffLine">
                         <Border Classes="diffLine" Classes.added="{Binding IsAdded}" Classes.removed="{Binding IsRemoved}" Classes.gap="{Binding IsGap}" Padding="8,0">
                           <TextBlock Classes="mono" TextWrapping="Wrap">
-                            <Run Text="{Binding Prefix}" />
+                            <Run Classes="sign" Text="{Binding Prefix}" />
                             <Run Text=" " />
                             <Run Text="{Binding Text}" />
                           </TextBlock>
@@ -811,11 +867,11 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </Border>
-                <ItemsControl ItemsSource="{Binding Todos}" IsVisible="{Binding HasTodos}" Margin="16,4,0,0">
+                <ItemsControl ItemsSource="{Binding Todos}" IsVisible="{Binding HasTodos}" Margin="17,4,0,0">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TodoEntry">
                       <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,1">
-                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="#8B8B8B" BorderThickness="1" VerticalAlignment="Center">
+                        <Border Width="12" Height="12" CornerRadius="2" BorderBrush="{kt:ThemeBrush '#8B8B8B'}" BorderThickness="1" VerticalAlignment="Center">
                           <v:VsIcon Kind="Ok" Width="12" Height="12" IsVisible="{Binding IsDone}" />
                         </Border>
                         <TextBlock Text="{Binding Content}" Classes.done="{Binding IsDone}" Classes.active="{Binding IsActive}" TextWrapping="Wrap" FontSize="12" />
@@ -823,7 +879,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <StackPanel IsVisible="{Binding IsExpanded}" Margin="16,5,0,0" Spacing="5">
+                <StackPanel IsVisible="{Binding IsExpanded}" Margin="17,6,0,0" Spacing="5">
                   <Button Classes="pill" Content="Open file" IsVisible="{Binding FilePath, Converter={x:Static ObjectConverters.IsNotNull}}"
                           Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).OpenFileCommand}" CommandParameter="{Binding}" />
                   <Border Classes="box" IsVisible="{Binding HasCode}">
@@ -836,12 +892,13 @@
                   </Border>
                 </StackPanel>
               </StackPanel>
+              </Border>
             </DataTemplate>
 
             <DataTemplate DataType="vm:PermissionChatItem" x:DataType="vm:PermissionChatItem">
               <Border Classes="card" Margin="0,10,0,4">
                 <StackPanel Spacing="8">
-                  <TextBlock Text="{Binding Question}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Question}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
                   <TextBlock Text="{v:Tr Description}" IsVisible="{Binding HasDescription}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
                   <Border Classes="box" IsVisible="{Binding HasCode}">
                     <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
@@ -855,7 +912,7 @@
                           <DataTemplate x:DataType="c:DiffLine">
                             <Border Classes="diffLine" Classes.added="{Binding IsAdded}" Classes.removed="{Binding IsRemoved}" Classes.gap="{Binding IsGap}" Padding="8,0">
                               <TextBlock Classes="mono" TextWrapping="Wrap">
-                                <Run Text="{Binding Prefix}" />
+                                <Run Classes="sign" Text="{Binding Prefix}" />
                                 <Run Text=" " />
                                 <Run Text="{Binding Text}" />
                               </TextBlock>
@@ -930,8 +987,12 @@
             <DataTemplate DataType="vm:PlanChatItem" x:DataType="vm:PlanChatItem">
               <Border Classes="card" Margin="0,10,0,4">
                 <StackPanel Spacing="8">
-                  <TextBlock Text="{v:Tr PlanTitle}" FontWeight="SemiBold" />
-                  <Border Classes="box" Padding="12,8">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <v:VsIcon Kind="PlanDoc" Width="15" Height="15" Margin="0,0,9,0" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+                    <TextBlock Grid.Column="1" Text="{v:Tr PlanTitle}" FontWeight="SemiBold" FontSize="13.5" />
+                    <TextBlock Grid.Column="2" Text="{v:L 'Plan mode'}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                  </Grid>
+                  <Border Classes="box" Padding="11,8">
                     <v:MarkdownView Markdown="{Binding Plan}" />
                   </Border>
                   <StackPanel IsVisible="{Binding IsPending}" Spacing="5">
@@ -972,7 +1033,7 @@
             <DataTemplate DataType="vm:CompactChatItem" x:DataType="vm:CompactChatItem">
               <StackPanel Margin="0,14,0,4" Spacing="6">
                 <Grid ColumnDefinitions="*,Auto,*">
-                  <Border Height="1" Background="#333338" VerticalAlignment="Center" />
+                  <Border Height="1" Background="{kt:ThemeBrush '#333338'}" VerticalAlignment="Center" />
                   <Button Grid.Column="1" Classes="row" Margin="8,0" IsEnabled="{Binding HasSummary}" ToolTip.Tip="{v:L 'The summary that replaced the earlier messages'}"
                           Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ToggleExpandCommand}" CommandParameter="{Binding}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
@@ -980,9 +1041,9 @@
                       <TextBlock Text="{v:L 'Conversation compacted'}" Classes="muted" FontSize="12" />
                     </StackPanel>
                   </Button>
-                  <Border Grid.Column="2" Height="1" Background="#333338" VerticalAlignment="Center" />
+                  <Border Grid.Column="2" Height="1" Background="{kt:ThemeBrush '#333338'}" VerticalAlignment="Center" />
                 </Grid>
-                <Border IsVisible="{Binding IsExpanded}" BorderBrush="#333338" BorderThickness="1" CornerRadius="5" Padding="12,4,12,8" Background="#1F1F21">
+                <Border IsVisible="{Binding IsExpanded}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="5" Padding="8,4,8,8" Background="{kt:ThemeBrush '#1F1F21'}">
                   <v:MarkdownView Markdown="{Binding Summary}" />
                 </Border>
               </StackPanel>
@@ -1011,7 +1072,7 @@
       </StackPanel>
 
       <!-- ===== Claude Code not installed ===== -->
-      <Border IsVisible="{Binding IsCliMissing}" Background="#1F1F1F" Padding="20">
+      <Border IsVisible="{Binding IsCliMissing}" Background="{StaticResource VsToolWindowBrush}" Padding="14">
         <StackPanel Spacing="10" VerticalAlignment="Center" MaxWidth="360">
           <v:VsIcon Kind="Claude" Width="36" Height="36" HorizontalAlignment="Center" IsVisible="{Binding IsClaude}" />
           <StackPanel Spacing="10" IsVisible="{Binding IsClaude}">
@@ -1038,15 +1099,15 @@
       </Border>
 
       <!-- ===== Drop target ===== -->
-      <Border Name="DropOverlay" IsVisible="False" Background="#C0202022" BorderBrush="#D97757" BorderThickness="2" CornerRadius="8" Margin="8" IsHitTestVisible="False">
+      <Border Name="DropOverlay" IsVisible="False" Background="{kt:ThemeBrush '#C0202022'}" BorderBrush="{kt:ThemeBrush '#D97757'}" BorderThickness="2" CornerRadius="8" Margin="8" IsHitTestVisible="False">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-          <v:VsIcon Kind="Attach" Width="28" Height="28" HorizontalAlignment="Center" Foreground="#D97757" />
+          <v:VsIcon Kind="Attach" Width="28" Height="28" HorizontalAlignment="Center" Foreground="{kt:ThemeBrush '#D97757'}" />
           <TextBlock Text="{v:L 'Drop images or files to attach'}" FontSize="14" />
         </StackPanel>
       </Border>
 
       <!-- ===== Past conversations ===== -->
-      <Border IsVisible="{Binding IsHistoryOpen}" Background="#222225">
+      <Border IsVisible="{Binding IsHistoryOpen}" Background="{kt:ThemeBrush '#222225'}">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{v:L 'Past conversations'}" FontWeight="SemiBold" Margin="12,8,12,4" />
           <!-- What Claude asked for in this session, what decided each call and what ran -->
@@ -1054,7 +1115,7 @@
                   IsVisible="{Binding AuditFile, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding OpenAuditTrailCommand}"
                   Content="{v:L 'This session’s audit trail'}" ToolTip.Tip="{Binding AuditFile}" />
           <TextBlock DockPanel.Dock="Top" Text="{v:L 'No conversations in this folder yet.'}" Classes="muted" Margin="12,0,12,10" IsVisible="{Binding !History.Count}" />
-          <TextBlock DockPanel.Dock="Top" Text="{Binding HistoryProblem}" Foreground="#F48771" TextWrapping="Wrap" Margin="12,0,12,6"
+          <TextBlock DockPanel.Dock="Top" Text="{Binding HistoryProblem}" Foreground="{kt:ThemeBrush '#F48771'}" TextWrapping="Wrap" Margin="8,0,8,6"
                      IsVisible="{Binding HistoryProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ListBox Name="HistoryList" ItemsSource="{Binding History}" Background="Transparent" Margin="4,0,4,6" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate>
@@ -1062,8 +1123,8 @@
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
                   <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                   <!-- Which agent it was with (the Agents panel lists them all). -->
-                  <TextBlock Grid.Column="1" Text="{Binding Agent}" IsVisible="{Binding HasAgent}" Foreground="#4FC1FF" FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2" Text="{v:Tr Status}" IsVisible="{Binding HasStatus}" Foreground="#D97757" FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Agent}" IsVisible="{Binding HasAgent}" Foreground="{kt:ThemeBrush '#4FC1FF'}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{v:Tr Status}" IsVisible="{Binding HasStatus}" Foreground="{kt:ThemeBrush '#D97757'}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="3" Text="{Binding Modified, StringFormat='{}{0:dd.MM HH:mm}'}" Classes="muted" FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center" />
                   <Button Grid.Column="4" Classes="tbi" Margin="6,0,0,0" Padding="2" VerticalAlignment="Center" IsVisible="{Binding !HasStatus}"
                           ToolTip.Tip="{v:L 'Delete conversation'}" CommandParameter="{Binding}"
@@ -1086,7 +1147,7 @@
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{v:L 'Accounts'}" Classes="muted" FontSize="12" Margin="12,9,12,4" />
           <StackPanel DockPanel.Dock="Bottom">
-            <Border Height="1" Background="#3A3A3D" Margin="0,4" />
+            <Border Height="1" Background="{kt:ThemeBrush '#3A3A3D'}" Margin="0,4" />
             <TextBlock Text="{v:L 'Add an account'}" FontWeight="SemiBold" FontSize="12" Margin="12,6,12,2" />
             <TextBlock Text="{v:L 'Each account gets its own folder (~/.claude-NAME), like CLAUDE_CONFIG_DIR in a terminal. You sign in once in the terminal that opens.'}"
                        Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="12,0,12,6" />
@@ -1098,7 +1159,7 @@
               </TextBox>
               <Button Name="AddAccountButton" Grid.Column="1" Classes="pill" Content="{v:L 'Add'}" Margin="6,0,0,0" Command="{Binding AddAccountCommand}" />
             </Grid>
-            <TextBlock Name="AccountMessageText" Text="{v:Tr AccountMessage}" Foreground="#F48771" FontSize="11" TextWrapping="Wrap" Margin="12,0,12,10"
+            <TextBlock Name="AccountMessageText" Text="{v:Tr AccountMessage}" Foreground="{kt:ThemeBrush '#F48771'}" FontSize="11" TextWrapping="Wrap" Margin="8,0,8,8"
                        IsVisible="{Binding AccountMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
           <ScrollViewer>
@@ -1108,14 +1169,14 @@
                   <Grid ColumnDefinitions="*,Auto">
                     <Button Classes="menuRow" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).SelectAccountCommand}" CommandParameter="{Binding}">
                       <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Border Width="26" Height="26" CornerRadius="13" Background="#33D97757" Margin="0,0,10,0">
-                          <v:VsIcon Kind="User" Width="14" Height="14" Foreground="#D97757" />
+                        <Border Width="26" Height="26" CornerRadius="13" Background="{kt:ThemeBrush '#33D97757'}" Margin="0,0,8,0">
+                          <v:VsIcon Kind="User" Width="14" Height="14" Foreground="{kt:ThemeBrush '#D97757'}" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                           <TextBlock Text="{v:Tr Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                           <TextBlock Text="{v:Tr Detail}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <v:VsIcon Grid.Column="2" Kind="Check" Width="14" Height="14" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="#E0E0E0">
+                        <v:VsIcon Grid.Column="2" Kind="Check" Width="14" Height="14" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{kt:ThemeBrush '#E0E0E0'}">
                           <v:VsIcon.IsVisible>
                             <MultiBinding Converter="{x:Static v:SameAccountConverter.Instance}">
                               <Binding />
@@ -1163,16 +1224,16 @@
                       <TextBlock Text="{v:Tr Label}" FontSize="13" />
                       <TextBlock Text="{v:Tr Description}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
                     </StackPanel>
-                    <v:VsIcon Grid.Column="2" Kind="Check" Width="14" Height="14" IsVisible="{Binding IsSelected}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#E0E0E0" />
+                    <v:VsIcon Grid.Column="2" Kind="Check" Width="14" Height="14" IsVisible="{Binding IsSelected}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#E0E0E0'}" />
                   </Grid>
                 </Button>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Border Height="1" Background="#3A3A3D" Margin="0,4" IsVisible="{Binding HasEffort}" />
+          <Border Height="1" Background="{kt:ThemeBrush '#3A3A3D'}" Margin="0,4" IsVisible="{Binding HasEffort}" />
           <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,6,12,10" IsVisible="{Binding HasEffort}">
-            <v:VsIcon Kind="Gauge" Width="18" Height="18" Margin="0,0,12,0" Foreground="#C8C8C8" />
-            <TextBlock Grid.Column="1" Text="{v:Tr EffortLabel}" VerticalAlignment="Center" Foreground="#C8C8C8" />
+            <v:VsIcon Kind="Gauge" Width="18" Height="18" Margin="0,0,8,0" Foreground="{kt:ThemeBrush '#C8C8C8'}" />
+            <TextBlock Grid.Column="1" Text="{v:Tr EffortLabel}" VerticalAlignment="Center" Foreground="{kt:ThemeBrush '#C8C8C8'}" />
             <ItemsControl Name="EffortSlider" Grid.Column="2" ItemsSource="{Binding EffortSteps}" VerticalAlignment="Center">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -1185,7 +1246,7 @@
                           Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).SetEffortCommand}" CommandParameter="{Binding}">
                     <Panel Width="16" Height="16">
                       <Ellipse Width="5" Height="5" Classes="effortDot" Classes.reached="{Binding IsReached}" IsVisible="{Binding !IsSelected}" />
-                      <Ellipse Width="13" Height="13" Fill="#C7B3FF" IsVisible="{Binding IsSelected}" />
+                      <Ellipse Width="13" Height="13" Fill="{kt:ThemeBrush '#C7B3FF'}" IsVisible="{Binding IsSelected}" />
                     </Panel>
                   </Button>
                 </DataTemplate>
@@ -1239,7 +1300,7 @@
                 <Button Classes="link" Content="Manage usage on claude.ai" Command="{Binding OpenUrlCommand}" CommandParameter="https://claude.ai/settings/usage" />
                 <StackPanel Spacing="8" IsVisible="{Binding Usage.HasBehaviors}" Margin="0,8,0,0">
                   <TextBlock Text="{v:L 'WHAT’S CONTRIBUTING TO YOUR LIMITS USAGE?'}" Classes="section" />
-                  <Border Background="#262628" CornerRadius="5" Padding="2" HorizontalAlignment="Left">
+                  <Border Background="{kt:ThemeBrush '#262628'}" CornerRadius="5" Padding="2" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
                       <Button Classes="segment" Classes.on="{Binding !ShowUsageWeek}" Content="Day" Command="{Binding ShowUsagePeriodCommand}" CommandParameter="day" />
                       <Button Classes="segment" Classes.on="{Binding ShowUsageWeek}" Content="Week" Command="{Binding ShowUsagePeriodCommand}" CommandParameter="week" />

@@ -1,6 +1,19 @@
 <Styles xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:v="using:Karvon.Views">
+        xmlns:v="using:Karvon.Views"
+        xmlns:cc="using:AvaloniaEdit.CodeCompletion">
+  <!-- First, so that the classes' styles below win: the design's rounded inputs and buttons. -->
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
   <Style Selector="Window">
     <Setter Property="FontFamily" Value="{StaticResource VsUiFont}" />
     <Setter Property="FontSize" Value="13" />
@@ -10,7 +23,7 @@
     <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="Menu > MenuItem">
-    <Setter Property="Padding" Value="8,7" />
+    <Setter Property="Padding" Value="7,4" />
     <Setter Property="CornerRadius" Value="6" />
   </Style>
   <Style Selector="MenuItem">
@@ -21,14 +34,14 @@
   <Style Selector="Button.tb">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="6,3" />
-    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="5,2" />
+    <Setter Property="MinHeight" Value="22" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.tb:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#333338" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#333338'}" />
   </Style>
   <Style Selector="Button.tb:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
@@ -40,8 +53,8 @@
   <Style Selector="Button.tbi">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Width" Value="28" />
-    <Setter Property="Height" Value="28" />
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
     <Setter Property="MinHeight" Value="22" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="CornerRadius" Value="6" />
@@ -50,16 +63,16 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.tbi:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#333338" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#333338'}" />
   </Style>
   <Style Selector="Button.tbi:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#3A3A40" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
   </Style>
   <Style Selector="Button.tbi:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="Button.tb:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#3A3A40" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
   </Style>
 
   <!-- Toolbar separator -->
@@ -68,7 +81,7 @@
     <Setter Property="Height" Value="16" />
     <Setter Property="Margin" Value="5,0" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Background" Value="#333338" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#333338'}" />
   </Style>
 
   <!-- Close / pin buttons inside document tabs -->
@@ -85,13 +98,13 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.tabbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#52B0EF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#52B0EF'}" />
   </Style>
 
   <!-- Dock guide zones -->
   <Style Selector="Border.dockzone">
-    <Setter Property="Background" Value="#185B8DEF" />
-    <Setter Property="BorderBrush" Value="#5B8DEF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#185B8DEF'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Margin" Value="6" />
@@ -99,33 +112,34 @@
   <Style Selector="Border.dockzone > TextBlock">
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Foreground" Value="#9CDCFE" />
-    <Setter Property="Background" Value="#1B1B1D" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#9CDCFE'}" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#1B1B1D'}" />
     <Setter Property="Padding" Value="10,4" />
   </Style>
   <Style Selector="Border.dockzone.hot">
-    <Setter Property="Background" Value="#555B8DEF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#555B8DEF'}" />
   </Style>
   <!-- Git Changes: the repository and branch boxes, and chevrons turned right while collapsed -->
   <Style Selector="Button.gitbox">
     <Setter Property="Height" Value="26" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="8,0" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Background" Value="#2B2B2F" />
-    <Setter Property="BorderBrush" Value="#333338" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="3" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
   </Style>
   <Style Selector="v|VsIcon.collapsed">
     <Setter Property="RenderTransform" Value="rotate(-90deg)" />
   </Style>
   <!-- Where a dragged document tab would land: a bar between tabs, or the part of a group it would take -->
   <Style Selector="Border.droppreview">
-    <Setter Property="Background" Value="#405B8DEF" />
-    <Setter Property="BorderBrush" Value="#5B8DEF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#405B8DEF'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
@@ -138,32 +152,32 @@
     <Setter Property="FontSize" Value="12" />
   </Style>
   <Style Selector="ToggleButton.tb:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#333338" />
-    <Setter Property="BorderBrush" Value="#5B8DEF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#333338'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
   </Style>
 
   <Style Selector="ComboBox.tb">
     <Setter Property="MinHeight" Value="22" />
-    <Setter Property="Height" Value="28" />
-    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="8,0" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="FontWeight" Value="Medium" />
-    <Setter Property="Background" Value="#2B2B2F" />
-    <Setter Property="BorderBrush" Value="#333338" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
   <!-- Dense tree and lists, like VS tool windows -->
   <Style Selector="TreeViewItem">
-    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="MinHeight" Value="22" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="CornerRadius" Value="7" />
     <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="ListBox.dense > ListBoxItem">
-    <Setter Property="Padding" Value="6,2" />
-    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="4,1" />
+    <Setter Property="MinHeight" Value="22" />
     <Setter Property="CornerRadius" Value="6" />
   </Style>
   <!-- Git Changes rows: Undo / Stage buttons appear on hover or selection, as in VS. -->
@@ -179,13 +193,202 @@
 
   <Style Selector="TextBox.search">
     <Setter Property="MinHeight" Value="22" />
-    <Setter Property="Height" Value="30" />
-    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="8,0" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="FontSize" Value="13" />
-    <Setter Property="Background" Value="#2B2B2F" />
-    <Setter Property="BorderBrush" Value="#333338" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+  </Style>
+
+  <Style Selector="Border.runPill">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="1" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- The IDE's page with nothing open: the start window's cards and recent rows -->
+  <Style Selector="Button.startCard">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#222225'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="14,10,18,10" />
+    <Setter Property="Margin" Value="0,0,10,10" />
+  </Style>
+  <Style Selector="Button.startCard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+  </Style>
+  <Style Selector="Border.startTile">
+    <Setter Property="Width" Value="42" />
+    <Setter Property="Height" Value="42" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+  </Style>
+  <Style Selector="Border.startTile > v|VsIcon">
+    <Setter Property="Width" Value="21" />
+    <Setter Property="Height" Value="21" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#C9C9CE'}" />
+  </Style>
+  <Style Selector="Button.recentRow">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="MaxWidth" Value="760" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.recentRow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+  </Style>
+
+  <!-- IntelliSense's list: the design's popup, rounded, the chosen entry in the selection's blue. -->
+  <Style Selector="cc|CompletionListBox">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="cc|CompletionListBox ListBoxItem">
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinHeight" Value="22" />
+  </Style>
+  <Style Selector="cc|CompletionListBox ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B3A54'}" />
+  </Style>
+  <Style Selector="cc|CompletionListBox ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+  </Style>
+
+  <!-- The window's main action (Commit): the accent, rounded. -->
+  <Style Selector="Button.accent">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#7AA5F5'}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#33415B8D'}" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+  </Style>
+  <!-- Its neighbour: outlined, the panel's color. -->
+  <Style Selector="Button.plain">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+  </Style>
+  <!-- A section's action as a link at its right (Stage All, Unstage All, Push) -->
+  <Style Selector="Button.textLink">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4,2" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#5B8DEF'}" />
+  </Style>
+  <Style Selector="Button.textLink:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#7AA5F5'}" />
+  </Style>
+  <!-- Test results' counts (passed, failed, skipped) -->
+  <Style Selector="Border.resultChip">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="MinWidth" Value="56" />
+  </Style>
+  <Style Selector="Border.resultChip TextBlock">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- A section's count: a small rounded chip -->
+  <Style Selector="Border.count">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="MinWidth" Value="20" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.count > TextBlock">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+
+  <!-- A count that filters (the Error List's Errors, Warnings, Messages): a rounded chip, dim while off. -->
+  <Style Selector="ToggleButton.count">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
+  </Style>
+  <Style Selector="ToggleButton.count:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+  </Style>
+  <Style Selector="ToggleButton.count:unchecked v|VsIcon">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+  <Style Selector="ToggleButton.count:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+  </Style>
+
+  <!-- A table's column names (Error List, Locals, Call Stack...): small, dim, over a line -->
+  <Style Selector="Grid.tableHeader">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#222225'}" />
+  </Style>
+  <Style Selector="Grid.tableHeader > TextBlock">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
+  </Style>
+
+  <!-- A shortcut's keys in a chip (a search box's Ctrl ;) -->
+  <Style Selector="Border.key">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="5,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.key > TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
   </Style>
 
   <!-- Between the panels a 1px line, as the design's; the splitter around it is where it is dragged from. -->
@@ -194,7 +397,7 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Panel Background="Transparent">
-          <Border Name="PART_Line" Background="#333338" />
+          <Border Name="PART_Line" Background="{kt:ThemeBrush '#333338'}" />
         </Panel>
       </ControlTemplate>
     </Setter>
@@ -209,7 +412,7 @@
   </Style>
   <!-- A document under its tabs: a line between them. -->
   <Style Selector="Border.docframe">
-    <Setter Property="BorderBrush" Value="#333338" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
     <Setter Property="BorderThickness" Value="0,1,0,0" />
   </Style>
 
@@ -217,12 +420,15 @@
   <Style Selector="TabControl.collapsed /template/ ContentPresenter#PART_SelectedContentHost">
     <Setter Property="IsVisible" Value="False" />
   </Style>
+  <Style Selector="TabControl.collapsed /template/ Border#PART_ToolHeader">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
 
   <!-- The bottom tool group's tabs leave room at their right for its Auto Hide and Minimize buttons -->
   <!-- The OS view's dock: a rounded shelf of apps, as Ubuntu's; an app's button lit under the pointer and while open. -->
   <Style Selector="Border.osdock">
-    <Setter Property="Background" Value="#E61B1B1F" />
-    <Setter Property="BorderBrush" Value="#26FFFFFF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#E6222225'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="16" />
     <Setter Property="Padding" Value="6" />
@@ -257,10 +463,10 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.dockapp:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#26FFFFFF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#26FFFFFF'}" />
   </Style>
   <Style Selector="Button.dockapp.open /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#1AFFFFFF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#1AFFFFFF'}" />
   </Style>
   <Style Selector="Button.dockapp:pressed">
     <Setter Property="RenderTransform" Value="scale(0.92)" />
@@ -277,29 +483,96 @@
     <Setter Property="VerticalContentAlignment" Value="Top" />
   </Style>
   <Style Selector="Button.apptile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#2EFFFFFF" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#B32B2B2F'}" />
+  </Style>
+  <Style Selector="Button.apptile TextBlock">
+    <Setter Property="FontWeight" Value="Medium" />
   </Style>
   <Style Selector="TextBox.appssearch">
-    <Setter Property="CornerRadius" Value="16" />
-    <Setter Property="Padding" Value="14,7" />
-    <Setter Property="Background" Value="#33FFFFFF" />
-    <Setter Property="BorderBrush" Value="#33FFFFFF" />
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#CC2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+  </Style>
+  <Style Selector="TextBox.appssearch:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#CC2B2B2F'}" />
+    <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
+  </Style>
+  <Style Selector="Button.showapps /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B3A54'}" />
+  </Style>
+  <Style Selector="Button.showapps:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#34476A'}" />
   </Style>
 
   <!-- The OS view: the side groups' activity bars give way to its dock. -->
   <Style Selector="TabControl.os /template/ ItemsPresenter#PART_ItemsPresenter">
     <Setter Property="IsVisible" Value="False" />
   </Style>
-  <Style Selector="TabControl#BottomTabs /template/ ItemsPresenter#PART_ItemsPresenter">
-    <Setter Property="Margin" Value="0,0,44,0" />
+  <!-- The bottom group's tabs stay on one row, as in the design: what does not fit scrolls (the wheel, or a tab chosen). -->
+  <Style Selector="TabControl#BottomTabs">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding Background}">
+          <DockPanel>
+            <ScrollViewer Name="PART_TabScroll" DockPanel.Dock="Bottom" Margin="0,0,31,0"
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+              <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+            </ScrollViewer>
+            <!-- The chosen tool window's name over it, as the side panels' (the design's) -->
+            <Border Name="PART_ToolHeader" DockPanel.Dock="Top" Background="{kt:ThemeBrush '#222225'}">
+              <TextBlock Classes="toolTitle" Text="{ReflectionBinding SelectedItem.Header, RelativeSource={RelativeSource TemplatedParent}}" />
+            </Border>
+            <ContentPresenter Name="PART_SelectedContentHost" Margin="{TemplateBinding Padding}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                              Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- The window's buttons in its title bar: small round plates (the design's), the close one red under the pointer. -->
+  <Style Selector="Button.caption">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="MinHeight" Value="18" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.caption v|VsIcon">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+  </Style>
+  <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+  </Style>
+  <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{kt:ThemeBrush '#E5636E'}" />
+    <Setter Property="Foreground" Value="White" />
   </Style>
 
   <!-- A tool window's name at its top, as the design's panels' headers. -->
   <Style Selector="TextBlock.toolTitle">
     <Setter Property="FontSize" Value="13" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="#E6E6E8" />
-    <Setter Property="Margin" Value="14,11,14,10" />
+    <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+    <Setter Property="Margin" Value="12,7,12,6" />
   </Style>
 </Styles>

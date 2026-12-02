@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Karvon.ViewModels"
         xmlns:t="using:Karvon.Templates"
@@ -6,22 +7,26 @@
         x:Class="Karvon.Views.StartWindow"
         x:DataType="vm:StartViewModel"
         Title="Karvon"
-        Width="1060" Height="700" MinWidth="820" MinHeight="560"
+        Width="1200" Height="780" MinWidth="860" MinHeight="580"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/karvon.png"
-        Background="{StaticResource VsToolWindowBrush}"
+        Background="{StaticResource VsEnvironmentBrush}"
         Foreground="{StaticResource VsTextBrush}">
   <Window.Styles>
     <Style Selector="TextBlock.pageTitle">
-      <Setter Property="FontSize" Value="28" />
-      <Setter Property="FontWeight" Value="Light" />
+      <Setter Property="FontSize" Value="30" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,0,0,20" />
     </Style>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="17" />
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.gray">
       <Setter Property="Foreground" Value="{StaticResource VsGrayTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.dim">
+      <Setter Property="Foreground" Value="{StaticResource VsDimTextBrush}" />
     </Style>
     <Style Selector="TextBlock.label">
       <Setter Property="Margin" Value="0,16,0,5" />
@@ -29,30 +34,89 @@
 
     <!-- Get started cards -->
     <Style Selector="Button.card">
-      <Setter Property="Background" Value="#2B2B2F" />
-      <Setter Property="BorderBrush" Value="#2B2B2F" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="2" />
-      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="Background" Value="{StaticResource VsToolWindowBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="13,10" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
     <Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#333338" />
-      <Setter Property="BorderBrush" Value="#5B8DEF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+    </Style>
+    <Style Selector="Button.card:pointerover Border.tile">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#333338'}" />
+    </Style>
+    <Style Selector="Button.card:pointerover v|VsIcon.go">
+      <Setter Property="Foreground" Value="{StaticResource VsTextBrush}" />
+    </Style>
+    <Style Selector="Border.tile">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="Margin" Value="0,0,11,0" />
+    </Style>
+    <Style Selector="Border.tile > v|VsIcon">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#C9C9CE'}" />
+    </Style>
+    <Style Selector="TextBlock.cardTitle">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.cardText">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{StaticResource VsGrayTextBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="v|VsIcon.go">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Foreground" Value="{StaticResource VsDimTextBrush}" />
+    </Style>
+
+    <!-- The search box: rounded, a magnifier before it and its shortcut after -->
+    <Style Selector="TextBox.startSearch">
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.key">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Padding" Value="5,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.key > TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{StaticResource VsDimTextBrush}" />
     </Style>
 
     <!-- Recent entries -->
+    <Style Selector="TextBlock.group">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource VsDimTextBrush}" />
+      <Setter Property="Margin" Value="6,8,0,6" />
+    </Style>
     <Style Selector="Button.recent">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="2" />
-      <Setter Property="Padding" Value="8,7" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="13,9,8,9" />
+      <Setter Property="MinHeight" Value="58" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.recent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#333338" />
+      <Setter Property="Background" Value="{StaticResource VsToolWindowBrush}" />
     </Style>
     <Style Selector="Button.recent Button.pin">
       <Setter Property="Opacity" Value="0" />
@@ -60,97 +124,190 @@
     <Style Selector="Button.recent:pointerover Button.pin, Button.pin.pinned">
       <Setter Property="Opacity" Value="1" />
     </Style>
+    <Style Selector="Button.pin.pinned v|VsIcon">
+      <Setter Property="Foreground" Value="{StaticResource VsAccentBrush}" />
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="Width" Value="25" />
+      <Setter Property="Height" Value="25" />
+      <Setter Property="CornerRadius" Value="7" />
+    </Style>
+    <Style Selector="Border.badge > TextBlock">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
 
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="2" />
-      <Setter Property="Foreground" Value="#3794FF" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource VsAccentBrush}" />
     </Style>
     <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#75BEFF" />
+      <Setter Property="Foreground" Value="{StaticResource VsAccentHoverBrush}" />
+    </Style>
+    <Style Selector="Button.link v|VsIcon">
+      <Setter Property="Foreground" Value="{StaticResource VsAccentBrush}" />
+    </Style>
+    <Style Selector="Button.footer">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{StaticResource VsDimTextBrush}" />
+    </Style>
+    <Style Selector="Button.footer:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource VsTextBrush}" />
     </Style>
     <Style Selector="Button.primary, Button.secondary">
       <Setter Property="MinWidth" Value="96" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Padding" Value="16,6" />
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#5B8DEF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#7AA5F5" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#7AA5F5'}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.secondary">
-      <Setter Property="Background" Value="#333338" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Border.tag">
-      <Setter Property="BorderBrush" Value="#5A5A5E" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="2" />
-      <Setter Property="Padding" Value="6,1" />
-      <Setter Property="Margin" Value="0,2,6,2" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="Margin" Value="0,4,6,0" />
     </Style>
     <Style Selector="Border.tag > TextBlock">
       <Setter Property="FontSize" Value="11" />
-      <Setter Property="Foreground" Value="#C8C8C8" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource VsGrayTextBrush}" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBox, ComboBox">
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="Background" Value="#2B2B2F" />
-      <Setter Property="BorderBrush" Value="#333338" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
     </Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="#2B2B2F" />
-      <Setter Property="BorderBrush" Value="#5B8DEF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
     </Style>
     <Style Selector="ListBox.templates">
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="ListBox.templates > ListBoxItem">
-      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Padding" Value="11,8" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="ListBox.templates > ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="ListBox.templates > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource VsSelectionBrush}" />
+    </Style>
+    <Style Selector="ListBox.templates > ListBoxItem:selected Border.tag">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+    </Style>
+    <Style Selector="ListBox.recentTemplates > ListBoxItem">
+      <Setter Property="Padding" Value="8,9" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Padding" Value="8,0,8,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.footerLine">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Background" Value="{StaticResource VsBorderBrush}" />
+      <Setter Property="Margin" Value="-50,0,-50,0" />
+      <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="*,Auto" Margin="40,28,40,22">
+  <Panel>
+  <Grid RowDefinitions="*,Auto" Margin="50,36,50,20">
 
     <!-- ===== Home ===== -->
-    <Grid IsVisible="{Binding IsHome}" RowDefinitions="Auto,*" ColumnDefinitions="*,56,380">
-      <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,26" Orientation="Horizontal" Spacing="14">
-        <TextBlock Text="Karvon Studio" FontSize="30" FontWeight="Light" VerticalAlignment="Bottom" />
-        <TextBlock Text="Integrated Development Environment" FontSize="15" Classes="gray" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+    <Grid IsVisible="{Binding IsHome}" RowDefinitions="Auto,*" ColumnDefinitions="1.4*,56,*">
+      <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,24" Orientation="Horizontal" Spacing="13">
+        <Border Width="56" Height="56" CornerRadius="14" ClipToBounds="True" VerticalAlignment="Center">
+          <Image Source="/Assets/karvon.png" Stretch="UniformToFill" />
+        </Border>
+        <StackPanel VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="Karvon Studio" FontSize="34" FontWeight="SemiBold" />
+          <TextBlock Name="AboutText" Text="{Binding About}" FontSize="13.5" FontWeight="Medium" Classes="gray" Margin="2,0,0,0" />
+        </StackPanel>
       </StackPanel>
 
       <DockPanel Grid.Row="1">
         <TextBlock DockPanel.Dock="Top" Classes="section" Text="Open recent" />
-        <TextBox Name="RecentSearchBox" DockPanel.Dock="Top" Text="{Binding RecentSearch}" PlaceholderText="Search recent (Alt+S)" Margin="0,12,0,6" />
-        <TextBlock DockPanel.Dock="Top" IsVisible="{Binding !HasRecent}" Classes="gray" TextWrapping="Wrap" Margin="0,10,0,0" MaxWidth="460" HorizontalAlignment="Left"
+        <Panel DockPanel.Dock="Top" Margin="0,10,0,6">
+          <TextBox Name="RecentSearchBox" Classes="startSearch" Text="{Binding RecentSearch}" PlaceholderText="Search recent">
+            <TextBox.InnerLeftContent>
+              <v:VsIcon Kind="Search" Width="15" Height="15" Margin="8,0,2,0" Foreground="{StaticResource VsDimTextBrush}" />
+            </TextBox.InnerLeftContent>
+            <TextBox.InnerRightContent>
+              <Border Classes="key" Margin="0,0,4,0">
+                <TextBlock Text="Alt S" />
+              </Border>
+            </TextBox.InnerRightContent>
+          </TextBox>
+        </Panel>
+        <TextBlock DockPanel.Dock="Top" IsVisible="{Binding !HasRecent}" Classes="gray" TextWrapping="Wrap" Margin="6,8,0,0" MaxWidth="460" HorizontalAlignment="Left"
                    Text="As you use Karvon, any solutions or projects that you open will show up here for quick access. You can pin anything that you open frequently so that it's always at the top of the list." />
         <ScrollViewer>
           <ItemsControl Name="RecentList" ItemsSource="{Binding RecentGroups}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:RecentGroup">
-                <StackPanel Margin="0,8,0,0">
-                  <TextBlock Text="{Binding Header}" FontWeight="SemiBold" Margin="2,2,0,4" />
+                <StackPanel>
+                  <TextBlock Text="{Binding Header}" Classes="group" />
                   <ItemsControl ItemsSource="{Binding Items}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:RecentItem">
                         <Button Classes="recent" ToolTip.Tip="{Binding Path}"
                                 Command="{Binding $parent[Window].((vm:StartViewModel)DataContext).OpenRecentCommand}" CommandParameter="{Binding}">
-                          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                            <v:VsIcon Kind="{Binding IconKind}" Width="22" Height="22" Margin="0,1,12,0" VerticalAlignment="Top" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                              <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                              <TextBlock Text="{Binding Folder}" Classes="gray" TextTrimming="CharacterEllipsis" />
+                          <Grid ColumnDefinitions="Auto,*,110,Auto,Auto,Auto">
+                            <Panel Width="25" Height="25" Margin="0,0,10,0" VerticalAlignment="Center">
+                              <Border Classes="badge" IsVisible="{Binding !IsFolder}" Background="{Binding BadgeColor}">
+                                <TextBlock Text="{Binding Badge}" FontSize="{Binding Badge.Length, Converter={x:Static v:StartWindow.BadgeFontSize}}" />
+                              </Border>
+                              <v:VsIcon Kind="Folder" Width="25" Height="25" IsVisible="{Binding IsFolder}" />
+                            </Panel>
+                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding FolderText}" FontSize="12.5" Classes="gray" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                            <TextBlock Grid.Column="2" Text="{Binding DateText}" Classes="gray" VerticalAlignment="Top" Margin="12,1,6,0" />
-                            <Button Grid.Column="3" Classes="tbi pin" Classes.pinned="{Binding IsPinned}" VerticalAlignment="Top"
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasBranch}">
+                              <v:VsIcon Kind="Branch" Width="13" Height="13" Foreground="{StaticResource VsGrayTextBrush}" />
+                              <TextBlock Text="{Binding Branch}" FontSize="12.5" FontWeight="Medium" Classes="gray" TextTrimming="CharacterEllipsis" MaxWidth="90" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="3" Text="{Binding DateText}" FontSize="12.5" Classes="dim" VerticalAlignment="Center" Margin="8,0,8,0" />
+                            <Button Grid.Column="4" Classes="tbi pin" Classes.pinned="{Binding IsPinned}" VerticalAlignment="Center"
                                     ToolTip.Tip="Pin / unpin this item"
                                     Command="{Binding $parent[Window].((vm:StartViewModel)DataContext).TogglePinCommand}" CommandParameter="{Binding}">
                               <v:VsIcon Kind="Pin" />
+                            </Button>
+                            <Button Grid.Column="5" Classes="tbi more" VerticalAlignment="Center" ToolTip.Tip="More" Click="OnRecentMore">
+                              <v:VsIcon Kind="More" Foreground="{StaticResource VsGrayTextBrush}" />
                             </Button>
                           </Grid>
                         </Button>
@@ -164,61 +321,76 @@
         </ScrollViewer>
       </DockPanel>
 
-      <StackPanel Grid.Row="1" Grid.Column="2" Spacing="8">
-        <TextBlock Classes="section" Text="Get started" Margin="0,0,0,6" />
-        <Button Name="CloneCard" Classes="card" Command="{Binding ShowCloneCommand}">
-          <Grid ColumnDefinitions="Auto,*">
-            <v:VsIcon Kind="CloneRepository" Width="32" Height="32" Margin="0,2,14,0" VerticalAlignment="Top" />
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="Clone a repository" FontSize="15" />
-              <TextBlock Classes="gray" TextWrapping="Wrap" Text="Get code from an online repository like GitHub or Azure DevOps" />
-            </StackPanel>
-          </Grid>
-        </Button>
-        <Button Classes="card" Command="{Binding OpenProjectOrSolutionCommand}">
-          <Grid ColumnDefinitions="Auto,*">
-            <v:VsIcon Kind="OpenProject" Width="32" Height="32" Margin="0,2,14,0" VerticalAlignment="Top" />
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="Open a project or solution" FontSize="15" />
-              <TextBlock Classes="gray" TextWrapping="Wrap" Text="Open a local .sln, .slnx or project file" />
-            </StackPanel>
-          </Grid>
-        </Button>
-        <Button Classes="card" Command="{Binding OpenFolderCommand}">
-          <Grid ColumnDefinitions="Auto,*">
-            <v:VsIcon Kind="FolderOpen" Width="32" Height="32" Margin="0,2,14,0" VerticalAlignment="Top" />
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="Open a local folder" FontSize="15" />
-              <TextBlock Classes="gray" TextWrapping="Wrap" Text="Open the solution or project in a folder" />
-            </StackPanel>
-          </Grid>
-        </Button>
-        <Button Name="NewProjectCard" Classes="card" Command="{Binding ShowNewProjectCommand}">
-          <Grid ColumnDefinitions="Auto,*">
-            <v:VsIcon Kind="NewProject" Width="32" Height="32" Margin="0,2,14,0" VerticalAlignment="Top" />
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="Create a new project" FontSize="15" />
-              <TextBlock Classes="gray" TextWrapping="Wrap" Text="Choose a project template with code scaffolding to get started" />
-            </StackPanel>
-          </Grid>
-        </Button>
-        <Button Classes="link" Command="{Binding ContinueWithoutCodeCommand}" HorizontalAlignment="Right" Margin="0,10,0,0">
-          <StackPanel Orientation="Horizontal" Spacing="5">
-            <TextBlock Text="Continue without code" />
-            <v:VsIcon Kind="ArrowRight" Width="13" Height="13" Foreground="#3794FF" />
-          </StackPanel>
-        </Button>
-      </StackPanel>
+      <ScrollViewer Grid.Row="1" Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="section" Text="Get started" Margin="0,0,0,4" />
+          <Button Name="CloneCard" Classes="card" Command="{Binding ShowCloneCommand}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="tile"><v:VsIcon Kind="Download" /></Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Classes="cardTitle" Text="Clone a repository" />
+                <TextBlock Classes="cardText" Text="From GitHub, GitLab or any Git address" />
+              </StackPanel>
+              <v:VsIcon Grid.Column="2" Classes="go" Kind="ArrowRight" Margin="8,0,6,0" />
+            </Grid>
+          </Button>
+          <Button Classes="card" Command="{Binding OpenProjectOrSolutionCommand}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="tile"><v:VsIcon Kind="FolderOpenLine" /></Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Classes="cardTitle" Text="Open a project or solution" />
+                <TextBlock Classes="cardText" Text=".sln, .slnx, .csproj or a project file" />
+              </StackPanel>
+              <v:VsIcon Grid.Column="2" Classes="go" Kind="ArrowRight" Margin="8,0,6,0" />
+            </Grid>
+          </Button>
+          <Button Classes="card" Command="{Binding OpenFolderCommand}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="tile"><v:VsIcon Kind="FolderLine" /></Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Classes="cardTitle" Text="Open a local folder" />
+                <TextBlock Classes="cardText" Text="Any folder: its tasks.json, launch.json and package.json" />
+              </StackPanel>
+              <v:VsIcon Grid.Column="2" Classes="go" Kind="ArrowRight" Margin="8,0,6,0" />
+            </Grid>
+          </Button>
+          <Button Name="NewProjectCard" Classes="card" Command="{Binding ShowNewProjectCommand}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="tile"><v:VsIcon Kind="AddBox" /></Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Classes="cardTitle" Text="Create a new project" />
+                <TextBlock Classes="cardText" Text="dotnet new's templates and the languages' own" />
+              </StackPanel>
+              <v:VsIcon Grid.Column="2" Classes="go" Kind="ArrowRight" Margin="8,0,6,0" />
+            </Grid>
+          </Button>
+          <Border Name="ClaudeCard" Background="{StaticResource VsToolWindowBrush}" CornerRadius="14" Padding="13,11,13,8" Margin="0,6,0,0">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+              <v:VsIcon Kind="Claude" Width="22" Height="22" Margin="0,0,10,0" VerticalAlignment="Top" />
+              <TextBlock Grid.Column="1" Classes="cardTitle" Text="Start with Claude Code" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="cardText" Margin="0,5,0,0"
+                         Text="Describe the app you want; Claude makes the project, builds it and runs its tests here." />
+              <Button Grid.Row="2" Grid.Column="1" Classes="link" HorizontalAlignment="Right" Margin="0,6,0,0"
+                      Command="{Binding ContinueToCommand}" CommandParameter="{x:Static vm:StartThen.Claude}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <TextBlock Text="Open Claude" FontSize="13" />
+                  <v:VsIcon Kind="ArrowRight" Width="13" Height="13" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
     </Grid>
 
     <!-- ===== Create a new project ===== -->
-    <Grid IsVisible="{Binding IsNewProject}" ColumnDefinitions="300,36,*">
+    <Grid IsVisible="{Binding IsNewProject}" ColumnDefinitions="300,40,*">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" Classes="pageTitle" Text="{Binding NewProjectTitle}" />
-        <TextBlock DockPanel.Dock="Top" Classes="section" FontSize="15" Text="Recent project templates" />
+        <TextBlock DockPanel.Dock="Top" Classes="section" FontSize="15" Text="Recent project templates" Margin="0,4,0,0" />
         <TextBlock DockPanel.Dock="Top" Classes="gray" TextWrapping="Wrap" Margin="0,10,0,0" IsVisible="{Binding !RecentTemplates.Count}"
                    Text="A list of your recently accessed templates will be displayed here." />
-        <ListBox Classes="templates" Margin="0,8,0,0" ItemsSource="{Binding RecentTemplates}" SelectedItem="{Binding SelectedTemplate}" DoubleTapped="OnTemplateDoubleTapped">
+        <ListBox Classes="templates recentTemplates" Margin="-8,8,0,0" ItemsSource="{Binding RecentTemplates}" SelectedItem="{Binding SelectedTemplate}" DoubleTapped="OnTemplateDoubleTapped">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:TemplateItem">
               <Grid ColumnDefinitions="Auto,*,Auto">
@@ -226,8 +398,8 @@
                   <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" />
                   <v:VsIcon Kind="{Binding FallbackIcon}" IsVisible="{Binding !HasIcon}" Width="20" Height="20" />
                 </Panel>
-                <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="2" Text="{Binding Language}" Classes="gray" VerticalAlignment="Center" Margin="8,0,0,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{Binding Language}" FontSize="12.5" Classes="dim" VerticalAlignment="Center" Margin="8,0,0,0" />
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -236,10 +408,19 @@
 
       <DockPanel Grid.Column="2" Margin="0,8,0,0">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
-          <TextBox Name="TemplateSearchBox" Text="{Binding TemplateSearch}" PlaceholderText="Search for templates (Alt+S)" />
-          <Button Grid.Column="1" Classes="link" Content="Clear all" Margin="12,0,0,0" Command="{Binding ClearTemplateFiltersCommand}" />
+          <TextBox Name="TemplateSearchBox" Classes="startSearch" Text="{Binding TemplateSearch}" PlaceholderText="Search for templates (Alt+S)">
+            <TextBox.InnerLeftContent>
+              <v:VsIcon Kind="Search" Width="15" Height="15" Margin="8,0,2,0" Foreground="{StaticResource VsDimTextBrush}" />
+            </TextBox.InnerLeftContent>
+            <TextBox.InnerRightContent>
+              <Border Classes="key" Margin="0,0,4,0">
+                <TextBlock Text="Alt S" />
+              </Border>
+            </TextBox.InnerRightContent>
+          </TextBox>
+          <Button Grid.Column="1" Classes="link" Content="Clear all" Margin="11,0,0,0" Command="{Binding ClearTemplateFiltersCommand}" />
         </Grid>
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,8,*,8,*" Margin="0,10,0,8">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,10,*,10,*" Margin="0,8,0,8">
           <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding LanguageFilter}" HorizontalAlignment="Stretch" />
           <ComboBox Grid.Column="2" ItemsSource="{Binding Platforms}" SelectedItem="{Binding PlatformFilter}" HorizontalAlignment="Stretch" />
           <ComboBox Grid.Column="4" ItemsSource="{Binding ProjectTypes}" SelectedItem="{Binding ProjectTypeFilter}" HorizontalAlignment="Stretch" />
@@ -255,8 +436,8 @@
                     <v:VsIcon Kind="{Binding FallbackIcon}" IsVisible="{Binding !HasIcon}" Width="32" Height="32" />
                   </Panel>
                   <StackPanel Grid.Column="1" Spacing="4">
-                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Description}" Classes="gray" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Description}" FontSize="12.5" Classes="gray" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                     <ItemsControl ItemsSource="{Binding Tags}">
                       <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -385,6 +566,7 @@
     </StackPanel>
 
     <!-- ===== Status and navigation ===== -->
+    <Border Grid.Row="1" Classes="footerLine" IsVisible="{Binding !IsHome}" />
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
       <StackPanel Spacing="6" VerticalAlignment="Center">
         <TextBlock Text="{Binding Message}" Foreground="{StaticResource VsErrorBrush}" TextWrapping="Wrap"
@@ -393,7 +575,20 @@
           <ProgressBar IsIndeterminate="True" Width="140" VerticalAlignment="Center" />
           <TextBlock Text="{Binding BusyText}" Classes="gray" TextTrimming="CharacterEllipsis" MaxWidth="560" VerticalAlignment="Center" />
         </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsHome}">
+        <Button Classes="footer" Content="Tools and Features" Command="{Binding ContinueToCommand}" CommandParameter="{x:Static vm:StartThen.ToolsAndFeatures}" />
+        <TextBlock Text="·" Classes="dim" VerticalAlignment="Center" />
+        <Button Classes="footer" Content="Settings" Command="{Binding ContinueToCommand}" CommandParameter="{x:Static vm:StartThen.Settings}" />
+        <TextBlock Text="·" Classes="dim" VerticalAlignment="Center" />
+        <Button Classes="footer" Content="{Binding WhatsNewText}" Click="OnWhatsNew" />
+        </StackPanel>
       </StackPanel>
+      <Button Grid.Column="1" Classes="link" VerticalAlignment="Bottom" Command="{Binding ContinueWithoutCodeCommand}" IsVisible="{Binding IsHome}" FontSize="13.5">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="Continue without code" />
+          <v:VsIcon Kind="ArrowRight" Width="13" Height="13" />
+        </StackPanel>
+      </Button>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsHome}">
         <Button Classes="secondary" Content="Back" Command="{Binding BackCommand}" />
         <Button Name="NextButton" Classes="primary" Content="Next" Command="{Binding NextCommand}" IsVisible="{Binding ShowNext}" />
@@ -404,4 +599,9 @@
     <!-- The update's notification, in the corner (above Back and Next) -->
     <StackPanel Name="NotificationLayer" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
   </Grid>
+  <!-- The title bar, on Linux the window's own (the design's): it moves the window, the window's buttons at its right. -->
+  <Border Name="TitleBar" Height="36" VerticalAlignment="Top" Background="Transparent">
+    <v:CaptionButtons HorizontalAlignment="Right" Margin="0,0,13,0" />
+  </Border>
+  </Panel>
 </Window>

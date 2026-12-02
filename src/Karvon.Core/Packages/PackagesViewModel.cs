@@ -114,6 +114,8 @@ public sealed partial class PackagesViewModel : DocumentTab
 
     public override string Title => $"{_source.Name}: {_source.Project}";
 
+    public override string? TabIcon => "Package";
+
     public override string ToolTip => $"{_source.Name} Package Manager: {_source.Directory}";
 
     public string Header => $"{_source.Name} Package Manager: {_source.Project}";

@@ -2,14 +2,14 @@
 <!-- SQL highlighting for the Studio editors: keywords, types, literals, comments,
      quoted identifiers, and query parameters across PostgreSQL, MySQL, SQL Server, and SQLite. -->
 <SyntaxDefinition name="SQL" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
-  <Color name="Comment" foreground="#637087" fontStyle="italic" />
-  <Color name="String" foreground="#c3e88d" />
-  <Color name="Identifier" foreground="#ffcb6b" />
-  <Color name="Number" foreground="#f78c6c" />
-  <Color name="Keyword" foreground="#c792ea" fontWeight="bold" />
-  <Color name="Type" foreground="#82aaff" />
-  <Color name="Function" foreground="#89ddff" />
-  <Color name="Parameter" foreground="#ff9cac" fontWeight="bold" />
+  <Color name="Comment" foreground="#6A9955" />
+  <Color name="String" foreground="#CE9178" />
+  <Color name="Identifier" foreground="#4EC9B0" />
+  <Color name="Number" foreground="#B5CEA8" />
+  <Color name="Keyword" foreground="#569CD6" />
+  <Color name="Type" foreground="#4EC9B0" />
+  <Color name="Function" foreground="#DCDCAA" />
+  <Color name="Parameter" foreground="#9CDCFE" fontWeight="bold" />
 
   <RuleSet ignoreCase="true">
     <Span color="Comment" begin="--" />

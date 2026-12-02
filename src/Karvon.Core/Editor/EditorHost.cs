@@ -25,10 +25,10 @@ namespace Karvon.Editor;
 /// </summary>
 public sealed partial class EditorHost : IDisposable, IDebugLineSource
 {
-    static readonly IBrush EditorBackground = new SolidColorBrush(Color.Parse("#222225"));
-    static readonly IBrush EditorForeground = new SolidColorBrush(Color.Parse("#D4D4D4"));
-    static readonly IBrush LineNumberBrush = new SolidColorBrush(Color.Parse("#2B91AF"));
-    static readonly IBrush SelectionBrush = new SolidColorBrush(Color.Parse("#264F78"));
+    static readonly IBrush EditorBackground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225"));
+    static readonly IBrush EditorForeground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#D4D4D4"));
+    static readonly IBrush LineNumberBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5E5E66"));
+    static readonly IBrush SelectionBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#264F78"));
 
     static EditorHost() => FindPanel.Install();
 
@@ -39,6 +39,9 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
     TextEditor _active;
     readonly List<LspContentChange> _pendingChanges = [];
     readonly Encoding _encoding;
+
+    /// <summary>The file's encoding as the status bar says it.</summary>
+    public string EncodingName => _encoding.GetPreamble().Length > 0 ? "UTF-8 with BOM" : "UTF-8";
     LspClient? _lsp;
     /// <summary>The linters on the file beside its server (ESLint beside TypeScript's): its text and their diagnostics only.</summary>
     readonly List<LspClient> _linters = [];
@@ -130,7 +133,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
         editor.Options.CutCopyWholeLine = true;
         editor.TextArea.SelectionBrush = SelectionBrush;
         editor.TextArea.TextView.CurrentLineBackground = Brushes.Transparent;
-        editor.TextArea.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Color.Parse("#464646")), 2);
+        editor.TextArea.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#464646")), 2);
 
         editor.LineNumbersMargin = new Thickness(12, 0, 10, 0);
 
@@ -149,7 +152,10 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
         editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
             if (editor == _active)
+            {
                 CaretMoved?.Invoke();
+                ScheduleCaretScopes();
+            }
         };
         editor.PointerHover += OnPointerHover;
         editor.PointerHoverStopped += (_, _) => ToolTip.SetIsOpen(editor, false);
@@ -457,6 +463,8 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
         ScheduleDiagnostics(200);
         ScheduleOutlining(300);
         ScheduleSemanticTokens(300);
+        _symbols = null;
+        ScheduleCaretScopes(400);
         ScheduleHints(500);
     }
 
@@ -1503,7 +1511,7 @@ public static class QuickInfo
             {
                 Text = dataTip,
                 FontFamily = Application.Current?.FindResource("VsCodeFont") as FontFamily ?? FontFamily.Default,
-                Foreground = new SolidColorBrush(Color.Parse("#FFE400")),
+                Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E0B341")),
                 TextWrapping = TextWrapping.Wrap,
             });
         if (!string.IsNullOrWhiteSpace(markdown))
@@ -1522,7 +1530,7 @@ public static class QuickInfo
                         {
                             Text = code,
                             FontFamily = Application.Current?.FindResource("VsCodeFont") as FontFamily ?? FontFamily.Default,
-                            Foreground = new SolidColorBrush(Color.Parse("#D4D4D4")),
+                            Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#D4D4D4")),
                             TextWrapping = TextWrapping.Wrap,
                         });
                 }
@@ -1530,7 +1538,7 @@ public static class QuickInfo
                 {
                     var prose = CleanMarkdown(part);
                     if (prose.Length > 0)
-                        panel.Children.Add(new TextBlock { Text = prose, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#C8C8C8")) });
+                        panel.Children.Add(new TextBlock { Text = prose, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#C8C8C8")) });
                 }
             }
         }
@@ -1551,13 +1559,13 @@ public static class QuickInfo
                 ColumnSpacing = 6,
                 Children =
                 {
-                    new TextBlock { Text = d.Code, Foreground = new SolidColorBrush(Color.Parse(color)), FontWeight = FontWeight.SemiBold },
+                    new TextBlock { Text = d.Code, Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color(color)), FontWeight = FontWeight.SemiBold },
                     message,
                 },
             });
         }
         if (diagnostics.Count > 0)
-            panel.Children.Add(new TextBlock { Text = "Show potential fixes (Ctrl+.)", Foreground = new SolidColorBrush(Color.Parse("#3794FF")) });
+            panel.Children.Add(new TextBlock { Text = "Show potential fixes (Ctrl+.)", Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3794FF")) });
         return panel;
     }
 

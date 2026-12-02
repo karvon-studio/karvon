@@ -1,15 +1,16 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:pvm="using:Karvon.Postman.ViewModels"
              x:Class="Karvon.Postman.Views.PostmanEnvironmentView"
              x:DataType="pvm:PostmanEnvironmentDocument"
-             Background="#222225">
+             Background="{kt:ThemeBrush '#222225'}">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="TextBox.cell">
       <Setter Property="BorderThickness" Value="0,0,1,0" />
-      <Setter Property="BorderBrush" Value="#2B2B2F" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#2B2B2F'}" />
       <Setter Property="CornerRadius" Value="0" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="MinHeight" Value="26" />
@@ -30,7 +31,7 @@
             <ToggleSwitch Name="AgentsSwitch" Classes="dkSwitch" IsChecked="{Binding AgentsMaySend}" IsEnabled="{Binding CanLetAgents}" />
           </StackPanel>
         </Border>
-        <Border Width="1" Height="18" Background="#333338" VerticalAlignment="Center" Margin="4,0" />
+        <Border Width="1" Height="18" Background="{kt:ThemeBrush '#333338'}" VerticalAlignment="Center" Margin="4,0" />
         <Border Classes="pill green" IsVisible="{Binding IsActive}"><TextBlock Text="in use" /></Border>
         <Button Classes="dkOutline" Command="{Binding UseCommand}" IsVisible="{Binding CanBeActive}" Content="Use This Environment" />
         <Button Name="SaveButton" Classes="dkPrimary" Command="{Binding SaveEnvironmentCommand}" IsEnabled="{Binding IsDirty}" Content="Save" ToolTip.Tip="Save (Ctrl+S)" />
@@ -41,7 +42,7 @@
                Text="The file keeps the names; the values stay in Karvon's vault. Claude and other agents get them from no tool, script or file, whatever the settings." />
 
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
-      <Border Classes="dkCard" Padding="12,8" Background="#3A2A1E" IsVisible="{Binding HasFileValues}" HorizontalAlignment="Left" MaxWidth="820">
+      <Border Classes="dkCard" Padding="8,8" Background="{kt:ThemeBrush '#3A2A1E'}" IsVisible="{Binding HasFileValues}" HorizontalAlignment="Left" MaxWidth="820">
         <DockPanel>
           <Button Name="MoveButton" DockPanel.Dock="Right" Classes="dkPrimary" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding MoveToVaultCommand}" Content="Move to the Vault" />
           <TextBlock TextWrapping="Wrap" Text="This file came with values in it, where any program on this machine reads them, an agent's too. Move them to the vault: the file keeps the names (what git has of it before stays there)." />
@@ -53,7 +54,7 @@
           <TextBlock TextWrapping="Wrap" Classes="dkMuted" Text="Values are kept until Karvon closes. With a passphrase the vault keeps them: without one its key is in the system keyring, which any program you run can ask." />
         </DockPanel>
       </Border>
-      <Border Classes="dkCard" Padding="12,8" Background="#3A2A1E" IsVisible="{Binding WarnsOfThisMachine}" HorizontalAlignment="Left" MaxWidth="820">
+      <Border Classes="dkCard" Padding="8,8" Background="{kt:ThemeBrush '#3A2A1E'}" IsVisible="{Binding WarnsOfThisMachine}" HorizontalAlignment="Left" MaxWidth="820">
         <TextBlock TextWrapping="Wrap" Text="Agents may send with it, and one of its hosts is this machine: a program an agent starts or changes may answer there, and gets what a request takes." />
       </Border>
       <Border Classes="dkCard" Padding="12,8" IsVisible="{Binding IsLocked}" HorizontalAlignment="Left" MaxWidth="820">
@@ -78,11 +79,11 @@
       <TextBlock Grid.Column="4" Text="Secret" Classes="dkHeader" HorizontalAlignment="Center" />
     </Grid>
     <ScrollViewer>
-      <Border BorderBrush="#2B2B2F" BorderThickness="1" VerticalAlignment="Top">
+      <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1" VerticalAlignment="Top">
         <ItemsControl Name="Rows" ItemsSource="{Binding Rows}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="pvm:PostmanVariableRow">
-              <Border BorderBrush="#2B2B2F" BorderThickness="0,0,0,1">
+              <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="0,0,0,1">
                 <Grid ColumnDefinitions="30,2*,4*,28,70,28">
                   <CheckBox IsChecked="{Binding Enabled}" MinWidth="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsEmpty}" />
                   <TextBox Grid.Column="1" Classes="cell" Text="{Binding Key}" PlaceholderText="Variable" />

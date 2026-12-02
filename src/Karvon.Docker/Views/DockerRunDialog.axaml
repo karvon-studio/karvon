@@ -1,11 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:dvm="using:Karvon.Docker.ViewModels"
              x:Class="Karvon.Docker.Views.DockerRunDialog"
              x:DataType="dvm:RunDialog">
   <!-- Docker Desktop's "Run a new container": the image, then optional settings -->
-  <Border Classes="dkCard" Width="560" Padding="22,18" Background="#2B2B2F">
+  <Border Classes="dkCard" Width="560" Padding="15,13" Background="{kt:ThemeBrush '#2B2B2F'}">
     <StackPanel Spacing="14">
       <StackPanel Spacing="2">
         <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />

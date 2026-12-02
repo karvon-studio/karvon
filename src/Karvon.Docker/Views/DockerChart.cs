@@ -16,7 +16,7 @@ public sealed class DockerChart : Control
 
     public static readonly StyledProperty<double> MaximumProperty = AvaloniaProperty.Register<DockerChart, double>(nameof(Maximum));
 
-    public static readonly StyledProperty<Color> ColorProperty = AvaloniaProperty.Register<DockerChart, Color>(nameof(Color), Color.Parse("#4E8DF5"));
+    public static readonly StyledProperty<Color> ColorProperty = AvaloniaProperty.Register<DockerChart, Color>(nameof(Color), Karvon.Views.KarvonTheme.Color("#4E8DF5"));
 
     /// <summary>The points a full chart shows (one a second for a minute).</summary>
     public const int Points = 60;
@@ -51,7 +51,7 @@ public sealed class DockerChart : Control
     public override void Render(DrawingContext context)
     {
         var bounds = new Rect(Bounds.Size);
-        var grid = new Pen(new SolidColorBrush(Color.Parse("#2B2B2F")), 1);
+        var grid = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#38383E")), 1);
         for (var i = 1; i < 4; i++)
         {
             var y = Math.Round(bounds.Height * i / 4) + 0.5;
@@ -81,6 +81,8 @@ public sealed class DockerChart : Control
             g.EndFigure(true);
         }
         context.DrawGeometry(new SolidColorBrush(Color, 0.16), null, area);
-        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color), 1.6, lineJoin: PenLineJoin.Round), line);
+        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color), 1.8, lineJoin: PenLineJoin.Round), line);
+        // The design's: a dot on the last sample.
+        context.DrawEllipse(new SolidColorBrush(Color), null, At(values.Count - 1), 3.5, 3.5);
     }
 }

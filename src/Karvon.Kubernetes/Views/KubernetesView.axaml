@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:kvm="using:Karvon.Kubernetes.ViewModels"
@@ -18,7 +19,7 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="TextBlock.problem">
-      <Setter Property="Foreground" Value="#F14C4C" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#F14C4C'}" />
     </Style>
   </UserControl.Styles>
 
@@ -37,14 +38,14 @@
       <ComboBox Name="NamespaceBox" Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Namespaces}" SelectedItem="{Binding Namespace}" HorizontalAlignment="Stretch"
                 Margin="4,3,0,0" IsVisible="{Binding HasContext}" />
     </Grid>
-    <Border DockPanel.Dock="Top" Background="#3D1C1E" Padding="10,4" Margin="4,4,4,0" CornerRadius="3" IsVisible="{Binding IsProduction}">
-      <TextBlock Text="Production cluster: every change asks first." Foreground="#FF7B72" FontSize="11" />
+    <Border DockPanel.Dock="Top" Background="{kt:ThemeBrush '#3D1C1E'}" Padding="8,4" Margin="4,4,4,0" CornerRadius="3" IsVisible="{Binding IsProduction}">
+      <TextBlock Text="Production cluster: every change asks first." Foreground="{kt:ThemeBrush '#FF7B72'}" FontSize="11" />
     </Border>
     <TextBox DockPanel.Dock="Top" Name="FilterBox" Classes="dkField" Text="{Binding Filter}" PlaceholderText="Filter by name" Margin="6,4" IsVisible="{Binding HasContext}" />
     <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" MinHeight="0" Margin="6,0" />
     <TextBlock DockPanel.Dock="Top" Name="Message" Text="{Binding Message}" Classes="dkMuted" TextWrapping="Wrap" Margin="12,8"
                IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-    <TextBlock DockPanel.Dock="Top" Name="Warning" Text="{Binding Warning}" Foreground="#CCA700" FontSize="11" TextWrapping="Wrap" Margin="12,2"
+    <TextBlock DockPanel.Dock="Top" Name="Warning" Text="{Binding Warning}" Foreground="{kt:ThemeBrush '#CCA700'}" FontSize="11" TextWrapping="Wrap" Margin="8,2"
                IsVisible="{Binding Warning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
     <!-- The port forwards made here -->

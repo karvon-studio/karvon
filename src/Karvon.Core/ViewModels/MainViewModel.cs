@@ -594,12 +594,27 @@ public partial class MainViewModel : ObservableObject
     {
         if (ActiveEditor is null)
         {
-            CaretText = "";
+            CaretText = EditorInfoText = "";
             return;
         }
         var (line, col) = ActiveEditor.Host.CaretPosition;
-        CaretText = $"Ln: {line}   Ch: {col}";
+        CaretText = $"Ln {line}, Col {col}";
+        var options = ActiveEditor.Host.Editor.Options;
+        EditorInfoText = string.Join("   ", new[]
+        {
+            options.ConvertTabsToSpaces ? $"Spaces: {options.IndentationSize}" : $"Tab Size: {options.IndentationSize}",
+            ActiveEditor.Host.EncodingName,
+            Claude.Tools.EditorSelectionTool.Language(ActiveEditor.FilePath),
+        }.Where(t => t.Length > 0));
     }
+
+    /// <summary>The status bar's indentation, encoding and language of the document the caret is in.</summary>
+    [ObservableProperty]
+    public partial string EditorInfoText { get; set; } = "";
+
+    /// <summary>The status bar's Error List counts: a click shows it.</summary>
+    [RelayCommand]
+    void ShowErrorList() => ShowToolWindow(ToolWindows.ErrorList);
 
     [RelayCommand]
     async Task CloseDocument(DocumentTab? doc)

@@ -62,8 +62,8 @@ public static class TreeIcons
                 Line(c, "M3 6 L12 6 M9.5 3.5 L12 6 L9.5 8.5 M13 10 L4 10 M6.5 7.5 L4 10 L6.5 12.5", "#7fb4e0", 1.5);
                 break;
             case "Folder":
-                PathFill(c, "M1.5 3.5 L6 3.5 L7.5 5 L14.5 5 L14.5 13 L1.5 13 Z", "#7f8ea3");
-                PathFill(c, "M1.5 6.5 L14.5 6.5 L14.5 13 L1.5 13 Z", "#9aa8bb");
+                PathFill(c, "M1.5 3.5 L6 3.5 L7.5 5 L14.5 5 L14.5 13 L1.5 13 Z", "#C99A2E");
+                PathFill(c, "M1.5 6.5 L14.5 6.5 L14.5 13 L1.5 13 Z", "#E0B341");
                 break;
             case "Server":
                 Rack(c, connected ? ProviderColor(provider) : "#5b6576");
@@ -80,28 +80,27 @@ public static class TreeIcons
                 Line(c, "M2.5 8.1 C2.5 9.3 5 10.3 8 10.3 C11 10.3 13.5 9.3 13.5 8.1", connected ? "#f0c060" : "#6b7686", 0.9);
                 break;
             case "Schema":
-                PathFill(c, "M8 1.5 L14.5 8 L8 14.5 L1.5 8 Z", "#e06c75");
-                PathFill(c, "M8 5 L11 8 L8 11 L5 8 Z", "#f4a4ab");
+                Line(c, "M4 3.5 A1.6 1.6 0 1 0 4 6.7 A1.6 1.6 0 1 0 4 3.5 Z M4 9.3 A1.6 1.6 0 1 0 4 12.5 A1.6 1.6 0 1 0 4 9.3 Z M5.6 5.1 L13 5.1 M5.6 10.9 L13 10.9 M9 5.1 L9 10.9", "#A7A7AE", 1.2);
                 break;
             case "Catalog":
                 PathFill(c, "M8 1.5 L14.5 8 L8 14.5 L1.5 8 Z", "#b48ead");
                 PathFill(c, "M8 5 L11 8 L8 11 L5 8 Z", "#d8bfd8");
                 break;
             case "Table":
-                Grid(c, "#6ea8fe");
+                Grid(c, "#A7A7AE");
                 break;
             case "View":
-                Grid(c, "#5fd38d");
+                Grid(c, "#6CB58A");
                 break;
             case "MaterializedView":
-                Grid(c, "#c792ea");
+                Grid(c, "#C586C0");
                 break;
             case "ForeignTable":
                 Grid(c, "#f0a35e");
                 break;
             case "Column":
-                Rect(c, 4.5, 1.5, 7, 13, 1.4, "#17202d", "#8fb3d9");
-                Rect(c, 4.5, 1.5, 7, 3.2, 1.4, "#8fb3d9");
+                Rect(c, 3, 3.5, 10, 9, 1.4, "#222225", "#A7A7AE");
+                Line(c, "M6.5 3.5 L6.5 12.5 M9.5 3.5 L9.5 12.5", "#A7A7AE", 1);
                 if (badge is "PK" or "FK")
                 {
                     Circle(c, 12.6, 12.6, 2.6, badge == "PK" ? "#e5c07b" : "#61afef", "#151b26", 1);
@@ -269,14 +268,13 @@ public static class TreeIcons
 
     private static void Grid(Canvas c, string color)
     {
-        Rect(c, 1.5, 2.5, 13, 11, 1.6, "#17202d", color);
-        Rect(c, 1.5, 2.5, 13, 3.2, 1.6, color);
+        // The design's table: an outline, its header row and two columns in lines.
+        Rect(c, 1.5, 2.5, 13, 11, 1.6, null, color);
         Place(c, new Path
         {
-            Data = Geometry.Parse("M1.8 9.3 H14.2 M5.9 5.7 V13.3 M10.1 5.7 V13.3"),
+            Data = Geometry.Parse("M1.8 6 H14.2 M1.8 9.7 H14.2 M6.5 6 V13.3"),
             Stroke = Brush(color),
-            StrokeThickness = 0.9,
-            Opacity = 0.75,
+            StrokeThickness = 1.1,
         }, 0, 0);
     }
 

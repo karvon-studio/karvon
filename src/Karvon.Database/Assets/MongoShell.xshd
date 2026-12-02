@@ -3,14 +3,14 @@
      BSON constructors (ObjectId, ISODate…), strings, numbers, regular expressions, and comments.
      Colors match SQL.xshd. -->
 <SyntaxDefinition name="MongoShell" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
-  <Color name="Comment" foreground="#637087" fontStyle="italic" />
-  <Color name="String" foreground="#c3e88d" />
-  <Color name="Number" foreground="#f78c6c" />
-  <Color name="Keyword" foreground="#c792ea" fontWeight="bold" />
-  <Color name="Constructor" foreground="#82aaff" />
-  <Color name="Operator" foreground="#ff9cac" fontWeight="bold" />
-  <Color name="Method" foreground="#89ddff" />
-  <Color name="Regex" foreground="#ffcb6b" />
+  <Color name="Comment" foreground="#6A9955" />
+  <Color name="String" foreground="#CE9178" />
+  <Color name="Number" foreground="#B5CEA8" />
+  <Color name="Keyword" foreground="#569CD6" />
+  <Color name="Constructor" foreground="#4EC9B0" />
+  <Color name="Operator" foreground="#D4D4D4" fontWeight="bold" />
+  <Color name="Method" foreground="#DCDCAA" />
+  <Color name="Regex" foreground="#D16969" />
 
   <RuleSet>
     <Span color="Comment" begin="//" />

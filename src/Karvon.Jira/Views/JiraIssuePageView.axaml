@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:j="using:Karvon.Jira"
@@ -8,23 +9,74 @@
              x:DataType="jvm:JiraIssuePageViewModel">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
+    <Style Selector="Border.status">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="Border.comment">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="11,10" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="TextBox.composer, TextBox.composer:focus, TextBox.composer:pointerover">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="TextBox.composer /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.claude">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26344B'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#26344B'}" />
+    </Style>
+    <Style Selector="Border.count">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="7,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.count > TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    </Style>
   </UserControl.Styles>
 
   <DockPanel Background="{StaticResource VsToolWindowBrush}">
-    <!-- Its key, summary and status, and what can be done with it -->
-    <Border DockPanel.Dock="Top" Padding="20,14,20,10" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1">
+    <!-- Its type and key, its summary, its status and what can be done with it (the design's header) -->
+    <Border DockPanel.Dock="Top" Padding="20,13,20,10" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1">
       <StackPanel Spacing="8">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="{Binding IssueKey}" Foreground="#4DAAFC" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding Issue.Summary.Type, FallbackValue=''}" Classes="dkMuted" VerticalAlignment="Center" />
-        </StackPanel>
-        <SelectableTextBlock Name="Summary" Text="{Binding Issue.Summary.Summary, FallbackValue=''}" FontSize="20" TextWrapping="Wrap" />
-        <WrapPanel Orientation="Horizontal">
-          <Border Name="StatusLozenge" CornerRadius="3" Padding="8,3" Margin="0,0,8,6" VerticalAlignment="Center"
-                  Background="{Binding Issue.Summary.StatusCategory, FallbackValue='', Converter={x:Static jv:JiraConverters.StatusBrush}}" IsVisible="{Binding HasIssue}">
-            <TextBlock Text="{Binding Issue.Summary.Status, FallbackValue=''}" FontWeight="SemiBold" FontSize="12" />
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <jv:JiraTypeIcon Type="{Binding Issue.Summary.Type, FallbackValue=''}" Subtask="{Binding Issue.Summary.Subtask, FallbackValue=False}"
+                             Width="16" Height="16" VerticalAlignment="Center" IsVisible="{Binding HasIssue}" />
+            <TextBlock Text="{Binding IssueKey}" Foreground="{kt:ThemeBrush '#5B8DEF'}" FontWeight="Medium" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Issue.Summary.Type, FallbackValue=''}" Classes="dkMuted" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="{Binding UpdatedText}" Classes="dkMuted" VerticalAlignment="Center" />
+        </Grid>
+        <SelectableTextBlock Name="Summary" Text="{Binding Issue.Summary.Summary, FallbackValue=''}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+          <Border Name="StatusLozenge" Classes="status" Margin="0,0,8,6" VerticalAlignment="Center" IsVisible="{Binding HasIssue}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Width="7" Height="7" VerticalAlignment="Center"
+                       Fill="{Binding Issue.Summary.StatusCategory, FallbackValue='', Converter={x:Static jv:JiraConverters.StatusDot}}" />
+              <TextBlock Text="{Binding Issue.Summary.Status, FallbackValue=''}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
           </Border>
-          <Button Name="TransitionButton" Classes="dkPrimary" Content="Move to…" Margin="0,0,6,6" IsEnabled="{Binding HasTransitions}">
+          <Button Name="TransitionButton" Classes="dkPrimary" Margin="0,0,8,6" IsEnabled="{Binding HasTransitions}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Move to…" VerticalAlignment="Center" />
+              <v:VsIcon Kind="Chevron" Width="11" Height="11" />
+            </StackPanel>
             <Button.Flyout>
               <MenuFlyout ItemsSource="{Binding Transitions}">
                 <MenuFlyout.ItemContainerTheme>
@@ -37,56 +89,87 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button Classes="dkOutline" Content="Assign to me" Command="{Binding AssignToMeCommand}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Open in Jira" Command="{Binding OpenInBrowserCommand}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" Margin="0,0,6,6" ToolTip.Tip="The issue as Claude Code's task: it reads it with its Jira tools">
-            <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button Classes="dkOutline" Command="{Binding AssignToMeCommand}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <v:VsIcon Kind="User" Width="14" Height="14" />
+              <TextBlock Text="Assign to me" />
+            </StackPanel>
+          </Button>
+          <Button Classes="dkOutline" Command="{Binding OpenInBrowserCommand}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <v:VsIcon Kind="DockerLink" Width="14" Height="14" />
+              <TextBlock Text="Open in Jira" />
+            </StackPanel>
+          </Button>
+          <Button Classes="dkOutline claude" Command="{Binding AskClaudeCommand}" Margin="0,0,8,6" ToolTip.Tip="The issue as Claude Code's task: it reads it with its Jira tools">
+            <StackPanel Orientation="Horizontal" Spacing="7">
               <v:VsIcon Kind="Claude" Width="14" Height="14" />
               <TextBlock Text="Ask Claude" />
             </StackPanel>
           </Button>
-          <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
+          <Button Classes="dkIcon" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Height="3" MinWidth="0" VerticalAlignment="Center" Margin="0,0,0,6" />
         </WrapPanel>
-        <TextBlock Name="Error" Text="{Binding Error}" Foreground="#F14C4C" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#E5636E'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>
     </Border>
 
-    <!-- Its fields, beside its description and comments -->
-    <Border DockPanel.Dock="Right" Width="300" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="16,12">
+    <!-- Its details, beside its description and comments -->
+    <Border DockPanel.Dock="Right" Width="340" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="15,13">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <ItemsControl Name="Fields" ItemsSource="{Binding Fields}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="jvm:JiraField">
-              <StackPanel Spacing="1" Margin="0,0,0,10">
-                <TextBlock Text="{Binding Name}" Classes="dkMuted" FontSize="11" />
-                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
-              </StackPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <StackPanel Spacing="8">
+          <TextBlock Text="Details" FontSize="15" FontWeight="SemiBold" />
+          <ItemsControl Name="Fields" ItemsSource="{Binding Fields}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="jvm:JiraField">
+                <Grid ColumnDefinitions="110,*" Margin="0,0,0,10">
+                  <TextBlock Text="{Binding Name}" Classes="dkMuted" VerticalAlignment="Top" />
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
       </ScrollViewer>
     </Border>
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Margin="20,14" Spacing="10">
-        <TextBlock Text="Description" FontWeight="SemiBold" />
+      <StackPanel Margin="20,14" Spacing="8">
+        <TextBlock Text="Description" FontSize="16" FontWeight="SemiBold" />
         <v:MarkdownView Name="Description" Markdown="{Binding Issue.Description, FallbackValue=''}" />
-        <TextBlock Text="Comments" FontWeight="SemiBold" Margin="0,12,0,0" />
+        <Grid ColumnDefinitions="Auto,*" Margin="0,10,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Comments" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Border Classes="count" IsVisible="{Binding HasComments}"><TextBlock Text="{Binding CommentCount}" /></Border>
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="Newest last" Classes="dkMuted" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasComments}" />
+        </Grid>
         <ItemsControl Name="Comments" ItemsSource="{Binding Issue.Comments, FallbackValue={x:Null}}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="j:JiraComment">
-              <Border Background="#1B1B1D" CornerRadius="4" Padding="12,8" Margin="0,0,0,8">
-                <StackPanel Spacing="4">
-                  <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Created, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Foreground="#A7A7AE" /></TextBlock>
-                  <v:MarkdownView Markdown="{Binding Body}" />
-                </StackPanel>
+              <Border Classes="comment">
+                <Grid ColumnDefinitions="Auto,*">
+                  <jv:JiraAvatar Person="{Binding Author}" Width="30" Height="30" VerticalAlignment="Top" Margin="0,0,8,0" />
+                  <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{Binding Created, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Foreground="{kt:ThemeBrush '#75757D'}" /></TextBlock>
+                    <v:MarkdownView Markdown="{Binding Body}" />
+                  </StackPanel>
+                </Grid>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBox Name="NewComment" Classes="dkField" Text="{Binding NewComment}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" PlaceholderText="Add a comment…" />
-        <Button Classes="dkPrimary" Content="Comment" Command="{Binding CommentCommand}" HorizontalAlignment="Left" />
+        <!-- A new comment: the design's card, the box borderless in it, how to send it under it -->
+        <Border Classes="comment composer">
+          <StackPanel Spacing="8">
+            <TextBox Name="NewComment" Classes="composer" Text="{Binding NewComment}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56"
+                     PlaceholderText="Add a comment…" KeyDown="OnCommentKeyDown" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Markdown · Ctrl Enter to send" Classes="dkMuted" FontSize="12" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="dkOutline" Content="Comment" Command="{Binding CommentCommand}" />
+            </Grid>
+          </StackPanel>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

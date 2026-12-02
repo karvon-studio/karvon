@@ -69,6 +69,13 @@ public partial class CodeMapView : UserControl
         }
     }
 
+    void OnClearSearch(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm)
+            vm.Query = "";
+        SearchBox.Focus();
+    }
+
     bool OpenHit(object? item)
     {
         if (item is not CodeMapHitItem hit || Vm is not { } vm)

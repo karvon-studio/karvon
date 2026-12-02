@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
              xmlns:v="clr-namespace:Karvon.Database.Views"
@@ -13,12 +14,17 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
           <TextBlock Classes="dim mono" Text="{Binding Elapsed}" VerticalAlignment="Center" />
-          <Border Background="#3a1d1d" CornerRadius="3" Padding="6,1" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center">
+          <Border Background="{kt:ThemeBrush '#2BE5636E'}" CornerRadius="8" Padding="8,2" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center">
             <TextBlock Text="read-only" Foreground="{StaticResource Danger}" FontSize="11" />
           </Border>
         </StackPanel>
         <WrapPanel VerticalAlignment="Center">
-          <Button Classes="primary" Content="▶ Run" ToolTip.Tip="Run the statement under the caret, or the selection (Ctrl+Enter)" Click="OnRun" Margin="0,0,4,0" />
+          <Button Classes="primary run" ToolTip.Tip="Run the statement under the caret, or the selection (Ctrl+Enter)" Click="OnRun" Margin="0,0,4,0">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Text="▶" Foreground="{kt:ThemeBrush '#4FB97F'}" VerticalAlignment="Center" />
+              <TextBlock Text="Run" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
           <Button Classes="ghost" Content="▶▶ Script" ToolTip.Tip="Run every statement (Ctrl+Shift+Enter)" Click="OnRunScript" Margin="0,0,4,0" />
           <Button Classes="ghost danger" Content="■ Stop" ToolTip.Tip="Cancel the running statement (Ctrl+F2)" Command="{Binding CancelCommand}" IsEnabled="{Binding IsBusy}" Margin="0,0,4,0" />
           <Button Classes="ghost" Content="Explain ▾" Margin="0,0,4,0">
@@ -37,8 +43,8 @@
                     IsVisible="{Binding TransactionMode, Converter={x:Static c:Converters.IsManual}}" ToolTip.Tip="Isolation level of new transactions" />
           <Button Classes="ghost" Content="✓ Commit" Command="{Binding CommitCommand}" IsEnabled="{Binding InTransaction}" Margin="0,0,4,0" IsVisible="{Binding SupportsTransactions}" />
           <Button Classes="ghost" Content="↶ Rollback" Command="{Binding RollbackCommand}" IsEnabled="{Binding InTransaction}" Margin="0,0,4,0" IsVisible="{Binding SupportsTransactions}" />
-          <Border Background="#3a2f12" CornerRadius="3" Padding="6,1" IsVisible="{Binding InTransaction}" VerticalAlignment="Center" Margin="0,0,4,0">
-            <TextBlock Foreground="#e0b341" FontSize="11" Text="{Binding PendingStatements, StringFormat='tx open · {0}'}" />
+          <Border Background="{kt:ThemeBrush '#2BE0B341'}" CornerRadius="8" Padding="8,2" IsVisible="{Binding InTransaction}" VerticalAlignment="Center" Margin="0,0,4,0">
+            <TextBlock Foreground="{kt:ThemeBrush '#e0b341'}" FontSize="11" Text="{Binding PendingStatements, StringFormat='tx open · {0}'}" />
           </Border>
           <Border Classes="sep" />
           <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="140" Margin="0,0,4,0" ToolTip.Tip="Database" />

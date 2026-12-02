@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
         xmlns:d="clr-namespace:Bengine.Introspection.Design;assembly=Bengine.Introspection"
@@ -67,7 +68,7 @@
               <DataGridTemplateColumn Header="Type" Width="190">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate DataType="vm:ColumnRow">
-                    <TextBlock Text="{Binding Type}" Margin="8,0" VerticalAlignment="Center" Foreground="#82aaff" FontFamily="{StaticResource Mono}" />
+                    <TextBlock Text="{Binding Type}" Margin="8,0" VerticalAlignment="Center" Foreground="{kt:ThemeBrush '#82aaff'}" FontFamily="{StaticResource Mono}" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
                 <DataGridTemplateColumn.CellEditingTemplate>
@@ -82,7 +83,7 @@
               <DataGridCheckBoxColumn Header="PK" Binding="{Binding PrimaryKey}" Width="66" />
               <DataGridCheckBoxColumn Header="Identity" Binding="{Binding Identity}" Width="96" />
               <DataGridTextColumn Header="Comment" Binding="{Binding Comment}" Width="*" />
-              <DataGridTextColumn Header="" Binding="{Binding Renamed}" IsReadOnly="True" Width="90" Foreground="#e0b341" />
+              <DataGridTextColumn Header="" Binding="{Binding Renamed}" IsReadOnly="True" Width="90" Foreground="{kt:ThemeBrush '#e0b341'}" />
             </DataGrid.Columns>
           </DataGrid>
         </DockPanel>

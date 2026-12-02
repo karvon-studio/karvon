@@ -1,58 +1,194 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:cvm="using:Karvon.Completions.ViewModels"
+             xmlns:v="using:Karvon.Views"
              x:Class="Karvon.Completions.Views.CompletionsOverlayView"
              x:DataType="cvm:CompletionsOverlay">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- A provider to choose: a card with a radio at its right, the chosen one's border the accent. -->
+    <Style Selector="Button.provider">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.provider:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#323237'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+    </Style>
+    <Style Selector="Button.provider.chosen">
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="Button.provider.chosen:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
+    </Style>
+    <Style Selector="Button.provider Ellipse.dot">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.provider.chosen Ellipse.dot">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.provider.chosen Ellipse.ring">
+      <Setter Property="Stroke" Value="{kt:ThemeBrush '#5B8DEF'}" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#5B8DEF'}" />
+    </Style>
+    <Style Selector="TextBox.field">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+    </Style>
+    <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
+    </Style>
+    <Style Selector="ComboBox.field">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+    </Style>
+    <Style Selector="Button.footer">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="MinWidth" Value="84" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="11,0" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
   </UserControl.Styles>
 
   <!-- Over the window: Inline Completions' settings. Clicks pass through otherwise. -->
-  <Panel Name="DialogLayer" IsVisible="{Binding HasDialog}" Background="#99000000">
+  <Panel Name="DialogLayer" IsVisible="{Binding HasDialog}" Background="{kt:ThemeBrush '#99000000'}">
     <ContentControl Content="{Binding Dialog}" HorizontalAlignment="Center" VerticalAlignment="Center">
       <ContentControl.DataTemplates>
         <DataTemplate DataType="cvm:CompletionsSettingsDialog">
-          <Border Classes="dkCard" Width="540" Padding="22,18" Background="#2B2B2F">
-            <StackPanel Spacing="8">
-              <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
-              <CheckBox Name="EnabledBox" Content="Suggest code as I type (Tab takes it, Esc dismisses it)" IsChecked="{Binding Enabled}" />
-              <TextBlock Text="From" Classes="dkMuted" />
-              <ComboBox Name="ProviderBox" ItemsSource="{x:Static cvm:CompletionsSettingsDialog.Providers}" SelectedIndex="{Binding ProviderIndex}" HorizontalAlignment="Stretch" />
+          <Border Width="600" Background="{kt:ThemeBrush '#222225'}" BorderBrush="{kt:ThemeBrush '#3A3A40'}" BorderThickness="1" CornerRadius="12" BoxShadow="0 16 48 0 #66000000">
+            <DockPanel>
+              <!-- Forget Key at the left, Cancel and Save at the right, under a line. -->
+              <Border DockPanel.Dock="Bottom" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,1,0,0" Padding="17,10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Button Classes="dkOutline footer" Command="{Binding ForgetKeyCommand}" Content="Forget Key" IsVisible="{Binding HasKey}" />
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="dkOutline footer" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="True" />
+                    <Button Classes="dkPrimary footer" Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" IsEnabled="{Binding CanConfirm}" IsDefault="True" />
+                  </StackPanel>
+                </Grid>
+              </Border>
 
-              <StackPanel Spacing="8" IsVisible="{Binding IsClaude}">
-                <TextBlock Text="Model" Classes="dkMuted" />
-                <ComboBox Name="ClaudeModelBox" ItemsSource="{Binding ClaudeModels}" SelectedItem="{Binding ClaudeModel}" HorizontalAlignment="Stretch" />
-                <TextBlock Classes="dkMuted" FontSize="11" TextWrapping="Wrap"
-                           Text="Claude Haiku 5.5 answers fastest and costs least; Opus 5.5 writes the best code and costs the most." />
-                <TextBlock Text="API key" Classes="dkMuted" />
-                <TextBox Name="KeyBox" Classes="dkField" PasswordChar="•" RevealPassword="False" Text="{Binding Key}" PlaceholderText="{Binding KeyPlaceholder}" />
-                <Button Classes="dkLink" Command="{Binding ShowSiteCommand}" HorizontalAlignment="Left">
-                  <TextBlock><Run Text="Get a key: " /><Run Text="{x:Static cvm:CompletionsSettingsDialog.ConsoleSite}" /></TextBlock>
-                </Button>
-                <CheckBox Content="Keep it in the system keyring" IsChecked="{Binding Keep}" IsVisible="{Binding CanKeep}" />
-                <TextBlock Text="Without a keyring, it is kept until Karvon Studio closes." Classes="dkMuted" FontSize="11" IsVisible="{Binding !CanKeep}" />
-                <TextBlock Classes="dkMuted" FontSize="11" TextWrapping="Wrap"
-                           Text="As you type, the code around the caret (up to 8,000 characters before it and 2,000 after) goes to Anthropic's API, billed to the key's account." />
-              </StackPanel>
+              <StackPanel Spacing="8" Margin="17,13,17,13">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <v:VsIcon Kind="InlineCompletions" Width="18" Height="18" Foreground="{kt:ThemeBrush '#A7A7AE'}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Classes="tbi" Command="{Binding CancelCommand}" ToolTip.Tip="Close (Esc)">
+                    <v:VsIcon Kind="Close" />
+                  </Button>
+                </Grid>
+                <CheckBox Name="EnabledBox" IsChecked="{Binding Enabled}" Margin="0,4,0,0">
+                  <TextBlock><Run Text="Suggest code as I type" /><Run Text="  (Tab takes it, Esc dismisses it)" Foreground="{kt:ThemeBrush '#A7A7AE'}" /></TextBlock>
+                </CheckBox>
+                <Border Height="1" Background="{kt:ThemeBrush '#333338'}" Margin="0,2" />
 
-              <StackPanel Spacing="8" IsVisible="{Binding IsOllama}">
-                <TextBlock Text="Ollama's address" Classes="dkMuted" />
-                <TextBox Name="OllamaUrlBox" Classes="dkField" Text="{Binding OllamaUrl}" PlaceholderText="http://localhost:11434" />
-                <TextBlock Text="Model" Classes="dkMuted" />
-                <TextBox Name="OllamaModelBox" Classes="dkField" Text="{Binding OllamaModel}" PlaceholderText="qwen2.5-coder:1.5b" />
-                <TextBlock Classes="dkMuted" FontSize="11" TextWrapping="Wrap"
-                           Text="A model that fills in the middle (Qwen2.5-Coder, StarCoder2, CodeGemma), pulled first: ollama pull qwen2.5-coder:1.5b. The code stays on the machine Ollama runs on." />
-              </StackPanel>
+                <TextBlock Text="From" Classes="label" />
+                <Grid Name="ProviderBox" ColumnDefinitions="*,10,*">
+                  <Button Classes="provider" Classes.chosen="{Binding IsClaude}" Command="{Binding ChooseProviderCommand}" CommandParameter="claude">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <v:VsIcon Kind="Claude" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="Claude" FontSize="13.5" FontWeight="SemiBold" />
+                        <TextBlock Text="Anthropic's API (an API key)" Classes="label" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Panel Grid.Column="2" Width="18" Height="18" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <Ellipse Classes="ring" Stroke="{kt:ThemeBrush '#75757D'}" StrokeThickness="1.5" />
+                        <Ellipse Classes="dot" Width="7" Height="7" Fill="White" />
+                      </Panel>
+                    </Grid>
+                  </Button>
+                  <Button Grid.Column="2" Classes="provider" Classes.chosen="{Binding IsOllama}" Command="{Binding ChooseProviderCommand}" CommandParameter="ollama">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <v:VsIcon Kind="Chip" Width="18" Height="18" Margin="0,0,8,0" Foreground="{kt:ThemeBrush '#A7A7AE'}" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="Ollama" FontSize="13.5" FontWeight="SemiBold" />
+                        <TextBlock Text="A model on this machine" Classes="label" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Panel Grid.Column="2" Width="18" Height="18" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <Ellipse Classes="ring" Stroke="{kt:ThemeBrush '#75757D'}" StrokeThickness="1.5" />
+                        <Ellipse Classes="dot" Width="7" Height="7" Fill="White" />
+                      </Panel>
+                    </Grid>
+                  </Button>
+                </Grid>
 
-              <TextBlock Name="Problem" Text="{Binding Problem}" Foreground="#F14C4C" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,6,0,0">
-                <Button Classes="dkOutline" Command="{Binding ForgetKeyCommand}" Content="Forget Key" IsVisible="{Binding HasKey}" />
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-                  <Button Classes="dkOutline" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="True" />
-                  <Button Classes="dkPrimary" Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" IsEnabled="{Binding CanConfirm}" IsDefault="True" />
+                <StackPanel Spacing="8" IsVisible="{Binding IsClaude}">
+                  <TextBlock Text="Model" Classes="label" Margin="0,4,0,0" />
+                  <ComboBox Name="ClaudeModelBox" Classes="field" ItemsSource="{Binding ClaudeModels}" SelectedItem="{Binding ClaudeModel}" />
+                  <TextBlock Classes="hint" Text="Claude Haiku 5.5 answers fastest and costs least; Opus 5.5 writes the best code and costs the most." />
+                  <TextBlock Text="API key" Classes="label" Margin="0,4,0,0" />
+                  <TextBox Name="KeyBox" Classes="field" PasswordChar="•" RevealPassword="{Binding #RevealKey.IsChecked}" Text="{Binding Key}"
+                           PlaceholderText="{Binding KeyPlaceholder}">
+                    <TextBox.InnerLeftContent>
+                      <v:VsIcon Kind="Key" Width="15" Height="15" Margin="8,0,2,0" Foreground="{kt:ThemeBrush '#75757D'}" />
+                    </TextBox.InnerLeftContent>
+                    <TextBox.InnerRightContent>
+                      <ToggleButton Name="RevealKey" Classes="tbi" Margin="0,0,4,0" ToolTip.Tip="Show the key" Background="Transparent" BorderThickness="0">
+                        <v:VsIcon Kind="{Binding #RevealKey.IsChecked, Converter={x:Static v:VsIcon.EyeKind}}" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+                      </ToggleButton>
+                    </TextBox.InnerRightContent>
+                  </TextBox>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Button Classes="dkLink" Command="{Binding ShowSiteCommand}" HorizontalAlignment="Left" ToolTip.Tip="{x:Static cvm:CompletionsSettingsDialog.ConsoleSite}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock><Run Text="Get a key: " Foreground="{kt:ThemeBrush '#A7A7AE'}" /><Run Text="{x:Static cvm:CompletionsSettingsDialog.ConsoleSiteText}" Foreground="{kt:ThemeBrush '#5B8DEF'}" /></TextBlock>
+                        <v:VsIcon Kind="OpenExternal" Width="13" Height="13" Foreground="{kt:ThemeBrush '#5B8DEF'}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <CheckBox Grid.Column="1" Content="Keep it in the system keyring" IsChecked="{Binding Keep}" IsVisible="{Binding CanKeep}" />
+                  </Grid>
+                  <TextBlock Text="Without a keyring, it is kept until Karvon Studio closes." Classes="hint" IsVisible="{Binding !CanKeep}" />
+                  <Border Background="{kt:ThemeBrush '#2B2B2F'}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,4,0,0">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <v:VsIcon Kind="InfoLine" Width="15" Height="15" Foreground="{kt:ThemeBrush '#A7A7AE'}" Margin="0,1,8,0" VerticalAlignment="Top" />
+                      <TextBlock Grid.Column="1" Classes="hint" Foreground="{kt:ThemeBrush '#A7A7AE'}" FontSize="12.5"
+                                 Text="As you type, the code around the caret (up to 8,000 characters before it and 2,000 after) goes to Anthropic's API, billed to the key's account." />
+                    </Grid>
+                  </Border>
                 </StackPanel>
-              </Grid>
-            </StackPanel>
+
+                <StackPanel Spacing="8" IsVisible="{Binding IsOllama}">
+                  <TextBlock Text="Ollama's address" Classes="label" Margin="0,4,0,0" />
+                  <TextBox Name="OllamaUrlBox" Classes="field" Text="{Binding OllamaUrl}" PlaceholderText="http://localhost:11434" />
+                  <TextBlock Text="Model" Classes="label" Margin="0,4,0,0" />
+                  <TextBox Name="OllamaModelBox" Classes="field" Text="{Binding OllamaModel}" PlaceholderText="qwen2.5-coder:1.5b" />
+                  <Border Background="{kt:ThemeBrush '#2B2B2F'}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,4,0,0">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <v:VsIcon Kind="InfoLine" Width="15" Height="15" Foreground="{kt:ThemeBrush '#A7A7AE'}" Margin="0,1,8,0" VerticalAlignment="Top" />
+                      <TextBlock Grid.Column="1" Classes="hint" Foreground="{kt:ThemeBrush '#A7A7AE'}" FontSize="12.5"
+                                 Text="A model that fills in the middle (Qwen2.5-Coder, StarCoder2, CodeGemma), pulled first: ollama pull qwen2.5-coder:1.5b. The code stays on the machine Ollama runs on." />
+                    </Grid>
+                  </Border>
+                </StackPanel>
+
+                <TextBlock Name="Problem" Text="{Binding Problem}" Foreground="{kt:ThemeBrush '#E5636E'}" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </DockPanel>
           </Border>
         </DataTemplate>
       </ContentControl.DataTemplates>

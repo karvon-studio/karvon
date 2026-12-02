@@ -36,6 +36,16 @@ public partial class MainViewModel
     {
         yield return new SettingsPage("general", "General", "Settings",
         [
+            new("Appearance",
+            [
+                new ChoiceSetting("Color theme", "Karvon Studio's colors, from its next start.",
+                    [new SettingChoice(Views.KarvonTheme.Dark, "Dark"), new SettingChoice(Views.KarvonTheme.Light, "Light"), new SettingChoice(Views.KarvonTheme.System, "The system's")],
+                    () => Settings.ColorTheme ?? Views.KarvonTheme.Dark, theme =>
+                    {
+                        Settings.ColorTheme = theme;
+                        Settings.Save();
+                    }) { Keywords = nameof(Settings.ColorTheme) + " light dark theme colors" },
+            ]),
             new("Updates",
             [
                 Switch("Check for updates when Karvon Studio starts", null, nameof(Settings.UpdatesCheck), () => Settings.UpdatesCheck, on => Settings.UpdatesCheck = on),

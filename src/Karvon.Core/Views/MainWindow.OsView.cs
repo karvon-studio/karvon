@@ -205,7 +205,7 @@ public partial class MainWindow
         }
         items.Children.Add(new Border
         {
-            Background = new SolidColorBrush(Color.Parse("#33FFFFFF")),
+            Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#33FFFFFF")),
             Width = vertical ? 32 : 1,
             Height = vertical ? 1 : 32,
             Margin = vertical ? new Thickness(0, 2) : new Thickness(2, 0),
@@ -267,7 +267,7 @@ public partial class MainWindow
                 Canvas.SetTop(dot, row * 8.5);
                 dots.Children.Add(dot);
             }
-        var button = new Button { Name = "ShowApps", Classes = { "dockapp" }, Content = dots };
+        var button = new Button { Name = "ShowApps", Classes = { "dockapp", "showapps" }, Content = dots };
         ToolTip.SetTip(button, "Show Applications");
         button.Click += (_, _) => ShowApps();
         return button;
@@ -324,7 +324,11 @@ public partial class MainWindow
             HideApps();
             return;
         }
-        _appsSearch = new TextBox { Name = "AppsSearch", Watermark = "Type to search", Width = 360, HorizontalAlignment = HorizontalAlignment.Center, Classes = { "appssearch" } };
+        _appsSearch = new TextBox
+        {
+            Name = "AppsSearch", Watermark = "Search apps", Width = 460, HorizontalAlignment = HorizontalAlignment.Center, Classes = { "appssearch" },
+            InnerLeftContent = new VsIcon { Kind = "Search", Width = 16, Height = 16, Margin = new Thickness(14, 0, 0, 0), Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE")) },
+        };
         _appsSearch.TextChanged += (_, _) => FillApps(animate: false);
         _appsSearch.KeyDown += (_, e) =>
         {
@@ -354,7 +358,16 @@ public partial class MainWindow
                 },
             },
         };
-        var dim = new Border { Background = new SolidColorBrush(Color.Parse("#99101014")) };
+        // The design's: the blurred IDE under a dark veil that turns blue towards the dock.
+        var dim = new Border
+        {
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Karvon.Views.KarvonTheme.Color("#C81B1B1D"), 0), new GradientStop(Karvon.Views.KarvonTheme.Color("#C8202230"), 0.7), new GradientStop(Karvon.Views.KarvonTheme.Color("#C8253552"), 1) },
+            },
+        };
         // A click on nothing (not on an app) goes back.
         dim.PointerPressed += (_, _) => HideApps();
         _appsContent.PointerPressed += (_, e) =>

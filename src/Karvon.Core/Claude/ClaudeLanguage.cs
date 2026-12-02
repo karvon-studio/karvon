@@ -440,6 +440,7 @@ public sealed class ClaudeLanguage : INotifyPropertyChanged
         ["WHAT’S CONTRIBUTING TO YOUR LIMITS USAGE?"] = "LIMITLARNI NIMA SARFLAYAPTI?",
         ["What can I help you build?"] = "Nima qurishda yordam beray?",
         ["Would you like to proceed?"] = "Davom etamizmi?",
+        ["Plan mode"] = "Reja rejimi",
         ["Yes"] = "Ha",
         ["esc to interrupt"] = "to‘xtatish uchun esc",
         ["to switch"] = "— almashtirish",

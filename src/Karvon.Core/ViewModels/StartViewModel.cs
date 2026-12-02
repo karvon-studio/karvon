@@ -8,6 +8,15 @@ using Karvon.Templates;
 
 namespace Karvon.ViewModels;
 
+/// <summary>What the IDE opens on after the start window: nothing, Claude, Settings or Tools and Features.</summary>
+public enum StartThen
+{
+    Nothing,
+    Claude,
+    Settings,
+    ToolsAndFeatures,
+}
+
 public enum StartPage
 {
     Home,
@@ -18,23 +27,109 @@ public enum StartPage
 }
 
 /// <summary>A solution in the start window's "Open recent" list.</summary>
-public sealed partial class RecentItem(string path, DateTime? opened, bool pinned) : ObservableObject
+public sealed partial class RecentItem(string path, DateTime? opened, bool pinned, DateTime? now = null) : ObservableObject
 {
+    string? _branch;
+    bool _branchRead;
+
     public string Path { get; } = path;
 
     public string Name { get; } = System.IO.Path.GetFileName(path);
 
     public string Folder { get; } = System.IO.Path.GetDirectoryName(path) ?? "";
 
+    /// <summary>The folder as the design shows it: the home folder as ~.</summary>
+    public string FolderText => Home is { Length: > 0 } home && (Folder == home || Folder.StartsWith(home + System.IO.Path.DirectorySeparatorChar))
+        ? "~" + Folder[home.Length..]
+        : Folder;
+
+    static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
     public DateTime? Opened { get; } = opened;
 
-    public string DateText => Opened is { } d ? d.ToString("dd.MM.yyyy HH:mm") : "";
+    /// <summary>"2 min ago" within the hour, the time today, the day and time this week, the date before.</summary>
+    public string DateText => Opened is not { } d ? "" : When(d, now ?? DateTime.Now);
+
+    static string When(DateTime opened, DateTime now)
+    {
+        var ago = now - opened;
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        if (ago >= TimeSpan.Zero && ago < TimeSpan.FromMinutes(1))
+            return "just now";
+        if (ago >= TimeSpan.Zero && ago < TimeSpan.FromHours(1))
+            return $"{(int)ago.TotalMinutes} min ago";
+        if (opened.Date == now.Date)
+            return opened.ToString("HH:mm", c);
+        if (opened.Date > now.Date.AddDays(-7) && opened.Date < now.Date)
+            return opened.ToString("ddd HH:mm", c);
+        return opened.ToString(opened.Year == now.Year ? "d MMM" : "d MMM yyyy", c);
+    }
 
     public bool Exists => File.Exists(Path) || Directory.Exists(Path);
 
     public bool IsPinned { get; } = pinned;
 
     public string IconKind => Directory.Exists(Path) ? "Folder" : Workspace.SolutionLoader.IsProjectFile(Path) ? "Project" : "Solution";
+
+    public bool IsFolder => IconKind == "Folder";
+
+    /// <summary>The letters on its badge: S for a solution, the language for a project.</summary>
+    public string Badge => IconKind == "Solution" ? "S" : System.IO.Path.GetExtension(Path).ToLowerInvariant() switch
+    {
+        ".fsproj" => "F#",
+        ".vbproj" => "VB",
+        ".csproj" => "C#",
+        _ => "P",
+    };
+
+    public string BadgeColor => IconKind == "Solution" ? "#7C5CFF" : Badge switch
+    {
+        "F#" => "#378BBA",
+        "VB" => "#945DB7",
+        _ => "#16A34A",
+    };
+
+    /// <summary>The branch its Git repository is on (a detached HEAD's short commit); null outside one.</summary>
+    public string? Branch
+    {
+        get
+        {
+            if (!_branchRead)
+            {
+                _branchRead = true;
+                _branch = ReadBranch(IsFolder ? Path : Folder);
+            }
+            return _branch;
+        }
+    }
+
+    public bool HasBranch => Branch is not null;
+
+    static string? ReadBranch(string folder)
+    {
+        try
+        {
+            for (var dir = new DirectoryInfo(folder); dir is not null; dir = dir.Parent)
+            {
+                var git = System.IO.Path.Combine(dir.FullName, ".git");
+                string? gitDir = Directory.Exists(git) ? git : null;
+                if (gitDir is null && File.Exists(git) && File.ReadAllText(git).Trim() is { } link && link.StartsWith("gitdir:", StringComparison.Ordinal))
+                    gitDir = System.IO.Path.GetFullPath(link["gitdir:".Length..].Trim(), dir.FullName);
+                if (gitDir is null)
+                    continue;
+                var head = System.IO.Path.Combine(gitDir, "HEAD");
+                if (!File.Exists(head))
+                    return null;
+                var text = File.ReadAllText(head).Trim();
+                return text.StartsWith("ref: refs/heads/", StringComparison.Ordinal) ? text["ref: refs/heads/".Length..]
+                    : text.Length >= 7 ? text[..7] : null;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+        }
+        return null;
+    }
 }
 
 public sealed record RecentGroup(string Header, IReadOnlyList<RecentItem> Items);
@@ -171,8 +266,25 @@ public sealed partial class StartViewModel : ObservableObject
     /// <summary>The user picked a solution (opened, created or cloned).</summary>
     public event Action<string>? SolutionChosen;
 
-    /// <summary>"Continue without code".</summary>
+    /// <summary>"Continue without code" (and the links that open the IDE on something: <see cref="Then"/>).</summary>
     public event Action? ContinueRequested;
+
+    /// <summary>What the IDE shows once the start window goes on without code: Claude, Settings or Tools and Features.</summary>
+    public StartThen Then { get; private set; }
+
+    /// <summary>Karvon's version and .NET's, under its name.</summary>
+    public string About { get; } = $"{Updates.AppInstall.CurrentVersion} · .NET {Environment.Version.Major}";
+
+    public string WhatsNewText { get; } = $"What's new in {Updates.AppInstall.CurrentVersion}";
+
+    public string WhatsNewUrl { get; } = $"https://github.com/{Updates.UpdateFeed.Repository}/releases/tag/v{Updates.AppInstall.CurrentVersion}";
+
+    [RelayCommand]
+    void ContinueTo(StartThen then)
+    {
+        Then = then;
+        ContinueRequested?.Invoke();
+    }
 
     public Func<Task<string?>>? PickSolution { get; set; }
 
@@ -233,7 +345,7 @@ public sealed partial class StartViewModel : ObservableObject
         var today = _now().Date;
         var items = _settings.RecentSolutions
             .Where(p => RecentSearch.Length == 0 || p.Contains(RecentSearch, StringComparison.OrdinalIgnoreCase))
-            .Select(p => new RecentItem(p, _settings.RecentOpened.TryGetValue(p, out var d) ? d : null, _settings.PinnedSolutions.Contains(p)))
+            .Select(p => new RecentItem(p, _settings.RecentOpened.TryGetValue(p, out var d) ? d : null, _settings.PinnedSolutions.Contains(p), _now()))
             .ToList();
         void Group(string header, IEnumerable<RecentItem> group)
         {

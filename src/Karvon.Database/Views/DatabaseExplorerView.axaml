@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
              xmlns:c="clr-namespace:Karvon.Database.Controls"
@@ -100,7 +101,7 @@
 
         <!-- Speed search: typing in the tree jumps to the first matching row. -->
         <Border x:Name="SpeedSearchBox" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="8,2" Padding="8,3" CornerRadius="3"
-                Background="#25303f" BorderBrush="#3d4b5f" BorderThickness="1" IsVisible="False">
+                Background="{kt:ThemeBrush '#25303f'}" BorderBrush="{kt:ThemeBrush '#3d4b5f'}" BorderThickness="1" IsVisible="False">
           <TextBlock x:Name="SpeedSearchText" Classes="mono" FontSize="12" />
         </Border>
 

@@ -18,8 +18,8 @@ public enum OutlineKind
 /// <summary>Outlining: collapsible methods, types, regions and comments with VS's commands (Ctrl+M chords).</summary>
 public sealed partial class EditorHost
 {
-    static readonly IBrush FoldingMarkerBrush = new SolidColorBrush(Color.Parse("#7A7A7A"));
-    static readonly IBrush FoldingMarkerSelectedBrush = new SolidColorBrush(Color.Parse("#D0D0D0"));
+    static readonly IBrush FoldingMarkerBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#7A7A7A"));
+    static readonly IBrush FoldingMarkerSelectedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#D0D0D0"));
 
     FoldingManager? _folding;
     CancellationTokenSource? _outliningCts;
@@ -59,7 +59,7 @@ public sealed partial class EditorHost
     void InitializeOutlining()
     {
         _folding = InstallFolding(_primary);
-        FoldingElementGenerator.TextBrush = new SolidColorBrush(Color.Parse("#9B9B9B"));
+        FoldingElementGenerator.TextBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#9B9B9B"));
         Document.Changed += (_, _) => ScheduleOutlining();
         ApplyOutlines(Outlining.Scan(Document, FilePath));
     }

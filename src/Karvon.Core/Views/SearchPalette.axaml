@@ -1,0 +1,143 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Karvon.ViewModels"
+             xmlns:v="using:Karvon.Views"
+             x:Class="Karvon.Views.SearchPalette">
+  <UserControl.Styles>
+    <Style Selector="Border.palette">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#222225'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BoxShadow" Value="0 16 48 0 #A0000000" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="TextBox#Query, TextBox#Query:focus, TextBox#Query:pointerover">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="Padding" Value="12,4" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox#Query /template/ Border#PART_BorderElement, TextBox#Query:focus /template/ Border#PART_BorderElement, TextBox#Query:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.filter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12,5" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    </Style>
+    <Style Selector="ToggleButton.filter:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B3A54'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+    </Style>
+    <Style Selector="ToggleButton.filter:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+    </Style>
+    <Style Selector="ListBox#Results ListBoxItem">
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Margin" Value="8,0" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox#Results ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox#Results ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B3A54'}" />
+    </Style>
+    <Style Selector="ListBox#Results ListBoxItem:selected v|VsIcon.enter">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="v|VsIcon.enter">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.key">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#3A3A40'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.key > TextBlock">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    </Style>
+    <Style Selector="StackPanel.hint > TextBlock">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Classes="palette" Width="940" Height="580" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0">
+    <DockPanel>
+      <!-- What is searched for -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="20,14,16,6">
+        <v:VsIcon Kind="Search" Width="20" Height="20" Foreground="{kt:ThemeBrush '#5B8DEF'}" />
+        <TextBox Name="Query" Grid.Column="1" PlaceholderText="Go to a file, code, a command or a setting" />
+        <Border Grid.Column="2" Classes="key"><TextBlock Text="Esc" /></Border>
+      </Grid>
+      <!-- Its kinds, with how many of each -->
+      <StackPanel Name="Filters" DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,0,16,10" />
+      <Border DockPanel.Dock="Top" Height="1" Background="{kt:ThemeBrush '#333338'}" />
+      <!-- The keys -->
+      <Border DockPanel.Dock="Bottom" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,1,0,0" Padding="18,9">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock Text="↑↓" /></Border><TextBlock Text="Move" /></StackPanel>
+            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock Text="Enter" /></Border><TextBlock Text="Open" /></StackPanel>
+            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock Text="Tab" /></Border><TextBlock Text="Next filter" /></StackPanel>
+          </StackPanel>
+          <TextBlock Name="Summary" Grid.Column="1" Foreground="{kt:ThemeBrush '#75757D'}" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+      <Grid ColumnDefinitions="*,1,400">
+        <ListBox Name="Results" Background="Transparent" Padding="0,6" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.DataTemplates>
+            <DataTemplate DataType="vm:SearchGroupHeader" x:DataType="vm:SearchGroupHeader">
+              <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{kt:ThemeBrush '#75757D'}" LetterSpacing="0.6" Margin="0,10,0,2" />
+            </DataTemplate>
+            <DataTemplate DataType="vm:SearchHit" x:DataType="vm:SearchHit">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Height="34">
+                <Panel Width="18" Margin="0,0,12,0" VerticalAlignment="Center">
+                  <ContentControl Content="{Binding Icon, Converter={x:Static v:IconConverter.Instance}}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <v:VsIcon Kind="Bolt" Width="15" Height="15" Foreground="{kt:ThemeBrush '#A7A7AE'}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}" />
+                </Panel>
+                <TextBlock Grid.Column="1" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320">
+                  <Run Text="{Binding Before}" /><Run Text="{Binding Match}" Foreground="{kt:ThemeBrush '#7AA5F5'}" /><Run Text="{Binding After}" />
+                </TextBlock>
+                <TextBlock Grid.Column="2" Text="{Binding Detail}" Foreground="{kt:ThemeBrush '#75757D'}" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="3" Classes="key" Margin="8,0,0,0" IsVisible="{Binding Shortcut, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Text="{Binding Shortcut}" />
+                </Border>
+                <v:VsIcon Grid.Column="4" Classes="enter" Kind="Undo" Width="14" Height="14" Margin="10,0,0,0" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.DataTemplates>
+        </ListBox>
+        <Border Grid.Column="1" Background="{kt:ThemeBrush '#333338'}" />
+        <!-- What the chosen one is -->
+        <DockPanel Grid.Column="2" Margin="20,16,16,12">
+          <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <ContentControl Name="PreviewIcon" VerticalAlignment="Center" />
+              <TextBlock Name="PreviewTitle" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <TextBlock Name="PreviewDetail" Foreground="{kt:ThemeBrush '#A7A7AE'}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <SelectableTextBlock Name="PreviewCode" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5" Foreground="{kt:ThemeBrush '#D4D4D4'}" TextWrapping="NoWrap" LineHeight="21" />
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>

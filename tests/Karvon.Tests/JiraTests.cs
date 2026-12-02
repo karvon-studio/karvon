@@ -1,7 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Karvon.Claude;
 using Karvon.Jira;
@@ -384,10 +388,34 @@ public class JiraTests
             var wish = board.Columns[0].Cards.Single();
             Assert.True(await board.MoveAsync(wish, board.Columns[1]));
             Assert.Equal(["To Do  0", "In Progress  2", "Done  0"], board.Columns.Select(c => c.Header));
-            var boardWindow = new Window { Width = 1100, Height = 600, Content = new JiraBoardPageView { DataContext = board } };
+            var boardView = new JiraBoardPageView { DataContext = board };
+            var boardWindow = new Window { Width = 1100, Height = 600, Content = boardView };
             boardWindow.Show();
             await WaitUntil(() => false, TimeSpan.FromMilliseconds(200));
             Snapshot(boardWindow, "jira-board");
+
+            // A card dragged: its picture follows the pointer, the column it would go to lights up; Esc puts it back.
+            var cards = boardWindow.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("card")).ToList();
+            var lanes = boardWindow.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("column")).ToList();
+            Point Middle(Control c) => c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), boardWindow)!.Value;
+            var from = Middle(cards[0]);
+            var to = Middle(lanes[2]);
+            boardWindow.MouseDown(from, MouseButton.Left);
+            boardWindow.MouseMove(new Point(from.X + 20, from.Y + 4));
+            boardWindow.MouseMove(to);
+            Dispatcher.UIThread.RunJobs();
+            var layer = boardView.FindControl<Canvas>("DragLayer")!;
+            var ghost = Assert.IsType<Image>(Assert.Single(layer.Children));
+            Assert.True(ghost.Width > 100 && Math.Abs(Canvas.GetLeft(ghost) + ghost.Width / 2 - to.X) < ghost.Width);
+            Assert.True(cards[0].Classes.Contains("dragged"));
+            Assert.Equal([false, false, true], lanes.Select(l => l.Classes.Contains("dropTarget")));
+            Snapshot(boardWindow, "jira-board-dragging");
+            boardWindow.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            boardWindow.MouseUp(to, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Empty(layer.Children);
+            Assert.DoesNotContain(lanes, l => l.Classes.Contains("dropTarget"));
+            Assert.Equal(["To Do  0", "In Progress  2", "Done  0"], board.Columns.Select(c => c.Header));
             boardWindow.Close();
 
             // A search; a new issue, the signed-in user's.

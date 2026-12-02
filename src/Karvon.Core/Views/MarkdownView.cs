@@ -27,12 +27,12 @@ public sealed partial class MarkdownView : Decorator
     public static void SetLinkCommand(Control control, System.Windows.Input.ICommand? value) => control.SetValue(LinkCommandProperty, value);
 
     static readonly FontFamily CodeFont = new("avares://Karvon.Core/Assets/Fonts#Cascadia Mono, DejaVu Sans Mono, monospace");
-    static readonly IBrush CodeBackground = new SolidColorBrush(Color.Parse("#1A1A1A"));
-    static readonly IBrush InlineCodeBackground = new SolidColorBrush(Color.Parse("#33FFFFFF"));
-    static readonly IBrush InlineCodeForeground = new SolidColorBrush(Color.Parse("#E8B887"));
-    static readonly IBrush LinkBrush = new SolidColorBrush(Color.Parse("#4DAAFC"));
-    static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#A7A7AE"));
-    static readonly IBrush RuleBrush = new SolidColorBrush(Color.Parse("#3C3C3C"));
+    static readonly IBrush CodeBackground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#1A1A1A"));
+    static readonly IBrush InlineCodeBackground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#33FFFFFF"));
+    static readonly IBrush InlineCodeForeground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E8B887"));
+    static readonly IBrush LinkBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4DAAFC"));
+    static readonly IBrush MutedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE"));
+    static readonly IBrush RuleBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3C3C3C"));
 
     DispatcherTimer? _throttle;
     string? _rendered;
@@ -324,7 +324,7 @@ public sealed partial class MarkdownView : Decorator
                     BorderBrush = RuleBrush,
                     BorderThickness = new Thickness(0, 0, 1, 1),
                     Padding = new Thickness(8, 4),
-                    Background = r == 0 ? new SolidColorBrush(Color.Parse("#2A2A2A")) : null,
+                    Background = r == 0 ? new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#2A2A2A")) : null,
                     Child = Paragraph(table.Rows[r][c], 12, r == 0 ? FontWeight.SemiBold : null),
                 };
                 Grid.SetRow(cell, r);

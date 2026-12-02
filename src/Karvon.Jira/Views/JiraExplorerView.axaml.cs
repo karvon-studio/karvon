@@ -46,18 +46,35 @@ public partial class JiraExplorerView : UserControl
 /// <summary>How the Jira views show what they show.</summary>
 public static class JiraConverters
 {
+    /// <summary>A tree row's icon's color: a site's Jira blue, an error's red, the rest gray.</summary>
+    public static readonly IValueConverter NodeIconBrush = new FuncValueConverter<ViewModels.JiraNodeKind, IBrush>(kind => new SolidColorBrush(Karvon.Views.KarvonTheme.Color(kind switch
+    {
+        ViewModels.JiraNodeKind.Site => "#4C8DF6",
+        ViewModels.JiraNodeKind.Folder => "#E0B341",
+        ViewModels.JiraNodeKind.Message => "#E5636E",
+        _ => "#A7A7AE",
+    })));
+
     public static readonly IValueConverter Bold = new FuncValueConverter<bool, FontWeight>(bold => bold ? FontWeight.SemiBold : FontWeight.Normal);
 
-    public static readonly IValueConverter Muted = new FuncValueConverter<bool, IBrush>(muted => muted ? new SolidColorBrush(Color.Parse("#A7A7AE")) : new SolidColorBrush(Color.Parse("#E6E6E8")));
+    public static readonly IValueConverter Muted = new FuncValueConverter<bool, IBrush>(muted => muted ? new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE")) : new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E6E6E8")));
 
     /// <summary>A secret box's hint: an edited site's secret stays unless a new one is typed.</summary>
     public static readonly IValueConverter SecretPlaceholder = new FuncValueConverter<bool, string>(known => known ? "Unchanged (type a new one to replace it)" : "");
 
     /// <summary>Test connection's word: red when it failed, green when it signed in.</summary>
-    public static readonly IValueConverter MessageBrush = new FuncValueConverter<bool, IBrush>(failed => new SolidColorBrush(Color.Parse(failed ? "#F14C4C" : "#3FB950")));
+    public static readonly IValueConverter MessageBrush = new FuncValueConverter<bool, IBrush>(failed => new SolidColorBrush(Karvon.Views.KarvonTheme.Color(failed ? "#F14C4C" : "#3FB950")));
+
+    /// <summary>The dot before a status: to do gray, in progress blue, done green.</summary>
+    public static readonly IValueConverter StatusDot = new FuncValueConverter<string?, IBrush>(category => new SolidColorBrush(Karvon.Views.KarvonTheme.Color(category switch
+    {
+        "indeterminate" => "#5B8DEF",
+        "done" => "#4FB97F",
+        _ => "#A7A7AE",
+    })));
 
     /// <summary>An issue's status category's color: to do gray, in progress blue, done green.</summary>
-    public static readonly IValueConverter StatusBrush = new FuncValueConverter<string?, IBrush>(category => new SolidColorBrush(Color.Parse(category switch
+    public static readonly IValueConverter StatusBrush = new FuncValueConverter<string?, IBrush>(category => new SolidColorBrush(Karvon.Views.KarvonTheme.Color(category switch
     {
         "indeterminate" => "#2D5A8A",
         "done" => "#2B5E36",

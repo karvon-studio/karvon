@@ -33,7 +33,7 @@ public sealed class HttpPane : EditorPane
 /// <summary>A green ▶ at each request's line: a click sends it.</summary>
 public sealed class HttpRequestMargin : AbstractMargin
 {
-    static readonly IBrush Send = new SolidColorBrush(Color.Parse("#89D185"));
+    static readonly IBrush Send = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#89D185"));
     readonly HttpPaneViewModel _model;
 
     public HttpRequestMargin(HttpPaneViewModel model)

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:git="using:Karvon.Git"
@@ -24,8 +25,8 @@
         </DockPanel>
         <TextBlock Classes="dkMuted" TextWrapping="Wrap"
                    Text="pick keeps a commit, reword gives it a message of its own, edit stops after it, squash and fixup fold it into the one above (squash keeps both messages), drop leaves it out." />
-        <TextBlock Text="Merges among them are left out: the rebase makes a line of the commits they brought." Foreground="#CCA700" IsVisible="{Binding HasMerges}" TextWrapping="Wrap" />
-        <TextBlock Name="Error" Text="{Binding Error}" Foreground="#F14C4C" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Text="Merges among them are left out: the rebase makes a line of the commits they brought." Foreground="{kt:ThemeBrush '#CCA700'}" IsVisible="{Binding HasMerges}" TextWrapping="Wrap" />
+        <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#F14C4C'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>
     </Border>
     <ListBox Name="StepList" ItemsSource="{Binding Steps}" SelectedItem="{Binding Selected}" Background="Transparent">
@@ -34,7 +35,7 @@
           <StackPanel Spacing="4">
             <Grid ColumnDefinitions="110,80,*">
               <ComboBox ItemsSource="{x:Static git:RebaseStep.Actions}" SelectedItem="{Binding Action}" MinWidth="100" />
-              <TextBlock Grid.Column="1" Text="{Binding ShortHash}" FontFamily="{StaticResource VsCodeFont}" Foreground="#A7A7AE" VerticalAlignment="Center" Margin="8,0" />
+              <TextBlock Grid.Column="1" Text="{Binding ShortHash}" FontFamily="{StaticResource VsCodeFont}" Foreground="{kt:ThemeBrush '#A7A7AE'}" VerticalAlignment="Center" Margin="8,0" />
               <TextBlock Grid.Column="2" Text="{Binding Subject}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes.dkMuted="{Binding IsDropped}"
                          TextDecorations="{Binding IsDropped, Converter={x:Static git:GitRebaseView.Strike}}" />
             </Grid>

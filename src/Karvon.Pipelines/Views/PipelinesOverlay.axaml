@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pvm="using:Karvon.Pipelines.ViewModels"
              x:Class="Karvon.Pipelines.Views.PipelinesOverlay"
@@ -8,11 +9,11 @@
   </UserControl.Styles>
 
   <!-- Over the window: the Pipelines window's dialog. Clicks pass through otherwise. -->
-  <Panel Name="DialogLayer" IsVisible="{Binding HasDialog}" Background="#99000000">
+  <Panel Name="DialogLayer" IsVisible="{Binding HasDialog}" Background="{kt:ThemeBrush '#99000000'}">
     <ContentControl Content="{Binding Dialog}" HorizontalAlignment="Center" VerticalAlignment="Center">
       <ContentControl.DataTemplates>
         <DataTemplate DataType="pvm:PipelineTokenDialog">
-          <Border Classes="dkCard" Width="520" Padding="22,18" Background="#2B2B2F">
+          <Border Classes="dkCard" Width="520" Padding="15,13" Background="{kt:ThemeBrush '#2B2B2F'}">
             <StackPanel Spacing="8">
               <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
               <TextBlock Text="{Binding Explanation}" Classes="dkMuted" TextWrapping="Wrap" />

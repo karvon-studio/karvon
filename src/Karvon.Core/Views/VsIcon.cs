@@ -18,6 +18,10 @@ public sealed class VsIcon : Control
 
     public static readonly StyledProperty<IBrush?> ForegroundProperty = TextElement.ForegroundProperty.AddOwner<VsIcon>();
 
+    /// <summary>A secret's reveal toggle's icon: the eye crossed out while it is hidden, open while it shows.</summary>
+    public static readonly Avalonia.Data.Converters.IValueConverter EyeKind =
+        new Avalonia.Data.Converters.FuncValueConverter<bool?, string>(shown => shown == true ? "Eye" : "EyeOff");
+
     static VsIcon()
     {
         AffectsRender<VsIcon>(KindProperty, ForegroundProperty, IsEffectivelyEnabledProperty);
@@ -44,6 +48,9 @@ public sealed class VsIcon : Control
         "ToolExplorer", "ToolTests", "ToolGit", "ToolDatabase", "ToolErrors", "ToolOutput", "ToolFind", "ToolLocals", "ToolCallStack", "ToolImmediate", "ToolCoverage", "ToolTerminal",
         "ToolServers", "ToolMcp", "ToolSkills", "ToolJira", "ToolPorts", "ToolMachine", "Processes", "Activity", "Disk", "FileImage", "FileVideo", "FileAudio", "MiniPlayer", "Expand", "ToolPipelines", "ToolPullRequests", "ToolKubernetes", "ToolEndpoints", "ToolPostman",
         "PullRequest", "PullRequestDraft", "PullRequestMerged", "PullRequestClosed", "Comment",
+        "Download", "AddBox", "FolderLine", "FolderOpenLine", "More", "ErrorLine", "WarningLine", "CheckCircle", "Table", "Diagram", "PageFirst", "PagePrevious", "PageNext", "PageLast",
+        "Key", "Chip", "InlineCompletions", "OpenExternal", "InfoLine", "Phone", "Moon", "ArrowLeft", "Filter",
+        "WindowMinimize", "WindowMaximize", "WindowRestore", "WindowClose",
     ];
 
     public string? Kind
@@ -723,6 +730,90 @@ public sealed class VsIcon : Control
             case "Attach":
                 // A paper clip.
                 Stroke(dc, "M11.5,5.5 L6,11 C5,12 3.6,12 2.8,11.2 C2,10.4 2,9 3,8 L9,2 C9.8,1.2 11.2,1.2 12,2 C12.8,2.8 12.8,4.2 12,5 L6.3,10.7 C5.9,11.1 5.3,11.1 4.9,10.7 C4.5,10.3 4.5,9.7 4.9,9.3 L9.5,4.7", fg, 1.1);
+                break;
+            case "PageFirst":
+                Line(dc, "M7 6v12 M17 6l-6 6 6 6", fg, 1.9);
+                break;
+            case "PagePrevious":
+                Line(dc, "M15 6l-6 6 6 6", fg, 1.9);
+                break;
+            case "PageNext":
+                Line(dc, "M9 6l6 6-6 6", fg, 1.9);
+                break;
+            case "PageLast":
+                Line(dc, "M17 6v12 M7 6l6 6-6 6", fg, 1.9);
+                break;
+            case "Table":
+                Line(dc, "M4 4.5h16v15H4z M4 9.5h16 M4 14.5h16 M10 9.5v10", fg, 1.7);
+                break;
+            case "Diagram":
+                Line(dc, "M3.5 3.5h7v5h-7z M13.5 15.5h7v5h-7z M7 8.5v6h6.5 M3.5 15.5", fg, 1.7);
+                break;
+            case "ErrorLine":
+                Line(dc, "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 7.8v5.2 M12 16.3v.2", fg, 1.9);
+                break;
+            case "WarningLine":
+                Line(dc, "M12 4.2L2.8 19.8h18.4z M12 10v4.6 M12 17.3v.2", fg, 1.9);
+                break;
+            case "Key":
+                Line(dc, "M7.5 8.5a4 4 0 1 0 0 7a4 4 0 1 0 0-7z M11.3 12h9.2 M17.5 12v3 M20.5 12v2.5", fg, 1.8);
+                break;
+            case "Chip":
+                Line(dc, "M7 6.5h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V7a.5.5 0 0 1 .5-.5z M9.8 9.8h4.4v4.4H9.8z M9.5 3.5v3 M14.5 3.5v3 M9.5 17.5v3 M14.5 17.5v3 M3.5 9.5h3 M3.5 14.5h3 M17.5 9.5h3 M17.5 14.5h3", fg, 1.6);
+                break;
+            case "InlineCompletions":
+                // Lines of code, the last one being written, and a spark.
+                Line(dc, "M3.5 6.5h9 M3.5 11.5h6 M3.5 16.5h4.5 M11 16.5h2", fg, 1.8);
+                Fill(dc, "M12,4.7 L12.8,6.9 L15,7.7 L12.8,8.5 L12,10.7 L11.2,8.5 L9,7.7 L11.2,6.9 Z", fg);
+                break;
+            case "OpenExternal":
+                Line(dc, "M10.5 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h12a1.5 1.5 0 0 0 1.5-1.5v-4.5 M14 4.5h5.5V10 M19.5 4.5L11 13", fg, 1.8);
+                break;
+            case "InfoLine":
+                Line(dc, "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 11v5.3 M12 7.7v.2", fg, 1.8);
+                break;
+            case "Phone":
+                Line(dc, "M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5z M11 18.3h2", fg, 1.8);
+                break;
+            case "Moon":
+                Line(dc, "M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z", fg, 1.8);
+                break;
+            case "ArrowLeft":
+                Line(dc, "M19.5 12h-15 M10.5 6l-6 6 6 6", fg, 1.9);
+                break;
+            case "Filter":
+                Line(dc, "M4 5h16l-6.2 7.6v5.9l-3.6 1.9v-7.8z", fg, 1.8);
+                break;
+            // The window's own buttons, in the title bar (the design's: thin, in a round plate).
+            case "WindowMinimize":
+                Stroke(dc, "M4.5,8 L11.5,8", fg, 1.2);
+                break;
+            case "WindowMaximize":
+                Stroke(dc, "M4.5,4.5 L11.5,4.5 L11.5,11.5 L4.5,11.5 Z", fg, 1.1, PenLineCap.Square);
+                break;
+            case "WindowRestore":
+                Stroke(dc, "M4,6.5 L9.5,6.5 L9.5,12 L4,12 Z M6.5,6.5 L6.5,4 L12,4 L12,9.5 L9.5,9.5", fg, 1.1, PenLineCap.Square);
+                break;
+            case "WindowClose":
+                Stroke(dc, "M5,5 L11,11 M11,5 L5,11", fg, 1.2);
+                break;
+            case "CheckCircle":
+                Line(dc, "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M8.2 12.2l2.6 2.6 5-5.2", fg, 1.9);
+                break;
+            case "Download":
+                Line(dc, "M12 3.5v11 M7 10l5 5 5-5 M4 15.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3", fg, 1.8);
+                break;
+            case "AddBox":
+                Line(dc, "M6 3.5h12a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 6 3.5z M8 12h8 M12 8v8", fg, 1.8);
+                break;
+            case "FolderLine":
+                Line(dc, "M3.5 6.5a2 2 0 0 1 2-2h3.8l2 2.2h7.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z", fg, 1.8);
+                break;
+            case "FolderOpenLine":
+                Line(dc, "M3.5 17.5V6.5a2 2 0 0 1 2-2h3.8l2 2.2h6.2a2 2 0 0 1 2 2v1.3 M3.5 17.5l2.6-6.4a1.5 1.5 0 0 1 1.4-1h12.4a1 1 0 0 1 .9 1.4l-2.5 6.3a1.5 1.5 0 0 1-1.4 1.2H5a1.5 1.5 0 0 1-1.5-1.5z", fg, 1.8);
+                break;
+            case "More":
+                Fill(dc, "M3.5,6.65 A1.35,1.35 0 1 0 3.5,9.35 A1.35,1.35 0 1 0 3.5,6.65 Z M8,6.65 A1.35,1.35 0 1 0 8,9.35 A1.35,1.35 0 1 0 8,6.65 Z M12.5,6.65 A1.35,1.35 0 1 0 12.5,9.35 A1.35,1.35 0 1 0 12.5,6.65 Z", fg);
                 break;
             case "ArrowRight":
                 Stroke(dc, "M2.5,8 L13,8 M9,4 L13,8 L9,12", fg, 1.3);

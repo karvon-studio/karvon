@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
         xmlns:cat="clr-namespace:Bengine.Introspection.Catalog;assembly=Bengine.Introspection"
@@ -54,7 +55,7 @@
         <DataGrid ItemsSource="{Binding Mappings}" AutoGenerateColumns="False" HeadersVisibility="Column" CanUserSortColumns="False" RowHeight="30">
           <DataGrid.Columns>
             <DataGridTextColumn Header="File column" Binding="{Binding Header}" IsReadOnly="True" Width="180" />
-            <DataGridTextColumn Header="Sample" Binding="{Binding Sample}" IsReadOnly="True" Width="200" Foreground="#8b98ab" />
+            <DataGridTextColumn Header="Sample" Binding="{Binding Sample}" IsReadOnly="True" Width="200" Foreground="{kt:ThemeBrush '#8b98ab'}" />
             <DataGridTemplateColumn Header="Into column" Width="220">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate DataType="vm:MappingRow">
@@ -67,7 +68,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="Type (new table)" Binding="{Binding Type}" Width="*" FontFamily="{StaticResource Mono}" Foreground="#82aaff" />
+            <DataGridTextColumn Header="Type (new table)" Binding="{Binding Type}" Width="*" FontFamily="{StaticResource Mono}" Foreground="{kt:ThemeBrush '#82aaff'}" />
           </DataGrid.Columns>
         </DataGrid>
       </DockPanel>

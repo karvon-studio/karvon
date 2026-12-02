@@ -186,7 +186,7 @@ public class DocumentWellTests
         second.Document.Insert(0, "// split\n");
         Assert.StartsWith("// split", host.PrimaryView.Text);
         second.TextArea.Caret.Position = new AvaloniaEdit.TextViewPosition(2, 1);
-        Assert.Equal("Ln: 2   Ch: 1", vm.CaretText);
+        Assert.Equal("Ln 2, Col 1", vm.CaretText);
 
         // Remove Split: one pane again, with the caret of the pane the user was in.
         host.ToggleSplit();

@@ -279,7 +279,8 @@ public class BrowserTests
             await view.GoCommand.ExecuteAsync(null);
             Assert.True(view.IsRunning, view.StatusText);
             await WaitUntil(() => view.Tabs.Any(t => t.Title == "Shop"), TimeSpan.FromSeconds(10));
-            Assert.Equal("Running · 1 tab(s)", view.StatusText);
+            Assert.Equal("Running · 1 tab", view.StatusText);
+            Assert.Equal(view.Tabs.Single().Id, view.ClaudesTab);
 
             // A sign-in kept: its password in the vault, the site and name in the list.
             module.Logins.Save(shop.Url + "/login", "nbk@example.com", "s3cret!");

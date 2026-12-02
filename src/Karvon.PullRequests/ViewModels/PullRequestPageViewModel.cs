@@ -49,6 +49,89 @@ public sealed record FileRow(PullRequestFile File)
     public string Folder => System.IO.Path.GetDirectoryName(File.Path)?.Replace('\\', '/') ?? "";
 
     public string Counts => $"+{File.Additions} −{File.Deletions}";
+
+    public string Added => $"+{File.Additions}";
+
+    public string Deleted => $"−{File.Deletions}";
+
+    public bool IsDeleted => File.Letter == "D";
+
+    /// <summary>The design's five blocks: how much of the change is added (green) and how much deleted (red).</summary>
+    public IReadOnlyList<string> Blocks
+    {
+        get
+        {
+            var total = File.Additions + File.Deletions;
+            var added = total == 0 ? 0 : (int)Math.Round(5.0 * File.Additions / total);
+            var deleted = total == 0 ? 0 : 5 - added;
+            return [.. Enumerable.Range(0, 5).Select(i => Karvon.Views.KarvonTheme.Hex(i < added ? "#4FB97F" : i < added + deleted ? "#E5636E" : "#3A3A40"))];
+        }
+    }
+
+    /// <summary>The review comments on its lines.</summary>
+    public int CommentCount { get; init; }
+
+    public bool HasComments => CommentCount > 0;
+}
+
+/// <summary>A line of a file's patch as the Files tab shows it: a hunk's header, or a line kept, added or deleted, with the comments on it.</summary>
+public sealed record PatchLine(char Kind, int? Old, int? New, string Text)
+{
+    public bool IsHunk => Kind == '@';
+
+    public bool IsAdded => Kind == '+';
+
+    public bool IsDeleted => Kind == '-';
+
+    public string Sign => Kind is '+' or '-' ? Kind == '-' ? "−" : "+" : "";
+
+    public IReadOnlyList<CommentRow> Comments { get; init; } = [];
+
+    public bool HasComments => Comments.Count > 0;
+
+    /// <summary>A unified patch's lines, numbered on both sides; the comments on a line (of its new side) under it.</summary>
+    public static IReadOnlyList<PatchLine> Parse(string patch, IReadOnlyList<CommentRow> comments)
+    {
+        var lines = new List<PatchLine>();
+        int old = 0, @new = 0;
+        foreach (var raw in patch.Replace("\r\n", "\n").Split('\n'))
+        {
+            if (raw.StartsWith("@@", StringComparison.Ordinal))
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(raw, @"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@");
+                if (match.Success)
+                    (old, @new) = (int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value));
+                lines.Add(new PatchLine('@', null, null, raw));
+                continue;
+            }
+            switch (raw.FirstOrDefault())
+            {
+                case '+':
+                    lines.Add(new PatchLine('+', null, @new, raw[1..]) { Comments = On(@new) });
+                    @new++;
+                    break;
+                case '-':
+                    lines.Add(new PatchLine('-', old, null, raw[1..]));
+                    old++;
+                    break;
+                case '\\':
+                    break;
+                default:
+                    if (lines.Count == 0)
+                        break;
+                    lines.Add(new PatchLine(' ', old, @new, raw.Length > 0 ? raw[1..] : "") { Comments = On(@new) });
+                    old++;
+                    @new++;
+                    break;
+            }
+        }
+        // A patch's last newline is not a line of it.
+        if (lines.Count > 0 && lines[^1] is { Kind: ' ', Text: "" } && patch.EndsWith('\n'))
+            lines.RemoveAt(lines.Count - 1);
+        return lines;
+
+        IReadOnlyList<CommentRow> On(int line) => [.. comments.Where(c => c.Comment.Line == line)];
+    }
 }
 
 public sealed record MergeChoice(MergeMethod Method, string Text)
@@ -143,6 +226,46 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
 
     public string FilesHeader => $"Files Changed ({Files.Count})";
 
+    /// <summary>"4 files changed", over the Files tab's list.</summary>
+    public string FilesSummary => Files.Count == 1 ? "1 file changed" : $"{Files.Count} files changed";
+
+    public string AddedText => $"+{Files.Sum(f => f.File.Additions)}";
+
+    public string DeletedText => $"−{Files.Sum(f => f.File.Deletions)}";
+
+    /// <summary>The files the filter lets through.</summary>
+    public ObservableCollection<FileRow> ShownFiles { get; } = [];
+
+    /// <summary>Words of a file's path, to list only those files.</summary>
+    [ObservableProperty]
+    public partial string FileFilter { get; set; } = "";
+
+    partial void OnFileFilterChanged(string value) => FilterFiles();
+
+    void FilterFiles()
+    {
+        var words = FileFilter.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Replace(ShownFiles, Files.Where(f => words.All(w => f.Path.Contains(w, StringComparison.OrdinalIgnoreCase))));
+        if (SelectedFile is null || !ShownFiles.Contains(SelectedFile))
+            SelectedFile = ShownFiles.FirstOrDefault();
+    }
+
+    /// <summary>The file whose patch shows beside the list.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedFile))]
+    public partial FileRow? SelectedFile { get; set; }
+
+    public bool HasSelectedFile => SelectedFile is not null;
+
+    /// <summary>The selected file's patch, a row a line.</summary>
+    public ObservableCollection<PatchLine> Patch { get; } = [];
+
+    partial void OnSelectedFileChanged(FileRow? value) =>
+        Replace(Patch, value is null ? [] : PatchLine.Parse(value.File.Patch, [.. Comments.Where(c => c.Comment.Path == value.Path && c.Comment.Line is not null)]));
+
+    [RelayCommand]
+    Task OpenSelectedFileAsync() => OpenFileAsync(SelectedFile);
+
     public string ChecksHeader => $"Checks ({Checks.Count})";
 
     public string ReviewersText => PullRequest.Reviewers.Count > 0 ? "Review requested: " + string.Join(", ", PullRequest.Reviewers) : "";
@@ -201,7 +324,15 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
             Replace(Comments, details.Comments.Select(c => new CommentRow(c)));
             Replace(Reviews, details.Reviews.Select(r => new ReviewRow(r)));
             Replace(Checks, details.Checks.Select(c => new CheckRow(c)));
-            Replace(Files, files.Select(f => new FileRow(f)));
+            var selected = SelectedFile?.Path;
+            Replace(Files, files.Select(f => new FileRow(f) { CommentCount = details.Comments.Count(c => c.Path == f.Path && c.Line is not null) }));
+            SelectedFile = null;
+            FilterFiles();
+            if (ShownFiles.FirstOrDefault(f => f.Path == selected) is { } again)
+                SelectedFile = again;
+            OnPropertyChanged(nameof(FilesSummary));
+            OnPropertyChanged(nameof(AddedText));
+            OnPropertyChanged(nameof(DeletedText));
             OnPropertyChanged(nameof(HasReviews));
             OnPropertyChanged(nameof(HasChecks));
             OnPropertyChanged(nameof(FilesHeader));

@@ -12,7 +12,7 @@ public partial class AgentPickerWindow : Window
 {
     /// <summary>An agent's status: green when it is there.</summary>
     public static readonly IValueConverter StatusBrush =
-        new FuncValueConverter<bool, IBrush>(ready => ready ? new SolidColorBrush(Color.Parse("#89D185")) : new SolidColorBrush(Color.Parse("#A7A7AE")));
+        new FuncValueConverter<bool, IBrush>(ready => ready ? new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4FB97F")) : new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E0B341")));
 
     public AgentPickerWindow()
     {

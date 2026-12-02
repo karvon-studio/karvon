@@ -17,8 +17,8 @@ using Karvon.Database.ViewModels;
 /// </summary>
 public sealed class PlanView : UserControl
 {
-    private static readonly IBrush WarnBrush = new SolidColorBrush(Color.Parse("#e0b341"));
-    private static readonly IBrush BarBrush = new SolidColorBrush(Color.Parse("#e0862f"));
+    private static readonly IBrush WarnBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#e0b341"));
+    private static readonly IBrush BarBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#e0862f"));
 
     /// <summary>Creates the view.</summary>
     public PlanView()
@@ -131,7 +131,7 @@ public sealed class PlanView : UserControl
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            Foreground = right ? new SolidColorBrush(Color.Parse("#f7b98c")) : null,
+            Foreground = right ? new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#f7b98c")) : null,
             [!TextBlock.TextProperty] = new Binding(path),
         }),
     };

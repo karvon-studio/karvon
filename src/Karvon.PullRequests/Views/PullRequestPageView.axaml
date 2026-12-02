@@ -1,20 +1,96 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:prvm="using:Karvon.PullRequests.ViewModels"
              xmlns:prv="using:Karvon.PullRequests.Views"
+             xmlns:g="using:Karvon.Git"
              x:Class="Karvon.PullRequests.Views.PullRequestPageView"
              x:DataType="prvm:PullRequestPageViewModel">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="ListBox#FileList ListBoxItem">
+      <Setter Property="Padding" Value="8,8" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox#FileList ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Border.status">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="10,3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Border.pill.purple">
-      <Setter Property="Background" Value="#2E2340" />
+    <Style Selector="Ellipse.merged">
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#A47BE8'}" />
     </Style>
-    <Style Selector="Border.pill.purple TextBlock">
-      <Setter Property="Foreground" Value="#C297F5" />
+    <Style Selector="Border.comment">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="11,10" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="TextBox.composer, TextBox.composer:focus, TextBox.composer:pointerover">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="TextBox.composer /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.claude">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26344B'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#26344B'}" />
+    </Style>
+    <Style Selector="ListBox.prFiles > ListBoxItem">
+      <Setter Property="Padding" Value="8,7" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.prFiles > ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.prFiles > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B3A54'}" />
+    </Style>
+    <Style Selector="ListBox.patch > ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="ListBox.patch > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.patch > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.patchLine">
+      <Setter Property="Padding" Value="0,3" />
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.patchLine.hunk">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26262B'}" />
+      <Setter Property="Padding" Value="0,6" />
+    </Style>
+    <Style Selector="Border.patchLine.hunk TextBlock.code">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    </Style>
+    <Style Selector="Border.patchLine.added">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1F4FB97F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#4FB97F'}" />
+    </Style>
+    <Style Selector="Border.patchLine.added TextBlock.sign">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#4FB97F'}" />
+    </Style>
+    <Style Selector="Border.patchLine.deleted">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#24E5636E'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#E5636E'}" />
+    </Style>
+    <Style Selector="Border.patchLine.deleted TextBlock.sign">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E5636E'}" />
     </Style>
   </UserControl.Styles>
 
@@ -22,26 +98,35 @@
     <!-- What it asks, how it stands, and what can be done with it -->
     <Border DockPanel.Dock="Top" Padding="20,14,20,0" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1">
       <StackPanel Spacing="8">
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <v:VsIcon Kind="{Binding Icon}" Width="20" Height="20" VerticalAlignment="Center" />
-          <SelectableTextBlock Name="Heading" Text="{Binding Heading}" FontSize="19" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <v:VsIcon Kind="{Binding Icon}" Width="24" Height="24" VerticalAlignment="Center" />
+          <SelectableTextBlock Name="Heading" Text="{Binding Heading}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
         </StackPanel>
-        <TextBlock Name="Facts" Text="{Binding Facts}" Classes="dkMuted" TextWrapping="Wrap" />
-        <WrapPanel Orientation="Horizontal">
-          <Border Classes="pill" Classes.green="{Binding IsOpen}" Classes.purple="{Binding IsMerged}" Classes.red="{Binding IsClosed}" Margin="0,0,8,6">
-            <TextBlock Name="StatePill" Text="{Binding StateText}" />
+        <WrapPanel>
+          <Border Classes="status" Margin="0,0,8,0">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Width="7" Height="7" Classes="dot" Classes.running="{Binding IsOpen}" Classes.merged="{Binding IsMerged}" Classes.failing="{Binding IsClosed}" />
+              <TextBlock Name="StatePill" Text="{Binding StateText}" FontWeight="SemiBold" />
+            </StackPanel>
           </Border>
+          <TextBlock Name="Facts" Text="{Binding Facts}" Classes="dkMuted" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13.5" />
+        </WrapPanel>
+        <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
           <TextBlock Text="{Binding Labels}" Classes="dkMuted" VerticalAlignment="Center" Margin="0,0,10,6" IsVisible="{Binding HasLabels}" />
           <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,6,6" IsVisible="{Binding IsOpen}">
             <ComboBox Name="MergeBox" ItemsSource="{Binding MergeChoices}" SelectedItem="{Binding Merge}" MinWidth="170" />
             <Button Name="MergeButton" Classes="dkPrimary" Content="Merge" Command="{Binding MergeCommand}" IsEnabled="{Binding CanMerge}" />
             <CheckBox Content="Delete the branch" IsChecked="{Binding DeleteBranch}" VerticalAlignment="Center" />
           </StackPanel>
-          <Button Classes="dkOutline" Content="Close" Command="{Binding CloseCommand}" IsVisible="{Binding IsOpen}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Check Out" Command="{Binding CheckoutCommand}" IsVisible="{Binding IsOpen}" Margin="0,0,6,6"
-                  ToolTip.Tip="Its branch checked out here" />
-          <Button Classes="dkOutline" Content="Open in Browser" Command="{Binding OpenInBrowserCommand}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" Margin="0,0,6,6" ToolTip.Tip="Claude Code reviews it with its pull request tools">
+          <Button Classes="dkOutline" Content="Close" Command="{Binding CloseCommand}" IsVisible="{Binding IsOpen}" Margin="0,0,8,6" />
+          <Button Classes="dkOutline" Command="{Binding CheckoutCommand}" IsVisible="{Binding IsOpen}" Margin="0,0,8,6"
+                  ToolTip.Tip="Its branch checked out here">
+            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="Branch" Width="14" Height="14" /><TextBlock Text="Check Out" /></StackPanel>
+          </Button>
+          <Button Classes="dkOutline" Command="{Binding OpenInBrowserCommand}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock Text="Open in Browser" /></StackPanel>
+          </Button>
+          <Button Classes="dkOutline claude" Command="{Binding AskClaudeCommand}" Margin="0,0,8,6" ToolTip.Tip="Claude Code reviews it with its pull request tools">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Claude" Width="14" Height="14" />
               <TextBlock Text="Ask Claude to Review" />
@@ -50,12 +135,21 @@
           <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Height="3" MinWidth="0" VerticalAlignment="Center" Margin="0,0,0,6" />
         </WrapPanel>
-        <TextBlock Name="MergeNote" Text="{Binding MergeNote}" Foreground="#CCA700" TextWrapping="Wrap" IsVisible="{Binding HasMergeNote}" />
-        <TextBlock Name="Error" Text="{Binding Error}" Foreground="#F14C4C" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasMergeNote}">
+          <v:VsIcon Kind="WarningLine" Width="15" Height="15" Foreground="{kt:ThemeBrush '#E0B341'}" />
+          <TextBlock Name="MergeNote" Text="{Binding MergeNote}" Classes="dkMuted" TextWrapping="Wrap" />
+        </StackPanel>
+        <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#E5636E'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <StackPanel Orientation="Horizontal">
-          <Button Name="ConversationTab" Classes="dkTab" Classes.selected="{Binding IsConversation}" Command="{Binding ShowTabCommand}" CommandParameter="conversation" Content="Conversation" />
-          <Button Name="FilesTab" Classes="dkTab" Classes.selected="{Binding IsFiles}" Command="{Binding ShowTabCommand}" CommandParameter="files" Content="{Binding FilesHeader}" />
-          <Button Name="ChecksTab" Classes="dkTab" Classes.selected="{Binding IsChecks}" Command="{Binding ShowTabCommand}" CommandParameter="checks" Content="{Binding ChecksHeader}" />
+          <Button Name="ConversationTab" Classes="dkTab" Classes.selected="{Binding IsConversation}" Command="{Binding ShowTabCommand}" CommandParameter="conversation">
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="Comment" Width="14" Height="14" /><TextBlock Text="Conversation" /></StackPanel>
+          </Button>
+          <Button Name="FilesTab" Classes="dkTab" Classes.selected="{Binding IsFiles}" Command="{Binding ShowTabCommand}" CommandParameter="files">
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="FileCode" Width="14" Height="14" /><TextBlock Text="{Binding FilesHeader}" /></StackPanel>
+          </Button>
+          <Button Name="ChecksTab" Classes="dkTab" Classes.selected="{Binding IsChecks}" Command="{Binding ShowTabCommand}" CommandParameter="checks">
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="CheckCircle" Width="14" Height="14" /><TextBlock Text="{Binding ChecksHeader}" /></StackPanel>
+          </Button>
         </StackPanel>
       </StackPanel>
     </Border>
@@ -63,78 +157,208 @@
     <Panel>
       <!-- The conversation: the description, the comments, a new one; the reviewers' say beside it -->
       <DockPanel IsVisible="{Binding IsConversation}">
-        <Border DockPanel.Dock="Right" Width="260" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="16,12">
+        <Border DockPanel.Dock="Right" Width="320" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="15,13">
           <StackPanel Spacing="8">
-            <TextBlock Text="Reviewers" FontWeight="SemiBold" />
+            <TextBlock Text="Reviewers" FontSize="15" FontWeight="SemiBold" />
             <TextBlock Text="{Binding ReviewersText}" Classes="dkMuted" TextWrapping="Wrap" IsVisible="{Binding ReviewersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <TextBlock Text="No reviews yet." Classes="dkMuted" IsVisible="{Binding !HasReviews}" />
             <ItemsControl Name="Reviews" ItemsSource="{Binding Reviews}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="prvm:ReviewRow">
-                  <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
-                    <v:VsIcon Kind="{Binding Icon}" Width="13" Height="13" />
-                    <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Text}" Foreground="#A7A7AE" /></TextBlock>
-                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                    <Border Width="30" Height="30" CornerRadius="15" Margin="0,0,8,0" VerticalAlignment="Top"
+                            Background="{Binding Author, Converter={x:Static g:GitHistoryConverters.AvatarBrush}}">
+                      <TextBlock Text="{Binding Author, Converter={x:Static g:GitHistoryConverters.Initials}}" FontSize="11" FontWeight="Bold" Foreground="White"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock Text="{Binding Author}" FontWeight="SemiBold" />
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <v:VsIcon Kind="{Binding Icon}" Width="13" Height="13" />
+                        <TextBlock Text="{Binding Text}" Classes="dkMuted" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
         </Border>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Margin="20,14" Spacing="10">
-            <Border Background="#1B1B1D" CornerRadius="4" Padding="12,8">
+          <StackPanel Margin="20,13" Spacing="8">
+            <Border Classes="comment">
               <v:MarkdownView Name="Description" Markdown="{Binding Body}" />
             </Border>
             <ItemsControl Name="Comments" ItemsSource="{Binding Comments}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="prvm:CommentRow">
-                  <Border Background="#1B1B1D" CornerRadius="4" Padding="12,8" Margin="0,0,0,8">
-                    <StackPanel Spacing="4">
-                      <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding When}" Foreground="#A7A7AE" /></TextBlock>
-                      <TextBlock Text="{Binding Where}" IsVisible="{Binding HasWhere}" Foreground="#4DAAFC" FontSize="11" />
-                      <v:MarkdownView Markdown="{Binding Body}" />
-                    </StackPanel>
+                  <Border Classes="comment">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Width="30" Height="30" CornerRadius="15" Margin="0,0,8,0" VerticalAlignment="Top"
+                              Background="{Binding Author, Converter={x:Static g:GitHistoryConverters.AvatarBrush}}">
+                        <TextBlock Text="{Binding Author, Converter={x:Static g:GitHistoryConverters.Initials}}" FontSize="11" FontWeight="Bold" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <StackPanel Grid.Column="1" Spacing="6">
+                        <TextBlock><Run Text="{Binding Author}" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{Binding When}" Foreground="{kt:ThemeBrush '#75757D'}" /></TextBlock>
+                        <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasWhere}">
+                          <v:VsIcon Kind="CodeBrackets" Width="13" Height="13" Foreground="{kt:ThemeBrush '#5B8DEF'}" />
+                          <TextBlock Text="{Binding Where}" Foreground="{kt:ThemeBrush '#5B8DEF'}" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5" />
+                        </StackPanel>
+                        <v:MarkdownView Markdown="{Binding Body}" />
+                      </StackPanel>
+                    </Grid>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBox Name="NewComment" Classes="dkField" Text="{Binding NewComment}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
-                     PlaceholderText="Add a comment, or what your review says…" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Classes="dkPrimary" Content="Comment" Command="{Binding CommentCommand}" />
-              <Button Classes="dkOutline" Content="Approve" Command="{Binding ApproveCommand}" IsVisible="{Binding IsOpen}" />
-              <Button Classes="dkOutline" Content="Request Changes" Command="{Binding RequestChangesCommand}" IsVisible="{Binding IsOpen}" />
-            </StackPanel>
+            <Border Classes="comment">
+              <StackPanel Spacing="8">
+                <TextBox Name="NewComment" Classes="composer" Text="{Binding NewComment}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="50"
+                         PlaceholderText="Add a comment, or what your review says…" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Markdown" Classes="dkMuted" FontSize="12" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="dkOutline" Content="Comment" Command="{Binding CommentCommand}" />
+                    <Button Classes="dkOutline" Command="{Binding ApproveCommand}" IsVisible="{Binding IsOpen}">
+                      <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="CheckCircle" Width="14" Height="14" Foreground="{kt:ThemeBrush '#4FB97F'}" /><TextBlock Text="Approve" /></StackPanel>
+                    </Button>
+                    <Button Classes="dkOutline" Command="{Binding RequestChangesCommand}" IsVisible="{Binding IsOpen}">
+                      <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="ErrorLine" Width="14" Height="14" Foreground="{kt:ThemeBrush '#E5636E'}" /><TextBlock Text="Request Changes" /></StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
           </StackPanel>
         </ScrollViewer>
       </DockPanel>
 
-      <!-- Its files: each opens as a diff -->
-      <ListBox Name="FileList" ItemsSource="{Binding Files}" Background="Transparent" IsVisible="{Binding IsFiles}" Margin="10,8"
-               DoubleTapped="OnFileDoubleTapped" KeyDown="OnFileKeyDown">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="prvm:FileRow">
-            <Grid ColumnDefinitions="22,Auto,*,Auto">
-              <TextBlock Text="{Binding Letter}" FontWeight="SemiBold" Foreground="{Binding Letter, Converter={x:Static prv:PullRequestConverters.LetterBrush}}" />
-              <TextBlock Grid.Column="1" Text="{Binding Name}" />
-              <TextBlock Grid.Column="2" Text="{Binding Folder}" Classes="dkMuted" FontSize="11" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              <TextBlock Grid.Column="3" Text="{Binding Counts}" Classes="dkMuted" FontSize="11" VerticalAlignment="Center" />
+      <!-- Its files: a list (each opens as a diff), and the selected one's patch beside it with the comments on its lines -->
+      <Grid IsVisible="{Binding IsFiles}" ColumnDefinitions="360,*">
+        <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,1,0">
+          <DockPanel Margin="8,10,8,8">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="6,0,0,8">
+              <TextBlock Text="{Binding FilesSummary}" FontSize="14" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding AddedText}" Foreground="{kt:ThemeBrush '#4FB97F'}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding DeletedText}" Foreground="{kt:ThemeBrush '#E5636E'}" FontWeight="SemiBold" />
+            </StackPanel>
+            <TextBox DockPanel.Dock="Top" Classes="search" Text="{Binding FileFilter}" PlaceholderText="Filter files" Margin="0,0,0,8">
+              <TextBox.InnerLeftContent>
+                <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+            <TextBlock DockPanel.Dock="Bottom" Classes="dkMuted" FontSize="12.5" TextWrapping="Wrap" Margin="6,8,6,0"
+                       Text="Double-click a file to open it in Karvon's diff view; Enter opens the selected one." />
+            <ListBox Name="FileList" Classes="prFiles" ItemsSource="{Binding ShownFiles}" SelectedItem="{Binding SelectedFile}" Background="Transparent"
+                     DoubleTapped="OnFileDoubleTapped" KeyDown="OnFileKeyDown" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="prvm:FileRow">
+                  <Grid ColumnDefinitions="22,Auto,*,Auto" RowDefinitions="Auto,Auto">
+                    <TextBlock Grid.RowSpan="2" Text="{Binding Letter}" FontWeight="SemiBold" VerticalAlignment="Center"
+                               Foreground="{Binding Letter, Converter={x:Static prv:PullRequestConverters.LetterBrush}}" />
+                    <ContentControl Grid.Column="1" Content="{Binding Path, Converter={x:Static g:GitHistoryConverters.FileIcon}}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                               TextDecorations="{Binding IsDeleted, Converter={x:Static prv:PullRequestConverters.StrikeIf}}" />
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5" Margin="8,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Added}" Foreground="{kt:ThemeBrush '#4FB97F'}" FontSize="12.5" />
+                      <TextBlock Text="{Binding Deleted}" Foreground="{kt:ThemeBrush '#E5636E'}" FontSize="12.5" />
+                      <ItemsControl ItemsSource="{Binding Blocks}" Margin="3,0,0,0" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <Border Width="8" Height="8" CornerRadius="1.5" Background="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Folder}" Classes="dkMuted" FontSize="12" Margin="0,2,0,0"
+                               TextTrimming="CharacterEllipsis" />
+                    <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="0,2,0,0"
+                                IsVisible="{Binding HasComments}">
+                      <v:VsIcon Kind="Comment" Width="12" Height="12" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+                      <TextBlock Text="{Binding CommentCount}" Classes="dkMuted" FontSize="12" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+
+        <DockPanel Grid.Column="1" IsVisible="{Binding HasSelectedFile}">
+          <Border DockPanel.Dock="Top" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1" Padding="11,8,8,8">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <ContentControl Content="{Binding SelectedFile.Path, Converter={x:Static g:GitHistoryConverters.FileIcon}}" Margin="0,0,8,0" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding SelectedFile.Folder, StringFormat='{}{0}/'}" Classes="dkMuted" FontSize="13.5"
+                           IsVisible="{Binding SelectedFile.Folder, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding SelectedFile.Name}" FontSize="13.5" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding SelectedFile.Added}" Foreground="{kt:ThemeBrush '#4FB97F'}" FontSize="13" Margin="8,0,5,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectedFile.Deleted}" Foreground="{kt:ThemeBrush '#E5636E'}" FontSize="13" VerticalAlignment="Center" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="dkOutline" Command="{Binding OpenSelectedFileCommand}" ToolTip.Tip="Open it in Karvon's diff view">
+                <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="FileCode" Width="14" Height="14" /><TextBlock Text="Open as Diff" /></StackPanel>
+              </Button>
             </Grid>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+          </Border>
+          <ListBox Name="PatchList" Classes="patch" ItemsSource="{Binding Patch}" Background="{kt:ThemeBrush '#1C1C1F'}" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="prvm:PatchLine">
+                <StackPanel>
+                  <Border Classes="patchLine" Classes.hunk="{Binding IsHunk}" Classes.added="{Binding IsAdded}" Classes.deleted="{Binding IsDeleted}">
+                    <Grid ColumnDefinitions="46,46,22,*">
+                      <TextBlock Text="{Binding Old}" Foreground="{kt:ThemeBrush '#5E5E66'}" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="1" Text="{Binding New}" Foreground="{kt:ThemeBrush '#5E5E66'}" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="2" Classes="sign" Text="{Binding Sign}" HorizontalAlignment="Center" />
+                      <TextBlock Grid.Column="3" Classes="code" Text="{Binding Text}" Foreground="{kt:ThemeBrush '#D4D4D4'}" />
+                    </Grid>
+                  </Border>
+                  <!-- The review comments on this line, under it. -->
+                  <Border IsVisible="{Binding HasComments}" Background="{kt:ThemeBrush '#222225'}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="10"
+                          Margin="80,6,17,8" Padding="10,8" TextElement.FontFamily="{StaticResource VsUiFont}" TextElement.FontSize="13">
+                    <ItemsControl ItemsSource="{Binding Comments}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="prvm:CommentRow">
+                          <Grid ColumnDefinitions="Auto,*" Margin="0,4">
+                            <Border Width="24" Height="24" CornerRadius="12" Margin="0,0,8,0" VerticalAlignment="Top"
+                                    Background="{Binding Author, Converter={x:Static g:GitHistoryConverters.AvatarBrush}}">
+                              <TextBlock Text="{Binding Author, Converter={x:Static g:GitHistoryConverters.Initials}}" FontSize="9.5" FontWeight="Bold" Foreground="White"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Author}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding When}" Classes="dkMuted" FontSize="12" />
+                              </StackPanel>
+                              <SelectableTextBlock Text="{Binding Body}" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Border>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Grid>
 
       <!-- Its head commit's checks -->
       <ScrollViewer IsVisible="{Binding IsChecks}">
-        <StackPanel Margin="20,14" Spacing="4">
+        <StackPanel Margin="20,13" Spacing="4">
           <TextBlock Text="No checks ran on it." Classes="dkMuted" IsVisible="{Binding !HasChecks}" />
           <ItemsControl Name="Checks" ItemsSource="{Binding Checks}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="prvm:CheckRow">
-                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Height="26">
-                  <v:VsIcon Kind="{Binding Icon}" Width="14" Height="14" Margin="0,0,8,0" />
-                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="2" Text="{Binding StatusText}" Classes="dkMuted" FontSize="11" VerticalAlignment="Center" Margin="8,0" />
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Height="31">
+                  <v:VsIcon Kind="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding StatusText}" Classes="dkMuted" VerticalAlignment="Center" Margin="8,0" />
                   <Button Grid.Column="3" Classes="dkLink" Content="Details" Command="{Binding $parent[UserControl].((prvm:PullRequestPageViewModel)DataContext).OpenCheckCommand}"
                           CommandParameter="{Binding}" />
                 </Grid>

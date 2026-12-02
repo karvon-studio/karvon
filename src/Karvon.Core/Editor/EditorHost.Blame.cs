@@ -209,7 +209,7 @@ public sealed partial class EditorHost
     /// <summary>The caret line's annotation, after its text.</summary>
     sealed class LineBlameRenderer(EditorHost host) : IBackgroundRenderer
     {
-        static readonly IBrush Brush = new SolidColorBrush(Color.Parse("#6A6A6A"));
+        static readonly IBrush Brush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#6A6A6A"));
 
         public KnownLayer Layer => KnownLayer.Background;
 

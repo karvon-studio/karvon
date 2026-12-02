@@ -1644,6 +1644,49 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public async Task Go_to_all_finds_files_commands_and_settings_and_opens_them()
+    {
+        var sln = await SampleSolution.GetAsync();
+        var vm = NewViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1400, Height = 900 };
+        window.Show();
+        await vm.OpenSolutionAsync(sln);
+
+        // Ctrl+T: the solution's files that have the text, the menu's commands, the settings; each kind a filter.
+        window.KeyPress(Avalonia.Input.Key.T, TestTools.CommandKey, Avalonia.Input.PhysicalKey.T, "t");
+        var palette = Assert.IsType<SearchPalette>(window.Palette);
+        palette.Text = "Program";
+        await palette.SearchNowAsync();
+        var program = Assert.Single(palette.Shown, h => h is { Category: "Files", Title: "Program.cs" });
+        Assert.Equal(("", "Program", ".cs"), (program.Before, program.Match, program.After));
+        await WaitUntil(() => false, TimeSpan.FromMilliseconds(200));
+        Snapshot(window, "go-to-all");
+
+        palette.Text = "build solution";
+        await palette.SearchNowAsync();
+        var build = Assert.Single(palette.Shown, h => h is { Category: "Commands", Title: "Build Solution" });
+        Assert.Equal("Ctrl+Shift+B", build.Shortcut);
+        palette.Text = "inlay";
+        await palette.SearchNowAsync();
+        Assert.Contains(palette.Shown, h => h is { Category: "Settings", Title: "Inlay hints" });
+        palette.Filter = "Files";
+        Assert.Empty(palette.Shown);
+        palette.Filter = "All";
+
+        // Enter opens the one chosen and the palette goes; Esc closes it.
+        palette.Text = "Program";
+        await palette.SearchNowAsync();
+        window.KeyPress(Avalonia.Input.Key.Enter, Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.Enter, null);
+        Assert.Null(window.Palette);
+        Assert.Equal("Program.cs", Assert.IsType<DocumentViewModel>(vm.ActiveDocument).FileName);
+        window.ShowGoToAll();
+        Dispatcher.UIThread.RunJobs();
+        window.KeyPress(Avalonia.Input.Key.Escape, Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.Escape, null);
+        Assert.Null(window.Palette);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task Start_window_renders_without_solution()
     {
         var vm = NewViewModel();

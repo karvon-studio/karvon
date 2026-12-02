@@ -36,9 +36,9 @@ public sealed partial class EditorHost
 
     sealed class CoverageMargin(Func<FileCoverage?> coverage) : AbstractMargin
     {
-        static readonly IBrush Covered = new SolidColorBrush(Color.Parse("#57A64A"));
-        static readonly IBrush NotCovered = new SolidColorBrush(Color.Parse("#E51400"));
-        static readonly IBrush Partial = new SolidColorBrush(Color.Parse("#E2A355"));
+        static readonly IBrush Covered = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#57A64A"));
+        static readonly IBrush NotCovered = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E51400"));
+        static readonly IBrush Partial = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E2A355"));
 
         protected override Size MeasureOverride(Size availableSize) => new(5, 0);
 

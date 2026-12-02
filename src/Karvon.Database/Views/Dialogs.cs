@@ -286,7 +286,7 @@ public sealed class HistoryDialog : StudioDialog<QueryHistoryEntry?>
                     Classes = { "mono" },
                     FontSize = 12.5,
                     TextTrimming = TextTrimming.CharacterEllipsis,
-                    Foreground = entry.Error is null ? (IBrush?)Application.Current?.FindResource("Dim") : new SolidColorBrush(Color.Parse("#ff8f8f")),
+                    Foreground = entry.Error is null ? (IBrush?)Application.Current?.FindResource("Dim") : new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#ff8f8f")),
                     Text = string.Join(' ', entry.Sql.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim())),
                 },
             },
@@ -581,7 +581,7 @@ public sealed class KeymapDialog : StudioDialog<IReadOnlyDictionary<string, stri
             warning.Text = conflicts.Count == 0
                 ? "Click a shortcut and press the keys; Backspace clears it. Several shortcuts are separated by commas."
                 : "Conflicts — " + string.Join("; ", conflicts);
-            warning.Foreground = conflicts.Count == 0 ? (IBrush?)Application.Current?.FindResource("Dim") : new SolidColorBrush(Color.Parse("#e0b341"));
+            warning.Foreground = conflicts.Count == 0 ? (IBrush?)Application.Current?.FindResource("Dim") : new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#e0b341"));
         }
 
         foreach (var group in Keymap.Actions.GroupBy(a => a.Category))

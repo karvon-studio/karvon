@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:dvm="using:Karvon.Docker.ViewModels"
@@ -22,13 +23,13 @@
       <Panel Height="34">
         <Panel Width="300" HorizontalAlignment="Left" IsVisible="{Binding !HasSelection}">
           <TextBox Name="SearchBox" Classes="dkSearch" Text="{Binding Search}" PlaceholderText="Search" />
-          <v:VsIcon Kind="Search" Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="#A7A7AE" />
+          <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
         </Panel>
-        <Border IsVisible="{Binding HasSelection}" Background="#1F2E4D" CornerRadius="6" Padding="12,0">
+        <Border IsVisible="{Binding HasSelection}" Background="{kt:ThemeBrush '#1F2E4D'}" CornerRadius="6" Padding="8,0">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
-              <Button Classes="dkOutline" Command="{Binding DeleteSelectedCommand}" Content="Delete" Foreground="#FF7B72" />
+              <Button Classes="dkOutline" Command="{Binding DeleteSelectedCommand}" Content="Delete" Foreground="{kt:ThemeBrush '#FF7B72'}" />
             </StackPanel>
             <Button Grid.Column="2" Classes="dkIcon" Width="26" Height="26" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="Clear selection">
               <v:VsIcon Kind="Close" Width="12" Height="12" />

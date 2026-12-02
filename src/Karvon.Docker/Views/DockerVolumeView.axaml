@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:dvm="using:Karvon.Docker.ViewModels"
@@ -26,7 +27,7 @@
           <v:VsIcon Kind="DockerDelete" />
         </Button>
       </Grid>
-      <Border BorderBrush="#333338" BorderThickness="0,0,0,1">
+      <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
           <Button Classes="dkTab" Classes.selected="{Binding IsContainers}" Command="{Binding ShowTabCommand}" CommandParameter="containers" Content="Container in-use" />
           <Button Classes="dkTab" Classes.selected="{Binding IsInspect}" Command="{Binding ShowTabCommand}" CommandParameter="inspect" Content="Inspect" />
@@ -53,8 +54,8 @@
         </ItemsControl>
         <TextBlock Text="No container mounts this volume." Classes="dkMuted" Margin="8,14" IsVisible="{Binding IsUnused}" />
       </StackPanel>
-      <Border IsVisible="{Binding IsInspect}" BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="InspectEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Padding="10,6"
+      <Border IsVisible="{Binding IsInspect}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+        <ae:TextEditor Name="InspectEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Padding="8,6"
                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
       </Border>
     </Panel>

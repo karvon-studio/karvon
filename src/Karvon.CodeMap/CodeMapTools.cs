@@ -131,6 +131,7 @@ static class CodeMapTools
             var query = Str(input, "query") is { Length: > 0 } q ? q : throw new InvalidOperationException("Give the query: words of a name, a path or a doc comment.");
             var (map, note) = await FreshAsync(Map, cancellationToken);
             var hits = map.Store.Search(query, Str(input, "kind"), PathOf(map, Str(input, "path")), Int(input, "limit", 25, 1, 100));
+            map.Searched();
             return new ClaudeToolOutput(note + (hits.Count == 0 ? $"Nothing in the Code Map matches {query}." : CodeMapText.Hits(hits)));
         }
     }

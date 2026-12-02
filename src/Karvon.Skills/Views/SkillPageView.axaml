@@ -1,17 +1,19 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:k="using:Karvon.Skills"
              xmlns:kvm="using:Karvon.Skills.ViewModels"
              x:Class="Karvon.Skills.Views.SkillPageView"
              x:DataType="kvm:SkillPageViewModel"
-             Background="#222225">
+             Background="{kt:ThemeBrush '#222225'}">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="11.5" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#A7A7AE" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
+      <Setter Property="LetterSpacing" Value="0.6" />
       <Setter Property="Margin" Value="0,16,0,6" />
     </Style>
   </UserControl.Styles>
@@ -26,7 +28,7 @@
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <v:VsIcon Kind="Sparkle" Width="20" Height="20" />
-            <TextBlock Name="SkillName" Text="{Binding Skill.Name}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Name="SkillName" Text="{Binding Skill.Name}" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
             <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" IsVisible="{Binding HasProblems}">
@@ -51,8 +53,8 @@
             <DataTemplate x:DataType="k:SkillCheck">
               <Grid ColumnDefinitions="22,*" Margin="0,2">
                 <Panel>
-                  <TextBlock Text="✓" Foreground="#3FB950" FontWeight="Bold" IsVisible="{Binding Passed}" />
-                  <TextBlock Text="✕" Foreground="#F85149" FontWeight="Bold" IsVisible="{Binding !Passed}" />
+                  <TextBlock Text="✓" Foreground="{kt:ThemeBrush '#3FB950'}" FontWeight="Bold" IsVisible="{Binding Passed}" />
+                  <TextBlock Text="✕" Foreground="{kt:ThemeBrush '#F85149'}" FontWeight="Bold" IsVisible="{Binding !Passed}" />
                 </Panel>
                 <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
               </Grid>

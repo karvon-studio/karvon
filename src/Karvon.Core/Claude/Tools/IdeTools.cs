@@ -788,7 +788,7 @@ sealed class EditorSelectionTool(MainViewModel vm) : IdeTool(vm)
         return Task.FromResult(new ClaudeToolOutput(text.ToString()));
     }
 
-    static string Language(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    internal static string Language(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
         ".cs" => "C#",
         ".razor" or ".cshtml" => "Razor",

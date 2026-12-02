@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
              xmlns:s="clr-namespace:Bengine.Introspection.Servers;assembly=Bengine.Introspection"
@@ -26,13 +27,13 @@
     <Border DockPanel.Dock="Top" Classes="toolbar" Padding="12,8">
       <StackPanel Spacing="6">
         <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Source}" x:DataType="vm:TableEndpoint">
-          <TextBlock Classes="side" Text="Source" Foreground="#3ccf7e" ToolTip.Tip="The rows wanted" />
+          <TextBlock Classes="side" Text="Source" Foreground="{kt:ThemeBrush '#3ccf7e'}" ToolTip.Tip="The rows wanted" />
           <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" PlaceholderText="server" />
           <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" PlaceholderText="database" />
           <ComboBox ItemsSource="{Binding Tables}" SelectedItem="{Binding Table}" MinWidth="200" PlaceholderText="table" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Target}" x:DataType="vm:TableEndpoint">
-          <TextBlock Classes="side" Text="Target" Foreground="#e0862f" ToolTip.Tip="The rows to change" />
+          <TextBlock Classes="side" Text="Target" Foreground="{kt:ThemeBrush '#e0862f'}" ToolTip.Tip="The rows to change" />
           <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" PlaceholderText="server" />
           <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" PlaceholderText="database" />
           <ComboBox ItemsSource="{Binding Tables}" SelectedItem="{Binding Table}" MinWidth="200" PlaceholderText="table" />

@@ -37,6 +37,14 @@ public partial class ExplorerNode : ObservableObject
 
     public NodeKind Kind { get; }
     public string Name { get; }
+
+    /// <summary>The name the row shows: the solution's own name (its row's "Solution 'Name'" is what VS says).</summary>
+    public string RowName => Kind == NodeKind.Solution && Name.StartsWith("Solution '", StringComparison.Ordinal) && Name.EndsWith('\'')
+        ? Name[10..^1]
+        : Name;
+
+    /// <summary>The solution's row stands out, as the design's.</summary>
+    public bool IsSolutionRow => Kind == NodeKind.Solution;
     public string? Path { get; }
     public string? Detail { get; init; }
     public ProjectInfo? Project { get; init; }
@@ -74,10 +82,10 @@ public partial class ExplorerNode : ObservableObject
 
     public string GitBadgeColor => GitBadge switch
     {
-        "A" or "U" => "#73C991",
-        "D" => "#C74E39",
-        "C" => "#E4676B",
-        _ => "#E2C08D",
+        "A" or "U" => Karvon.Views.KarvonTheme.Hex("#73C991"),
+        "D" => Karvon.Views.KarvonTheme.Hex("#C74E39"),
+        "C" => Karvon.Views.KarvonTheme.Hex("#E4676B"),
+        _ => Karvon.Views.KarvonTheme.Hex("#E2C08D"),
     };
 
     /// <summary>Re-reads git badges for this node and every child that has already been loaded.</summary>

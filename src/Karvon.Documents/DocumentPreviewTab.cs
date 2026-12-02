@@ -92,6 +92,8 @@ public sealed partial class DocumentPreviewTab : DocumentTab
 
     public override string Title => Path.GetFileName(_path);
 
+    public override string? TabIcon => "material:" + Karvon.Views.MaterialIcons.ForFile(Path.GetFileName(_path));
+
     public DocumentKind Kind { get; }
 
     public string KindText => Kind.Name;

@@ -413,7 +413,7 @@ public abstract partial class KarvonModule : ObservableObject, IDisposable, IAsy
     protected static IDataTemplate Document<T>(Func<T, Control> view) where T : class => Template<T>(document => new Border
     {
         Classes = { "docframe" },
-        BorderBrush = new SolidColorBrush(Color.Parse("#5B8DEF")),
+        BorderBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5B8DEF")),
         BorderThickness = new Thickness(0, 2, 0, 0),
         Child = view(document),
     });

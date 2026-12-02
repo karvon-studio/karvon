@@ -74,7 +74,7 @@ public sealed partial class EditorHost
         if (margins.OfType<AvaloniaEdit.Editing.LineNumberMargin>().FirstOrDefault() is { } numbers)
         {
             var lensAware = new LensLineNumberMargin { Margin = numbers.Margin };
-            lensAware.SetValue(TextBlock.ForegroundProperty, numbers.GetValue(TextBlock.ForegroundProperty));
+            lensAware.SetValue(TextBlock.ForegroundProperty, LineNumberBrush);
             margins[margins.IndexOf(numbers)] = lensAware;
         }
         view.TextArea.AddHandler(InputElement.KeyDownEvent, OnLensKeyDown, RoutingStrategies.Tunnel);
@@ -180,9 +180,9 @@ public sealed partial class EditorHost
             view.TextArea.TextView.Redraw();
     }
 
-    static readonly IBrush HintForeground = new SolidColorBrush(Color.Parse("#A7A7AE"));
-    static readonly IBrush HintBackground = new SolidColorBrush(Color.Parse("#2E2E33"));
-    static readonly IBrush LensForeground = new SolidColorBrush(Color.Parse("#8A8A8A"));
+    static readonly IBrush HintForeground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE"));
+    static readonly IBrush HintBackground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#2E2E33"));
+    static readonly IBrush LensForeground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#8A8A8A"));
 
     /// <summary>
     /// Text in a line that is no text of the document's (it takes no offset, the caret goes around it), in a smaller font

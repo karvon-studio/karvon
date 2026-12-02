@@ -14,10 +14,10 @@ public sealed class DiagnosticSegment : TextSegment
 /// <summary>Draws Visual Studio style squiggles: red errors, green warnings, gray dots for suggestions.</summary>
 public sealed class DiagnosticRenderer : IBackgroundRenderer
 {
-    static readonly IPen ErrorPen = new Pen(new SolidColorBrush(Color.Parse("#F14C4C")), 1);
-    static readonly IPen WarningPen = new Pen(new SolidColorBrush(Color.Parse("#4CC24C")), 1);
-    static readonly IPen InfoPen = new Pen(new SolidColorBrush(Color.Parse("#3794FF")), 1);
-    static readonly IBrush HintBrush = new SolidColorBrush(Color.Parse("#A7A7AE"));
+    static readonly IPen ErrorPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#F14C4C")), 1);
+    static readonly IPen WarningPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4CC24C")), 1);
+    static readonly IPen InfoPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3794FF")), 1);
+    static readonly IBrush HintBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE"));
 
     readonly TextSegmentCollection<DiagnosticSegment> _segments;
     readonly TextDocument _document;

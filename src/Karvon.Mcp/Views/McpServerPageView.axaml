@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:m="using:Karvon.Mcp"
@@ -6,27 +7,30 @@
              xmlns:ae="using:AvaloniaEdit"
              x:Class="Karvon.Mcp.Views.McpServerPageView"
              x:DataType="mvm:McpServerPageViewModel"
-             Background="#222225">
+             Background="{kt:ThemeBrush '#222225'}">
   <UserControl.Styles>
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="11.5" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#A7A7AE" />
-      <Setter Property="Margin" Value="0,14,0,6" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#75757D'}" />
+      <Setter Property="LetterSpacing" Value="0.6" />
+      <Setter Property="Margin" Value="0,11,0,8" />
     </Style>
     <Style Selector="TextBlock.itemName">
       <Setter Property="FontFamily" Value="{StaticResource VsCodeFont}" />
-      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontSize" Value="20" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="ListBox.items">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="#333338" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
       <Setter Property="BorderThickness" Value="0,0,1,0" />
     </Style>
     <Style Selector="ListBox.items ListBoxItem">
-      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Padding" Value="8,8" />
+      <Setter Property="Margin" Value="0,1,8,1" />
+      <Setter Property="CornerRadius" Value="8" />
     </Style>
     <!-- What a call gave: read-only, monospaced, red-edged when it is an error. -->
     <Style Selector="TextBox.reply">
@@ -38,12 +42,13 @@
       <Setter Property="MinHeight" Value="80" />
       <Setter Property="MaxHeight" Value="520" />
       <Setter Property="Margin" Value="0,10,0,0" />
-      <Setter Property="Background" Value="#1B1B1D" />
-      <Setter Property="BorderBrush" Value="#333338" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1C1C1F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="CornerRadius" Value="10" />
     </Style>
     <Style Selector="TextBox.reply.error">
-      <Setter Property="BorderBrush" Value="#7A2E32" />
-      <Setter Property="Foreground" Value="#FFB4AE" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#7A2E32'}" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#FFB4AE'}" />
     </Style>
   </UserControl.Styles>
 
@@ -53,8 +58,8 @@
       <StackPanel Spacing="3" Margin="0,0,0,10">
         <StackPanel Orientation="Horizontal">
           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-          <TextBlock Text=" *" Foreground="#FF7B72" FontWeight="SemiBold" IsVisible="{Binding IsRequired}" />
-          <TextBlock Text="{Binding Type}" Margin="8,0,0,0" FontFamily="{StaticResource VsCodeFont}" FontSize="11" Foreground="#A7A7AE" VerticalAlignment="Center" />
+          <TextBlock Text=" *" Foreground="{kt:ThemeBrush '#FF7B72'}" FontWeight="SemiBold" IsVisible="{Binding IsRequired}" />
+          <TextBlock Text="{Binding Type}" Margin="8,0,0,0" FontFamily="{StaticResource VsCodeFont}" FontSize="11" Foreground="{kt:ThemeBrush '#A7A7AE'}" VerticalAlignment="Center" />
         </StackPanel>
         <TextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasDescription}" />
         <TextBox Name="ArgumentText" Classes="dkField" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" IsVisible="{Binding IsText}" />
@@ -72,15 +77,15 @@
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="5">
           <StackPanel Orientation="Horizontal" Spacing="10">
-            <v:VsIcon Kind="ToolMcp" Width="22" Height="22" Foreground="#4DAAFC" />
-            <TextBlock Name="McpServerName" Text="{Binding Node.Name}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <Border Classes="pill" Classes.green="{Binding Node.IsConnected}" Classes.red="{Binding Node.HasFailed}">
+            <v:VsIcon Kind="ToolMcp" Width="22" Height="22" Foreground="{kt:ThemeBrush '#4DAAFC'}" />
+            <TextBlock Name="McpServerName" Text="{Binding Node.Name}" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Border Classes="pill" Classes.green="{Binding Node.IsConnected}" Classes.red="{Binding Node.HasFailed}" CornerRadius="8" Padding="8,3">
               <TextBlock Name="McpStatusText" Text="{Binding Node.StatusText}" MaxWidth="520" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Node.StatusText}" />
             </Border>
           </StackPanel>
           <TextBlock Margin="32,0,0,0" Classes="dkMuted dkMono" Text="{Binding TransportLine}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TransportLine}" />
           <TextBlock Margin="32,0,0,0" Classes="dkMuted" FontSize="12" Text="{Binding Node.DefinedIn}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Node.DefinedIn}" />
-          <TextBlock Name="McpClaudeSignIn" Margin="32,2,0,0" Foreground="#E2C08D" TextWrapping="Wrap" Text="{Binding Node.ClaudeSignInMessage}"
+          <TextBlock Name="McpClaudeSignIn" Margin="22,2,0,0" Foreground="{kt:ThemeBrush '#E2C08D'}" TextWrapping="Wrap" Text="{Binding Node.ClaudeSignInMessage}"
                      IsVisible="{Binding Node.ClaudeSignInMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <CheckBox Margin="32,2,0,0" Content="The Claude Code sessions Karvon starts get it" IsChecked="{Binding ForClaude}"
                     IsEnabled="{Binding CanSwitchForClaude}" ToolTip.Tip="{Binding ForClaudeTip}" />
@@ -112,7 +117,7 @@
         </StackPanel>
       </Grid>
 
-      <Border BorderBrush="#333338" BorderThickness="0,0,0,1">
+      <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
           <Button Name="McpToolsTab" Classes="dkTab" Classes.selected="{Binding IsTools}" Command="{Binding ShowTabCommand}" CommandParameter="tools" Content="Tools" />
           <Button Name="McpResourcesTab" Classes="dkTab" Classes.selected="{Binding IsResources}" Command="{Binding ShowTabCommand}" CommandParameter="resources" Content="Resources" />
@@ -124,7 +129,7 @@
 
     <Panel Margin="0,12,0,14">
       <!-- Not connected: what it is, where the lists would be -->
-      <StackPanel IsVisible="{Binding ShowsWaiting}" Spacing="10" Margin="2,4" ZIndex="1" Background="#222225">
+      <StackPanel IsVisible="{Binding ShowsWaiting}" Spacing="8" Margin="2,4" ZIndex="1" Background="{kt:ThemeBrush '#222225'}">
         <SelectableTextBlock Text="{Binding Waiting}" TextWrapping="Wrap" Classes="dkMuted" />
         <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap" Text="The Log says what the server said (its stderr too)." />
       </StackPanel>
@@ -136,8 +141,8 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="mvm:McpToolItem">
               <StackPanel Spacing="1">
-                <TextBlock Text="{Binding Name}" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="11" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{Binding Name}" FontFamily="{StaticResource VsCodeFont}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -152,7 +157,7 @@
                   </Grid.ColumnDefinitions>
                 <StackPanel Spacing="4">
                   <TextBlock Classes="itemName" Text="{Binding Name}" />
-                  <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12.5" TextWrapping="Wrap" />
+                  <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="14" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding Hints}" Classes="dkMuted" FontSize="11.5" FontStyle="Italic" IsVisible="{Binding Hints, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Classes="section" Text="ARGUMENTS" />
                   <TextBlock Classes="dkMuted" Text="It takes no arguments." IsVisible="{Binding Form.IsEmpty}" />
@@ -198,7 +203,7 @@
                 <StackPanel Spacing="4">
                   <TextBlock Classes="itemName" Text="{Binding Name}" />
                   <SelectableTextBlock Text="{Binding Uri}" Classes="dkMuted dkMono" />
-                  <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12.5" TextWrapping="Wrap" />
+                  <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="14" TextWrapping="Wrap" />
                   <Button Name="McpRead" Classes="dkPrimary" Command="{Binding ReadCommand}" Content="Read" HorizontalAlignment="Left" Margin="0,10,0,0" />
                   <TextBox Name="McpContent" Classes="reply" Classes.error="{Binding IsError}" Text="{Binding Content}" IsVisible="{Binding HasContent}" />
                 </StackPanel>
@@ -215,8 +220,8 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="mvm:McpPromptItem">
               <StackPanel Spacing="1">
-                <TextBlock Text="{Binding Name}" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="11" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{Binding Name}" FontFamily="{StaticResource VsCodeFont}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxLines="1" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -231,7 +236,7 @@
                   </Grid.ColumnDefinitions>
                 <StackPanel Spacing="4">
                   <TextBlock Classes="itemName" Text="{Binding Name}" />
-                  <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12.5" TextWrapping="Wrap" />
+                  <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="14" TextWrapping="Wrap" />
                   <TextBlock Classes="section" Text="ARGUMENTS" />
                   <TextBlock Classes="dkMuted" Text="It takes no arguments." IsVisible="{Binding Form.IsEmpty}" />
                   <ItemsControl ItemsSource="{Binding Form.Fields}" />
@@ -246,8 +251,8 @@
       </Grid>
 
       <!-- ===== Log: requests (→), responses (←), the server's stderr, errors ===== -->
-      <Border IsVisible="{Binding IsLog}" BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Foreground="#D4D4D4"
+      <Border IsVisible="{Binding IsLog}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+        <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                        Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="True" />
       </Border>
     </Panel>

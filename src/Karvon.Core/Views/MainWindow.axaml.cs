@@ -25,9 +25,20 @@ public partial class MainWindow : Window, IDialogService
     string? _chord;
     WindowState _beforeFullScreen;
 
+    /// <summary>
+    /// On Linux the window has no system title bar: its own (the design's) holds the menu, the title and the window's buttons.
+    /// Elsewhere the system's title bar stays, and the menu is under it.
+    /// </summary>
+    void UseOwnTitleBar()
+    {
+        TitleLogo.IsVisible = TitleText.IsVisible = CaptionButtons.OwnTitleBars;
+        CaptionButtons.UseOwnTitleBar(this, TitleBar);
+    }
+
     public MainWindow()
     {
         InitializeComponent();
+        UseOwnTitleBar();
         // Cmd on a Mac where Linux and Windows have Ctrl: the window's keys and its menus' gestures.
         PlatformKeys.Apply(this, OperatingSystem.IsMacOS());
         InitializeDocking();
@@ -96,7 +107,7 @@ public partial class MainWindow : Window, IDialogService
         OutputEditor.Options.AllowScrollBelowDocument = false;
         OutputEditor.TextArea.TextView.LineTransformers.Add(new Editor.OutputColorizer(() => Vm?.SelectedOutput));
         // URLs stay Ctrl+clickable, in Karvon's link color instead of AvaloniaEdit's default pure blue (unreadable on dark).
-        OutputEditor.TextArea.TextView.LinkTextForegroundBrush = new SolidColorBrush(Color.Parse("#3794FF"));
+        OutputEditor.TextArea.TextView.LinkTextForegroundBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3794FF"));
         OutputEditor.AttachedToVisualTree += (_, _) =>
         {
             if (!_outputScrollPending)
@@ -255,6 +266,13 @@ public partial class MainWindow : Window, IDialogService
             e.Handled = true;
             return;
         }
+        // Ctrl+T: Go To All, as Visual Studio's (in the terminal the shell's: fzf's Ctrl+T among them).
+        if (ctrl && !shift && !alt && e.Key == Key.T && !IsInTerminal())
+        {
+            ShowGoToAll();
+            e.Handled = true;
+            return;
+        }
         if (ctrl && !shift && !alt && e.Key == Key.G && ActiveHost is not null)
         {
             OnGoToLine(this, new RoutedEventArgs());
@@ -343,6 +361,8 @@ public partial class MainWindow : Window, IDialogService
         var chosen = await start.ShowDialog<string?>(this);
         if (chosen is not null)
             await vm.OpenSolutionAsync(chosen);
+        else
+            ShowFromStart(startVm.Then);
         BuildRecentMenu();
     }
 

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:kvm="using:Karvon.Skills.ViewModels"
@@ -18,12 +19,12 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="TextBlock.detail">
-      <Setter Property="Foreground" Value="#A7A7AE" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
       <Setter Property="FontSize" Value="11.5" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.detail.problem">
-      <Setter Property="Foreground" Value="#E8A84B" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E8A84B'}" />
     </Style>
   </UserControl.Styles>
 
@@ -55,7 +56,7 @@
       <TreeView.DataTemplates>
         <DataTemplate DataType="kvm:SkillsMarketplaceNode">
           <Grid Classes="node" ColumnDefinitions="Auto,Auto,*" ToolTip.Tip="Skills from GitHub repositories and teams' registries">
-            <v:VsIcon Kind="Package" Width="15" Height="15" Foreground="#4DAAFC" />
+            <v:VsIcon Kind="Package" Width="15" Height="15" Foreground="{kt:ThemeBrush '#4DAAFC'}" />
             <TextBlock Grid.Column="1" Margin="6,0,0,0" Text="Browse the marketplace" VerticalAlignment="Center" />
             <TextBlock Grid.Column="2" Classes="detail" Margin="8,0,0,0" Text="GitHub, teams' registries" TextTrimming="CharacterEllipsis" />
           </Grid>
@@ -71,7 +72,7 @@
             </Grid.ContextMenu>
             <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" />
             <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-              <Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Detail}" Foreground="#A7A7AE" />
+              <Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Detail}" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
             </TextBlock>
           </Grid>
         </TreeDataTemplate>

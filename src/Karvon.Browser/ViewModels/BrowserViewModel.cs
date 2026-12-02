@@ -35,7 +35,7 @@ public sealed partial class BrowserViewModel : ObservableObject, IDisposable
     public partial bool IsRunning { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(HasProblem))]
     public partial string? Error { get; private set; }
 
     [ObservableProperty]
@@ -46,11 +46,18 @@ public sealed partial class BrowserViewModel : ObservableObject, IDisposable
 
     public bool HasLogins => Logins.Count > 0;
 
+    /// <summary>The id of the tab Claude acts on (the list marks it).</summary>
+    [ObservableProperty]
+    public partial string? ClaudesTab { get; private set; }
+
+    /// <summary>Whether the status is a problem (an error, or no Chrome), not Chrome running or not.</summary>
+    public bool HasProblem => Error is not null;
+
     public bool CanKeepLogins => _logins.CanKeep;
 
     public string ProfileText => $"Karvon's profile: {_browser.Profile}";
 
-    public string StatusText => Error ?? (IsRunning ? $"Running · {Tabs.Count} tab(s)"
+    public string StatusText => Error ?? (IsRunning ? $"Running · {(Tabs.Count == 1 ? "1 tab" : $"{Tabs.Count} tabs")}"
         : _chrome() is { } chrome ? $"Not running · {Path.GetFileName(chrome)}" : "No Chrome is installed (nor Chromium, nor Edge)");
 
     void OnChanged() => Dispatcher.UIThread.Post(Refresh);
@@ -61,6 +68,7 @@ public sealed partial class BrowserViewModel : ObservableObject, IDisposable
         Tabs.Clear();
         foreach (var tab in _browser.Tabs)
             Tabs.Add(tab);
+        ClaudesTab = _browser.Current?.Id;
         Logins.Clear();
         foreach (var login in _logins.All.OrderBy(l => l.Host).ThenBy(l => l.Username))
             Logins.Add(login);

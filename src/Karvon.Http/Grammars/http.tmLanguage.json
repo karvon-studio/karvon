@@ -1,0 +1,66 @@
+{
+  "name": "HTTP request file",
+  "scopeName": "source.http",
+  "fileTypes": ["http", "rest"],
+  "patterns": [
+    { "include": "#separator" },
+    { "include": "#comment" },
+    { "include": "#definition" },
+    { "include": "#request" },
+    { "include": "#header" },
+    { "include": "#file" },
+    { "include": "#body" }
+  ],
+  "repository": {
+    "separator": {
+      "match": "^\\s*(###.*)$",
+      "captures": { "1": { "name": "comment.line.separator.http" } }
+    },
+    "comment": {
+      "match": "^\\s*(#|//).*$",
+      "name": "comment.line.http"
+    },
+    "definition": {
+      "match": "^\\s*(@)([\\w.-]+)\\s*(=)\\s*(.*)$",
+      "captures": {
+        "1": { "name": "keyword.other.http" },
+        "2": { "name": "variable.other.http" },
+        "3": { "name": "keyword.operator.http" },
+        "4": { "patterns": [{ "include": "#variable" }, { "match": ".+", "name": "string.unquoted.http" }] }
+      }
+    },
+    "request": {
+      "match": "^\\s*(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|CONNECT)\\s+(.*?)(\\s+HTTP/[\\d.]+)?\\s*$",
+      "captures": {
+        "1": { "name": "keyword.other.method.http" },
+        "2": { "patterns": [{ "include": "#variable" }] },
+        "3": { "name": "keyword.other.http" }
+      }
+    },
+    "header": {
+      "match": "^\\s*([A-Za-z][\\w-]*)(:)\\s*(.*)$",
+      "captures": {
+        "1": { "name": "support.type.property-name.http" },
+        "2": { "name": "punctuation.separator.http" },
+        "3": { "patterns": [{ "include": "#variable" }, { "match": ".+", "name": "string.unquoted.http" }] }
+      }
+    },
+    "file": {
+      "match": "^\\s*(<)\\s+(.*)$",
+      "captures": { "1": { "name": "keyword.operator.http" }, "2": { "name": "string.unquoted.http" } }
+    },
+    "variable": {
+      "match": "\\{\\{[^}]*\\}\\}",
+      "name": "entity.name.type.variable.http"
+    },
+    "body": {
+      "patterns": [
+        { "include": "#variable" },
+        { "match": "\"(?:[^\"\\\\]|\\\\.)*\"(?=\\s*:)", "name": "support.type.property-name.json.http" },
+        { "match": "\"(?:[^\"\\\\]|\\\\.)*\"", "name": "string.quoted.double.http" },
+        { "match": "-?\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b", "name": "constant.numeric.http" },
+        { "match": "\\b(true|false|null)\\b", "name": "constant.language.http" }
+      ]
+    }
+  }
+}

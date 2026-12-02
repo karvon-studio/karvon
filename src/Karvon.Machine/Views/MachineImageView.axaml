@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:mvm="using:Karvon.Machine.ViewModels"
@@ -6,7 +7,7 @@
              x:DataType="mvm:ImagePage"
              Focusable="True">
   <DockPanel>
-    <Border DockPanel.Dock="Top" Padding="10,6" BorderBrush="#2B2B2F" BorderThickness="0,0,0,1">
+    <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="0,0,0,1">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
           <TextBlock Text="{Binding Place}" Classes="dkMuted" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -24,8 +25,8 @@
         </StackPanel>
       </DockPanel>
     </Border>
-    <TextBlock DockPanel.Dock="Top" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#F14C4C" Margin="12" TextWrapping="Wrap" />
-    <Panel Background="#161616">
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{kt:ThemeBrush '#F14C4C'}" Margin="8" TextWrapping="Wrap" />
+    <Panel Background="{kt:ThemeBrush '#161616'}">
       <Image Name="Fitted" Source="{Binding Image}" Stretch="Uniform" IsVisible="{Binding Fit}" Margin="12" />
       <ScrollViewer HorizontalScrollBarVisibility="Auto" IsVisible="{Binding !Fit}">
         <Image Source="{Binding Image}" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" />

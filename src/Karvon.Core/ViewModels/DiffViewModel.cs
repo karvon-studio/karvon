@@ -22,5 +22,7 @@ public sealed class DiffViewModel : DocumentTab
 
     public override string Title => $"{Path.GetFileName(FilePath)} (diff)";
 
+    public override string? TabIcon => "material:" + Views.MaterialIcons.ForFile(Path.GetFileName(FilePath));
+
     public override string ToolTip => $"{FilePath} — {KeySuffix}";
 }

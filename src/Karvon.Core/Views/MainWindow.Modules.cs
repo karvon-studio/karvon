@@ -178,6 +178,23 @@ public partial class MainWindow
             () => ShowInstaller(InstallerPage.Product, check: false)));
     }
 
+    /// <summary>What the start window's links open once the IDE is there: Claude, Settings or Tools and Features.</summary>
+    public void ShowFromStart(StartThen then)
+    {
+        switch (then)
+        {
+            case StartThen.Claude:
+                Vm?.ShowClaude();
+                break;
+            case StartThen.Settings:
+                Vm?.ShowSettingsCommand.Execute(null);
+                break;
+            case StartThen.ToolsAndFeatures:
+                ShowInstaller(InstallerPage.Modify, check: false);
+                break;
+        }
+    }
+
     /// <summary>Karvon Studio Installer over the window (one: shown again when it is open), on its product or on Modify.</summary>
     internal InstallerWindow? ShowInstaller(InstallerPage page, bool check)
     {

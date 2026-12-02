@@ -18,6 +18,7 @@ public partial class StartWindow : Window
     public StartWindow()
     {
         InitializeComponent();
+        CaptionButtons.UseOwnTitleBar(this, TitleBar);
         DataContextChanged += (_, _) =>
         {
             if (Vm is not { } vm)
@@ -126,6 +127,13 @@ public partial class StartWindow : Window
         if (element is not Control { DataContext: RecentItem item } target)
             return;
         e.Handled = true;
+        OpenRecentMenu(item, target);
+    }
+
+    void OpenRecentMenu(RecentItem item, Control target)
+    {
+        if (Vm is not { } vm)
+            return;
         MenuItem Item(string header, Action action)
         {
             var menuItem = new MenuItem { Header = header };
@@ -143,6 +151,24 @@ public partial class StartWindow : Window
                 Item("Remove From List", () => vm.RemoveRecentCommand.Execute(item)),
             },
         }.Open(target);
+    }
+
+    /// <summary>The badge's letters: one larger, two smaller.</summary>
+    public static readonly Avalonia.Data.Converters.IValueConverter BadgeFontSize =
+        new Avalonia.Data.Converters.FuncValueConverter<int, double>(length => length > 1 ? 11.5 : 14);
+
+    void OnWhatsNew(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm)
+            Services.DesktopShell.Open(vm.WhatsNewUrl);
+    }
+
+    /// <summary>A recent entry's "...": the menu its right click opens.</summary>
+    void OnRecentMore(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is Control { DataContext: RecentItem item } button)
+            OpenRecentMenu(item, button);
     }
 
     async Task<string?> PickSolutionAsync()

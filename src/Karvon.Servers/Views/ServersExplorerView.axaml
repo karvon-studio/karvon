@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:svm="using:Karvon.Servers.ViewModels"
@@ -15,14 +16,24 @@
       <Setter Property="IsExpanded" Value="{ReflectionBinding IsExpanded, Mode=TwoWay}" />
     </Style>
     <Style Selector="Grid.node">
-      <Setter Property="Height" Value="24" />
+      <Setter Property="MinHeight" Value="28" />
       <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Grid.node.server">
+      <Setter Property="MinHeight" Value="44" />
     </Style>
     <Style Selector="Grid.node StackPanel.rowActions">
       <Setter Property="Opacity" Value="0" />
     </Style>
+    <Style Selector="Grid.node StackPanel.rowActions">
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
     <Style Selector="Grid.node:pointerover StackPanel.rowActions">
       <Setter Property="Opacity" Value="1" />
+      <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <Style Selector="Grid.node:pointerover TextBlock.rightText">
+      <Setter Property="Opacity" Value="0" />
     </Style>
     <Style Selector="Grid.node Button.tbi">
       <Setter Property="Padding" Value="3" />
@@ -44,19 +55,18 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Border.halo.running">
-      <Setter Property="Background" Value="#263FB950" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#263FB950'}" />
     </Style>
     <Style Selector="Border.halo.failing">
-      <Setter Property="Background" Value="#26F85149" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26F85149'}" />
     </Style>
   </UserControl.Styles>
 
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
+    <!-- Its name, and its actions at the right of it (the design's header) -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
       <TextBlock Classes="toolTitle" Text="Servers" />
-    </Border>
-    <Border DockPanel.Dock="Top" Padding="4,2">
-      <StackPanel Orientation="Horizontal" Spacing="2">
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
         <Button Name="AddServerButton" Classes="tbi" Command="{Binding AddServerCommand}" ToolTip.Tip="Add Server…">
           <v:VsIcon Kind="Plus" />
         </Button>
@@ -67,8 +77,20 @@
           <v:VsIcon Kind="CollapseAll" />
         </Button>
       </StackPanel>
+    </Grid>
+    <TextBox DockPanel.Dock="Top" Classes="search" Margin="8,2,8,8" Text="{Binding Filter}" PlaceholderText="Search Servers">
+      <TextBox.InnerLeftContent>
+        <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
+      </TextBox.InnerLeftContent>
+    </TextBox>
+
+    <!-- How many of them Claude may reach from this folder. -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,1,0,0" Padding="10,9" IsVisible="{Binding !IsEmpty}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <v:VsIcon Kind="Claude" Width="13" Height="13" />
+        <TextBlock Name="ClaudeText" Text="{Binding ClaudeText}" FontSize="12.5" Foreground="{kt:ThemeBrush '#A7A7AE'}" VerticalAlignment="Center" />
+      </StackPanel>
     </Border>
-    <TextBox DockPanel.Dock="Top" Classes="search" Margin="4,0,4,4" Text="{Binding Filter}" PlaceholderText="Search Servers" />
 
     <Panel>
       <StackPanel IsVisible="{Binding IsEmpty}" Margin="12,10" Spacing="8">
@@ -82,16 +104,17 @@
                 IsVisible="{Binding !IsEmpty}">
         <TreeView.DataTemplates>
           <TreeDataTemplate DataType="svm:ServerGroupNode" ItemsSource="{Binding Servers}">
-            <Grid Classes="node" ColumnDefinitions="Auto,*">
-              <v:VsIcon Kind="ToolServers" Width="15" Height="15" Foreground="#4DAAFC" />
-              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Name}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Count}" Foreground="#A7A7AE" />
-              </TextBlock>
+            <Grid Classes="node" ColumnDefinitions="Auto,Auto,*">
+              <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+              <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" Margin="8,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Border Grid.Column="2" Classes="count" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Count}" />
+              </Border>
             </Grid>
           </TreeDataTemplate>
 
           <DataTemplate DataType="svm:ServerNode">
-            <Grid Classes="node" ColumnDefinitions="Auto,*,Auto,Auto" ToolTip.Tip="{Binding ToolTip}">
+            <Grid Classes="node server" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding ToolTip}">
               <Grid.ContextMenu>
                 <ContextMenu>
                   <MenuItem Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
@@ -117,7 +140,7 @@
                   <MenuItem Header="Copy Address" Click="OnCopy" Tag="{Binding Target}" />
                 </ContextMenu>
               </Grid.ContextMenu>
-              <Panel Width="16" Height="16" VerticalAlignment="Center">
+              <Panel Width="16" Height="16" VerticalAlignment="Top" Margin="0,3,0,0">
                 <Border Classes="halo" Classes.running="{Binding IsConnected}"
                         Classes.failing="{Binding DotKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=failing}" />
                 <Ellipse Classes="dot" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -125,25 +148,30 @@
                          Classes.paused="{Binding DotKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=paused}"
                          Classes.failing="{Binding DotKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=failing}" />
               </Panel>
-              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding Target}" Foreground="#A7A7AE" />
-              </TextBlock>
-              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" Margin="6,0,0,0">
-                <TextBlock Text="{Binding LatencyText}" FontSize="11" Foreground="#A7A7AE" VerticalAlignment="Center" />
-                <Border Classes="pill red" IsVisible="{Binding IsProduction}" Padding="6,0" ToolTip.Tip="Production: every change on it asks">
-                  <TextBlock Text="prod" FontSize="10" />
-                </Border>
-                <v:VsIcon Kind="Claude" Width="12" Height="12" IsVisible="{Binding IsForClaude}" VerticalAlignment="Center"
-                          ToolTip.Tip="Claude may reach it in this folder" />
+              <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="1" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <TextBlock Text="{Binding Name}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <Border Classes="count" IsVisible="{Binding IsProduction}" VerticalAlignment="Center" ToolTip.Tip="Production: every change on it asks">
+                    <TextBlock Text="prod" />
+                  </Border>
+                  <v:VsIcon Kind="Claude" Width="12" Height="12" IsVisible="{Binding IsForClaude}" VerticalAlignment="Center"
+                            ToolTip.Tip="Claude may reach it in this folder" />
+                </StackPanel>
+                <TextBlock Text="{Binding Target}" Foreground="{kt:ThemeBrush '#75757D'}" FontFamily="{StaticResource VsCodeFont}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
               </StackPanel>
-              <StackPanel Grid.Column="3" Classes="rowActions" Orientation="Horizontal" Margin="4,0,0,0">
-                <Button Classes="tbi" Command="{Binding OpenTabCommand}" CommandParameter="terminal" ToolTip.Tip="Terminal">
-                  <v:VsIcon Kind="ToolTerminal" />
-                </Button>
-                <Button Classes="tbi" Command="{Binding OpenTabCommand}" CommandParameter="files" ToolTip.Tip="Files">
-                  <v:VsIcon Kind="Folder" />
-                </Button>
-              </StackPanel>
+              <!-- At its right: the latency or what went wrong; its Terminal and Files in its place under the mouse. -->
+              <Panel Grid.Column="2" Margin="8,0,8,0">
+                <TextBlock Classes="rightText" Text="{Binding RightText}" FontSize="12" Foreground="{kt:ThemeBrush '#A7A7AE'}" VerticalAlignment="Top" Margin="0,3,0,0"
+                           MaxWidth="110" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" ToolTip.Tip="{Binding StatusText}" />
+                <StackPanel Classes="rowActions" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                  <Button Classes="tbi" Command="{Binding OpenTabCommand}" CommandParameter="terminal" ToolTip.Tip="Terminal">
+                    <v:VsIcon Kind="ToolTerminal" />
+                  </Button>
+                  <Button Classes="tbi" Command="{Binding OpenTabCommand}" CommandParameter="files" ToolTip.Tip="Files">
+                    <v:VsIcon Kind="FolderLine" />
+                  </Button>
+                </StackPanel>
+              </Panel>
             </Grid>
           </DataTemplate>
         </TreeView.DataTemplates>

@@ -22,11 +22,11 @@ public static class GridColumns
         "real", "double precision", "double", "float", "money", "oid", "smallmoney", "float4", "float8",
     };
 
-    private static readonly IBrush NumberBrush = new SolidColorBrush(Color.Parse("#f7b98c"));
-    private static readonly IBrush NullBrush = new SolidColorBrush(Color.Parse("#5d6a7d"));
-    private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#d6deeb"));
-    private static readonly IBrush ModifiedBrush = new SolidColorBrush(Color.Parse("#1d3557"));
-    private static readonly IBrush TypeBrush = new SolidColorBrush(Color.Parse("#5d6a7d"));
+    private static readonly IBrush NumberBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E6E6E8"));
+    private static readonly IBrush NullBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#75757D"));
+    private static readonly IBrush TextBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#D4D4D4"));
+    private static readonly IBrush ModifiedBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#2B3A54"));
+    private static readonly IBrush TypeBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#75757D"));
 
     /// <summary>Gets whether a database type is numeric.</summary>
     /// <param name="type">The type name.</param>

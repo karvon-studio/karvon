@@ -13,10 +13,10 @@ namespace Karvon.Git;
 /// </summary>
 public partial class MergeEditorView : UserControl
 {
-    static readonly IBrush IncomingShade = new SolidColorBrush(Color.FromArgb(0x38, 0x4D, 0xAA, 0xFC));
-    static readonly IBrush CurrentShade = new SolidColorBrush(Color.FromArgb(0x38, 0x57, 0xA6, 0x4A));
-    static readonly IBrush Unresolved = new SolidColorBrush(Color.FromArgb(0x40, 0xF1, 0x4C, 0x4C));
-    static readonly IBrush Resolved = new SolidColorBrush(Color.FromArgb(0x30, 0x57, 0xA6, 0x4A));
+    static readonly IBrush IncomingShade = new SolidColorBrush(Karvon.Views.KarvonTheme.Map(Color.FromArgb(0x38, 0x4D, 0xAA, 0xFC)));
+    static readonly IBrush CurrentShade = new SolidColorBrush(Karvon.Views.KarvonTheme.Map(Color.FromArgb(0x38, 0x57, 0xA6, 0x4A)));
+    static readonly IBrush Unresolved = new SolidColorBrush(Karvon.Views.KarvonTheme.Map(Color.FromArgb(0x40, 0xF1, 0x4C, 0x4C)));
+    static readonly IBrush Resolved = new SolidColorBrush(Karvon.Views.KarvonTheme.Map(Color.FromArgb(0x30, 0x57, 0xA6, 0x4A)));
 
     MergeEditorViewModel? _vm;
 

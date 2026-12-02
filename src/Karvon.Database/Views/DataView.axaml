@@ -1,18 +1,26 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
              xmlns:c="clr-namespace:Karvon.Database.Controls"
+             xmlns:kv="using:Karvon.Views"
              x:Class="Karvon.Database.Views.DataView"
         x:CompileBindings="False"
              x:DataType="vm:DataDocumentViewModel">
   <UserControl.Styles>
-    <Style Selector="DataGridRow.inserted"><Setter Property="Background" Value="#14321f" /></Style>
-    <Style Selector="DataGridRow.deleted"><Setter Property="Background" Value="#3a1d1d" /><Setter Property="Opacity" Value="0.65" /></Style>
+    <Style Selector="DataGridRow.inserted"><Setter Property="Background" Value="{kt:ThemeBrush '#1F4FB97F'}" /></Style>
+    <Style Selector="DataGridRow.deleted"><Setter Property="Background" Value="{kt:ThemeBrush '#24E5636E'}" /><Setter Property="Opacity" Value="0.65" /></Style>
     <Style Selector="TextBox.clause">
       <Setter Property="FontFamily" Value="{StaticResource Mono}" />
       <Setter Property="FontSize" Value="12.5" />
-      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="MinHeight" Value="32" />
       <Setter Property="Padding" Value="8,4" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.tool kv|VsIcon, ToggleButton.tool kv|VsIcon">
+      <Setter Property="Width" Value="15" />
+      <Setter Property="Height" Value="15" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
     </Style>
   </UserControl.Styles>
   <DockPanel>
@@ -20,27 +28,49 @@
     <Border DockPanel.Dock="Top" Classes="toolbar" BorderThickness="0,0,0,1"
             BorderBrush="{Binding AccentColor, Converter={x:Static c:Converters.AccentBrush}}">
       <WrapPanel>
-        <Button Classes="tool" Content="⟳" ToolTip.Tip="Reload (F5)" Command="{Binding RefreshCommand}" />
-        <Button Classes="tool" Content="⏮" ToolTip.Tip="First page" Command="{Binding FirstPageCommand}" />
-        <Button Classes="tool" Content="‹" ToolTip.Tip="Previous page" Command="{Binding PreviousPageCommand}" />
-        <Button Classes="tool" Content="›" ToolTip.Tip="Next page" Command="{Binding NextPageCommand}" />
-        <Button Classes="tool" Content="⏭" ToolTip.Tip="Last page" Command="{Binding LastPageCommand}" />
+        <Button Classes="tool" ToolTip.Tip="Reload (F5)" Command="{Binding RefreshCommand}"><kv:VsIcon Kind="Refresh" /></Button>
         <Border Classes="sep" />
-        <Button Classes="tool" Content="＋" ToolTip.Tip="Add row (Alt+Insert)" Command="{Binding AddRowCommand}" IsEnabled="{Binding CanEdit}" />
-        <Button Classes="tool" Content="⧉" ToolTip.Tip="Clone row (Ctrl+D)" Command="{Binding CloneRowCommand}" IsEnabled="{Binding CanEdit}" />
-        <Button Classes="tool" Content="－" ToolTip.Tip="Delete rows (Ctrl+Delete)" Command="{Binding DeleteRowsCommand}" IsEnabled="{Binding CanEdit}" />
+        <Button Classes="tool" ToolTip.Tip="First page" Command="{Binding FirstPageCommand}"><kv:VsIcon Kind="PageFirst" /></Button>
+        <Button Classes="tool" ToolTip.Tip="Previous page" Command="{Binding PreviousPageCommand}"><kv:VsIcon Kind="PagePrevious" /></Button>
+        <Button Classes="tool" ToolTip.Tip="Next page" Command="{Binding NextPageCommand}"><kv:VsIcon Kind="PageNext" /></Button>
+        <Button Classes="tool" ToolTip.Tip="Last page" Command="{Binding LastPageCommand}"><kv:VsIcon Kind="PageLast" /></Button>
         <Border Classes="sep" />
-        <Button Classes="primary" Content="Submit" ToolTip.Tip="Submit pending changes (Ctrl+Enter)" Command="{Binding SubmitCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,4,0" />
-        <Button Classes="ghost" Content="Preview…" ToolTip.Tip="Show the SQL of the pending changes" Command="{Binding PreviewChangesCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,4,0" />
-        <Button Classes="ghost" Content="Revert" ToolTip.Tip="Discard all pending changes (Ctrl+Alt+Z)" Command="{Binding RevertAllCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,4,0" />
-        <Border Background="#1d3557" CornerRadius="3" Padding="6,1" IsVisible="{Binding HasPending}" VerticalAlignment="Center">
-          <TextBlock FontSize="11" Foreground="#9cc4ff" Text="{Binding PendingCount, StringFormat='{}{0} pending'}" />
-        </Border>
+        <Button Classes="tool" ToolTip.Tip="Add row (Alt+Insert)" Command="{Binding AddRowCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Plus" /></Button>
+        <Button Classes="tool" ToolTip.Tip="Clone row (Ctrl+D)" Command="{Binding CloneRowCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Copy" /></Button>
+        <Button Classes="tool" ToolTip.Tip="Delete rows (Ctrl+Delete)" Command="{Binding DeleteRowsCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Minus" /></Button>
+        <Border Classes="sep" />
+        <Button Classes="primary" ToolTip.Tip="Submit pending changes (Ctrl+Enter)" Command="{Binding SubmitCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <kv:VsIcon Kind="Check" Width="13" Height="13" Foreground="White" />
+            <TextBlock Text="Submit" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="ghost" Content="Preview…" ToolTip.Tip="Show the SQL of the pending changes" Command="{Binding PreviewChangesCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0" />
+        <Button Classes="ghost" ToolTip.Tip="Discard all pending changes (Ctrl+Alt+Z)" Command="{Binding RevertAllCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <kv:VsIcon Kind="Undo" Width="13" Height="13" />
+            <TextBlock Text="Revert" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPending}" VerticalAlignment="Center" Margin="4,0,0,0">
+          <Ellipse Width="7" Height="7" Fill="{kt:ThemeBrush '#E0B341'}" VerticalAlignment="Center" />
+          <TextBlock Foreground="{kt:ThemeBrush '#A7A7AE'}" Text="{Binding PendingCount, StringFormat='{}{0} pending'}" VerticalAlignment="Center" />
+        </StackPanel>
         <CheckBox Content="Auto-submit" IsChecked="{Binding AutoSubmit}" Margin="8,0,0,0" ToolTip.Tip="Submit each edit as soon as the cell is left" IsEnabled="{Binding CanEdit}" />
         <Border Classes="sep" />
-        <ToggleButton Classes="tool" Content="⇅ Record" IsChecked="{Binding IsRecordView}" ToolTip.Tip="Show the selected row as a vertical record" />
-        <Button Classes="tool" Content="⌨" ToolTip.Tip="Open this query in a console" Command="{Binding OpenInConsoleCommand}" />
-        <Button Classes="ghost" Content="Export ▾" Margin="4,0,0,0">
+        <ToggleButton Classes="tool" IsChecked="{Binding IsRecordView}" ToolTip.Tip="Show the selected row as a vertical record">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <kv:VsIcon Kind="Sync" />
+            <TextBlock Text="Record" VerticalAlignment="Center" />
+          </StackPanel>
+        </ToggleButton>
+        <Button Classes="tool" ToolTip.Tip="Open this query in a console" Command="{Binding OpenInConsoleCommand}"><kv:VsIcon Kind="DockerTerminal" /></Button>
+        <Button Classes="ghost" Margin="4,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <kv:VsIcon Kind="Push" Width="13" Height="13" />
+            <TextBlock Text="Export" VerticalAlignment="Center" />
+            <kv:VsIcon Kind="Chevron" Width="10" Height="10" />
+          </StackPanel>
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedLeft">
               <MenuItem Header="CSV…" Command="{Binding ExportCommand}" CommandParameter="csv" />
@@ -52,24 +82,28 @@
             </MenuFlyout>
           </Button.Flyout>
         </Button>
-        <TextBox Width="170" Margin="8,0,0,0" Watermark="Find in page…" Text="{Binding FindText}" />
+        <TextBox Width="200" Margin="8,0,0,0" Watermark="Find in page…" Text="{Binding FindText}" Classes="search">
+          <TextBox.InnerLeftContent>
+            <kv:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
       </WrapPanel>
     </Border>
 
     <!-- WHERE / ORDER BY -->
-    <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="8,5">
+    <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="10,8">
       <Grid ColumnDefinitions="Auto,3*,Auto,2*,Auto">
-        <TextBlock Grid.Column="0" Text="{Binding WhereLabel}" Foreground="#c792ea" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="0" Text="{Binding WhereLabel}" Foreground="{kt:ThemeBrush '#569CD6'}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
         <TextBox Grid.Column="1" Classes="clause" x:Name="Where" Text="{Binding WhereText}" Watermark="{Binding WhereHint}">
           <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ApplyFilterCommand}" /></TextBox.KeyBindings>
         </TextBox>
-        <TextBlock Grid.Column="2" Text="{Binding OrderByLabel}" Foreground="#c792ea" FontWeight="Bold" VerticalAlignment="Center" Margin="14,0,8,0" />
+        <TextBlock Grid.Column="2" Text="{Binding OrderByLabel}" Foreground="{kt:ThemeBrush '#569CD6'}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="11,0,8,0" />
         <TextBox Grid.Column="3" Classes="clause" Text="{Binding OrderByText}" Watermark="{Binding OrderByHint}">
           <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ApplyFilterCommand}" /></TextBox.KeyBindings>
         </TextBox>
         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0">
           <Button Classes="ghost" Content="Apply" Command="{Binding ApplyFilterCommand}" />
-          <Button Classes="tool" Content="✕" ToolTip.Tip="Clear filter and ordering" Command="{Binding ClearFilterCommand}" />
+          <Button Classes="tool" ToolTip.Tip="Clear filter and ordering" Command="{Binding ClearFilterCommand}"><kv:VsIcon Kind="Close" /></Button>
         </StackPanel>
       </Grid>
     </Border>
@@ -102,7 +136,7 @@
             <DataGrid.Columns>
               <DataGridTextColumn Header="Column" Binding="{Binding Name}" IsReadOnly="True" Width="130" />
               <DataGridTextColumn Header="Value" Binding="{Binding Value, Mode=TwoWay}" Width="*" />
-              <DataGridTextColumn Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="90" Foreground="#5d6a7d" />
+              <DataGridTextColumn Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="90" Foreground="{kt:ThemeBrush '#5d6a7d'}" />
             </DataGrid.Columns>
           </DataGrid>
         </DockPanel>

@@ -72,6 +72,8 @@ public sealed partial class MergeEditorViewModel : DocumentTab
 
     public override string Title => $"Merging - {Path.GetFileName(FilePath)}";
 
+    public override string? TabIcon => "material:" + Views.MaterialIcons.ForFile(Path.GetFileName(FilePath));
+
     public override string ToolTip => FilePath;
 
     public string FileName => Path.GetFileName(FilePath);

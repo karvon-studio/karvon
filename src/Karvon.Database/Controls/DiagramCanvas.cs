@@ -24,20 +24,20 @@ public sealed class DiagramCanvas : Control
 
     private static readonly Typeface Regular = new("Inter");
     private static readonly Typeface Bold = new("Inter", FontStyle.Normal, FontWeight.SemiBold);
-    private static readonly IBrush Background = new SolidColorBrush(Color.Parse("#0b1015"));
-    private static readonly IBrush GridDot = new SolidColorBrush(Color.Parse("#16202b"));
-    private static readonly IBrush BoxFill = new SolidColorBrush(Color.Parse("#161c25"));
-    private static readonly IBrush HeaderFill = new SolidColorBrush(Color.Parse("#1f2a38"));
-    private static readonly IBrush ViewHeaderFill = new SolidColorBrush(Color.Parse("#173226"));
-    private static readonly IPen BoxPen = new Pen(new SolidColorBrush(Color.Parse("#2c3a4d")), 1);
-    private static readonly IPen HotPen = new Pen(new SolidColorBrush(Color.Parse("#e0862f")), 2);
-    private static readonly IPen EdgePen = new Pen(new SolidColorBrush(Color.Parse("#4a6080")), 1.4);
-    private static readonly IPen HotEdgePen = new Pen(new SolidColorBrush(Color.Parse("#e0862f")), 2);
-    private static readonly IBrush NameBrush = new SolidColorBrush(Color.Parse("#e6edf6"));
-    private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#c3cede"));
-    private static readonly IBrush DimBrush = new SolidColorBrush(Color.Parse("#5d6a7d"));
-    private static readonly IBrush KeyBrush = new SolidColorBrush(Color.Parse("#e0b341"));
-    private static readonly IBrush LinkBrush = new SolidColorBrush(Color.Parse("#82aaff"));
+    private static readonly IBrush Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#1B1B1D"));
+    private static readonly IBrush GridDot = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#26262A"));
+    private static readonly IBrush BoxFill = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225"));
+    private static readonly IBrush HeaderFill = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#2B2B2F"));
+    private static readonly IBrush ViewHeaderFill = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#23302A"));
+    private static readonly IPen BoxPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#333338")), 1);
+    private static readonly IPen HotPen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5B8DEF")), 1.6);
+    private static readonly IPen EdgePen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4A4A52")), 1.4);
+    private static readonly IPen HotEdgePen = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5B8DEF")), 2);
+    private static readonly IBrush NameBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E6E6E8"));
+    private static readonly IBrush TextBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#D4D4D8"));
+    private static readonly IBrush DimBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#75757D"));
+    private static readonly IBrush KeyBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#e0b341"));
+    private static readonly IBrush LinkBrush = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5B8DEF"));
 
     private readonly Dictionary<string, Rect> _boxes = new();
     private IReadOnlyList<CatalogRelation> _relations = [];
@@ -312,7 +312,7 @@ public sealed class DiagramCanvas : Control
 
     private void DrawBox(DrawingContext context, CatalogRelation relation, Rect box, bool hot)
     {
-        context.DrawRectangle(BoxFill, hot ? HotPen : BoxPen, box, 6, 6);
+        context.DrawRectangle(BoxFill, hot ? HotPen : BoxPen, box, 8, 8);
         var header = new Rect(box.X, box.Y, box.Width, HeaderHeight);
         using (context.PushClip(new RoundedRect(box, 6)))
         {

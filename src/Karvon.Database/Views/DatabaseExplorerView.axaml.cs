@@ -525,7 +525,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
         label.Text = "⌕ " + text + (match is null ? "   no match" : string.Empty);
         if (match is null)
         {
-            label.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#ff8f8f"));
+            label.Foreground = new Avalonia.Media.SolidColorBrush(Karvon.Views.KarvonTheme.Color("#ff8f8f"));
         }
         else
         {

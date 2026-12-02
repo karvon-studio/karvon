@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Karvon.ViewModels"
         xmlns:c="using:Karvon.Claude"
@@ -6,85 +7,108 @@
         x:Class="Karvon.Views.AgentPickerWindow"
         x:DataType="vm:AgentPickerViewModel"
         Title="{v:L 'Choose Agent and Model'}"
-        Width="820" Height="540" MinWidth="600" MinHeight="380"
+        Width="880" Height="600" MinWidth="640" MinHeight="420"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         Icon="avares://Karvon.Core/Assets/karvon.png"
-        Background="{StaticResource VsEnvironmentBrush}"
+        Background="{StaticResource VsToolWindowBrush}"
         Foreground="{StaticResource VsTextBrush}">
   <Window.Styles>
     <Style Selector="TextBlock.gray">
-      <Setter Property="Foreground" Value="#A7A7AE" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
     </Style>
     <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
       <Setter Property="FontFamily" Value="{StaticResource VsCodeFont}" />
       <Setter Property="FontSize" Value="11" />
     </Style>
     <Style Selector="TextBox">
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="Background" Value="#2B2B2F" />
-      <Setter Property="BorderBrush" Value="#333338" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
     </Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="#2B2B2F" />
-      <Setter Property="BorderBrush" Value="#5B8DEF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#5B8DEF'}" />
     </Style>
     <Style Selector="ListBox.picker">
-      <Setter Property="Background" Value="{StaticResource VsToolWindowBrush}" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1F1F22'}" />
       <Setter Property="BorderBrush" Value="{StaticResource VsBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="6" />
     </Style>
     <Style Selector="ListBox.picker > ListBoxItem">
-      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="Padding" Value="8,8" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.picker > ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8" />
     </Style>
     <Style Selector="Button.primary, Button.secondary">
-      <Setter Property="MinWidth" Value="88" />
+      <Setter Property="MinWidth" Value="96" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="Padding" Value="14,5" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="11,0" />
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#5B8DEF" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#5B8DEF'}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#7AA5F5" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#7AA5F5'}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.secondary">
-      <Setter Property="Background" Value="#333338" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#2B2B2F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
     </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="*,Auto" Margin="16,14,16,14">
-    <Grid ColumnDefinitions="250,*">
+  <Grid RowDefinitions="*,Auto" Margin="15,13,15,0">
+    <Grid ColumnDefinitions="300,*">
       <!-- The agents, each with whether it is there. -->
       <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{v:L 'Agent'}" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock DockPanel.Dock="Top" Text="{v:L 'Agent'}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
         <ListBox Name="ProviderList" Classes="picker" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:AgentProviderItem">
-              <StackPanel Spacing="2">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="1" Text="{v:Tr Status}" Classes="gray" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
-                             Foreground="{Binding IsReady, Converter={x:Static v:AgentPickerWindow.StatusBrush}}" />
-                </Grid>
-                <TextBlock Text="{v:Tr Description}" Classes="gray" FontSize="11" TextWrapping="Wrap" />
-              </StackPanel>
+              <Grid ColumnDefinitions="Auto,*">
+                <Ellipse Width="7" Height="7" Margin="0,7,8,0" VerticalAlignment="Top"
+                         Fill="{Binding IsReady, Converter={x:Static v:AgentPickerWindow.StatusBrush}}" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{v:Tr Status}" Classes="gray" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"
+                               Foreground="{Binding IsReady, Converter={x:Static v:AgentPickerWindow.StatusBrush}}" />
+                  </Grid>
+                  <TextBlock Text="{v:Tr Description}" Classes="gray" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
       </DockPanel>
 
       <!-- Its models, searched; or what it needs first. -->
-      <DockPanel Grid.Column="1" Margin="16,0,0,0">
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-          <TextBlock Text="{v:L 'Model'}" FontWeight="SemiBold" />
-          <TextBlock Grid.Column="1" Text="{v:Tr Count}" Classes="gray" FontSize="11" VerticalAlignment="Center" />
+      <DockPanel Grid.Column="1" Margin="14,0,0,0">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+          <TextBlock Text="{v:L 'Model'}" FontSize="14" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="1" Text="{v:Tr Count}" Classes="gray" FontSize="12" VerticalAlignment="Center" />
         </Grid>
         <TextBox Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="{v:L 'Search models by name, id or what they are'}" Margin="0,0,0,8"
-                 IsVisible="{Binding SelectedProvider.IsReady, FallbackValue=False}" />
+                 IsVisible="{Binding SelectedProvider.IsReady, FallbackValue=False}">
+          <TextBox.InnerLeftContent>
+            <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
         <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8" IsVisible="{Binding SelectedProvider.UsesKey, FallbackValue=False}">
           <TextBlock Text="{v:Tr SelectedProvider.Backend.MissingHint}" TextWrapping="Wrap" Classes="gray"
                      IsVisible="{Binding SelectedProvider.NeedsKey, FallbackValue=False}" />
@@ -101,18 +125,18 @@
           <Button Content="{v:L 'Look again'}" Classes="secondary" HorizontalAlignment="Left" Click="OnLookAgain" />
         </StackPanel>
         <TextBlock DockPanel.Dock="Top" Text="{v:L 'Listing its models…'}" Classes="gray" IsVisible="{Binding IsLoading}" Margin="0,0,0,8" />
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Problem}" Foreground="#F48771" TextWrapping="Wrap" Margin="0,0,0,8"
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Problem}" Foreground="{kt:ThemeBrush '#F48771'}" TextWrapping="Wrap" Margin="0,0,0,8"
                    IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ListBox Name="ModelList" Classes="picker" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" DoubleTapped="OnModelDoubleTapped"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding SelectedProvider.IsReady, FallbackValue=False}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="c:AgentModel">
-              <StackPanel Spacing="1">
+              <StackPanel Spacing="3">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="1" Text="{Binding Id}" Classes="gray mono" Margin="8,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding Id}" Classes="gray mono" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" />
                 </Grid>
-                <TextBlock Text="{Binding Description}" Classes="gray" FontSize="11" TextWrapping="Wrap"
+                <TextBlock Text="{Binding Description}" Classes="gray" FontSize="12.5" TextWrapping="Wrap"
                            IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
             </DataTemplate>
@@ -121,10 +145,11 @@
       </DockPanel>
     </Grid>
 
-    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
-      <TextBlock Text="{v:L 'No model chosen: the agent answers with its own default.'}" Classes="gray" FontSize="11" VerticalAlignment="Center"
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="-15,13,-15,0" Background="{kt:ThemeBrush '#1F1F22'}">
+      <Border Grid.ColumnSpan="2" Height="1" Background="{kt:ThemeBrush '#333338'}" VerticalAlignment="Top" />
+      <TextBlock Text="{v:L 'No model chosen: the agent answers with its own default.'}" Classes="gray" FontSize="12.5" VerticalAlignment="Center" Margin="15,10"
                  IsVisible="{Binding SelectedModel, Converter={x:Static ObjectConverters.IsNull}}" />
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="15,10">
         <Button Name="UseButton" Classes="primary" Content="{v:L 'Use'}" Command="{Binding UseCommand}" IsDefault="True" />
         <Button Classes="secondary" Content="{v:L 'Cancel'}" Command="{Binding CancelCommand}" IsCancel="True" />
       </StackPanel>

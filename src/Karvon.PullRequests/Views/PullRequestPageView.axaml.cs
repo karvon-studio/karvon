@@ -31,7 +31,10 @@ public partial class PullRequestPageView : UserControl
 
 public static class PullRequestConverters
 {
-    public static readonly IValueConverter LetterBrush = new FuncValueConverter<string, IBrush>(letter => new SolidColorBrush(Color.Parse(letter switch
+    /// <summary>A deleted file's name struck through.</summary>
+    public static readonly IValueConverter StrikeIf = new FuncValueConverter<bool, TextDecorationCollection?>(strike => strike ? TextDecorations.Strikethrough : null);
+
+    public static readonly IValueConverter LetterBrush = new FuncValueConverter<string, IBrush>(letter => new SolidColorBrush(Karvon.Views.KarvonTheme.Color(letter switch
     {
         "A" => "#73C991",
         "D" => "#F14C4C",

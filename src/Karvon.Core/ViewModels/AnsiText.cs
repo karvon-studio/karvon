@@ -14,13 +14,7 @@ public readonly record struct OutputSpan(int Start, int Length, Color? Foregroun
 public sealed class AnsiText
 {
     /// <summary>The integrated terminal's 16 colors (Terminal/TerminalSession), so both windows look the same.</summary>
-    public static readonly Color[] Palette =
-    [
-        Color.Parse("#000000"), Color.Parse("#CD3131"), Color.Parse("#0DBC79"), Color.Parse("#E5E510"),
-        Color.Parse("#2472C8"), Color.Parse("#BC3FBC"), Color.Parse("#11A8CD"), Color.Parse("#E5E5E5"),
-        Color.Parse("#666666"), Color.Parse("#F14C4C"), Color.Parse("#23D18B"), Color.Parse("#F5F543"),
-        Color.Parse("#3B8EEA"), Color.Parse("#D670D6"), Color.Parse("#29B8DB"), Color.Parse("#FFFFFF"),
-    ];
+    public static readonly Color[] Palette = Karvon.Views.KarvonTheme.AnsiPalette();
 
     string _pending = "";
     int? _foreground;

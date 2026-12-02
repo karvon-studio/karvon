@@ -12,9 +12,9 @@ using Karvon.Database.ViewModels;
 /// <summary>The Data Compare tab: a grid of differing rows (one column per compared column) over the sync script.</summary>
 public partial class DataCompareView : UserControl
 {
-    private static readonly IBrush Added = new SolidColorBrush(Color.Parse("#173322"));
-    private static readonly IBrush Removed = new SolidColorBrush(Color.Parse("#3a1d1d"));
-    private static readonly IBrush Changed = new SolidColorBrush(Color.Parse("#3a2f12"));
+    private static readonly IBrush Added = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#173322"));
+    private static readonly IBrush Removed = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3a1d1d"));
+    private static readonly IBrush Changed = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3a2f12"));
     private readonly DataGrid _grid;
     private readonly SqlEditor _script;
     private DataCompareViewModel? _bound;

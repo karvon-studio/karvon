@@ -72,6 +72,42 @@ public sealed partial class JiraNode(JiraNodeKind kind, string title, string? de
     /// <summary>The status category of an issue (new, indeterminate, done), its dot's color.</summary>
     public string? StatusCategory => Issue?.StatusCategory;
 
+    /// <summary>Its icon (a VsIcon kind): the site's, a query's (who, or a filter's funnel), a folder's, a board's; an error's.</summary>
+    public string? Icon
+    {
+        get => field ?? kind switch
+        {
+            JiraNodeKind.Site => "ToolJira",
+            JiraNodeKind.Query => "Filter",
+            JiraNodeKind.Folder => "FolderLine",
+            JiraNodeKind.Board => "Table",
+            JiraNodeKind.Message when IsProblem => "ErrorLine",
+            _ => null,
+        };
+        init;
+    }
+
+    public bool HasIcon => Icon is not null && !IsIssue;
+
+    /// <summary>A message that is a problem (not Loading... nor Nothing here.).</summary>
+    public bool IsProblem => kind == JiraNodeKind.Message && title is not ("Loading..." or "Nothing here.");
+
+    /// <summary>An issue's key, and its summary beside it.</summary>
+    public string? IssueKey => Issue?.Key;
+
+    public string Name => Issue is { } issue ? issue.Summary : title;
+
+    /// <summary>How many issues a query found, once read (its row shows it).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RightText))]
+    public partial string? CountText { get; private set; }
+
+    /// <summary>What its row shows beside its name: a site's host, a board's type (an issue's status goes at the right).</summary>
+    public string? InlineDetail => IsIssue ? null : detail;
+
+    /// <summary>What its row shows at its right: an issue's status, a query's count.</summary>
+    public string? RightText => IsIssue ? detail : CountText;
+
     bool _loaded;
 
     /// <summary>A node with children to read shows its expander (a placeholder until it opens).</summary>
@@ -111,6 +147,8 @@ public sealed partial class JiraNode(JiraNodeKind kind, string title, string? de
         Children.Clear();
         foreach (var child in children.Count > 0 ? children : [new JiraNode(JiraNodeKind.Message, "Nothing here.")])
             Children.Add(child);
+        if (kind == JiraNodeKind.Query)
+            CountText = children.Count(c => c.IsIssue) is var count and > 0 ? count == 50 ? "50+" : count.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
     }
 }
 
@@ -204,8 +242,8 @@ public sealed partial class JiraExplorerViewModel : ObservableObject, IDisposabl
     JiraNode SiteNode(JiraSite site)
     {
         var node = new JiraNode(JiraNodeKind.Site, site.Name, new Uri(site.Url).Host) { Site = site };
-        node.Children.Add(Query(site, "Assigned to me", "assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC"));
-        node.Children.Add(Query(site, "Reported by me", "reporter = currentUser() ORDER BY updated DESC"));
+        node.Children.Add(Query(site, "Assigned to me", "assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC", "User"));
+        node.Children.Add(Query(site, "Reported by me", "reporter = currentUser() ORDER BY updated DESC", "Pencil"));
         node.Children.Add(new JiraNode(JiraNodeKind.Folder, "Filters")
         {
             Site = site,
@@ -220,7 +258,8 @@ public sealed partial class JiraExplorerViewModel : ObservableObject, IDisposabl
         return node;
     }
 
-    JiraNode Query(JiraSite site, string title, string jql) => new JiraNode(JiraNodeKind.Query, title) { Site = site, Jql = jql, Load = () => IssuesAsync(site, jql) }.WithPlaceholder();
+    JiraNode Query(JiraSite site, string title, string jql, string? icon = null) =>
+        new JiraNode(JiraNodeKind.Query, title) { Site = site, Jql = jql, Load = () => IssuesAsync(site, jql), Icon = icon }.WithPlaceholder();
 
     async Task<IReadOnlyList<JiraNode>> IssuesAsync(JiraSite site, string jql) =>
         [.. (await (await ClientAsync(site)).SearchAsync(jql, 50, default)).Select(i => new JiraNode(JiraNodeKind.Issue, $"{i.Key} {i.Summary}", i.Status) { Site = site, Issue = i })];

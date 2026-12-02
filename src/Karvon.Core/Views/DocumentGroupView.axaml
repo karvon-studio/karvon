@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Karvon.ViewModels"
              xmlns:v="using:Karvon.Views"
@@ -7,12 +8,22 @@
              x:Class="Karvon.Views.DocumentGroupView"
              x:DataType="vm:DocumentGroup">
   <UserControl.Styles>
+    <!-- A changed document's dot gives way to its close button under the pointer. -->
+    <Style Selector="TabItem:pointerover Ellipse.dirty">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="TextBlock.crumb">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
+    </Style>
+    <Style Selector="TextBlock.crumb.last">
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#E6E6E8'}" />
+    </Style>
     <!-- Only the group the user works in shows its tab and frame in the accent color, as in VS. -->
     <Style Selector="TabControl.inactive TabItem:selected">
-      <Setter Property="Background" Value="#333338" />
+      <Setter Property="Background" Value="{kt:ThemeBrush '#333338'}" />
     </Style>
     <Style Selector="TabControl.inactive Border.docframe">
-      <Setter Property="BorderBrush" Value="#333338" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
     </Style>
   </UserControl.Styles>
 
@@ -26,21 +37,27 @@
       <DataTemplate x:DataType="vm:DocumentTab">
         <StackPanel Orientation="Horizontal" Spacing="2" Background="Transparent" ToolTip.Tip="{Binding ToolTip}"
                     ContextRequested="OnTabContextRequested" PointerReleased="OnTabPointerReleased">
-          <TextBlock Text="{Binding Title}" VerticalAlignment="Center" Margin="0,0,4,0" />
+          <ContentControl Content="{Binding TabIcon, Converter={x:Static v:IconConverter.Instance}}" VerticalAlignment="Center" Margin="0,0,8,0"
+                          IsVisible="{Binding TabIcon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Text="{Binding TabName}" VerticalAlignment="Center" Margin="0,0,4,0" />
           <Button Classes="tabbtn" IsVisible="{Binding IsPinned}" ToolTip.Tip="Unpin Tab"
                   Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).TogglePinCommand}" CommandParameter="{Binding}">
             <v:VsIcon Kind="Pin" Width="12" Height="12" />
           </Button>
-          <Button Classes="tabbtn" IsVisible="{Binding !IsPinned}" ToolTip.Tip="Close (Ctrl+F4)"
-                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CloseDocumentCommand}" CommandParameter="{Binding}">
-            <Button.Opacity>
-              <MultiBinding Converter="{x:Static v:AnyTrueToOpacityConverter.Instance}">
-                <Binding Path="$parent[TabItem].IsSelected" />
-                <Binding Path="$parent[TabItem].IsPointerOver" />
-              </MultiBinding>
-            </Button.Opacity>
-            <v:VsIcon Kind="Close" Width="12" Height="12" />
-          </Button>
+          <Panel IsVisible="{Binding !IsPinned}">
+            <Ellipse Classes="dirty" Width="7" Height="7" Fill="{kt:ThemeBrush '#C9C9CE'}" IsVisible="{Binding IsDirty}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Button Classes="tabbtn" ToolTip.Tip="Close (Ctrl+F4)"
+                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CloseDocumentCommand}" CommandParameter="{Binding}">
+              <Button.Opacity>
+                <MultiBinding Converter="{x:Static v:TabCloseOpacityConverter.Instance}">
+                  <Binding Path="$parent[TabItem].IsSelected" />
+                  <Binding Path="$parent[TabItem].IsPointerOver" />
+                  <Binding Path="IsDirty" />
+                </MultiBinding>
+              </Button.Opacity>
+              <v:VsIcon Kind="Close" Width="12" Height="12" />
+            </Button>
+          </Panel>
         </StackPanel>
       </DataTemplate>
     </TabControl.ItemTemplate>
@@ -48,8 +65,30 @@
       <DataTemplate DataType="vm:DocumentViewModel" x:DataType="vm:DocumentViewModel">
         <Border Classes="docframe">
           <DockPanel>
+            <!-- The breadcrumb: the project, the file, the type and the member the caret is in -->
+            <ItemsControl Name="Breadcrumb" DockPanel.Dock="Top" ItemsSource="{Binding Breadcrumb}" Height="26" Padding="8,0" Background="{StaticResource VsEditorBrush}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BreadcrumbItem">
+                  <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <ContentControl Content="{Binding Icon, Converter={x:Static v:IconConverter.Instance}}" VerticalAlignment="Center"
+                                    IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{Binding Text}" FontWeight="Medium" VerticalAlignment="Center" Classes.last="{Binding IsLast}" Classes="crumb" />
+                    <v:VsIcon Kind="Chevron" Width="10" Height="10" Margin="2,0,9,0" IsVisible="{Binding !IsLast}" Foreground="{kt:ThemeBrush '#5E5E66'}">
+                      <v:VsIcon.RenderTransform>
+                        <RotateTransform Angle="-90" />
+                      </v:VsIcon.RenderTransform>
+                    </v:VsIcon>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <!-- VS's editor footer: zoom drop-down and the document health indicator -->
-            <Border DockPanel.Dock="Bottom" Background="#1B1B1D" Height="20">
+            <Border DockPanel.Dock="Bottom" Background="{kt:ThemeBrush '#1B1B1D'}" Height="20">
               <StackPanel Orientation="Horizontal" Spacing="10" Margin="2,0">
                 <Button Classes="tb" Padding="6,0" MinHeight="18" Click="OnZoomButtonClick"
                         ToolTip.Tip="Zoom (Ctrl+Wheel, Ctrl+Shift+. / Ctrl+Shift+, , Ctrl+0)">

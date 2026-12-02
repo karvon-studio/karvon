@@ -7,12 +7,13 @@ namespace Karvon.Git;
 /// <summary>A row's part of the history's graph: its lines down and the commit's dot, in its lanes' colors.</summary>
 public sealed class GitGraphCell : Control
 {
-    public const double LaneWidth = 14;
+    public const double LaneWidth = 18;
 
+    // The design's lanes: soft blue, amber, green first.
     static readonly Color[] Palette =
     [
-        Color.Parse("#3794FF"), Color.Parse("#E8AB53"), Color.Parse("#3FB950"), Color.Parse("#D670D6"),
-        Color.Parse("#F14C4C"), Color.Parse("#4EC9B0"), Color.Parse("#CE9178"), Color.Parse("#B5CEA8"),
+        Karvon.Views.KarvonTheme.Color("#6E9CF2"), Karvon.Views.KarvonTheme.Color("#D4A657"), Karvon.Views.KarvonTheme.Color("#6CB58A"), Karvon.Views.KarvonTheme.Color("#C586C0"),
+        Karvon.Views.KarvonTheme.Color("#E5636E"), Karvon.Views.KarvonTheme.Color("#4EC9B0"), Karvon.Views.KarvonTheme.Color("#CE9178"), Karvon.Views.KarvonTheme.Color("#B5CEA8"),
     ];
 
     public static readonly StyledProperty<GitGraphRow?> RowProperty = AvaloniaProperty.Register<GitGraphCell, GitGraphRow?>(nameof(Row));
@@ -58,17 +59,19 @@ public sealed class GitGraphCell : Control
             Line(context, line, middle, h);
         var center = new Point(X(row.Lane), middle);
         var brush = Brush(row.Color);
-        if (IsHead)
-            context.DrawEllipse(null, new Pen(brush, 1.5), center, 6.5, 6.5);
+        // The design's commits: rings on the lane; the checked-out one with a dot in it, a merge smaller.
+        var ring = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225"));
         if (IsMerge)
-            context.DrawEllipse(new SolidColorBrush(Color.Parse("#222225")), new Pen(brush, 2), center, 3.5, 3.5);
+            context.DrawEllipse(ring, new Pen(brush, 2), center, 4, 4);
         else
-            context.DrawEllipse(brush, null, center, 4, 4);
+            context.DrawEllipse(ring, new Pen(brush, 2), center, 5.5, 5.5);
+        if (IsHead)
+            context.DrawEllipse(brush, null, center, 2.5, 2.5);
     }
 
     static void Line(DrawingContext context, GitGraphLine line, double y1, double y2)
     {
-        var pen = new Pen(Brush(line.Color), 1.6);
+        var pen = new Pen(Brush(line.Color), 2);
         Point from = new(X(line.From), y1), to = new(X(line.To), y2);
         if (line.From == line.To)
         {

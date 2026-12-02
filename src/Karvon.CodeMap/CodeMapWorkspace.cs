@@ -34,6 +34,35 @@ public sealed class CodeMapWorkspace : IDisposable
     /// <summary>The map changed, or a scan's progress: the window follows. Raised on any thread.</summary>
     public event Action? Changed;
 
+    DateOnly _searchDay;
+    int _searches;
+
+    /// <summary>How many times Claude's code_search read the map today.</summary>
+    public int SearchesToday
+    {
+        get
+        {
+            lock (_lock)
+                return _searchDay == DateOnly.FromDateTime(DateTime.Now) ? _searches : 0;
+        }
+    }
+
+    /// <summary>Claude's code_search read the map: counted for the window.</summary>
+    public void Searched()
+    {
+        lock (_lock)
+        {
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            if (_searchDay != today)
+                (_searchDay, _searches) = (today, 0);
+            _searches++;
+        }
+        SearchCounted?.Invoke();
+    }
+
+    /// <summary>Claude's code_search read the map (<see cref="SearchesToday"/> grew). Raised on any thread.</summary>
+    public event Action? SearchCounted;
+
     /// <summary>The first scan.</summary>
     public void Start() => _ = Indexer.ScanAsync();
 

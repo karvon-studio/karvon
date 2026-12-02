@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
@@ -9,10 +10,26 @@
     <StyleInclude Source="avares://Karvon.Core/Themes/ExplorerStyles.axaml" />
     <Style Selector="TextBlock.section">
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="0,14,0,6" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.cardTitle">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="9" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="StackPanel.cardTitle v|VsIcon">
+      <Setter Property="Width" Value="15" />
+      <Setter Property="Height" Value="15" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#A7A7AE'}" />
     </Style>
     <Style Selector="ListBox#PodList ListBoxItem">
-      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox#PodList ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8" />
     </Style>
   </UserControl.Styles>
 
@@ -20,17 +37,25 @@
     <!-- The object: its state, and what can be done to it -->
     <Border DockPanel.Dock="Top" Padding="20,14,20,0" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1">
       <StackPanel Spacing="8">
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <v:VsIcon Kind="{Binding Object.Kind, Converter={x:Static kvm:KubeConverters.KindIcon}}" Width="20" Height="20" VerticalAlignment="Center" />
-          <SelectableTextBlock Name="Heading" Text="{Binding Heading}" FontSize="19" VerticalAlignment="Center" TextWrapping="Wrap" />
-        </StackPanel>
-        <TextBlock Name="Facts" Text="{Binding Facts}" Classes="dkMuted" TextWrapping="Wrap" />
-        <WrapPanel Orientation="Horizontal">
-          <Border Classes="pill" Classes.green="{Binding IsGood}" Classes.red="{Binding IsProblem}" Margin="0,0,8,6"
-                  IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Name="StatusPill" Text="{Binding Status}" />
+        <Grid ColumnDefinitions="Auto,*">
+          <!-- The design's tile, the object's kind's icon in it -->
+          <Border Width="48" Height="48" CornerRadius="12" Background="{kt:ThemeBrush '#2B2B2F'}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" Margin="0,0,10,0" VerticalAlignment="Top">
+            <v:VsIcon Kind="{Binding Object.Kind, Converter={x:Static kvm:KubeConverters.KindIcon}}" Width="24" Height="24" />
           </Border>
-          <TextBlock Text="{Binding Ready}" Classes="dkMuted" VerticalAlignment="Center" Margin="0,0,10,6" IsVisible="{Binding HasReady}" />
+          <StackPanel Grid.Column="1" Spacing="4">
+            <WrapPanel>
+              <SelectableTextBlock Name="Heading" Text="{Binding Heading}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="0,0,10,0"
+                          IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Ellipse Width="8" Height="8" Classes="dot" Classes.running="{Binding IsGood}" Classes.failing="{Binding IsProblem}" />
+                <TextBlock Name="StatusPill" Text="{Binding Status}" Classes="dkMuted" />
+              </StackPanel>
+              <TextBlock Text="{Binding Ready}" VerticalAlignment="Center" FontWeight="SemiBold" IsVisible="{Binding HasReady}" />
+            </WrapPanel>
+            <TextBlock Name="Facts" Text="{Binding Facts}" Classes="dkMuted" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+        <WrapPanel Orientation="Horizontal" Margin="43,4,0,0">
           <Button Classes="dkOutline" Content="Restart" Command="{Binding RestartCommand}" IsVisible="{Binding CanRestart}" Margin="0,0,6,6" />
           <Button Classes="dkOutline" Content="Scale…" Command="{Binding ScaleCommand}" IsVisible="{Binding CanScale}" Margin="0,0,6,6" />
           <Button Classes="dkOutline" Content="Roll Back" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}" Margin="0,0,6,6" />
@@ -49,13 +74,21 @@
           <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Height="3" MinWidth="0" VerticalAlignment="Center" Margin="0,0,0,6" />
         </WrapPanel>
-        <TextBlock Name="Error" Text="{Binding Error}" Foreground="#F14C4C" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#E5636E'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <StackPanel Orientation="Horizontal">
-          <Button Name="OverviewTab" Classes="dkTab" Classes.selected="{Binding IsOverview}" Command="{Binding ShowTabCommand}" CommandParameter="overview" Content="Overview" />
-          <Button Name="LogsTab" Classes="dkTab" Classes.selected="{Binding IsLogs}" Command="{Binding ShowTabCommand}" CommandParameter="logs" Content="Logs" IsVisible="{Binding HasLogs}" />
-          <Button Name="YamlTab" Classes="dkTab" Classes.selected="{Binding IsYaml}" Command="{Binding ShowTabCommand}" CommandParameter="yaml" Content="YAML" />
-          <Button Name="TerminalTab" Classes="dkTab" Classes.selected="{Binding IsTerminal}" Command="{Binding ShowTabCommand}" CommandParameter="terminal" Content="Terminal"
-                  IsVisible="{Binding HasTerminal}" />
+          <Button Name="OverviewTab" Classes="dkTab" Classes.selected="{Binding IsOverview}" Command="{Binding ShowTabCommand}" CommandParameter="overview">
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="Dependencies" Width="14" Height="14" /><TextBlock Text="Overview" /></StackPanel>
+          </Button>
+          <Button Name="LogsTab" Classes="dkTab" Classes.selected="{Binding IsLogs}" Command="{Binding ShowTabCommand}" CommandParameter="logs" IsVisible="{Binding HasLogs}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerLogs" Width="14" Height="14" /><TextBlock Text="Logs" /></StackPanel>
+          </Button>
+          <Button Name="YamlTab" Classes="dkTab" Classes.selected="{Binding IsYaml}" Command="{Binding ShowTabCommand}" CommandParameter="yaml">
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="CodeBrackets" Width="14" Height="14" /><TextBlock Text="YAML" /></StackPanel>
+          </Button>
+          <Button Name="TerminalTab" Classes="dkTab" Classes.selected="{Binding IsTerminal}" Command="{Binding ShowTabCommand}" CommandParameter="terminal"
+                  IsVisible="{Binding HasTerminal}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerTerminal" Width="14" Height="14" /><TextBlock Text="Terminal" /></StackPanel>
+          </Button>
         </StackPanel>
       </StackPanel>
     </Border>
@@ -63,68 +96,108 @@
     <Panel>
       <!-- Its facts, containers, conditions, pods and events -->
       <ScrollViewer IsVisible="{Binding IsOverview}" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="20,6,20,16">
-          <ItemsControl Name="Info" ItemsSource="{Binding Info}" Margin="0,8,0,0">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="kvm:KubeFact">
-                <Grid ColumnDefinitions="170,*" Margin="0,2">
-                  <TextBlock Text="{Binding Name}" Classes="dkMuted" TextTrimming="CharacterEllipsis" />
-                  <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+        <!-- The design's two columns: its pods and events at the left, its facts, containers and conditions at the right -->
+        <Grid ColumnDefinitions="*,16,380" Margin="20,13,20,14">
+          <StackPanel Spacing="11">
+            <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasPods}">
+              <StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="DockerStack" /><TextBlock Classes="section" Text="Pods" /></StackPanel>
+                <Grid ColumnDefinitions="*,170,70,60" Margin="8,0,8,6">
+                  <TextBlock Text="NAME" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="STATUS" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="2" Text="READY" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="3" Text="AGE" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
                 </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <TextBlock Classes="section" Text="Containers" IsVisible="{Binding HasContainers}" />
-          <ItemsControl ItemsSource="{Binding ContainerRows}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="kvm:KubeContainerRow">
-                <StackPanel Margin="0,2">
-                  <TextBlock Text="{Binding Name}" />
-                  <TextBlock Text="{Binding Detail}" Classes="dkMuted" FontSize="11" TextWrapping="Wrap" />
-                </StackPanel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <TextBlock Classes="section" Text="Pods" IsVisible="{Binding HasPods}" />
-          <ListBox Name="PodList" ItemsSource="{Binding Pods}" Background="Transparent" IsVisible="{Binding HasPods}" DoubleTapped="OnPodDoubleTapped">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="kvm:KubeRow">
-                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="{Binding IsProblem, Converter={x:Static kvm:KubeConverters.ProblemBrush}}" FontSize="11" Margin="8,0" />
-                  <TextBlock Grid.Column="2" Text="{Binding Ready}" Classes="dkMuted" FontSize="11" Margin="8,0" />
-                  <TextBlock Grid.Column="3" Text="{Binding Age}" Classes="dkMuted" FontSize="11" />
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-          <TextBlock Classes="section" Text="Conditions" IsVisible="{Binding HasConditions}" />
-          <ItemsControl ItemsSource="{Binding Conditions}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="kvm:KubeConditionRow">
-                <Grid ColumnDefinitions="Auto,170,*" Margin="0,2">
-                  <v:VsIcon Kind="{Binding IsTrue, Converter={x:Static kvm:KubeConverters.TrueIcon}}" Width="12" Height="12" Margin="0,0,6,0" />
-                  <TextBlock Grid.Column="1" Text="{Binding Type}" />
-                  <TextBlock Grid.Column="2" Text="{Binding Text}" Classes="dkMuted" TextWrapping="Wrap" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <TextBlock Classes="section" Text="Events" IsVisible="{Binding HasEvents}" />
-          <ItemsControl Name="Events" ItemsSource="{Binding Events}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="kvm:KubeEventRow">
-                <Grid ColumnDefinitions="Auto,*" Margin="0,3">
-                  <v:VsIcon Kind="{Binding IsWarning, Converter={x:Static kvm:KubeConverters.WarningIcon}}" Width="12" Height="12" Margin="0,2,6,0" VerticalAlignment="Top" />
-                  <StackPanel Grid.Column="1">
-                    <TextBlock><Run Text="{Binding Heading}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding When}" Foreground="#A7A7AE" /></TextBlock>
-                    <TextBlock Text="{Binding Message}" Classes="dkMuted" TextWrapping="Wrap" />
-                  </StackPanel>
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
+                <ListBox Name="PodList" ItemsSource="{Binding Pods}" Background="Transparent" DoubleTapped="OnPodDoubleTapped">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="kvm:KubeRow">
+                      <Grid ColumnDefinitions="*,170,70,60" Margin="8,0">
+                        <TextBlock Text="{Binding Name}" Classes="dkMono" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                          <Ellipse Width="7" Height="7" Classes="dot running" Classes.failing="{Binding IsProblem}" />
+                          <TextBlock Text="{Binding Status}" Foreground="{Binding IsProblem, Converter={x:Static kvm:KubeConverters.ProblemBrush}}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{Binding Ready}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Text="{Binding Age}" Classes="dkMuted" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </Border>
+            <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasEvents}">
+              <StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="History" /><TextBlock Classes="section" Text="Events" /></StackPanel>
+                <ItemsControl Name="Events" ItemsSource="{Binding Events}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="kvm:KubeEventRow">
+                      <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                        <v:VsIcon Kind="{Binding IsWarning, Converter={x:Static kvm:KubeConverters.WarningIcon}}" Width="14" Height="14" Margin="0,2,8,0" VerticalAlignment="Top" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding When}" Classes="dkMuted" />
+                          </Grid>
+                          <TextBlock Text="{Binding Message}" Classes="dkMuted" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="11">
+            <Border Classes="dkCard" Padding="14,11">
+              <StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="Info" /><TextBlock Classes="section" Text="Facts" /></StackPanel>
+                <ItemsControl Name="Info" ItemsSource="{Binding Info}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="kvm:KubeFact">
+                      <Grid ColumnDefinitions="130,*" Margin="0,0,0,9">
+                        <TextBlock Text="{Binding Name}" Classes="dkMuted" TextTrimming="CharacterEllipsis" />
+                        <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasContainers}">
+              <StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="DockerContainer" /><TextBlock Classes="section" Text="Containers" /></StackPanel>
+                <ItemsControl ItemsSource="{Binding ContainerRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="kvm:KubeContainerRow">
+                      <StackPanel Margin="0,0,0,8" Spacing="3">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Detail}" Foreground="{kt:ThemeBrush '#7AA5F5'}" Classes="dkMono" FontSize="12" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasConditions}">
+              <StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="Check" /><TextBlock Classes="section" Text="Conditions" /></StackPanel>
+                <ItemsControl ItemsSource="{Binding Conditions}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="kvm:KubeConditionRow">
+                      <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                        <v:VsIcon Kind="{Binding IsTrue, Converter={x:Static kvm:KubeConverters.TrueIcon}}" Width="14" Height="14" Margin="0,2,8,0" VerticalAlignment="Top" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <TextBlock Text="{Binding Type}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Text}" Classes="dkMuted dkMono" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
       </ScrollViewer>
 
       <!-- The logs, following -->
@@ -134,20 +207,20 @@
           <CheckBox Content="The run before (a crash's)" IsChecked="{Binding Previous}" VerticalAlignment="Center" />
           <Button Classes="dkLink" Content="Clear" Command="{Binding ClearLogsCommand}" VerticalAlignment="Center" />
         </StackPanel>
-        <Border BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-          <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Foreground="#D4D4D4"
+        <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+          <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                          Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="False" />
         </Border>
       </DockPanel>
 
       <!-- Its YAML (a secret described) -->
-      <Border IsVisible="{Binding IsYaml}" Margin="16,10" BorderBrush="#333338" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="YamlEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="#1B1B1D" Foreground="#D4D4D4"
+      <Border IsVisible="{Binding IsYaml}" Margin="11,8" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+        <ae:TextEditor Name="YamlEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                        Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ShowLineNumbers="True" />
       </Border>
 
       <!-- A shell in the pod -->
-      <Border IsVisible="{Binding IsTerminal}" Background="#222225">
+      <Border IsVisible="{Binding IsTerminal}" Background="{kt:ThemeBrush '#222225'}">
         <v:ControlPresenter Name="TerminalHost" Control="{Binding Terminal.Control, FallbackValue={x:Null}}" Margin="6,4" />
       </Border>
     </Panel>

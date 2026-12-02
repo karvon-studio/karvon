@@ -38,10 +38,10 @@ public sealed class VaultUnlockWindow : Window
         Foreground = Brush("VsTextBrush", "#E6E6E8");
 
         _passphrase = new TextBox { Name = "Passphrase", PasswordChar = '•', Watermark = "Passphrase" };
-        _error = new TextBlock { Name = "Error", Foreground = new SolidColorBrush(Color.Parse("#F48771")), TextWrapping = TextWrapping.Wrap, IsVisible = false };
+        _error = new TextBlock { Name = "Error", Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#F48771")), TextWrapping = TextWrapping.Wrap, IsVisible = false };
         _unlock = new Button { Name = "Unlock", Content = "Unlock", IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         var later = new Button { Name = "Later", Content = "Not now", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
-        var forgot = new Button { Name = "Forgot", Content = "Forgot it…", Background = Brushes.Transparent, Foreground = new SolidColorBrush(Color.Parse("#4DAAFC")), Padding = new Thickness(0) };
+        var forgot = new Button { Name = "Forgot", Content = "Forgot it…", Background = Brushes.Transparent, Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4DAAFC")), Padding = new Thickness(0) };
         _unlock.Click += async (_, _) => await UnlockAsync();
         later.Click += (_, _) => Finish();
         forgot.Click += (_, _) => ShowForget(true);
@@ -67,7 +67,7 @@ public sealed class VaultUnlockWindow : Window
                 },
             },
         };
-        var forgetButton = new Button { Name = "ForgetVault", Content = "Forget the vault", MinWidth = 90, Background = new SolidColorBrush(Color.Parse("#A1260D")) };
+        var forgetButton = new Button { Name = "ForgetVault", Content = "Forget the vault", MinWidth = 90, Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A1260D")) };
         var back = new Button { Name = "Back", Content = "Back", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         forgetButton.Click += (_, _) => ForgetVault();
         back.Click += (_, _) => ShowForget(false);
@@ -149,5 +149,5 @@ public sealed class VaultUnlockWindow : Window
     }
 
     IBrush Brush(string resource, string fallback) =>
-        Application.Current?.TryFindResource(resource, out var found) == true && found is IBrush brush ? brush : new SolidColorBrush(Color.Parse(fallback));
+        Application.Current?.TryFindResource(resource, out var found) == true && found is IBrush brush ? brush : new SolidColorBrush(Karvon.Views.KarvonTheme.Color(fallback));
 }

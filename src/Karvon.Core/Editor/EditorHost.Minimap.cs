@@ -67,10 +67,10 @@ public sealed partial class EditorHost
 
     sealed class Minimap : Control
     {
-        static readonly IBrush Background = new SolidColorBrush(Color.Parse("#222225"));
-        static readonly IBrush Ink = new SolidColorBrush(Color.Parse("#5A5A5A"));
-        static readonly IBrush Viewport = new SolidColorBrush(Color.Parse("#FFFFFF"), 0.08);
-        static readonly IPen Edge = new Pen(new SolidColorBrush(Color.Parse("#333338")), 1);
+        static readonly IBrush Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#222225"));
+        static readonly IBrush Ink = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#5A5A5A"));
+        static readonly IBrush Viewport = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#FFFFFF"), 0.08);
+        static readonly IPen Edge = new Pen(new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#333338")), 1);
         readonly EditorHost _host;
         readonly TextEditor _view;
         bool _dragging;

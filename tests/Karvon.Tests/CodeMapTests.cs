@@ -521,6 +521,10 @@ public class CodeMapTests
         await WaitUntil(() => view.Results.Count > 0, TimeSpan.FromSeconds(5));
         var hit = view.Results[0];
         Assert.Equal(("beta", "tools.hint:2"), (hit.Title, hit.Location));
+        // What the query matched is split out of the title for the window to color it.
+        Assert.Equal(("", "bet", "a"), (hit.Before, hit.Match, hit.After));
+        Assert.Equal("1 found · best first", view.FoundText);
+        Assert.StartsWith("read ", view.ReadText);
         view.Query = "";
 
         // A file's declarations under it; opening one goes to its line.
@@ -535,6 +539,12 @@ public class CodeMapTests
         var search = codeMap.ClaudeTools().Single(t => t.Name == "code_search");
         using var input = JsonDocument.Parse("""{"query":"alpha"}""");
         Assert.Equal("tools.hint:1: function alpha", (await search.CallAsync(input.RootElement, TestContext.Current.CancellationToken)).Text);
+        // The window says how much Claude reads the map.
+        await WaitUntil(() => view.HasClaudeText, TimeSpan.FromSeconds(5));
+        Assert.Equal("Claude's code_search read this map once today", view.ClaudeText);
+        view.Query = "a";
+        await WaitUntil(() => view.Results.Count > 0, TimeSpan.FromSeconds(5));
+        Snapshot(window, "code-map");
         window.Close();
     }
 }
