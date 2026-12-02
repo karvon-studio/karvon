@@ -70,8 +70,8 @@ public sealed partial class ResourcesPage : ObservableObject
     {
         CpuText = $"{usage.Cpu.Total:0.0}%";
         CpuShare = usage.Cpu.Total;
-        CpuDetail = $"of {Environment.ProcessorCount} CPUs";
-        UptimeText = Took(usage.Uptime);
+        CpuDetail = L.F("of {0} CPUs", Environment.ProcessorCount);
+        UptimeText = TookShown(usage.Uptime);
         while (Cores.Count > usage.Cpu.Cores.Count)
             Cores.RemoveAt(Cores.Count - 1);
         for (var i = 0; i < usage.Cpu.Cores.Count; i++)
@@ -84,16 +84,16 @@ public sealed partial class ResourcesPage : ObservableObject
         HasCores = Cores.Count > 0;
         var memory = usage.Memory;
         Memory.Share = memory.Total > 0 ? 100.0 * memory.Used / memory.Total : 0;
-        Memory.Text = $"{ResourceSampler.Bytes(memory.Used)} of {ResourceSampler.Bytes(memory.Total)}";
+        Memory.Text = L.F("{0} of {1}", ResourceSampler.Bytes(memory.Used), ResourceSampler.Bytes(memory.Total));
         Memory.Detail = $"{Memory.Share:0}%";
         HasSwap = memory.SwapTotal > 0;
         Swap.Share = memory.SwapTotal > 0 ? 100.0 * memory.SwapUsed / memory.SwapTotal : 0;
-        Swap.Text = $"{ResourceSampler.Bytes(memory.SwapUsed)} of {ResourceSampler.Bytes(memory.SwapTotal)}";
+        Swap.Text = L.F("{0} of {1}", ResourceSampler.Bytes(memory.SwapUsed), ResourceSampler.Bytes(memory.SwapTotal));
         Swap.Detail = $"{Swap.Share:0}%";
         Fill(Disks, usage.Disks, d => d.Mount, (bar, d) =>
         {
             bar.Share = d.Share;
-            bar.Text = $"{ResourceSampler.Bytes(d.Used)} of {ResourceSampler.Bytes(d.Total)} used, {ResourceSampler.Bytes(d.Free)} free";
+            bar.Text = L.F("{0} of {1} used, {2} free", ResourceSampler.Bytes(d.Used), ResourceSampler.Bytes(d.Total), ResourceSampler.Bytes(d.Free));
             bar.Detail = $"{d.Format} · {d.Share:0}%";
         });
         var busiest = Math.Max(1, usage.Network.Select(n => n.ReceivedPerSecond + n.SentPerSecond).DefaultIfEmpty(0).Max());
@@ -101,7 +101,7 @@ public sealed partial class ResourcesPage : ObservableObject
         {
             bar.Share = 100.0 * (n.ReceivedPerSecond + n.SentPerSecond) / busiest;
             bar.Text = $"↓ {ResourceSampler.Bytes(n.ReceivedPerSecond)}/s   ↑ {ResourceSampler.Bytes(n.SentPerSecond)}/s";
-            bar.Detail = $"{ResourceSampler.Bytes(n.Received)} in, {ResourceSampler.Bytes(n.Sent)} out";
+            bar.Detail = L.F("{0} in, {1} out", ResourceSampler.Bytes(n.Received), ResourceSampler.Bytes(n.Sent));
         });
         Add(CpuHistory, usage.Cpu.Total);
         Add(MemoryHistory, Memory.Share);
@@ -135,4 +135,8 @@ public sealed partial class ResourcesPage : ObservableObject
     /// <summary>"3d 4h", "2h 5m", "4m".</summary>
     internal static string Took(TimeSpan time) => time.TotalDays >= 1 ? $"{(int)time.TotalDays}d {time.Hours}h"
         : time.TotalHours >= 1 ? $"{(int)time.TotalHours}h {time.Minutes}m" : $"{Math.Max(0, (int)time.TotalMinutes)}m";
+
+    /// <summary><see cref="Took"/> in Karvon's language, for the user (Took, in English, is what Claude reads).</summary>
+    internal static string TookShown(TimeSpan time) => time.TotalDays >= 1 ? L.F("{0}d {1}h", (int)time.TotalDays, time.Hours)
+        : time.TotalHours >= 1 ? L.F("{0}h {1}m", (int)time.TotalHours, time.Minutes) : L.F("{0}m", Math.Max(0, (int)time.TotalMinutes));
 }

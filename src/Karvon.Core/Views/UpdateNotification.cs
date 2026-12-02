@@ -38,13 +38,14 @@ public sealed class UpdateNotification : Border
         _title = new TextBlock { Name = "UpdateNotificationTitle", FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
         _text = new TextBlock { Name = "UpdateNotificationText", TextWrapping = TextWrapping.Wrap, Foreground = Brush("VsGrayTextBrush", "#A7A7AE") };
         _update = new Button { Name = "UpdateNotificationUpdate", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
-        var notesButton = new Button { Name = "UpdateNotificationNotes", Content = "Release notes", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var notesButton = new Button { Name = "UpdateNotificationNotes", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        Loc.SetContent(notesButton, "Release notes");
         var close = new Button
         {
             Name = "UpdateNotificationClose", Classes = { "tbi" }, Padding = new Thickness(3), VerticalAlignment = VerticalAlignment.Top,
             Content = new VsIcon { Kind = "Close", Width = 12, Height = 12 },
         };
-        ToolTip.SetTip(close, "Close");
+        Loc.SetTip(close, "Close");
         _update.Click += async (_, _) =>
         {
             if (updater.State == UpdateState.Available)
@@ -89,11 +90,11 @@ public sealed class UpdateNotification : Border
             return;
         (_title.Text, _text.Text) = _updater.State switch
         {
-            UpdateState.Available => ($"Karvon Studio {version} is available", "Update downloads it; then Restart and update installs it."),
-            UpdateState.Downloading => ($"Karvon Studio {version} is available", $"Downloading: {_updater.Progress:P0}"),
-            _ => ($"Karvon Studio {version} is ready", "Downloaded: Restart and update installs it now."),
+            UpdateState.Available => (L.F("Karvon Studio {0} is available", version), L.T("Update downloads it; then Restart and update installs it.")),
+            UpdateState.Downloading => (L.F("Karvon Studio {0} is available", version), L.F("Downloading: {0:P0}", _updater.Progress)),
+            _ => (L.F("Karvon Studio {0} is ready", version), L.T("Downloaded: Restart and update installs it now.")),
         };
-        _update.Content = _updater.State == UpdateState.Ready ? "Restart and update" : "Update";
+        _update.Content = _updater.State == UpdateState.Ready ? L.T("Restart and update") : L.T("Update");
         _update.IsVisible = _updater.State != UpdateState.Downloading;
     }
 

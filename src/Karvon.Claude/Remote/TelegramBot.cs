@@ -126,22 +126,22 @@ public sealed class TelegramBot(string token, HttpClient http, Uri? api = null)
     public async Task<byte[]> DownloadAsync(TelegramFile file, CancellationToken ct = default)
     {
         if (file.Size > MaxDownload)
-            throw new TelegramException($"{file.Name} is larger than 20 MB, which is the most a bot may fetch.", 0);
+            throw new TelegramException(L.F("{0} is larger than 20 MB, which is the most a bot may fetch.", file.Name), 0);
         var found = await CallAsync("getFile", new JsonObject { ["file_id"] = file.FileId }, ct);
         if (found?["file_path"]?.GetValue<string>() is not { Length: > 0 } path)
-            throw new TelegramException($"Telegram did not give {file.Name}.", 0);
+            throw new TelegramException(L.F("Telegram did not give {0}.", file.Name), 0);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromMinutes(2));
         try
         {
             using var response = await http.GetAsync(new Uri(_api, $"./file/bot{token}/{path}"), HttpCompletionOption.ResponseHeadersRead, cts.Token);
             if (!response.IsSuccessStatusCode)
-                throw new TelegramException($"Telegram did not give {file.Name} ({(int)response.StatusCode}).", (int)response.StatusCode);
+                throw new TelegramException(L.F("Telegram did not give {0} ({1}).", file.Name, (int)response.StatusCode), (int)response.StatusCode);
             return await response.Content.ReadAsByteArrayAsync(cts.Token);
         }
         catch (HttpRequestException ex)
         {
-            throw new TelegramException("Telegram could not be reached: " + ex.Message, 0);
+            throw new TelegramException(L.F("Telegram could not be reached: {0}", ex.Message), 0);
         }
     }
 
@@ -183,7 +183,7 @@ public sealed class TelegramBot(string token, HttpClient http, Uri? api = null)
     public async Task<int> CreateTopicAsync(long chatId, string name, CancellationToken ct = default)
     {
         var topic = await CallAsync("createForumTopic", new JsonObject { ["chat_id"] = chatId, ["name"] = TopicName(name) }, ct);
-        return topic?["message_thread_id"]?.GetValue<int>() ?? throw new TelegramException("Telegram made no topic.", 0);
+        return topic?["message_thread_id"]?.GetValue<int>() ?? throw new TelegramException(L.T("Telegram made no topic."), 0);
     }
 
     public Task RenameTopicAsync(long chatId, int threadId, string name, CancellationToken ct = default) =>
@@ -243,7 +243,7 @@ public sealed class TelegramBot(string token, HttpClient http, Uri? api = null)
             catch (HttpRequestException ex)
             {
                 // Its message never has the address (with the token) in it, but its inner one might.
-                throw new TelegramException("Telegram could not be reached: " + ex.Message, 0);
+                throw new TelegramException(L.F("Telegram could not be reached: {0}", ex.Message), 0);
             }
             using (response)
             {
@@ -255,7 +255,7 @@ public sealed class TelegramBot(string token, HttpClient http, Uri? api = null)
                 }
                 catch (JsonException)
                 {
-                    throw new TelegramException($"Telegram answered {(int)response.StatusCode} without its JSON.", (int)response.StatusCode);
+                    throw new TelegramException(L.F("Telegram answered {0} without its JSON.", (int)response.StatusCode), (int)response.StatusCode);
                 }
                 if (json?["ok"]?.GetValue<bool>() == true)
                     return json["result"];

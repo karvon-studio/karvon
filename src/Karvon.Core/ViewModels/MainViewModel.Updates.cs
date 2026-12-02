@@ -36,9 +36,9 @@ public partial class MainViewModel
     /// <summary>The status bar's word on the update; null when there is none to say.</summary>
     public string? UpdateBadge => _updates is not { } updates ? null : updates.State switch
     {
-        UpdateState.Available => $"Karvon Studio {updates.Latest?.Version} is available",
-        UpdateState.Downloading => $"Downloading {updates.Latest?.Version}: {updates.Progress:P0}",
-        UpdateState.Ready => "Restart to update",
+        UpdateState.Available => L.F("Karvon Studio {0} is available", updates.Latest?.Version),
+        UpdateState.Downloading => L.F("Downloading {0}: {1:P0}", updates.Latest?.Version, updates.Progress),
+        UpdateState.Ready => L.T("Restart to update"),
         _ => null,
     };
 

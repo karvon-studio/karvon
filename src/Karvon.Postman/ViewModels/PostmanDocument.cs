@@ -66,7 +66,7 @@ public abstract class PostmanDocument(IPostmanHost host) : DocumentTab
     {
         if (IsDirty)
         {
-            var answer = await host.ConfirmAsync("Save changes", $"Save the changes to {SavedName}?");
+            var answer = await host.ConfirmAsync("Save changes", L.F("Save the changes to {0}?", SavedName));
             if (answer is null || (answer == true && !Save()))
                 return false;
         }

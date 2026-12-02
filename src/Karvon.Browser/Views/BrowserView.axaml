@@ -76,20 +76,20 @@
     <!-- Start or stop, how it is, an address to open in the current tab -->
     <Border DockPanel.Dock="Top" Padding="10,8" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
       <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-        <Button Name="StartButton" Classes="dkOutline" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}" ToolTip.Tip="Start Karvon's Chrome" Height="29">
-          <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerPlay" Width="14" Height="14" Foreground="{kt:ThemeBrush '#4FB97F'}" /><TextBlock Text="Start" /></StackPanel>
+        <Button Name="StartButton" Classes="dkOutline" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}" v:Loc.Tip="Start Karvon's Chrome" Height="29">
+          <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerPlay" Width="14" Height="14" Foreground="{kt:ThemeBrush '#4FB97F'}" /><TextBlock v:Loc.Text="Start" /></StackPanel>
         </Button>
-        <Button Name="StopButton" Classes="dkOutline" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" ToolTip.Tip="Close Karvon's Chrome" Height="29">
-          <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerStop" Width="14" Height="14" Foreground="{kt:ThemeBrush '#E5636E'}" /><TextBlock Text="Stop" /></StackPanel>
+        <Button Name="StopButton" Classes="dkOutline" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" v:Loc.Tip="Close Karvon's Chrome" Height="29">
+          <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerStop" Width="14" Height="14" Foreground="{kt:ThemeBrush '#E5636E'}" /><TextBlock v:Loc.Text="Stop" /></StackPanel>
         </Button>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="11,0,11,0" VerticalAlignment="Center">
           <Ellipse Width="8" Height="8" Fill="{kt:ThemeBrush '#4FB97F'}" VerticalAlignment="Center" IsVisible="{Binding IsRunning}" />
           <Ellipse Width="8" Height="8" Fill="{kt:ThemeBrush '#E5636E'}" VerticalAlignment="Center" IsVisible="{Binding HasProblem}" />
           <TextBlock Name="StatusText" Text="{Binding StatusText}" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"
                      ToolTip.Tip="{Binding StatusText}" />
-          <TextBlock Text="Karvon's profile" Foreground="{kt:ThemeBrush '#75757D'}" VerticalAlignment="Center" ToolTip.Tip="{Binding ProfileText}" IsVisible="{Binding IsRunning}" />
+          <TextBlock v:Loc.Text="Karvon's profile" Foreground="{kt:ThemeBrush '#75757D'}" VerticalAlignment="Center" ToolTip.Tip="{Binding ProfileText}" IsVisible="{Binding IsRunning}" />
         </StackPanel>
-        <TextBox Name="AddressBox" Grid.Column="2" Classes="search" Height="29" Text="{Binding Address}" PlaceholderText="An address to open (localhost:5000, https://...)">
+        <TextBox Name="AddressBox" Grid.Column="2" Classes="search" Height="29" Text="{Binding Address}" v:Loc.PlaceholderText="An address to open (localhost:5000, https://...)">
           <TextBox.InnerLeftContent>
             <v:VsIcon Kind="Globe" Width="15" Height="15" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
           </TextBox.InnerLeftContent>
@@ -97,7 +97,7 @@
             <KeyBinding Gesture="Enter" Command="{Binding GoCommand}" />
           </TextBox.KeyBindings>
         </TextBox>
-        <Button Name="GoButton" Grid.Column="3" Classes="dkOutline" Command="{Binding GoCommand}" ToolTip.Tip="Open" Margin="8,0,0,0" Height="29" Width="40" Padding="0">
+        <Button Name="GoButton" Grid.Column="3" Classes="dkOutline" Command="{Binding GoCommand}" v:Loc.Tip="Open" Margin="8,0,0,0" Height="29" Width="40" Padding="0">
           <v:VsIcon Kind="ArrowRight" Width="14" Height="14" />
         </Button>
       </Grid>
@@ -108,8 +108,8 @@
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8,8,10,8" Spacing="2">
           <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0,0,6">
-            <TextBlock Text="Tabs" Classes="heading" />
-            <TextBlock Text="a click brings one to the front of Chrome's window" Foreground="{kt:ThemeBrush '#75757D'}" VerticalAlignment="Center" IsVisible="{Binding IsRunning}" />
+            <TextBlock v:Loc.Text="Tabs" Classes="heading" />
+            <TextBlock v:Loc.Text="a click brings one to the front of Chrome's window" Foreground="{kt:ThemeBrush '#75757D'}" VerticalAlignment="Center" IsVisible="{Binding IsRunning}" />
           </StackPanel>
           <ItemsControl Name="TabList" ItemsSource="{Binding Tabs}">
             <ItemsControl.ItemTemplate>
@@ -124,12 +124,12 @@
                   <Grid ColumnDefinitions="Auto,2*,3*,Auto">
                     <v:VsIcon Kind="Globe" Width="15" Height="15" Foreground="{kt:ThemeBrush '#A7A7AE'}" Margin="0,0,8,0" />
                     <Button Grid.Column="1" Classes="tabTitle" Command="{Binding $parent[UserControl].((bvm:BrowserViewModel)DataContext).ShowTabCommand}" CommandParameter="{Binding}"
-                            ToolTip.Tip="Bring it to the front">
+                            v:Loc.Tip="Bring it to the front">
                       <TextBlock Text="{Binding Title}" FontSize="13.5" TextTrimming="CharacterEllipsis" />
                     </Button>
                     <TextBlock Grid.Column="2" Text="{Binding Url}" Foreground="{kt:ThemeBrush '#75757D'}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Margin="8,0" />
                     <Border Grid.Column="3" Background="{kt:ThemeBrush '#222225'}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="10" Padding="8,2" VerticalAlignment="Center"
-                            ToolTip.Tip="The tab Claude acts on">
+                            v:Loc.Tip="The tab Claude acts on">
                       <Border.IsVisible>
                         <MultiBinding Converter="{x:Static bv:BrowserConverters.Same}">
                           <Binding Path="Id" />
@@ -138,7 +138,7 @@
                       </Border.IsVisible>
                       <StackPanel Orientation="Horizontal" Spacing="5">
                         <v:VsIcon Kind="Claude" Width="12" Height="12" />
-                        <TextBlock Text="Claude" FontSize="12" />
+                        <TextBlock v:Loc.Text="Claude" FontSize="12" />
                       </StackPanel>
                     </Border>
                   </Grid>
@@ -147,7 +147,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <TextBlock Classes="dkMuted" TextWrapping="Wrap" Margin="8,8,8,0" FontSize="12.5"
-                     Text="Karvon's Chrome opens in its own window with a profile of Karvon's: the sites you sign in to stay signed in, and Chrome's password manager keeps what you save. Claude Code opens pages, reads, clicks and types in it with its browser tools; a site not open yet, a form sent and a script ask you first." />
+                     v:Loc.Text="Karvon's Chrome opens in its own window with a profile of Karvon's: the sites you sign in to stay signed in, and Chrome's password manager keeps what you save. Claude Code opens pages, reads, clicks and types in it with its browser tools; a site not open yet, a form sent and a script ask you first." />
           <TextBlock Name="ProfileText" Classes="dkMuted" FontSize="11.5" Margin="8,4,8,0" Text="{Binding ProfileText}" IsVisible="{Binding !IsRunning}" TextWrapping="Wrap" />
         </StackPanel>
       </ScrollViewer>
@@ -157,9 +157,9 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="10,8,8,8" Spacing="2">
             <Grid ColumnDefinitions="*,Auto" Margin="8,0,0,6">
-              <TextBlock Text="Saved sign-ins" Classes="heading" />
+              <TextBlock v:Loc.Text="Saved sign-ins" Classes="heading" />
               <Button Name="AddLoginButton" Grid.Column="1" Classes="textLink" Command="{Binding AddLoginCommand}" IsEnabled="{Binding CanKeepLogins}">
-                <StackPanel Orientation="Horizontal" Spacing="6"><v:VsIcon Kind="Plus" Width="13" Height="13" Foreground="{kt:ThemeBrush '#5B8DEF'}" /><TextBlock Text="Add a Sign-in…" /></StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6"><v:VsIcon Kind="Plus" Width="13" Height="13" Foreground="{kt:ThemeBrush '#5B8DEF'}" /><TextBlock v:Loc.Text="Add a Sign-in…" /></StackPanel>
               </Button>
             </Grid>
             <ItemsControl Name="LoginList" ItemsSource="{Binding Logins}">
@@ -171,8 +171,8 @@
                         <v:VsIcon Kind="Key" Width="15" Height="15" Foreground="{kt:ThemeBrush '#A7A7AE'}" Margin="0,0,8,0" />
                         <TextBlock Grid.Column="1" Text="{Binding Host}" FontSize="13.5" />
                         <TextBlock Grid.Column="2" Text="{Binding Username}" Foreground="{kt:ThemeBrush '#A7A7AE'}" Margin="8,0" />
-                        <Button Grid.Column="3" Classes="forget" Content="Forget" Command="{Binding $parent[UserControl].((bvm:BrowserViewModel)DataContext).RemoveLoginCommand}"
-                                CommandParameter="{Binding}" ToolTip.Tip="Forget this sign-in and its password" />
+                        <Button Grid.Column="3" Classes="forget" v:Loc.Content="Forget" Command="{Binding $parent[UserControl].((bvm:BrowserViewModel)DataContext).RemoveLoginCommand}"
+                                CommandParameter="{Binding}" v:Loc.Tip="Forget this sign-in and its password" />
                       </Grid>
                     </Border>
                     <Border Classes="line" />
@@ -181,9 +181,9 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <TextBlock Classes="dkMuted" FontSize="12.5" TextWrapping="Wrap" Margin="8,8,8,0" IsVisible="{Binding HasLogins}"
-                       Text="Karvon fills a saved sign-in into the page when Claude asks (browser_login): the password stays in Karvon's vault, and Claude never sees it." />
+                       v:Loc.Text="Karvon fills a saved sign-in into the page when Claude asks (browser_login): the password stays in Karvon's vault, and Claude never sees it." />
             <TextBlock Classes="dkMuted" FontSize="12.5" TextWrapping="Wrap" Margin="8,4,8,0" IsVisible="{Binding !HasLogins}"
-                       Text="None yet. A sign-in saved here is filled into a site's page by Karvon when Claude asks (browser_login): its password stays in Karvon's vault, and Claude never sees it." />
+                       v:Loc.Text="None yet. A sign-in saved here is filled into a site's page by Karvon when Claude asks (browser_login): its password stays in Karvon's vault, and Claude never sees it." />
           </StackPanel>
         </ScrollViewer>
       </Border>

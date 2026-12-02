@@ -54,14 +54,14 @@ public partial class MainViewModel
 
     public string GitInProgressText => GitInProgress switch
     {
-        GitOperation.Merge => ConflictCount > 0 ? $"Merging: {Conflicted}. Resolve them, then commit." : "Merging: commit to finish it.",
-        GitOperation.CherryPick => ConflictCount > 0 ? $"Cherry-picking: {Conflicted}. Resolve them, then continue." : "Cherry-picking: continue to finish it.",
-        GitOperation.Revert => ConflictCount > 0 ? $"Reverting: {Conflicted}. Resolve them, then continue." : "Reverting: continue to finish it.",
-        GitOperation.Rebase => ConflictCount > 0 ? $"Rebasing: {Conflicted}. Resolve them, then continue." : "Rebasing: continue to the next commit.",
+        GitOperation.Merge => ConflictCount > 0 ? L.F("Merging: {0}. Resolve them, then commit.", Conflicted) : L.T("Merging: commit to finish it."),
+        GitOperation.CherryPick => ConflictCount > 0 ? L.F("Cherry-picking: {0}. Resolve them, then continue.", Conflicted) : L.T("Cherry-picking: continue to finish it."),
+        GitOperation.Revert => ConflictCount > 0 ? L.F("Reverting: {0}. Resolve them, then continue.", Conflicted) : L.T("Reverting: continue to finish it."),
+        GitOperation.Rebase => ConflictCount > 0 ? L.F("Rebasing: {0}. Resolve them, then continue.", Conflicted) : L.T("Rebasing: continue to the next commit."),
         _ => "",
     };
 
-    string Conflicted => ConflictCount == 1 ? "1 conflicted file" : $"{ConflictCount} conflicted files";
+    string Conflicted => ConflictCount == 1 ? L.T("1 conflicted file") : L.F("{0} conflicted files", ConflictCount);
 
     /// <summary>A merge is finished by a commit; the others by --continue.</summary>
     public bool CanContinueGitOperation => GitInProgress is GitOperation.CherryPick or GitOperation.Revert or GitOperation.Rebase && ConflictCount == 0;
@@ -80,9 +80,9 @@ public partial class MainViewModel
     {
         if ((SelectedGitRepository?.Repository ?? _git) is not { } repository || repository.InProgress() is not { } operation)
             return;
-        if (Dialogs is not null && await Dialogs.ConfirmAsync("Abort", $"Abort the {operation.Verb()}? The branch goes back to where it was before it, and the conflicts' resolutions are lost.") != true)
+        if (Dialogs is not null && await Dialogs.ConfirmAsync(L.T("Abort"), L.F("Abort the {0}? The branch goes back to where it was before it, and the conflicts' resolutions are lost.", L.T(operation.Verb()))) != true)
             return;
-        await HistoryOperationAsync($"Abort the {operation.Verb()}", () => repository.AbortAsync(operation), workingTree: true);
+        await HistoryOperationAsync(L.F("Abort the {0}", L.T(operation.Verb())), () => repository.AbortAsync(operation), workingTree: true);
         foreach (var editor in Documents.OfType<MergeEditorViewModel>().ToList())
             CloseMergeEditor(editor);
     }
@@ -92,6 +92,6 @@ public partial class MainViewModel
     {
         if ((SelectedGitRepository?.Repository ?? _git) is not { } repository || repository.InProgress() is not { } operation)
             return;
-        await HistoryOperationAsync($"Continue the {operation.Verb()}", () => repository.ContinueAsync(operation), workingTree: true);
+        await HistoryOperationAsync(L.F("Continue the {0}", L.T(operation.Verb())), () => repository.ContinueAsync(operation), workingTree: true);
     }
 }

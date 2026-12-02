@@ -147,7 +147,7 @@ public partial class DocumentViewModel : DocumentTab
         {
             var errors = Host.Diagnostics.Count(d => d.Severity == Lsp.DiagnosticSeverity.Error);
             var warnings = Host.Diagnostics.Count(d => d.Severity == Lsp.DiagnosticSeverity.Warning);
-            return errors + warnings == 0 ? "No issues found" : $"{errors} error(s), {warnings} warning(s)";
+            return errors + warnings == 0 ? L.T("No issues found") : L.F("{0} error(s), {1} warning(s)", errors, warnings);
         }
     }
 

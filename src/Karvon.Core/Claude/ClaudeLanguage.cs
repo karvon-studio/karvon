@@ -1,30 +1,37 @@
 using System.ComponentModel;
+using System.Globalization;
+using System.Reflection;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Karvon.Claude;
 
 /// <summary>
-/// The Claude Code panel's language: English (the texts as written) or Uzbek. Keys are the English texts themselves, so anything
-/// without a translation shows in English. Texts the view model builds ("Working... (3s)", "Read 12 lines")
-/// go through <see cref="Translate"/>, which also knows their patterns.
+/// Karvon Studio's language: English (the texts as written), Russian or Uzbek, for the whole IDE and the agent panels. Keys
+/// are the English texts themselves, so anything without a translation shows in English. The IDE's translations are in
+/// <c>Lang/ru/*.json</c> and <c>Lang/uz/*.json</c> (embedded); the Claude panel's Uzbek is below, and texts the panels build
+/// ("Working... (3s)", "Read 12 lines") go through <see cref="Translate"/>, which also knows their patterns.
 /// </summary>
-public sealed class ClaudeLanguage : INotifyPropertyChanged
+public sealed partial class ClaudeLanguage : INotifyPropertyChanged
 {
     public static ClaudeLanguage Instance { get; } = new();
 
-    public static IReadOnlyList<(string Code, string Label)> Languages { get; } = [("en", "English"), ("uz", "O‘zbekcha")];
+    public static IReadOnlyList<(string Code, string Label)> Languages { get; } = [("en", "English"), ("ru", "Русский"), ("uz", "O‘zbekcha")];
+
+    /// <summary>A language Karvon has: "en", "ru" or "uz".</summary>
+    public static bool Has(string? code) => code is "en" or "ru" or "uz";
 
     string _language = "en";
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>"en" or "uz".</summary>
+    /// <summary>"en", "ru" or "uz".</summary>
     public string Language
     {
         get => _language;
         set
         {
-            if (value == _language)
+            if (value == _language || !Has(value))
                 return;
             _language = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
@@ -36,15 +43,21 @@ public sealed class ClaudeLanguage : INotifyPropertyChanged
     /// <summary>The short code shown on the language button.</summary>
     public string Code => _language.ToUpperInvariant();
 
+    /// <summary>The next language, for the panel's language button: English, Russian, Uzbek, English...</summary>
+    public string Next => Languages[(Languages.ToList().FindIndex(l => l.Code == _language) + 1) % Languages.Count].Code;
+
     public string this[string key] => Translate(key);
 
     public string Translate(string? text)
     {
-        if (string.IsNullOrEmpty(text) || _language != "uz")
+        if (string.IsNullOrEmpty(text) || _language == "en")
             return text ?? "";
-        if (Uzbek.TryGetValue(text!, out var exact))
+        var uzbek = _language == "uz";
+        if (uzbek && Uzbek.TryGetValue(text!, out var exact))
             return exact;
-        foreach (var (pattern, replace) in UzbekPatterns)
+        if (Strings(_language).TryGetValue(text!, out var ide))
+            return ide;
+        foreach (var (pattern, replace) in uzbek ? UzbekPatterns : RussianPatterns)
         {
             var match = pattern.Match(text);
             if (match.Success)
@@ -61,6 +74,31 @@ public sealed class ClaudeLanguage : INotifyPropertyChanged
                         return translated.Replace(claude, name, StringComparison.Ordinal);
                 }
         return text!;
+    }
+
+    /// <summary>A text with values in it ("Deleted {0} rows"): its translation, the values put in.</summary>
+    public string Format(string format, params object?[] args) => string.Format(CultureInfo.CurrentCulture, Translate(format), args);
+
+    static readonly Dictionary<string, IReadOnlyDictionary<string, string>> Loaded = [];
+
+    /// <summary>The IDE's translations into a language: every <c>Lang/&lt;code&gt;/*.json</c> of Karvon.Core, read the first time.</summary>
+    internal static IReadOnlyDictionary<string, string> Strings(string language)
+    {
+        lock (Loaded)
+        {
+            if (Loaded.TryGetValue(language, out var known))
+                return known;
+            var strings = new Dictionary<string, string>(StringComparer.Ordinal);
+            var assembly = typeof(ClaudeLanguage).Assembly;
+            foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith($"Lang/{language}/", StringComparison.Ordinal)).Order(StringComparer.Ordinal))
+            {
+                using var stream = assembly.GetManifestResourceStream(name)!;
+                foreach (var (english, translated) in JsonSerializer.Deserialize<Dictionary<string, string>>(stream) ?? [])
+                    if (translated.Length > 0)
+                        strings.TryAdd(english, translated);
+            }
+            return Loaded[language] = strings;
+        }
     }
 
     static readonly HashSet<string> AgentNames = new(StringComparer.Ordinal);
@@ -97,7 +135,7 @@ public sealed class ClaudeLanguage : INotifyPropertyChanged
         ["Working"] = "Ishlayapti",
         ["Waiting for you"] = "Sizni kutyapti",
         ["New conversation"] = "Yangi suhbat",
-        ["Language: English / O‘zbekcha"] = "Til: English / O‘zbekcha",
+        ["Language: English / Русский / O‘zbekcha"] = "Til: English / Русский / O‘zbekcha",
         ["Accounts"] = "Akkauntlar",
         ["Default"] = "Asosiy",
         ["Sign in"] = "Kirish",
@@ -537,6 +575,7 @@ public sealed class ClaudeLanguage : INotifyPropertyChanged
         (new(@"^Finish signing in to (.+) in your browser\.$"), m => $"{m.Groups[1].Value} serveriga kirishni brauzerda yakunlang."),
         (new(@"^Effort set to (.+)\.$"), m => $"Fikrlash darajasi: {T(m.Groups[1].Value)}."),
         (new(@"^Claude Code could not be started: (.+)$", RegexOptions.Singleline), m => "Claude Code ishga tushmadi: " + m.Groups[1].Value),
+        (new(@"^Compacting the conversation failed: (.+)$", RegexOptions.Singleline), m => "Suhbatni ixchamlab bo‘lmadi: " + m.Groups[1].Value),
         (new(@"^Remote Control could not be turned on: (.+)$", RegexOptions.Singleline), m => "Remote Control yoqilmadi: " + m.Groups[1].Value),
         (new(@"^Remote Control disconnected: (.+)$", RegexOptions.Singleline), m => "Remote Control uzildi: " + m.Groups[1].Value),
         (new(@"^Claude Code stopped \(exit code (-?\d+)\)\.(.*)$", RegexOptions.Singleline), m => $"Claude Code to‘xtadi (chiqish kodi {m.Groups[1].Value}).{m.Groups[2].Value}"),

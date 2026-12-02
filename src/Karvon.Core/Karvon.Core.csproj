@@ -12,6 +12,7 @@
     <!-- Material Icon Theme (MIT): file and folder icons for Solution Explorer, read with GetManifestResourceStream. -->
     <EmbeddedResource Include="Assets\MaterialIcons\icons\*.svg" LogicalName="MaterialIcons/icons/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\MaterialIcons\material-icons.json" LogicalName="MaterialIcons/material-icons.json" />
+    <EmbeddedResource Include="Lang\**\*.json" LogicalName="Lang/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />

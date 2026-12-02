@@ -54,7 +54,7 @@ public sealed partial class PostmanVariableRow : ObservableObject
     public string Eye => IsShown ? "EyeOff" : "Eye";
 
     /// <summary>What stands in place of a value taken away: the file's is the one used then.</summary>
-    public string Hint => Initial.Length > 0 ? "In the file" : "Value";
+    public string Hint => Initial.Length > 0 ? L.T("In the file") : L.T("Value");
 
     [RelayCommand]
     void Show() => IsShown = !IsShown;
@@ -154,12 +154,12 @@ public sealed partial class PostmanEnvironmentDocument : PostmanDocument
 
     /// <summary>What letting agents send with it does, by its switch.</summary>
     public string AgentsTip => CanLetAgents
-        ? "Claude and the other agents may send requests with this environment. Its values go into the request inside Karvon, "
-            + "never to them, and only to its own hosts; a value that comes back in a response is hidden from them. Off, they only see its names."
-        : "Its file still has values in it: Move to the Vault first.";
+        ? L.T("Claude and the other agents may send requests with this environment. Its values go into the request inside Karvon, "
+            + "never to them, and only to its own hosts; a value that comes back in a response is hidden from them. Off, they only see its names.")
+        : L.T("Its file still has values in it: Move to the Vault first.");
 
     public string HostsText => _environment.Hosts.Except(_environment.AddedHosts, StringComparer.OrdinalIgnoreCase).ToList() is { Count: > 0 } hosts
-        ? "Its own hosts: " + string.Join(", ", hosts) : "It has no host of its own yet (a variable with an address, as baseUrl).";
+        ? L.F("Its own hosts: {0}", string.Join(", ", hosts)) : L.T("It has no host of its own yet (a variable with an address, as baseUrl).");
 
     /// <summary>The hosts added to its own, as they are typed.</summary>
     public string AddedHosts
@@ -204,11 +204,11 @@ public sealed partial class PostmanEnvironmentDocument : PostmanDocument
         try
         {
             await _environment.MoveToVaultAsync();
-            Host.Status($"{Name}'s values are in Karvon's vault; its file keeps the names.");
+            Host.Status(L.F("{0}'s values are in Karvon's vault; its file keeps the names.", Name));
         }
         catch (Exception ex) when (ex is PostmanException or IOException or UnauthorizedAccessException)
         {
-            Host.Status($"{Name}'s values were not moved: {ex.Message}");
+            Host.Status(L.F("{0}'s values were not moved: {1}", Name, ex.Message));
         }
         Host.Library.RaiseChanged();
     }
@@ -281,7 +281,7 @@ public sealed partial class PostmanEnvironmentDocument : PostmanDocument
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Host.Status($"{Name} was not saved: {ex.Message}");
+            Host.Status(L.F("{0} was not saved: {1}", Name, ex.Message));
             return false;
         }
     }

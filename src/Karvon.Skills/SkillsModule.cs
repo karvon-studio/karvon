@@ -148,7 +148,7 @@ public sealed partial class SkillsModule : KarvonModule, ISkillsHost
     async Task<string?> ISkillsHost.EnsureClaudeMcpServerAsync(string name, string url)
     {
         if (_claude is null)
-            return "Claude Code is not available.";
+            return L.T("Claude Code is not available.");
         var host = new Uri(url).Host;
         var configs = new McpConfigs(Services.Settings.ConfigDirectory, Workbench.Workspace, _claude.SettingsFile);
         if (configs.Read().Servers.Any(s => McpConfigs.ClaudeReadsItself(s.Origin) && s.Url is { } u && Uri.TryCreate(u, UriKind.Absolute, out var at) && at.Host == host))

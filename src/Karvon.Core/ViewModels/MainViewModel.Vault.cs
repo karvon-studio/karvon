@@ -40,13 +40,13 @@ public partial class MainViewModel
         if (Dialogs is null || Vault() is not { IsLocked: false, HasPassphrase: true } vault)
             return;
         var lost = vault.SealedCount > 0
-            ? "\n\nWhat only the passphrase opens goes with it: the values of Postman's environments, its cookies and access tokens."
+            ? L.T("\n\nWhat only the passphrase opens goes with it: the values of Postman's environments, its cookies and access tokens.")
             : "";
-        if (await Dialogs.ConfirmAsync("Remove the Vault's Passphrase", "The vault's key goes back to the system keyring, which opens it as you sign in to the computer." + lost) != true)
+        if (await Dialogs.ConfirmAsync(L.T("Remove the Vault's Passphrase"), L.T("The vault's key goes back to the system keyring, which opens it as you sign in to the computer.") + lost) != true)
             return;
         SetStatus(vault.RemovePassphrase()
-            ? "Karvon's vault has no passphrase: the system keyring keeps its key."
-            : "The system keyring could not keep the vault's key: the passphrase stays.");
+            ? L.T("Karvon's vault has no passphrase: the system keyring keeps its key.")
+            : L.T("The system keyring could not keep the vault's key: the passphrase stays."));
         VaultChanged();
     }
 
@@ -55,14 +55,14 @@ public partial class MainViewModel
     {
         if (Dialogs is null || Vault() is not { IsLocked: true } vault)
             return;
-        var label = "The vault's passphrase";
+        var label = L.T("The vault's passphrase");
         while (true)
         {
-            if (await Dialogs.PromptAsync("Unlock Karvon's Vault", label, "", secret: true) is not { Length: > 0 } passphrase)
+            if (await Dialogs.PromptAsync(L.T("Unlock Karvon's Vault"), label, "", secret: true) is not { Length: > 0 } passphrase)
                 return;
             if (await Task.Run(() => vault.Unlock(passphrase)))
                 break;
-            label = "That is not the vault's passphrase. The vault's passphrase";
+            label = L.T("That is not the vault's passphrase. The vault's passphrase");
         }
         SetStatus("Karvon's vault is unlocked: what asks for a sign-in now finds it.");
         VaultChanged();

@@ -52,7 +52,8 @@ public partial class MainWindow
     {
         ToolWindowTabs.Register(tool);
         var host = new ContentControl();
-        var item = new TabItem { Header = tool.Title, Tag = tool.Id, Content = host };
+        var item = new TabItem { Tag = tool.Id, Content = host };
+        Loc.SetHeader(item, tool.Title);
         _moduleTools[tool.Id] = (item, host, tool);
         // Made the first time it shows: a module never opened reads nothing and starts nothing.
         item.PropertyChanged += (_, e) =>
@@ -62,7 +63,8 @@ public partial class MainWindow
         };
         GroupOf(tool.Side).Items.Add(item);
         AttachToolTab(item);
-        var menu = new MenuItem { Header = tool.MenuHeader };
+        var menu = new MenuItem();
+        Loc.SetHeader(menu, tool.MenuHeader);
         if (tool.Gesture is { } gesture)
         {
             menu.InputGesture = PlatformKeys.Parse(gesture);
@@ -78,7 +80,10 @@ public partial class MainWindow
     /// <summary>The modules' items placed after one of Karvon's, by top menu and that item's header: the last placed.</summary>
     readonly Dictionary<(MenuItem Menu, string After), object> _modulePlaced = [];
 
-    static string Plain(object? header) => header is string text ? text.Replace("_", "") : "";
+    /// <summary>An item's header as written, in English (whatever the language shows), without its access key.</summary>
+    static string Plain(MenuItem item) => (Loc.GetHeader(item) ?? item.Header as string)?.Replace("_", "") ?? "";
+
+    static string Plain(string header) => header.Replace("_", "");
 
     /// <summary>
     /// A module's item of the main menu: after the item of Karvon's it names (the modules' in their order), else after the
@@ -86,13 +91,13 @@ public partial class MainWindow
     /// </summary>
     void AddModuleMainMenuItem(MainViewModel vm, ModuleMainMenuItem item)
     {
-        if (MainMenu.Items.OfType<MenuItem>().FirstOrDefault(m => Plain(m.Header) == item.Menu) is not { } top)
+        if (MainMenu.Items.OfType<MenuItem>().FirstOrDefault(m => Plain(m) == item.Menu) is not { } top)
             return;
         var control = ModuleMenuControl(vm, item.Item);
         if (item.Item.After is { } after)
         {
             var anchor = _modulePlaced.TryGetValue((top, after), out var last) ? last
-                : top.Items.OfType<MenuItem>().FirstOrDefault(m => Plain(m.Header) == Plain(after));
+                : top.Items.OfType<MenuItem>().FirstOrDefault(m => Plain(m) == Plain(after));
             if (anchor is not null)
             {
                 top.Items.Insert(top.Items.IndexOf(anchor) + 1, control);
@@ -112,7 +117,8 @@ public partial class MainWindow
     {
         if (item.IsSeparator)
             return new Separator();
-        var control = new MenuItem { Header = item.Header, IsEnabled = item.IsEnabled };
+        var control = new MenuItem { IsEnabled = item.IsEnabled };
+        Loc.SetHeader(control, item.Header);
         if (item.Items is { } items)
         {
             foreach (var child in items)

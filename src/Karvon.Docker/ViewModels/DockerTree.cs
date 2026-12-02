@@ -28,6 +28,9 @@ public sealed partial class DockerSectionNode : DockerTreeItem
 
     public string Title => Section.ToString();
 
+    /// <summary>Its menu's first item: "Open Containers".</summary>
+    public string OpenText => $"Open {Title}";
+
     public string Icon { get; }
 
     public ObservableCollection<DockerTreeItem> Items { get; } = [];

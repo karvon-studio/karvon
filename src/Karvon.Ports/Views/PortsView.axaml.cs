@@ -15,7 +15,7 @@ public partial class PortsView : UserControl
         if ((sender as Control)?.DataContext is PortForward { Address: { } address } && DataContext is PortsViewModel vm)
         {
             ExplorerViews.Copy(this, address);
-            vm.Host.Status($"Copied {address}.");
+            vm.Host.Status(L.F("Copied {0}.", address));
         }
     }
 }

@@ -268,16 +268,16 @@ public partial class MainWindow
                 dots.Children.Add(dot);
             }
         var button = new Button { Name = "ShowApps", Classes = { "dockapp", "showapps" }, Content = dots };
-        ToolTip.SetTip(button, "Show Applications");
+        ToolTip.SetTip(button, L.T("Show Applications"));
         button.Click += (_, _) => ShowApps();
         return button;
     }
 
     ContextMenu AppMenu(string id, bool open)
     {
-        var pin = new MenuItem { Header = IsPinned(id) ? "Unpin from Dock" : "Pin to Dock" };
+        var pin = new MenuItem { Header = IsPinned(id) ? L.T("Unpin from Dock") : L.T("Pin to Dock") };
         pin.Click += (_, _) => SetPinned(id, !IsPinned(id));
-        var toggle = new MenuItem { Header = open ? "Close" : "Open" };
+        var toggle = new MenuItem { Header = open ? L.T("Close") : L.T("Open") };
         toggle.Click += (_, _) => ToggleApp(id);
         object[] items = [toggle, pin, new Separator(), .. DockMenuItems()];
         return new ContextMenu { ItemsSource = items };
@@ -289,17 +289,17 @@ public partial class MainWindow
     {
         MenuItem Side(string header, DockSide side)
         {
-            var item = new MenuItem { Header = header, ToggleType = MenuItemToggleType.Radio, IsChecked = DockSide == side };
+            var item = new MenuItem { Header = L.T(header), ToggleType = MenuItemToggleType.Radio, IsChecked = DockSide == side };
             item.Click += (_, _) => SetDockSide(side);
             return item;
         }
-        var leave = new MenuItem { Header = "Leave the OS View" };
+        var leave = new MenuItem { Header = L.T("Leave the OS View") };
         leave.Click += (_, _) =>
         {
             if (Vm is { } vm)
                 vm.OsView = false;
         };
-        return [Side("Dock on the Left", DockSide.Left), Side("Dock on the Right", DockSide.Right), Side("Dock at the Bottom", DockSide.Bottom), new Separator(), leave];
+        return [Side(L.T("Dock on the Left"), DockSide.Left), Side(L.T("Dock on the Right"), DockSide.Right), Side(L.T("Dock at the Bottom"), DockSide.Bottom), new Separator(), leave];
     }
 
     // ---- The apps grid ----------------------------------------------------------------------------------------------
@@ -326,7 +326,7 @@ public partial class MainWindow
         }
         _appsSearch = new TextBox
         {
-            Name = "AppsSearch", Watermark = "Search apps", Width = 460, HorizontalAlignment = HorizontalAlignment.Center, Classes = { "appssearch" },
+            Name = "AppsSearch", Watermark = L.T("Search apps"), Width = 460, HorizontalAlignment = HorizontalAlignment.Center, Classes = { "appssearch" },
             InnerLeftContent = new VsIcon { Kind = "Search", Width = 16, Height = 16, Margin = new Thickness(14, 0, 0, 0), Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE")) },
         };
         _appsSearch.TextChanged += (_, _) => FillApps(animate: false);

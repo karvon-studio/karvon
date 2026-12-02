@@ -63,8 +63,8 @@ public partial class ImportDialog : Window
         _fresh.Clear();
         skippedText.Text = null;
         this.FindControl<TextBlock>("Hint")!.Text = IsDataGrip
-            ? "Passwords are not imported — DataGrip keeps them in the OS keyring. You will be asked on first connect."
-            : "Passwords are not imported — pgAdmin encrypts them. You will be asked on first connect.";
+            ? L.T("Passwords are not imported — DataGrip keeps them in the OS keyring. You will be asked on first connect.")
+            : L.T("Passwords are not imported — pgAdmin encrypts them. You will be asked on first connect.");
 
         var existing = _store.List();
         bool Exists(ServerProfile s) => existing.Any(e => string.Equals(e.Name, s.Name, StringComparison.OrdinalIgnoreCase) && e.Host == s.Host && e.Port == s.Port);
@@ -76,15 +76,15 @@ public partial class ImportDialog : Window
             {
                 var result = DataGripImporter.Read(DataGripImporter.FindConfigFiles(this.FindControl<TextBox>("PathBox")!.Text));
                 info.Text = result.Files.Count == 0
-                    ? "No DataGrip / JetBrains data sources were found. Give a project folder above to scan it."
+                    ? L.T("No DataGrip / JetBrains data sources were found. Give a project folder above to scan it.")
                     : string.Join("  ·  ", result.Files);
-                skippedText.Text = result.Skipped.Count == 0 ? null : "Skipped: " + string.Join(", ", result.Skipped.Select(s => $"{s.Name} ({s.Reason})"));
+                skippedText.Text = result.Skipped.Count == 0 ? null : L.T("Skipped: ") + string.Join(", ", result.Skipped.Select(s => $"{s.Name} ({s.Reason})"));
                 found = result.Servers.Select(c => c.Server);
             }
             else
             {
                 var path = PgAdminImporter.FindDatabase();
-                info.Text = path ?? "No pgAdmin 4 configuration was found on this machine.";
+                info.Text = path ?? L.T("No pgAdmin 4 configuration was found on this machine.");
                 found = path is null ? [] : PgAdminImporter.Read(path);
             }
         }
@@ -102,9 +102,9 @@ public partial class ImportDialog : Window
                 _fresh.Add(s);
             }
 
-            return new { s.Name, s.Group, Provider = s.Provider.ToString(), s.Endpoint, Database = s.MaintenanceDatabase, User = s.Username, State = exists ? "already added" : "new" };
+            return new { s.Name, s.Group, Provider = s.Provider.ToString(), s.Endpoint, Database = s.MaintenanceDatabase, User = s.Username, State = exists ? L.T("already added") : L.T("new") };
         }).ToList();
-        button.Content = _fresh.Count > 0 ? $"Import {_fresh.Count} server(s)" : "Nothing new";
+        button.Content = _fresh.Count > 0 ? L.F("Import {0} server(s)", _fresh.Count) : L.T("Nothing new");
         button.IsEnabled = _fresh.Count > 0;
     }
 

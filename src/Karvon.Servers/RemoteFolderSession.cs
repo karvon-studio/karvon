@@ -87,29 +87,29 @@ sealed class RemoteFolderSession : IDisposable
         try
         {
             if (!push)
-                _status($"Pulling {Host.Name}:{Folder.RemoteRoot}...");
+                _status(L.F("Pulling {0}:{1}...", Host.Name, Folder.RemoteRoot));
             var files = await _files(ct);
             var result = push ? await Folder.PushAsync(files, ct) : await Folder.PullAsync(files, ct);
             foreach (var conflict in result.Conflicts.Take(5))
             {
                 var answer = push
-                    ? await _confirm($"{conflict} changed on {Host.Name}", $"{conflict} changed on {Host.Name} too since it was copied. Overwrite it there with yours?", "Overwrite")
-                    : await _confirm($"{conflict} changed here", $"{conflict} changed here and on {Host.Name}. Take the one on {Host.Name} (yours is lost)?", "Take theirs");
+                    ? await _confirm(L.F("{0} changed on {1}", conflict, Host.Name), L.F("{0} changed on {1} too since it was copied. Overwrite it there with yours?", conflict, Host.Name), L.T("Overwrite"))
+                    : await _confirm(L.F("{0} changed here", conflict), L.F("{0} changed here and on {1}. Take the one on {1} (yours is lost)?", conflict, Host.Name), L.T("Take theirs"));
                 if (answer)
                     await (push ? Folder.PushOneAsync(files, conflict, ct) : Folder.PullOneAsync(files, conflict, ct));
             }
             if (push && result.Copied + result.Deleted > 0)
-                _status($"Sent {Changes(result)} to {Host.Name}.");
+                _status(L.F("Sent {0} to {1}.", Changes(result), Host.Name));
             else if (!push)
-                _status($"{Host.Name}:{Folder.RemoteRoot}: {(result.Copied + result.Deleted > 0 ? Changes(result) + " pulled" : "up to date")}"
-                    + (result.Left.Count > 0 ? $"; left there: {string.Join(", ", result.Left.Take(3))}{(result.Left.Count > 3 ? "..." : "")}." : "."));
+                _status((result.Copied + result.Deleted > 0 ? L.F("{0}:{1}: {2} pulled", Host.Name, Folder.RemoteRoot, Changes(result)) : L.F("{0}:{1}: up to date", Host.Name, Folder.RemoteRoot))
+                    + (result.Left.Count > 0 ? L.F("; left there: {0}.", string.Join(", ", result.Left.Take(3)) + (result.Left.Count > 3 ? "..." : "")) : "."));
             return result;
         }
         catch (Exception ex) when (ex is ServerException or SshException or IOException or UnauthorizedAccessException or System.Net.Sockets.SocketException)
         {
             _status(push
-                ? $"The changes were not sent to {Host.Name}: {ex.Message} They are kept here and go with the next change."
-                : $"{Host.Name}:{Folder.RemoteRoot} was not pulled: {ex.Message}");
+                ? L.F("The changes were not sent to {0}: {1} They are kept here and go with the next change.", Host.Name, ex.Message)
+                : L.F("{0}:{1} was not pulled: {2}", Host.Name, Folder.RemoteRoot, ex.Message));
             return RemoteSync.None;
         }
         catch (OperationCanceledException)
@@ -123,7 +123,7 @@ sealed class RemoteFolderSession : IDisposable
     }
 
     static string Changes(RemoteSync sync) =>
-        string.Join(", ", new[] { sync.Copied > 0 ? $"{sync.Copied} file{(sync.Copied == 1 ? "" : "s")}" : null, sync.Deleted > 0 ? $"{sync.Deleted} deleted" : null }.OfType<string>());
+        string.Join(", ", new[] { sync.Copied > 0 ? sync.Copied == 1 ? L.F("{0} file", sync.Copied) : L.F("{0} files", sync.Copied) : null, sync.Deleted > 0 ? L.F("{0} deleted", sync.Deleted) : null }.OfType<string>());
 
     public void Dispose()
     {

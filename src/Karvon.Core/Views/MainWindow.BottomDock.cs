@@ -126,7 +126,7 @@ public partial class MainWindow
         BottomDock.BoxShadow = over ? OverDocumentsShadow : default;
 
         BottomMinimizeIcon.Kind = _bottomCollapsed ? "ChevronUp" : "Minus";
-        ToolTip.SetTip(BottomMinimizeButton, (_bottomCollapsed, _bottomAutoHide) switch
+        Loc.SetTip(BottomMinimizeButton, (_bottomCollapsed, _bottomAutoHide) switch
         {
             (true, false) => "Restore",
             (true, true) => "Show",
@@ -135,7 +135,7 @@ public partial class MainWindow
         });
         // VS's pin: upright while the group stays open, on its side on Auto Hide.
         BottomAutoHideIcon.RenderTransform = _bottomAutoHide ? new RotateTransform(90) : null;
-        ToolTip.SetTip(BottomAutoHideButton, _bottomAutoHide ? "Dock: keep it open" : "Auto Hide: show it over the documents only when it is asked for");
+        Loc.SetTip(BottomAutoHideButton, _bottomAutoHide ? "Dock: keep it open" : "Auto Hide: show it over the documents only when it is asked for");
     }
 
     /// <summary>The height of the group minimized (its tabs or its buttons, and its top border): what the row keeps while it shows over the documents.</summary>

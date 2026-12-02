@@ -81,7 +81,7 @@ public partial class MainViewModel
     public bool IsMultiRepository => GitRepositories.Count > 1;
 
     /// <summary>"5 Repositories", or the name of the one in scope.</summary>
-    public string GitRepositoryLabel => SelectedGitRepository?.Name ?? (GitRepositories.Count == 1 ? GitRepositories[0].Name : $"{GitRepositories.Count} Repositories");
+    public string GitRepositoryLabel => SelectedGitRepository?.Name ?? (GitRepositories.Count == 1 ? GitRepositories[0].Name : L.F("{0} Repositories", GitRepositories.Count));
 
     /// <summary>The branch of the repositories in scope, or "[multiple]" when they differ.</summary>
     public string GitScopeBranch => GitScope.Select(r => r.Branch).Distinct().ToList() is { Count: 1 } one ? one[0] : "[multiple]";
@@ -113,8 +113,8 @@ public partial class MainViewModel
     public partial bool IsGitBusy { get; set; }
 
     /// <summary>"Commit Staged" with something staged, else "Commit All" ("Commit All Repos" across repositories), like VS.</summary>
-    public string CommitButtonText => StagedChanges.Count > 0 ? "Commit Staged"
-        : GitScope.Count(r => r.Changes.Count > 0) > 1 ? "Commit All Repos" : "Commit All";
+    public string CommitButtonText => StagedChanges.Count > 0 ? L.T("Commit Staged")
+        : GitScope.Count(r => r.Changes.Count > 0) > 1 ? L.T("Commit All Repos") : L.T("Commit All");
 
     async Task OpenGitAsync(SolutionInfo solution)
     {
@@ -138,7 +138,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            GitOutput.Append("Not watching the repository for outside changes: " + ex.Message);
+            GitOutput.Append(L.F("Not watching the repository for outside changes: {0}", ex.Message));
         }
     }
 
@@ -154,7 +154,7 @@ public partial class MainViewModel
         await RefreshGitAsync();
         foreach (var doc in Editors.Where(d => files.Contains(d.FilePath)).ToList())
             if (doc.Host.ReloadIfChangedOnDisk())
-                SetStatus($"{doc.FileName} was reloaded because it changed on disk.");
+                SetStatus(L.F("{0} was reloaded because it changed on disk.", doc.FileName));
         FollowMergeEditors(files);
         if (repository)
             await RefreshAllGitBaselinesAsync();
@@ -285,7 +285,7 @@ public partial class MainViewModel
         }
         catch (Exception ex)
         {
-            GitOutput.Append("git status failed: " + ex.Message);
+            GitOutput.Append(L.F("git status failed: {0}", ex.Message));
         }
     }
 
@@ -419,7 +419,7 @@ public partial class MainViewModel
         var message = CommitMessage.Trim();
         var committed = 0;
         foreach (var repository in repositories)
-            if (await GitOperationAsync(repositories.Count > 1 ? $"Commit ({repository.Name})" : "Commit",
+            if (await GitOperationAsync(repositories.Count > 1 ? L.F("Commit ({0})", repository.Name) : L.T("Commit"),
                     () => repository.Repository.CommitAsync(message, all: !stagedOnly)))
                 committed++;
         if (committed > 0 && committed == repositories.Count)
@@ -468,7 +468,7 @@ public partial class MainViewModel
     {
         if (item is null || RepositoryOf(item) is not { } git)
             return;
-        if (Dialogs is not null && await Dialogs.ConfirmAsync("Undo Changes", $"Undo the changes to {item.FileName}? This cannot be undone.") != true)
+        if (Dialogs is not null && await Dialogs.ConfirmAsync(L.T("Undo Changes"), L.F("Undo the changes to {0}? This cannot be undone.", item.FileName)) != true)
             return;
         await GitOperationAsync(null, () => git.DiscardAsync(item.Change));
         CheckExternalChanges();
@@ -490,18 +490,18 @@ public partial class MainViewModel
     }
 
     [RelayCommand(CanExecute = nameof(CanSync))]
-    Task Fetch() => InEachRepositoryAsync("Fetch", r => r.Repository.FetchAsync(GitOutput.Append));
+    Task Fetch() => InEachRepositoryAsync(L.T("Fetch"), r => r.Repository.FetchAsync(GitOutput.Append));
 
     [RelayCommand(CanExecute = nameof(CanSync))]
     async Task Pull()
     {
         SaveAll();
-        await InEachRepositoryAsync("Pull", r => r.Repository.PullAsync(GitOutput.Append));
+        await InEachRepositoryAsync(L.T("Pull"), r => r.Repository.PullAsync(GitOutput.Append));
         await AfterWorkingTreeChangedAsync();
     }
 
     [RelayCommand(CanExecute = nameof(CanSync))]
-    Task Push() => InEachRepositoryAsync("Push", async r => r.Status is { } status ? Pushed(r, await r.Repository.PushAsync(status.Branch, GitOutput.Append))
+    Task Push() => InEachRepositoryAsync(L.T("Push"), async r => r.Status is { } status ? Pushed(r, await r.Repository.PushAsync(status.Branch, GitOutput.Append))
         : new GitResult(0, ""));
 
     /// <summary>A push went through: the modules hear of it (its pipeline may start).</summary>
@@ -517,7 +517,7 @@ public partial class MainViewModel
     async Task Sync()
     {
         SaveAll();
-        await InEachRepositoryAsync("Sync", async r =>
+        await InEachRepositoryAsync(L.T("Sync"), async r =>
         {
             var pull = await r.Repository.PullAsync(GitOutput.Append);
             return pull.Success && r.Status is { } status ? Pushed(r, await r.Repository.PushAsync(status.Branch, GitOutput.Append)) : pull;
@@ -537,7 +537,7 @@ public partial class MainViewModel
             if (repository.Branch != branch && await repository.Repository.HasRefAsync("refs/heads/" + branch))
                 targets.Add(repository);
         foreach (var repository in targets)
-            await GitOperationAsync(targets.Count > 1 ? $"Checkout {branch} ({repository.Name})" : $"Checkout {branch}", () => repository.Repository.SwitchAsync(branch));
+            await GitOperationAsync(targets.Count > 1 ? L.F("Checkout {0} ({1})", branch, repository.Name) : L.F("Checkout {0}", branch), () => repository.Repository.SwitchAsync(branch));
         await AfterWorkingTreeChangedAsync();
     }
 
@@ -553,9 +553,9 @@ public partial class MainViewModel
         foreach (var repository in GitScope)
         {
             if (await repository.Repository.HasRefAsync("refs/heads/" + local))
-                await GitOperationAsync($"Checkout {local}", () => repository.Repository.SwitchAsync(local));
+                await GitOperationAsync(L.F("Checkout {0}", local), () => repository.Repository.SwitchAsync(local));
             else if (await repository.Repository.HasRefAsync("refs/remotes/" + remote))
-                await GitOperationAsync($"Checkout {local} tracking {remote}", () => repository.Repository.SwitchTrackingAsync(local, remote));
+                await GitOperationAsync(L.F("Checkout {0} tracking {1}", local, remote), () => repository.Repository.SwitchTrackingAsync(local, remote));
         }
         await AfterWorkingTreeChangedAsync();
     }
@@ -576,13 +576,13 @@ public partial class MainViewModel
     [RelayCommand(CanExecute = nameof(CanSync))]
     async Task NewBranch()
     {
-        if (Dialogs is null || await Dialogs.PromptAsync("Create a New Branch", "Branch name:", "") is not { Length: > 0 } name)
+        if (Dialogs is null || await Dialogs.PromptAsync(L.T("Create a New Branch"), L.T("Branch name:"), "") is not { Length: > 0 } name)
             return;
         await CreateBranchAsync(name.Trim().Replace(' ', '-'));
     }
 
     /// <summary>A new branch from the current commit, switched to, in each repository in scope.</summary>
-    public Task CreateBranchAsync(string name) => InEachRepositoryAsync($"Create branch {name}", r => r.Repository.CreateBranchAsync(name));
+    public Task CreateBranchAsync(string name) => InEachRepositoryAsync(L.F("Create branch {0}", name), r => r.Repository.CreateBranchAsync(name));
 
     [RelayCommand]
     async Task OpenDiff(GitFileItem? item)
@@ -599,14 +599,14 @@ public partial class MainViewModel
             // Staged change: what the commit would record (index) against HEAD.
             left = await git.ShowHeadAsync(change.Path) ?? "";
             right = await git.ShowIndexAsync(change.Path) ?? "";
-            (leftLabel, rightLabel, key) = ($"{item.FileName};HEAD", $"{item.FileName};Staged", "staged");
+            (leftLabel, rightLabel, key) = ($"{item.FileName};HEAD", L.F("{0};Staged", item.FileName), "staged");
         }
         else
         {
             // Working-tree change: the file on disk against the index (HEAD when nothing is staged).
             left = change.Kind == GitChangeKind.Untracked ? "" : await git.ShowIndexAsync(change.Path) ?? await git.ShowHeadAsync(change.Path) ?? "";
             right = change.Kind == GitChangeKind.Deleted || !File.Exists(change.Path) ? "" : await File.ReadAllTextAsync(change.Path);
-            (leftLabel, rightLabel, key) = ($"{item.FileName};Index", $"{item.FileName};Working Tree", "working");
+            (leftLabel, rightLabel, key) = (L.F("{0};Index", item.FileName), L.F("{0};Working Tree", item.FileName), "working");
         }
         ShowDiff(new DiffViewModel(change.Path, left, right, leftLabel, rightLabel, key));
     }
@@ -617,7 +617,7 @@ public partial class MainViewModel
         if (RepositoryOf(doc.FilePath)?.Repository is not { } git)
             return;
         var head = await git.ShowHeadAsync(doc.FilePath) ?? "";
-        ShowDiff(new DiffViewModel(doc.FilePath, head, doc.Host.Document.Text, $"{doc.FileName};HEAD", $"{doc.FileName};Current", "head"));
+        ShowDiff(new DiffViewModel(doc.FilePath, head, doc.Host.Document.Text, $"{doc.FileName};HEAD", L.F("{0};Current", doc.FileName), "head"));
     }
 
     void ShowDiff(DiffViewModel diff)
@@ -646,7 +646,7 @@ public partial class MainViewModel
         {
             if (title is not null)
             {
-                SetStatus($"Git: {title}...", StatusKind.Busy);
+                SetStatus(L.F("Git: {0}...", title), StatusKind.Busy);
                 GitOutput.Append($"> {title}");
             }
             var result = await operation();
@@ -656,13 +656,13 @@ public partial class MainViewModel
             {
                 success?.Invoke();
                 if (title is not null)
-                    SetStatus($"Git: {title} succeeded", StatusKind.Ready);
+                    SetStatus(L.F("Git: {0} succeeded", title), StatusKind.Ready);
             }
             else
             {
                 SelectedOutput = GitOutput;
                 ShowToolWindow(ToolWindows.Output);
-                SetStatus($"Git: {title ?? "operation"} failed (see Output)", StatusKind.Ready);
+                SetStatus(L.F("Git: {0} failed (see Output)", title ?? L.T("operation")), StatusKind.Ready);
             }
             return result.Success;
         }

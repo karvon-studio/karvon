@@ -24,8 +24,7 @@ public sealed partial class MainViewModel
         if (module.PackageRestoreIn(folder) is not { IsMissing: true } restore || RestoreDeclined.Contains(module.Id) || !_restoreAsked.Add($"{module.Id}|{folder}"))
             return;
         var answer = await ((IWorkbench)this).ConfirmAsync("Install packages",
-            $"This folder's packages are not installed, so the {module.Name} language server cannot resolve their imports.\n\n"
-            + $"{restore.Title}? It runs in Output (Package Manager), and IntelliSense starts again with them when it is done.");
+            L.F("This folder's packages are not installed, so the {0} language server cannot resolve their imports.\n\n{1}? It runs in Output (Package Manager), and IntelliSense starts again with them when it is done.", module.Name, restore.Title));
         if (answer == true)
             await RestorePackagesAsync(module, folder);
         else if (answer == false)
@@ -41,7 +40,7 @@ public sealed partial class MainViewModel
         {
             if (restore.Steps is not { } steps)
             {
-                SetStatus(restore.Problem ?? $"{restore.Title}: there is nothing to run it with.");
+                SetStatus(restore.Problem ?? L.F("{0}: there is nothing to run it with.", restore.Title));
                 return false;
             }
             var workbench = (IWorkbench)this;
@@ -62,13 +61,13 @@ public sealed partial class MainViewModel
                 }
                 if (code != 0)
                 {
-                    output.Append($"{step.Name} failed (exit code {code}).");
-                    SetStatus($"{step.Name} failed (exit code {code}): see Output (Package Manager).");
+                    output.Append(L.F("{0} failed (exit code {1}).", step.Name, code));
+                    SetStatus(L.F("{0} failed (exit code {1}): see Output (Package Manager).", step.Name, code));
                     return false;
                 }
             }
-            output.Append($"{restore.Title}: done.");
-            SetStatus($"{restore.Title}: done. IntelliSense starts again with the packages.");
+            output.Append(L.F("{0}: done.", restore.Title));
+            SetStatus(L.F("{0}: done. IntelliSense starts again with the packages.", restore.Title));
             await RestartLanguageServer();
             return true;
         }

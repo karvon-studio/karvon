@@ -83,7 +83,7 @@ public sealed partial class EditorHost
     IEnumerable<LspCompletionItem> SnippetCompletions(int start) =>
         IsCSharp && (start == 0 || Document.GetCharAt(start - 1) != '.')
             ? CSharpSnippets.Where(s => char.IsLetter(s.Shortcut[0])).Select(s => new LspCompletionItem(s.Shortcut, null, s.Shortcut, s.Shortcut, false, 15,
-                $"{s.Shortcut}\n{s.Title}\nNote: Tab twice to insert the '{s.Shortcut}' snippet.", null, [], NoData))
+                $"{s.Shortcut}\n{L.T(s.Title)}\n{L.F("Note: Tab twice to insert the '{0}' snippet.", s.Shortcut)}", null, [], NoData))
             : [];
 
     /// <summary>Tab after a snippet's shortcut: the snippet in its place, its first field selected; false if there is none.</summary>

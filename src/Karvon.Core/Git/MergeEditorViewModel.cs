@@ -108,9 +108,10 @@ public sealed partial class MergeEditorViewModel : DocumentTab
 
     public bool IsResolved => Remaining == 0;
 
-    public string Summary => Conflicts.Count == 0 ? "No conflicts left in the file."
-        : Remaining == 0 ? $"{(Conflicts.Count == 1 ? "The conflict" : $"All {Conflicts.Count} conflicts")} resolved: Accept Merge writes the result and stages it."
-        : $"{Remaining} of {Conflicts.Count} conflict{(Conflicts.Count == 1 ? "" : "s")} left.";
+    public string Summary => Conflicts.Count == 0 ? L.T("No conflicts left in the file.")
+        : Remaining == 0 ? (Conflicts.Count == 1 ? L.T("The conflict resolved: Accept Merge writes the result and stages it.")
+            : L.F("All {0} conflicts resolved: Accept Merge writes the result and stages it.", Conflicts.Count))
+        : Conflicts.Count == 1 ? L.F("{0} of {1} conflict left.", Remaining, Conflicts.Count) : L.F("{0} of {1} conflicts left.", Remaining, Conflicts.Count);
 
     /// <summary>A line of the result to show (a conflict taken, Next, Previous).</summary>
     public event Action<int>? RevealRequested;
@@ -260,7 +261,7 @@ public sealed partial class MergeEditorViewModel : DocumentTab
     public async Task AcceptMergeAsync()
     {
         if (Remaining > 0 && _vm.Dialogs is { } dialogs
-            && await dialogs.ConfirmAsync("Accept Merge", $"{Remaining} conflicts are left with their markers. Write the file as it is, without staging it?") != true)
+            && await dialogs.ConfirmAsync("Accept Merge", L.F("{0} conflicts are left with their markers. Write the file as it is, without staging it?", Remaining)) != true)
             return;
         var text = Result.Text;
         await File.WriteAllBytesAsync(FilePath, [.. (_bom ? Encoding.UTF8.Preamble : []), .. new UTF8Encoding(false).GetBytes(text)]);

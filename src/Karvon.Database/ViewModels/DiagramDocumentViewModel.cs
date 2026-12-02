@@ -43,7 +43,7 @@ public sealed partial class DiagramDocumentViewModel : DocumentViewModel
     public string? Database { get; }
 
     /// <inheritdoc />
-    public override string Title => $"Diagram {Schema ?? Database}";
+    public override string Title => L.F("Diagram {0}", Schema ?? Database);
 
     /// <inheritdoc />
     public override string IconKind => "Schema";
@@ -52,7 +52,7 @@ public sealed partial class DiagramDocumentViewModel : DocumentViewModel
     public override string? AccentColor => Server.Color;
 
     /// <inheritdoc />
-    public override string ToolTip => $"ER diagram — {Server.Name} › {Database}" + (Schema is null ? string.Empty : $" › {Schema}");
+    public override string ToolTip => L.F("ER diagram — {0} › {1}", Server.Name, Database) + (Schema is null ? string.Empty : $" › {Schema}");
 
     /// <summary>Gets the schema choices.</summary>
     public ObservableCollection<string> Schemas { get; } = [];
@@ -93,7 +93,7 @@ public sealed partial class DiagramDocumentViewModel : DocumentViewModel
             _catalog = await _explorer.GetCatalogAsync(Server, Database, refresh);
             if (_catalog is null)
             {
-                Status = "Could not read the database metadata.";
+                Status = L.T("Could not read the database metadata.");
                 return;
             }
 
@@ -135,7 +135,7 @@ public sealed partial class DiagramDocumentViewModel : DocumentViewModel
         Keys = _catalog.ForeignKeys
             .Where(k => names.Contains((k.Schema ?? string.Empty) + "." + k.Table) && names.Contains((k.ReferencedSchema ?? string.Empty) + "." + k.ReferencedTable))
             .ToList();
-        Status = $"{Relations.Count} table(s), {Keys.Count} relationship(s). Drag boxes to arrange, the background to pan, wheel to zoom; double-click opens data.";
+        Status = L.F("{0} table(s), {1} relationship(s). Drag boxes to arrange, the background to pan, wheel to zoom; double-click opens data.", Relations.Count, Keys.Count);
         Changed?.Invoke();
     }
 }

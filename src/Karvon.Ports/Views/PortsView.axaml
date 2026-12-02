@@ -55,13 +55,13 @@
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,4,8,6">
       <TextBlock Name="ServiceText" Text="{Binding ServiceText}" Classes="dkMuted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-        <Button Name="ForwardButton" Classes="dkOutline" Command="{Binding ForwardPortCommand}" CommandParameter="{x:Null}" ToolTip.Tip="Forward a Port…">
+        <Button Name="ForwardButton" Classes="dkOutline" Command="{Binding ForwardPortCommand}" CommandParameter="{x:Null}" v:Loc.Tip="Forward a Port…">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <v:VsIcon Kind="Plus" Width="13" Height="13" />
-            <TextBlock Text="Forward a Port…" VerticalAlignment="Center" />
+            <TextBlock v:Loc.Text="Forward a Port…" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <Button Name="ServiceButton" Classes="dkIcon" Command="{Binding ServiceSettingsCommand}" ToolTip.Tip="Tunnel Service and API Key…">
+        <Button Name="ServiceButton" Classes="dkIcon" Command="{Binding ServiceSettingsCommand}" v:Loc.Tip="Tunnel Service and API Key…">
           <v:VsIcon Kind="Globe" />
         </Button>
       </StackPanel>
@@ -69,11 +69,11 @@
 
     <!-- The columns, as Visual Studio Code's Ports view has them. -->
     <Grid DockPanel.Dock="Top" ColumnDefinitions="110,*,90,110,150,140" Margin="14,6,14,6" IsVisible="{Binding !IsEmpty}">
-      <TextBlock Text="Port" Classes="dkHeader" />
-      <TextBlock Grid.Column="1" Text="Forwarded Address" Classes="dkHeader" />
-      <TextBlock Grid.Column="2" Text="Protocol" Classes="dkHeader" />
-      <TextBlock Grid.Column="3" Text="Connections" Classes="dkHeader" />
-      <TextBlock Grid.Column="4" Text="State" Classes="dkHeader" />
+      <TextBlock v:Loc.Text="Port" Classes="dkHeader" />
+      <TextBlock Grid.Column="1" v:Loc.Text="Forwarded Address" Classes="dkHeader" />
+      <TextBlock Grid.Column="2" v:Loc.Text="Protocol" Classes="dkHeader" />
+      <TextBlock Grid.Column="3" v:Loc.Text="Connections" Classes="dkHeader" />
+      <TextBlock Grid.Column="4" v:Loc.Text="State" Classes="dkHeader" />
     </Grid>
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -87,7 +87,7 @@
                   <v:VsIcon Kind="CodeBrackets" Width="14" Height="14" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
                   <TextBlock Text="{Binding Port}" FontFamily="{StaticResource VsCodeFont}" FontWeight="SemiBold" ToolTip.Tip="{Binding LocalAddress}" />
                 </StackPanel>
-                <Button Grid.Column="1" Classes="address" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}" ToolTip.Tip="Open in Browser"
+                <Button Grid.Column="1" Classes="address" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}" v:Loc.Tip="Open in Browser"
                         HorizontalAlignment="Left">
                   <TextBlock Text="{Binding Address}" />
                 </Button>
@@ -99,11 +99,11 @@
                   <TextBlock Text="{Binding StateText}" />
                 </StackPanel>
                 <StackPanel Grid.Column="5" Classes="rowActions" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
-                  <Button Classes="tbi" Click="OnCopy" IsVisible="{Binding IsOnline}" ToolTip.Tip="Copy Forwarded Address"><v:VsIcon Kind="Copy" /></Button>
-                  <Button Classes="tbi" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}" ToolTip.Tip="Open in Browser"><v:VsIcon Kind="Globe" /></Button>
-                  <Button Classes="tbi" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}" ToolTip.Tip="Forward Again"><v:VsIcon Kind="DockerPlay" /></Button>
-                  <Button Classes="tbi" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" ToolTip.Tip="Stop Forwarding"><v:VsIcon Kind="DockerStop" /></Button>
-                  <Button Classes="tbi" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove"><v:VsIcon Kind="Trash" /></Button>
+                  <Button Classes="tbi" Click="OnCopy" IsVisible="{Binding IsOnline}" v:Loc.Tip="Copy Forwarded Address"><v:VsIcon Kind="Copy" /></Button>
+                  <Button Classes="tbi" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}" v:Loc.Tip="Open in Browser"><v:VsIcon Kind="Globe" /></Button>
+                  <Button Classes="tbi" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}" v:Loc.Tip="Forward Again"><v:VsIcon Kind="DockerPlay" /></Button>
+                  <Button Classes="tbi" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" v:Loc.Tip="Stop Forwarding"><v:VsIcon Kind="DockerStop" /></Button>
+                  <Button Classes="tbi" Command="{Binding RemoveCommand}" v:Loc.Tip="Remove"><v:VsIcon Kind="Trash" /></Button>
                 </StackPanel>
                 <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="5" Text="{Binding Error, StringFormat='↳ {0}'}" IsVisible="{Binding HasError}" Foreground="{kt:ThemeBrush '#E5636E'}"
                            FontFamily="{StaticResource VsCodeFont}" FontSize="12" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,0,8" />
@@ -114,15 +114,15 @@
         </ItemsControl>
 
         <StackPanel IsVisible="{Binding IsEmpty}" Margin="11,8" Spacing="8" MaxWidth="720" HorizontalAlignment="Left">
-          <TextBlock Text="No forwarded ports" FontWeight="SemiBold" FontSize="14" />
+          <TextBlock v:Loc.Text="No forwarded ports" FontWeight="SemiBold" FontSize="14" />
           <TextBlock Classes="dkMuted" TextWrapping="Wrap" Text="{Binding EmptyText}" />
-          <Button Classes="dkPrimary" Content="Forward a Port" Command="{Binding ForwardPortCommand}" CommandParameter="{x:Null}" HorizontalAlignment="Left" />
+          <Button Classes="dkPrimary" v:Loc.Content="Forward a Port" Command="{Binding ForwardPortCommand}" CommandParameter="{x:Null}" HorizontalAlignment="Left" />
         </StackPanel>
 
         <!-- The running program's ports: one click to forward (never forwarded by themselves, that makes them public). -->
         <StackPanel Orientation="Horizontal" Spacing="9" IsVisible="{Binding HasDetected}" Margin="14,11,14,6">
           <v:VsIcon Kind="DockerPlay" Width="14" Height="14" Foreground="{kt:ThemeBrush '#4FB97F'}" />
-          <TextBlock Text="The running program listens on" FontWeight="SemiBold" />
+          <TextBlock v:Loc.Text="The running program listens on" FontWeight="SemiBold" />
         </StackPanel>
         <ItemsControl Name="DetectedList" ItemsSource="{Binding Detected}">
           <ItemsControl.ItemTemplate>
@@ -135,7 +135,7 @@
                         Command="{Binding $parent[UserControl].((pvm:PortsViewModel)DataContext).ForwardPortCommand}" CommandParameter="{Binding}">
                   <StackPanel Orientation="Horizontal" Spacing="7">
                     <v:VsIcon Kind="Globe" Width="13" Height="13" />
-                    <TextBlock Text="Forward…" VerticalAlignment="Center" />
+                    <TextBlock v:Loc.Text="Forward…" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
               </Grid>

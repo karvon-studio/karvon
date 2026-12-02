@@ -18,8 +18,8 @@ public sealed partial class PipelineTokenDialog(RepoRemote remote, bool canKeep,
     public bool HasToken => hasToken;
 
     public string Explanation => explanation ?? (remote.Provider == CiProvider.GitHub
-        ? "Karvon reads GitHub Actions through your gh CLI when it is signed in (gh auth login). Without it, give a token with the repo and workflow scopes."
-        : $"A personal access token of {remote.Authority}: read_api to watch the pipelines, api to retry and cancel them.");
+        ? L.T("Karvon reads GitHub Actions through your gh CLI when it is signed in (gh auth login). Without it, give a token with the repo and workflow scopes.")
+        : L.F("A personal access token of {0}: read_api to watch the pipelines, api to retry and cancel them.", remote.Authority));
 
     public string TokenPage => PipelineConnector.TokenPage(remote);
 

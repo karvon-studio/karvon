@@ -53,10 +53,10 @@ public sealed class CppModule : KarvonModule
     {
         var installing = ClangdLocator.Find() is null;
         if (installing)
-            Workbench.Status($"Installing clangd {ClangdLocator.Version}...");
+            Workbench.Status(L.F("Installing clangd {0}...", ClangdLocator.Version));
         var server = await ClangdServer.StartAsync(start);
         if (installing)
-            Workbench.Status($"clangd {ClangdLocator.Version} installed.");
+            Workbench.Status(L.F("clangd {0} installed.", ClangdLocator.Version));
         return server;
     }
 }

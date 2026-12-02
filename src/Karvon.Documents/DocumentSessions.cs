@@ -155,7 +155,7 @@ public sealed class DocumentSessions(Func<CancellationToken, Task<IDocumentEngin
             }, ct, own: true);
             if (!opened.IsError || !opened.Text.Contains(protection.Wrong, StringComparison.OrdinalIgnoreCase))
                 return opened;
-            problem = "The password is incorrect. Check that Caps Lock is off and try again.";
+            problem = L.T("The password is incorrect. Check that Caps Lock is off and try again.");
         }
     }
 

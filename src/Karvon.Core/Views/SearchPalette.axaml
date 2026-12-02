@@ -84,8 +84,8 @@
       <!-- What is searched for -->
       <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="20,14,16,6">
         <v:VsIcon Kind="Search" Width="20" Height="20" Foreground="{kt:ThemeBrush '#5B8DEF'}" />
-        <TextBox Name="Query" Grid.Column="1" PlaceholderText="Go to a file, code, a command or a setting" />
-        <Border Grid.Column="2" Classes="key"><TextBlock Text="Esc" /></Border>
+        <TextBox Name="Query" Grid.Column="1" v:Loc.PlaceholderText="Go to a file, code, a command or a setting" />
+        <Border Grid.Column="2" Classes="key"><TextBlock v:Loc.Text="Esc" /></Border>
       </Grid>
       <!-- Its kinds, with how many of each -->
       <StackPanel Name="Filters" DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,0,16,10" />
@@ -94,9 +94,9 @@
       <Border DockPanel.Dock="Bottom" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,1,0,0" Padding="18,9">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="18">
-            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock Text="↑↓" /></Border><TextBlock Text="Move" /></StackPanel>
-            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock Text="Enter" /></Border><TextBlock Text="Open" /></StackPanel>
-            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock Text="Tab" /></Border><TextBlock Text="Next filter" /></StackPanel>
+            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock Text="↑↓" /></Border><TextBlock v:Loc.Text="Move" /></StackPanel>
+            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock v:Loc.Text="Enter" /></Border><TextBlock v:Loc.Text="Open" /></StackPanel>
+            <StackPanel Classes="hint" Orientation="Horizontal" Spacing="7"><Border Classes="key"><TextBlock v:Loc.Text="Tab" /></Border><TextBlock v:Loc.Text="Next filter" /></StackPanel>
           </StackPanel>
           <TextBlock Name="Summary" Grid.Column="1" Foreground="{kt:ThemeBrush '#75757D'}" VerticalAlignment="Center" />
         </Grid>

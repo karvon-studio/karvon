@@ -68,7 +68,7 @@ public sealed partial class PlanResultViewModel : ObservableObject
     }
 
     /// <summary>Gets the tab title.</summary>
-    public string Title => Plan.Analyzed ? "Plan (analyzed)" : "Plan";
+    public string Title => Plan.Analyzed ? L.T("Plan (analyzed)") : L.T("Plan");
 
     /// <summary>Gets the plan.</summary>
     public QueryPlan Plan { get; }
@@ -81,9 +81,9 @@ public sealed partial class PlanResultViewModel : ObservableObject
 
     /// <summary>Gets the summary line.</summary>
     public string Summary =>
-        $"{Rows.Count} operation(s)" +
-        (Plan.PlanningTimeMs is { } p ? $" · planning {p:0.###} ms" : string.Empty) +
-        (Plan.ExecutionTimeMs is { } e ? $" · execution {e:0.###} ms" : string.Empty) +
-        (Rows.Count(r => r.HasWarning) is var w and > 0 ? $" · {w} warning(s)" : string.Empty) +
-        (Plan.Analyzed ? " · bars show time spent in each operation" : " · bars show each operation's own cost");
+        L.F("{0} operation(s)", Rows.Count) +
+        (Plan.PlanningTimeMs is { } p ? L.F(" · planning {0:0.###} ms", p) : string.Empty) +
+        (Plan.ExecutionTimeMs is { } e ? L.F(" · execution {0:0.###} ms", e) : string.Empty) +
+        (Rows.Count(r => r.HasWarning) is var w and > 0 ? L.F(" · {0} warning(s)", w) : string.Empty) +
+        (Plan.Analyzed ? L.T(" · bars show time spent in each operation") : L.T(" · bars show each operation's own cost"));
 }

@@ -17,15 +17,15 @@
       <StackPanel Spacing="6">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-            <Button Classes="dkOutline" Content="Move Up" Command="{Binding MoveUpCommand}" CommandParameter="{x:Null}" />
-            <Button Classes="dkOutline" Content="Move Down" Command="{Binding MoveDownCommand}" CommandParameter="{x:Null}" />
-            <Button Name="StartButton" Classes="dkPrimary" Content="Start Rebase" Command="{Binding StartCommand}" />
+            <Button Classes="dkOutline" v:Loc.Content="Move Up" Command="{Binding MoveUpCommand}" CommandParameter="{x:Null}" />
+            <Button Classes="dkOutline" v:Loc.Content="Move Down" Command="{Binding MoveDownCommand}" CommandParameter="{x:Null}" />
+            <Button Name="StartButton" Classes="dkPrimary" v:Loc.Content="Start Rebase" Command="{Binding StartCommand}" />
           </StackPanel>
           <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
         <TextBlock Classes="dkMuted" TextWrapping="Wrap"
-                   Text="pick keeps a commit, reword gives it a message of its own, edit stops after it, squash and fixup fold it into the one above (squash keeps both messages), drop leaves it out." />
-        <TextBlock Text="Merges among them are left out: the rebase makes a line of the commits they brought." Foreground="{kt:ThemeBrush '#CCA700'}" IsVisible="{Binding HasMerges}" TextWrapping="Wrap" />
+                   v:Loc.Text="pick keeps a commit, reword gives it a message of its own, edit stops after it, squash and fixup fold it into the one above (squash keeps both messages), drop leaves it out." />
+        <TextBlock v:Loc.Text="Merges among them are left out: the rebase makes a line of the commits they brought." Foreground="{kt:ThemeBrush '#CCA700'}" IsVisible="{Binding HasMerges}" TextWrapping="Wrap" />
         <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#F14C4C'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>
     </Border>

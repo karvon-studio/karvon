@@ -74,7 +74,7 @@ public partial class MainViewModel
         return _testRuns != runs;
     }
 
-    internal string TestSummaryForClaude => TestSummary;
+    internal string TestSummaryForClaude => _testSummaryEnglish;
 
     internal bool HasTestRunForClaude => _testRuns > 0;
 

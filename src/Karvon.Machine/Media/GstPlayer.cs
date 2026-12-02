@@ -179,10 +179,10 @@ public sealed class GstPlayer : IDisposable
     public GstPlayer(string path, string? audioSink = null)
     {
         if (!IsAvailable)
-            throw new InvalidOperationException("GStreamer is not on this computer.");
+            throw new InvalidOperationException(L.T("GStreamer is not on this computer."));
         _pipeline = gst_element_factory_make("playbin", null);
         if (_pipeline == IntPtr.Zero)
-            throw new InvalidOperationException("GStreamer could not make a player for it.");
+            throw new InvalidOperationException(L.T("GStreamer could not make a player for it."));
         // Its pictures to Karvon: a bin of its own (made now, so its appsink is known from the start) as playbin's video sink.
         var video = Bin("videoconvert ! video/x-raw,format=BGRA ! appsink name=karvonsink max-buffers=2 drop=true");
         _sink = gst_bin_get_by_name(video, "karvonsink");
@@ -358,7 +358,7 @@ public sealed class GstPlayer : IDisposable
             if (bin == IntPtr.Zero)
                 throw new InvalidOperationException(message);
         }
-        return bin != IntPtr.Zero ? bin : throw new InvalidOperationException("GStreamer could not make " + description);
+        return bin != IntPtr.Zero ? bin : throw new InvalidOperationException(L.F("GStreamer could not make {0}", description));
     }
 
     /// <summary>An element given to a property of another (playbin's sinks): as the value of its own type.</summary>
@@ -377,7 +377,7 @@ public sealed class GstPlayer : IDisposable
 
     /// <summary>A GError's message: its third field, after the domain and the code.</summary>
     static string ErrorText(IntPtr error) =>
-        error == IntPtr.Zero ? "GStreamer could not play it." : Marshal.PtrToStringUTF8(Marshal.ReadIntPtr(error, 8)) ?? "GStreamer could not play it.";
+        error == IntPtr.Zero ? L.T("GStreamer could not play it.") : Marshal.PtrToStringUTF8(Marshal.ReadIntPtr(error, 8)) ?? L.T("GStreamer could not play it.");
 
     /// <summary>A pipeline run to its end (the tests make their sound and video files with it); false when it failed.</summary>
     internal static bool Render(string description, TimeSpan timeout)

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:mvm="using:Karvon.Mcp.ViewModels"
+             xmlns:mv="using:Karvon.Mcp.Views"
              x:Class="Karvon.Mcp.Views.McpBuiltInView"
              x:DataType="mvm:McpBuiltInDocument"
              Background="{kt:ThemeBrush '#222225'}">
@@ -15,62 +16,62 @@
     <StackPanel Margin="20,14,20,14" Spacing="6" MaxWidth="900" HorizontalAlignment="Left">
       <StackPanel Orientation="Horizontal" Spacing="10">
         <v:VsIcon Kind="Claude" Width="22" Height="22" />
-        <TextBlock Text="karvon" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock v:Loc.Text="karvon" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
         <Border Classes="pill blue">
-          <TextBlock Text="built in" />
+          <TextBlock v:Loc.Text="built in" />
         </Border>
       </StackPanel>
       <TextBlock Classes="dkMuted" TextWrapping="Wrap" Margin="0,0,0,10"
-                 Text="The tools Karvon gives the Claude Code sessions it starts, beside the user's own servers: they work with what Karvon has open (the solution, the debugger, the Database Explorer's data sources, Docker, the Servers) as you would, and hide secrets. Those that only read go at once; a change asks first, and a destructive one asks every time." />
+                 v:Loc.Text="The tools Karvon gives the Claude Code sessions it starts, beside the user's own servers: they work with what Karvon has open (the solution, the debugger, the Database Explorer's data sources, Docker, the Servers) as you would, and hide secrets. Those that only read go at once; a change asks first, and a destructive one asks every time." />
       <TextBlock Classes="dkMuted" IsVisible="{Binding IsOff}" TextWrapping="Wrap"
-                 Text="They are off: the ClaudeKarvonTools setting in Karvon's settings.json." />
+                 v:Loc.Text="They are off: the ClaudeKarvonTools setting in Karvon's settings.json." />
       <CheckBox Name="ToolsFirst" IsChecked="{Binding ToolsFirst}" IsVisible="{Binding !IsOff}" Margin="0,0,0,10">
         <StackPanel Spacing="2">
-          <TextBlock Text="Before the shell" />
+          <TextBlock v:Loc.Text="Before the shell" />
           <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap"
-                     Text="Claude is told to use these, and a shell command one of them does (Bash's, or PowerShell's on Windows: dotnet build, psql, docker ps, ssh to one of the Servers, curl to Jira) is sent to it; the same command again goes through, and the commands of its kind after it. For the sessions started after." />
+                     v:Loc.Text="Claude is told to use these, and a shell command one of them does (Bash's, or PowerShell's on Windows: dotnet build, psql, docker ps, ssh to one of the Servers, curl to Jira) is sent to it; the same command again goes through, and the commands of its kind after it. For the sessions started after." />
         </StackPanel>
       </CheckBox>
       <CheckBox Name="KeepSecretsAway" IsChecked="{Binding KeepSecretsAway}" Margin="0,0,0,10">
         <StackPanel Spacing="2">
-          <TextBlock Text="Keep the secrets away" />
+          <TextBlock v:Loc.Text="Keep the secrets away" />
           <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap"
-                     Text="Claude Code's own tools do not read or change a file that holds secrets (.env, keys, certificates, credentials, the SSH keys, the kubeconfig, Karvon's vault), and a shell command that reads one or asks a secret store does not run. What its tools give the model has its secrets marked («secret: a password #1»), and a mark Claude writes back (an edit, a command) gets its value again: Claude works with the secret without seeing it. For the sessions started after." />
+                     v:Loc.Text="Claude Code's own tools do not read or change a file that holds secrets (.env, keys, certificates, credentials, the SSH keys, the kubeconfig, Karvon's vault), and a shell command that reads one or asks a secret store does not run. What its tools give the model has its secrets marked («secret: a password #1»), and a mark Claude writes back (an edit, a command) gets its value again: Claude works with the secret without seeing it. For the sessions started after." />
         </StackPanel>
       </CheckBox>
       <CheckBox Name="Gateway" IsChecked="{Binding Gateway}" Margin="0,0,0,10">
         <StackPanel Spacing="2">
-          <TextBlock Text="Scan what Claude Code sends the model" />
+          <TextBlock v:Loc.Text="Scan what Claude Code sends the model" />
           <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap"
-                     Text="Its requests go through a gateway inside Karvon (its HTTPS proxy, on this machine only), which marks the secrets in them (the secrets Karvon keeps, tokens, passwords, secret-named keys): a file attached with @ among them; what Claude Code's own tools give it is marked by Karvon's hook already. A Claude subscription's sign-in goes through it too. On at first; not with Bedrock, Vertex or Foundry. For the sessions started after." />
+                     v:Loc.Text="Its requests go through a gateway inside Karvon (its HTTPS proxy, on this machine only), which marks the secrets in them (the secrets Karvon keeps, tokens, passwords, secret-named keys): a file attached with @ among them; what Claude Code's own tools give it is marked by Karvon's hook already. A Claude subscription's sign-in goes through it too. On at first; not with Bedrock, Vertex or Foundry. For the sessions started after." />
         </StackPanel>
       </CheckBox>
       <CheckBox Name="Sandbox" IsChecked="{Binding Sandbox}" Margin="0,0,0,4">
         <StackPanel Spacing="2">
-          <TextBlock Text="Run Claude's shell in a sandbox" />
+          <TextBlock v:Loc.Text="Run Claude's shell in a sandbox" />
           <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap"
-                     Text="Claude Code's own sandbox (bubblewrap on Linux, Seatbelt on macOS): what holds secrets cannot be read, no command runs outside it, the package registries and code hosts are reached without a prompt. On Linux no Unix socket is reached from it: not the keyring, not ssh-agent, so a push over SSH is done from Git Changes. For the sessions started after." />
+                     v:Loc.Text="Claude Code's own sandbox (bubblewrap on Linux, Seatbelt on macOS): what holds secrets cannot be read, no command runs outside it, the package registries and code hosts are reached without a prompt. On Linux no Unix socket is reached from it: not the keyring, not ssh-agent, so a push over SSH is done from Git Changes. For the sessions started after." />
         </StackPanel>
       </CheckBox>
       <CheckBox Name="StrictSandbox" IsChecked="{Binding StrictSandbox}" Margin="0,0,0,4">
         <StackPanel Spacing="2">
-          <TextBlock Text="Keep the agents to the project (strict sandbox)" />
+          <TextBlock v:Loc.Text="Keep the agents to the project (strict sandbox)" />
           <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap"
-                     Text="Their shell sees the project (and changes only it), the toolchains, the package caches and git's settings; the rest of your home folder, other disks and your keyring's and ssh-agent's sockets are not there for it. Their own file tools are kept to the project too. Claude Code's shell is in its sandbox with these rules (the package registries and code hosts reached); the Agents panel's is in bubblewrap, without the network. Builds, tests, git and packages go through Karvon's tools; a command that needs more asks you every time (run_outside_sandbox). Not for Codex and other agents that run their own commands. For the sessions started after." />
+                     v:Loc.Text="Their shell sees the project (and changes only it), the toolchains, the package caches and git's settings; the rest of your home folder, other disks and your keyring's and ssh-agent's sockets are not there for it. Their own file tools are kept to the project too. Claude Code's shell is in its sandbox with these rules (the package registries and code hosts reached); the Agents panel's is in bubblewrap, without the network. Builds, tests, git and packages go through Karvon's tools; a command that needs more asks you every time (run_outside_sandbox). Not for Codex and other agents that run their own commands. For the sessions started after." />
         </StackPanel>
       </CheckBox>
       <TextBlock Classes="dkMuted" Foreground="{kt:ThemeBrush '#F48771'}" TextWrapping="Wrap" Margin="20,0,0,8" FontSize="12"
                  Text="{Binding SandboxProblem}" IsVisible="{Binding SandboxProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <StackPanel Margin="28,0,0,10" Spacing="4" IsVisible="{Binding StrictSandbox}">
-        <TextBlock Classes="dkMuted" FontSize="12" Text="Folders Claude may read besides the project (one a line)" />
+        <TextBlock Classes="dkMuted" FontSize="12" v:Loc.Text="Folders Claude may read besides the project (one a line)" />
         <TextBox Name="ReadFolders" Text="{Binding ReadFolders, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" MinHeight="44" PlaceholderText="~/Documents/reports" />
-        <TextBlock Classes="dkMuted" FontSize="12" Text="Folders Claude may change besides the project (one a line)" />
+        <TextBlock Classes="dkMuted" FontSize="12" v:Loc.Text="Folders Claude may change besides the project (one a line)" />
         <TextBox Name="WriteFolders" Text="{Binding WriteFolders, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" MinHeight="44" PlaceholderText="~/Documents/out" />
         <TextBlock Classes="dkMuted" Foreground="{kt:ThemeBrush '#F48771'}" TextWrapping="Wrap" FontSize="12"
                    Text="{Binding Refused}" IsVisible="{Binding Refused, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
       <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"
-                 Text="Each tool's rule is Karvon's, whatever Claude Code's permission mode (Bypass permissions too): Allow runs it at once, Ask asks every time, Deny refuses it. A destructive call asks every time whatever the rule. A rule for one target (db_query@shop, server_exec@prod-1, k8s_scale@prod) goes in ClaudeToolRules in Karvon's settings.json." />
+                 v:Loc.Text="Each tool's rule is Karvon's, whatever Claude Code's permission mode (Bypass permissions too): Allow runs it at once, Ask asks every time, Deny refuses it. A destructive call asks every time whatever the rule, but for run_outside_sandbox, whose every call is destructive, Allow runs it at once too. A rule for one target (db_query@shop, server_exec@prod-1, k8s_scale@prod) goes in ClaudeToolRules in Karvon's settings.json." />
       <ItemsControl ItemsSource="{Binding Tools}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="mvm:McpBuiltInToolNode">
@@ -83,7 +84,13 @@
                   <TextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="12" TextWrapping="Wrap" />
                 </StackPanel>
                 <ComboBox Grid.Column="1" Name="Rule" ItemsSource="{x:Static mvm:McpBuiltInToolNode.Rules}" SelectedItem="{Binding Rule}"
-                          MinWidth="150" Margin="12,0,0,0" VerticalAlignment="Top" ToolTip.Tip="This tool's rule" />
+                          MinWidth="150" Margin="12,0,0,0" VerticalAlignment="Top" v:Loc.Tip="This tool's rule">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding Converter={x:Static mv:McpConverters.Translate}}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
               </Grid>
             </Border>
           </DataTemplate>

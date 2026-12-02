@@ -29,7 +29,7 @@ public sealed class JiraAvatar : Control
 
     static JiraAvatar() => AffectsRender<JiraAvatar>(PersonProperty);
 
-    public JiraAvatar() => ToolTip.SetTip(this, "Unassigned");
+    public JiraAvatar() => ToolTip.SetTip(this, L.T("Unassigned"));
 
     public string? Person
     {
@@ -60,7 +60,7 @@ public sealed class JiraAvatar : Control
     {
         base.OnPropertyChanged(change);
         if (change.Property == PersonProperty)
-            ToolTip.SetTip(this, Person is { Length: > 0 } person ? $"Assignee: {person}" : "Unassigned");
+            ToolTip.SetTip(this, Person is { Length: > 0 } person ? L.F("Assignee: {0}", person) : L.T("Unassigned"));
         else if (change.Property == UrlProperty || change.Property == AvatarsProperty)
             _ = LoadAsync();
     }
@@ -255,7 +255,7 @@ public sealed class JiraPriorityIcon : Control
         base.OnPropertyChanged(change);
         if (change.Property == PriorityProperty)
         {
-            ToolTip.SetTip(this, Priority is { } priority ? $"Priority: {priority}" : null);
+            ToolTip.SetTip(this, Priority is { } priority ? L.F("Priority: {0}", priority) : null);
             IsVisible = LevelOf(Priority) != Level.None;
         }
     }

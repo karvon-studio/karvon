@@ -48,8 +48,8 @@
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="22,17,22,20" Spacing="11">
       <StackPanel Spacing="2">
-        <TextBlock Classes="dkTitle" FontSize="28" Text="Resources" />
-        <TextBlock Classes="dkSubtitle" FontSize="13.5" Text="What this computer uses now: its CPU, memory, disks and network." />
+        <TextBlock Classes="dkTitle" FontSize="28" v:Loc.Text="Resources" />
+        <TextBlock Classes="dkSubtitle" FontSize="13.5" v:Loc.Text="What this computer uses now: its CPU, memory, disks and network." />
       </StackPanel>
 
       <!-- The design's three cards: what is used now, with a ring for the CPU's and the memory's share -->
@@ -57,7 +57,7 @@
         <Border Name="CpuCard" Classes="dkCard" Padding="14,13">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="8">
-              <StackPanel Classes="cardTitle"><v:VsIcon Kind="Gauge" /><TextBlock Text="CPU usage" /></StackPanel>
+              <StackPanel Classes="cardTitle"><v:VsIcon Kind="Gauge" /><TextBlock v:Loc.Text="CPU usage" /></StackPanel>
               <TextBlock Text="{Binding CpuText}" Classes="value" />
               <TextBlock Text="{Binding CpuDetail}" Classes="dkMuted" />
             </StackPanel>
@@ -72,7 +72,7 @@
         <Border Grid.Column="2" Classes="dkCard" Padding="14,13">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="8">
-              <StackPanel Classes="cardTitle"><v:VsIcon Kind="Processes" /><TextBlock Text="Memory usage" /></StackPanel>
+              <StackPanel Classes="cardTitle"><v:VsIcon Kind="Processes" /><TextBlock v:Loc.Text="Memory usage" /></StackPanel>
               <TextBlock Text="{Binding Memory.Detail}" Classes="value" />
               <TextBlock Text="{Binding Memory.Text}" Classes="dkMuted" TextTrimming="CharacterEllipsis" />
             </StackPanel>
@@ -86,7 +86,7 @@
         </Border>
         <Border Grid.Column="4" Classes="dkCard" Padding="14,13">
           <StackPanel Spacing="8">
-            <StackPanel Classes="cardTitle"><v:VsIcon Kind="History" /><TextBlock Text="Up for" /></StackPanel>
+            <StackPanel Classes="cardTitle"><v:VsIcon Kind="History" /><TextBlock v:Loc.Text="Up for" /></StackPanel>
             <TextBlock Text="{Binding UptimeText}" Classes="value" />
           </StackPanel>
         </Border>
@@ -97,7 +97,7 @@
         <Border Classes="dkCard" Padding="14,11">
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="CPU, the last 5 minutes" Classes="cardHeading" />
+              <TextBlock v:Loc.Text="CPU, the last 5 minutes" Classes="cardHeading" />
               <TextBlock Grid.Column="1" Text="{Binding CpuText}" FontWeight="SemiBold" />
             </Grid>
             <mv:UsageChart Name="CpuChart" Values="{Binding CpuHistory}" Height="170" Stroke="{kt:ThemeBrush '#6E9CF2'}" />
@@ -106,7 +106,7 @@
         <Border Grid.Column="2" Classes="dkCard" Padding="14,11">
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Memory, the last 5 minutes" Classes="cardHeading" />
+              <TextBlock v:Loc.Text="Memory, the last 5 minutes" Classes="cardHeading" />
               <TextBlock Grid.Column="1" Text="{Binding Memory.Detail}" FontWeight="SemiBold" />
             </Grid>
             <mv:UsageChart Values="{Binding MemoryHistory}" Height="170" Stroke="{kt:ThemeBrush '#6E9CF2'}" />
@@ -117,7 +117,7 @@
       <Grid ColumnDefinitions="*,16,*">
         <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasCores}" VerticalAlignment="Top">
           <StackPanel Spacing="8">
-            <TextBlock Classes="cardHeading" Text="Each CPU" />
+            <TextBlock Classes="cardHeading" v:Loc.Text="Each CPU" />
             <ItemsControl Name="CoreBars" ItemsSource="{Binding Cores}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -139,14 +139,14 @@
         <StackPanel Grid.Column="2" Spacing="11">
           <Border Classes="dkCard" Padding="14,11">
             <StackPanel Spacing="8">
-              <TextBlock Classes="cardHeading" Text="Memory and Swap" />
+              <TextBlock Classes="cardHeading" v:Loc.Text="Memory and Swap" />
               <Grid ColumnDefinitions="90,*,Auto">
-                <TextBlock Text="Memory" Classes="dkMuted" VerticalAlignment="Center" />
+                <TextBlock v:Loc.Text="Memory" Classes="dkMuted" VerticalAlignment="Center" />
                 <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding Memory.IsHigh}" Value="{Binding Memory.Share}" />
                 <TextBlock Grid.Column="2" Text="{Binding Memory.Text}" Margin="11,0,0,0" VerticalAlignment="Center" />
               </Grid>
               <Grid ColumnDefinitions="90,*,Auto" IsVisible="{Binding HasSwap}">
-                <TextBlock Text="Swap" Classes="dkMuted" VerticalAlignment="Center" />
+                <TextBlock v:Loc.Text="Swap" Classes="dkMuted" VerticalAlignment="Center" />
                 <ProgressBar Grid.Column="1" Classes="usage" Classes.high="{Binding Swap.IsHigh}" Value="{Binding Swap.Share}" />
                 <TextBlock Grid.Column="2" Text="{Binding Swap.Text}" Margin="11,0,0,0" VerticalAlignment="Center" />
               </Grid>
@@ -154,7 +154,7 @@
           </Border>
           <Border Classes="dkCard" Padding="14,11">
             <StackPanel Spacing="8">
-              <TextBlock Classes="cardHeading" Text="Disks" />
+              <TextBlock Classes="cardHeading" v:Loc.Text="Disks" />
               <ItemsControl Name="DiskBars" ItemsSource="{Binding Disks}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="mvm:UsageBar">
@@ -171,7 +171,7 @@
           </Border>
           <Border Classes="dkCard" Padding="14,11">
             <StackPanel Spacing="8">
-              <TextBlock Classes="cardHeading" Text="Network" />
+              <TextBlock Classes="cardHeading" v:Loc.Text="Network" />
               <ItemsControl Name="NetworkBars" ItemsSource="{Binding Network}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="mvm:UsageBar">

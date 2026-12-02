@@ -121,7 +121,7 @@ public abstract class AgentPanelModule : KarvonModule
                 Workbench.OpenUrl(url);
         };
         panel.OpenFileRequested += (path, line) => Workbench.OpenFile(path, line ?? 0);
-        panel.DiffRequested += (path, before, after) => Workbench.ShowDiff(path, before, after, "Current", "Proposed by " + proposer(), diffSource);
+        panel.DiffRequested += (path, before, after) => Workbench.ShowDiff(path, before, after, "Current", L.F("Proposed by {0}", proposer()), diffSource);
         panel.FilesChanged += () =>
         {
             _files = null;

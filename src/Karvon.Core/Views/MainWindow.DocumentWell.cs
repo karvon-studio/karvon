@@ -149,11 +149,11 @@ public partial class MainWindow
         var doc = vm.ActiveDocument;
         var group = doc is null ? null : vm.GroupOf(doc);
         SplitMenuItem.IsEnabled = vm.ActiveEditor is not null;
-        SplitMenuItem.Header = vm.ActiveEditor?.Host.IsSplit == true ? "Remove Spl_it" : "Spl_it";
+        Loc.SetHeader(SplitMenuItem, vm.ActiveEditor?.Host.IsSplit == true ? "Remove Spl_it" : "Spl_it");
         FloatMenuItem.IsEnabled = doc is not null && group is not { IsFloating: true, Tabs.Count: 1 };
         DockMenuItem.IsEnabled = group is { IsFloating: true };
         PinMenuItem.IsEnabled = doc is not null;
-        PinMenuItem.Header = doc?.IsPinned == true ? "Unpin _Tab" : "Pin _Tab";
+        Loc.SetHeader(PinMenuItem, doc?.IsPinned == true ? "Unpin _Tab" : "Pin _Tab");
         NewHorizontalGroupMenuItem.IsEnabled = vm.CanCreateTabGroup(doc, vertical: false);
         NewVerticalGroupMenuItem.IsEnabled = vm.CanCreateTabGroup(doc, vertical: true);
         NextGroupMenuItem.IsEnabled = vm.CanMoveToTabGroup(doc, 1);
@@ -184,29 +184,29 @@ public partial class MainWindow
         {
             ItemsSource = new object[]
             {
-                Item($"Save {doc.Title.TrimEnd('*')}", () => vm.SaveDocument((DocumentViewModel)doc), "Ctrl+S", doc is DocumentViewModel { IsDirty: true }),
+                Item(L.F("Save {0}", doc.Title.TrimEnd('*')), () => vm.SaveDocument((DocumentViewModel)doc), "Ctrl+S", doc is DocumentViewModel { IsDirty: true }),
                 new Separator(),
-                Item("Close", () => vm.CloseDocumentCommand.Execute(doc), "Ctrl+F4"),
-                Item("Close All But This", () => vm.CloseAllButThisCommand.Execute(doc), enabled: vm.Documents.Count > 1),
-                Item("Close All But Pinned", () => vm.CloseAllButPinnedCommand.Execute(null), enabled: vm.Documents.Any(d => !d.IsPinned)),
-                Item("Close All Documents", () => vm.CloseAllDocumentsCommand.Execute(null)),
-                Item("Close All Tabs to the Left", () => vm.CloseTabsToLeftCommand.Execute(doc), enabled: index > 0),
-                Item("Close All Tabs to the Right", () => vm.CloseTabsToRightCommand.Execute(doc), enabled: index < tabs.Count - 1),
+                Item(L.T("Close"), () => vm.CloseDocumentCommand.Execute(doc), "Ctrl+F4"),
+                Item(L.T("Close All But This"), () => vm.CloseAllButThisCommand.Execute(doc), enabled: vm.Documents.Count > 1),
+                Item(L.T("Close All But Pinned"), () => vm.CloseAllButPinnedCommand.Execute(null), enabled: vm.Documents.Any(d => !d.IsPinned)),
+                Item(L.T("Close All Documents"), () => vm.CloseAllDocumentsCommand.Execute(null)),
+                Item(L.T("Close All Tabs to the Left"), () => vm.CloseTabsToLeftCommand.Execute(doc), enabled: index > 0),
+                Item(L.T("Close All Tabs to the Right"), () => vm.CloseTabsToRightCommand.Execute(doc), enabled: index < tabs.Count - 1),
                 new Separator(),
-                Item(doc.IsPinned ? "Unpin Tab" : "Pin Tab", () => vm.TogglePinCommand.Execute(doc)),
+                Item(doc.IsPinned ? L.T("Unpin Tab") : L.T("Pin Tab"), () => vm.TogglePinCommand.Execute(doc)),
                 new Separator(),
-                Item("Copy Full Path", () => _ = Clipboard?.SetTextAsync((doc as DocumentViewModel)?.FilePath ?? doc.Key), enabled: doc is DocumentViewModel),
-                Item("Open Containing Folder", () => OpenFolder(Path.GetDirectoryName(((DocumentViewModel)doc).FilePath)!), enabled: doc is DocumentViewModel),
-                Item("View History", () => vm.ShowFileHistory(((DocumentViewModel)doc).FilePath), enabled: doc is DocumentViewModel && vm.HasGit),
+                Item(L.T("Copy Full Path"), () => _ = Clipboard?.SetTextAsync((doc as DocumentViewModel)?.FilePath ?? doc.Key), enabled: doc is DocumentViewModel),
+                Item(L.T("Open Containing Folder"), () => OpenFolder(Path.GetDirectoryName(((DocumentViewModel)doc).FilePath)!), enabled: doc is DocumentViewModel),
+                Item(L.T("View History"), () => vm.ShowFileHistory(((DocumentViewModel)doc).FilePath), enabled: doc is DocumentViewModel && vm.HasGit),
                 new Separator(),
-                Item("Float", () => vm.FloatDocument(doc), enabled: group is not { IsFloating: true, Tabs.Count: 1 }),
-                Item("Dock as Tabbed Document", () => vm.DockDocument(doc), enabled: group is { IsFloating: true }),
-                Item("New Horizontal Tab Group", () => vm.NewTabGroup(doc, vertical: false), enabled: vm.CanCreateTabGroup(doc, vertical: false)),
-                Item("New Vertical Tab Group", () => vm.NewTabGroup(doc, vertical: true), enabled: vm.CanCreateTabGroup(doc, vertical: true)),
-                Item("Move to Next Tab Group", () => vm.MoveToNextTabGroupCommand.Execute(doc), enabled: vm.CanMoveToTabGroup(doc, 1)),
-                Item("Move to Previous Tab Group", () => vm.MoveToPreviousTabGroupCommand.Execute(doc), enabled: vm.CanMoveToTabGroup(doc, -1)),
+                Item(L.T("Float"), () => vm.FloatDocument(doc), enabled: group is not { IsFloating: true, Tabs.Count: 1 }),
+                Item(L.T("Dock as Tabbed Document"), () => vm.DockDocument(doc), enabled: group is { IsFloating: true }),
+                Item(L.T("New Horizontal Tab Group"), () => vm.NewTabGroup(doc, vertical: false), enabled: vm.CanCreateTabGroup(doc, vertical: false)),
+                Item(L.T("New Vertical Tab Group"), () => vm.NewTabGroup(doc, vertical: true), enabled: vm.CanCreateTabGroup(doc, vertical: true)),
+                Item(L.T("Move to Next Tab Group"), () => vm.MoveToNextTabGroupCommand.Execute(doc), enabled: vm.CanMoveToTabGroup(doc, 1)),
+                Item(L.T("Move to Previous Tab Group"), () => vm.MoveToPreviousTabGroupCommand.Execute(doc), enabled: vm.CanMoveToTabGroup(doc, -1)),
                 new Separator(),
-                Item("Select in Solution Explorer", () =>
+                Item(L.T("Select in Solution Explorer"), () =>
                 {
                     vm.ActiveDocument = doc;
                     vm.ShowToolWindow(ToolWindows.SolutionExplorer);

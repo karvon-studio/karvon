@@ -51,23 +51,23 @@
   <DockPanel>
     <!-- Its name, and its actions at the right of it (the design's header) -->
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
-      <TextBlock Classes="toolTitle" Text="Code Map" />
+      <TextBlock Classes="toolTitle" v:Loc.Text="Code Map" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
-        <Button Name="RefreshButton" Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Read what changed in the workspace">
+        <Button Name="RefreshButton" Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Read what changed in the workspace">
           <v:VsIcon Kind="Refresh" />
         </Button>
-        <Button Classes="tbi" Command="{Binding CollapseAllCommand}" ToolTip.Tip="Collapse All">
+        <Button Classes="tbi" Command="{Binding CollapseAllCommand}" v:Loc.Tip="Collapse All">
           <v:VsIcon Kind="CollapseAll" />
         </Button>
       </StackPanel>
     </Grid>
     <TextBox Name="SearchBox" DockPanel.Dock="Top" Classes="search" Margin="8,2,8,6" Text="{Binding Query}"
-             PlaceholderText="Search the code: names, paths, doc comments">
+             v:Loc.PlaceholderText="Search the code: names, paths, doc comments">
       <TextBox.InnerLeftContent>
         <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
       </TextBox.InnerLeftContent>
       <TextBox.InnerRightContent>
-        <Button Name="ClearButton" Classes="tbi" Margin="0,0,3,0" Click="OnClearSearch" ToolTip.Tip="Clear (Esc)"
+        <Button Name="ClearButton" Classes="tbi" Margin="0,0,3,0" Click="OnClearSearch" v:Loc.Tip="Clear (Esc)"
                 IsVisible="{Binding IsSearching}">
           <v:VsIcon Kind="Close" Width="12" Height="12" />
         </Button>
@@ -109,7 +109,7 @@
       <DockPanel IsVisible="{Binding IsSearching}">
         <TextBlock DockPanel.Dock="Top" Name="FoundText" Foreground="{kt:ThemeBrush '#75757D'}" FontSize="12" Margin="10,0,10,6" Text="{Binding FoundText}"
                    IsVisible="{Binding !HasNoResults}" />
-        <TextBlock DockPanel.Dock="Top" Classes="dkMuted" Margin="10,0,10,6" Text="Nothing matches." IsVisible="{Binding HasNoResults}" />
+        <TextBlock DockPanel.Dock="Top" Classes="dkMuted" Margin="10,0,10,6" v:Loc.Text="Nothing matches." IsVisible="{Binding HasNoResults}" />
         <ListBox Name="ResultList" Classes="hits" ItemsSource="{Binding Results}" Background="Transparent" Padding="6,0"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemTemplate>

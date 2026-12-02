@@ -41,7 +41,7 @@ public sealed class HttpRequestMargin : AbstractMargin
         _model = model;
         model.RequestsChanged += InvalidateVisual;
         Cursor = new Cursor(StandardCursorType.Hand);
-        ToolTip.SetTip(this, "Send Request");
+        Karvon.Views.Loc.SetTip(this, "Send Request");
     }
 
     protected override Size MeasureOverride(Size availableSize) => new(16, 0);

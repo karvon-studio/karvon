@@ -51,11 +51,11 @@ public sealed class ResultView : UserControl
             {
                 Children =
                 {
-                    new Button { Classes = { "ghost" }, Content = "Export ▾", Flyout = ExportFlyout(), [DockPanel.DockProperty] = Dock.Right },
+                    new Button { Classes = { "ghost" }, [Karvon.Views.Loc.ContentProperty] = "Export ▾", Flyout = ExportFlyout(), [DockPanel.DockProperty] = Dock.Right },
                     new ToggleButton
                     {
                         Classes = { "tool" }, Content = "📌", Margin = new Thickness(0, 0, 6, 0),
-                        [ToolTip.TipProperty] = "Pin this result (keep it on the next run)",
+                        [Karvon.Views.Loc.TipProperty] = "Pin this result (keep it on the next run)",
                         [!ToggleButton.IsCheckedProperty] = new Avalonia.Data.Binding(nameof(ResultSetViewModel.IsPinned)) { Mode = Avalonia.Data.BindingMode.TwoWay },
                         [DockPanel.DockProperty] = Dock.Right,
                     },
@@ -164,7 +164,7 @@ public sealed class ResultView : UserControl
     {
         MenuItem Item(string header, Action action, string? gesture = null)
         {
-            var item = new MenuItem { Header = header, InputGesture = gesture is null ? null : KeyGesture.Parse(gesture) };
+            var item = new MenuItem { [Karvon.Views.Loc.HeaderProperty] = header, InputGesture = gesture is null ? null : KeyGesture.Parse(gesture) };
             item.Click += (_, _) => action();
             return item;
         }
@@ -176,7 +176,7 @@ public sealed class ResultView : UserControl
                 Item("Copy", () => _ = CopyAsync("cell"), "Ctrl+C"),
                 new MenuItem
                 {
-                    Header = "Copy As",
+                    [Karvon.Views.Loc.HeaderProperty] = "Copy As",
                     ItemsSource = new Control[]
                     {
                         Item("TSV (with header)", () => _ = CopyAsync("tsv"), "Ctrl+Shift+C"),
@@ -212,7 +212,7 @@ public sealed class ResultView : UserControl
         var flyout = new MenuFlyout();
         foreach (var (label, format, extension) in new[] { ("CSV…", "csv", "csv"), ("TSV…", "tsv", "tsv"), ("JSON…", "json", "json"), ("Markdown…", "markdown", "md"), ("SQL INSERTs…", "sql", "sql"), ("Excel (.xlsx)…", "xlsx", "xlsx") })
         {
-            var item = new MenuItem { Header = label };
+            var item = new MenuItem { [Karvon.Views.Loc.HeaderProperty] = label };
             item.Click += async (_, _) =>
             {
                 if (_bound is null || await SaveAsAsync($"result.{extension}") is not { } path)
@@ -233,12 +233,12 @@ public sealed class ResultView : UserControl
                         await File.WriteAllTextAsync(path, Format(format));
                     }
 
-                    _summary.Text = $"Exported to {Path.GetFileName(path)}.";
+                    _summary.Text = L.F("Exported to {0}.", Path.GetFileName(path));
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     // A folder that may not be written, a full disk: said where the result's rows are counted.
-                    _summary.Text = $"Not exported: {ex.Message}";
+                    _summary.Text = L.F("Not exported: {0}", ex.Message);
                 }
             };
             flyout.Items.Add(item);

@@ -97,7 +97,7 @@ public partial class MainViewModel : ObservableObject
         _givenModules = modules;
         Settings = settings;
         InitializeDocumentGroups();
-        if (Settings.UiLanguage is "en" or "uz")
+        if (Karvon.Claude.ClaudeLanguage.Has(Settings.UiLanguage))
             Karvon.Claude.ClaudeLanguage.Instance.Language = Settings.UiLanguage;
         BuildOutput = new OutputChannel("Build");
         DebugOutput = new OutputChannel("Debug");
@@ -197,7 +197,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    public partial string FindResultsTitle { get; set; } = "Find Symbol Results";
+    public partial string FindResultsTitle { get; set; } = L.T("Find Symbol Results");
 
     [ObservableProperty]
     public partial bool ShowErrors { get; set; } = true;
@@ -212,11 +212,11 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ErrorCountText))]
     public partial int ErrorCount { get; set; }
 
-    public string ErrorCountText => ErrorCount == 1 ? "1 Error" : $"{ErrorCount} Errors";
+    public string ErrorCountText => ErrorCount == 1 ? L.T("1 Error") : L.F("{0} Errors", ErrorCount);
 
-    public string WarningCountText => WarningCount == 1 ? "1 Warning" : $"{WarningCount} Warnings";
+    public string WarningCountText => WarningCount == 1 ? L.T("1 Warning") : L.F("{0} Warnings", WarningCount);
 
-    public string MessageCountText => MessageCount == 1 ? "1 Message" : $"{MessageCount} Messages";
+    public string MessageCountText => MessageCount == 1 ? L.T("1 Message") : L.F("{0} Messages", MessageCount);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(WarningCountText))]
@@ -283,6 +283,9 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Karvon's language changed: every text this view model makes is read again (an empty name says all of them).</summary>
+    public void LanguageChanged() => OnPropertyChanged(string.Empty);
+
     internal void SetStatus(string text, StatusKind? kind = null)
     {
         StatusText = text;
@@ -330,14 +333,14 @@ public partial class MainViewModel : ObservableObject
         {
             if (!await CloseSolutionCoreAsync())
                 return;
-            SetStatus($"Opening {Path.GetFileName(path)}...", StatusKind.Busy);
+            SetStatus(L.F("Opening {0}...", Path.GetFileName(path)), StatusKind.Busy);
             try
             {
                 solution = await LoadWorkspaceAsync(path);
             }
             catch (Exception ex)
             {
-                SetStatus($"Failed to open solution: {ex.Message}", StatusKind.NoSolution);
+                SetStatus(L.F("Failed to open solution: {0}", ex.Message), StatusKind.NoSolution);
                 return;
             }
 
@@ -542,11 +545,11 @@ public partial class MainViewModel : ObservableObject
     {
         var name = Path.GetFileName(path);
         if (IsProgram(path))
-            SetStatus($"{name} is a program's file: Karvon does not show it, nor start it.");
+            SetStatus(L.F("{0} is a program's file: Karvon does not show it, nor start it.", name));
         else if (OpenWithSystem(path))
-            SetStatus($"{name} opened with the system's program for it.");
+            SetStatus(L.F("{0} opened with the system's program for it.", name));
         else
-            SetStatus($"{name} is not text, and no program of this computer opens it.");
+            SetStatus(L.F("{0} is not text, and no program of this computer opens it.", name));
     }
 
     void Wire(DocumentViewModel doc)
@@ -566,9 +569,9 @@ public partial class MainViewModel : ObservableObject
             if (locations.Count == 1)
                 NavigateTo(locations[0]);
             else
-                ShowFindResults("Go To Definition", locations);
+                ShowFindResults(L.T("Go To Definition"), locations);
         };
-        host.ReferencesFound += (symbol, refs) => ShowFindResults($"'{symbol}' references", refs);
+        host.ReferencesFound += (symbol, refs) => ShowFindResults(L.F("'{0}' references", symbol), refs);
         host.WorkspaceEditRequested += ApplyWorkspaceEditAsync;
         host.WorkspaceOperationsRequested += ApplyWorkspaceOperationsAsync;
         host.ModuleQuickActions = PackageQuickActions;
@@ -587,7 +590,7 @@ public partial class MainViewModel : ObservableObject
         host.BreakpointEditRequested += (line, logpoint) => EditBreakpoint(doc.FilePath, line, logpoint);
         host.AskClaudeRequested += ShowClaude;
         host.ZoomChanged += () => Settings.EditorZoom = host.Zoom;
-        host.PromptRequested += initial => Dialogs?.PromptAsync("Rename", "New name:", initial) ?? Task.FromResult<string?>(null);
+        host.PromptRequested += initial => Dialogs?.PromptAsync(L.T("Rename"), L.T("New name:"), initial) ?? Task.FromResult<string?>(null);
     }
 
     void UpdateCaretText()
@@ -598,11 +601,11 @@ public partial class MainViewModel : ObservableObject
             return;
         }
         var (line, col) = ActiveEditor.Host.CaretPosition;
-        CaretText = $"Ln {line}, Col {col}";
+        CaretText = L.F("Ln {0}, Col {1}", line, col);
         var options = ActiveEditor.Host.Editor.Options;
         EditorInfoText = string.Join("   ", new[]
         {
-            options.ConvertTabsToSpaces ? $"Spaces: {options.IndentationSize}" : $"Tab Size: {options.IndentationSize}",
+            options.ConvertTabsToSpaces ? L.F("Spaces: {0}", options.IndentationSize) : L.F("Tab Size: {0}", options.IndentationSize),
             ActiveEditor.Host.EncodingName,
             Claude.Tools.EditorSelectionTool.Language(ActiveEditor.FilePath),
         }.Where(t => t.Length > 0));
@@ -739,7 +742,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            SetStatus("Save failed: " + ex.Message);
+            SetStatus(L.F("Save failed: {0}", ex.Message));
         }
     }
 
@@ -759,7 +762,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            SetStatus("Save failed: " + ex.Message);
+            SetStatus(L.F("Save failed: {0}", ex.Message));
         }
     }
 
@@ -805,7 +808,7 @@ public partial class MainViewModel : ObservableObject
         }
         foreach (var doc in Editors)
             if (doc.Host.ReloadIfChangedOnDisk())
-                SetStatus($"{doc.FileName} was reloaded because it changed on disk.");
+                SetStatus(L.F("{0} was reloaded because it changed on disk.", doc.FileName));
     }
 
     async Task ApplyWorkspaceEditAsync(IReadOnlyDictionary<string, IReadOnlyList<LspTextEdit>> edits)
@@ -816,7 +819,7 @@ public partial class MainViewModel : ObservableObject
             var doc = OpenDocument(path, activate: false);
             doc?.Host.ApplyEdits(fileEdits);
         }
-        SetStatus($"Renamed across {edits.Count} file(s). Use Save All to write them.");
+        SetStatus(L.F("Renamed across {0} file(s). Use Save All to write them.", edits.Count));
         await Task.CompletedTask;
     }
 
@@ -880,7 +883,7 @@ public partial class MainViewModel : ObservableObject
         }
         FindResultsTitle = $"{title} ({locations.Count})";
         ShowToolWindow(ToolWindows.FindResults);
-        SetStatus($"{locations.Count} result(s) found.");
+        SetStatus(L.F("{0} result(s) found.", locations.Count));
     }
 
     // ---- Error List ---------------------------------------------------------------------------------------
@@ -962,13 +965,13 @@ public partial class MainViewModel : ObservableObject
         {
             if (verb is "build" or "rebuild" && BuildTask is { } task)
                 return await RunBuildTaskAsync(task);
-            SetStatus(verb is "build" or "rebuild" ? "The folder has no build task (.vscode/tasks.json, package.json)." : $"A folder has no {verb}.");
+            SetStatus(verb is "build" or "rebuild" ? "The folder has no build task (.vscode/tasks.json, package.json)." : L.F("A folder has no {0}.", verb));
             return false;
         }
         var request = new Modules.BuildRequest(verb, target ?? solution.FilePath, Configuration);
         if (Modules.Select(m => m.BuildSolution(solution, request)).FirstOrDefault(c => c is not null) is not { } command)
         {
-            SetStatus($"No module builds {Path.GetFileName(solution.FilePath)}: its module is off (Tools > Get Tools and Features).");
+            SetStatus(L.F("No module builds {0}: its module is off (Tools > Get Tools and Features).", Path.GetFileName(solution.FilePath)));
             return false;
         }
         SaveAll();
@@ -978,9 +981,9 @@ public partial class MainViewModel : ObservableObject
         BuildOutput.Clear();
         _buildErrors.Clear();
         RefreshErrorList();
-        SetStatus($"{title} started...", StatusKind.Busy);
+        SetStatus(L.F("{0} started...", L.T(title)), StatusKind.Busy);
         var sw = Stopwatch.StartNew();
-        BuildOutput.Append($"{title} started at {DateTime.Now:HH:mm}...");
+        BuildOutput.Append(L.F("{0} started at {1:HH:mm}...", L.T(title), DateTime.Now));
 
         var succeeded = 0;
         var cts = _buildCts = new CancellationTokenSource();
@@ -1007,7 +1010,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            BuildOutput.Append("Build was canceled.");
+            BuildOutput.Append(L.T("Build was canceled."));
             exitCode = -1;
         }
         finally
@@ -1025,10 +1028,10 @@ public partial class MainViewModel : ObservableObject
     {
         var errors = _buildErrors.Count(e => e.Severity == DiagnosticSeverity.Error);
         var warnings = _buildErrors.Count(e => e.Severity == DiagnosticSeverity.Warning);
-        var built = projectsBuilt is { } count ? $", {count} project(s) built" : "";
-        BuildOutput.Append($"========== {verbLabel}: {(ok ? "succeeded" : "failed")}, {errors} error(s), {warnings} warning(s){built} ==========");
-        BuildOutput.Append($"========== {verbLabel} completed at {DateTime.Now:HH:mm} and took {took.TotalSeconds:0.000} seconds ==========");
-        SetStatus(ok ? $"{verbLabel} succeeded" : $"{verbLabel} failed", IsRunning || IsDebugging ? StatusKind.Running : StatusKind.Ready);
+        var built = projectsBuilt is { } count ? L.F(", {0} project(s) built", count) : "";
+        BuildOutput.Append(L.F(ok ? "========== {0}: succeeded, {1} error(s), {2} warning(s){3} ==========" : "========== {0}: failed, {1} error(s), {2} warning(s){3} ==========", L.T(verbLabel), errors, warnings, built));
+        BuildOutput.Append(L.F("========== {0} completed at {1:HH:mm} and took {2:0.000} seconds ==========", L.T(verbLabel), DateTime.Now, took.TotalSeconds));
+        SetStatus(L.F(ok ? "{0} succeeded" : "{0} failed", L.T(verbLabel)), IsRunning || IsDebugging ? StatusKind.Running : StatusKind.Ready);
         _lastBuild = (verbLabel, target, ok, took);
         if (!ok && errors > 0)
             ShowToolWindow(ToolWindows.ErrorList);
@@ -1136,7 +1139,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (Solution is not { } solution)
             return;
-        SetStatus($"Find all \"{text}\"...", StatusKind.Busy);
+        SetStatus(L.F("Find all \"{0}\"...", text), StatusKind.Busy);
         var hits = await Task.Run(() =>
         {
             var results = new List<FindResultItem>();
@@ -1161,9 +1164,9 @@ public partial class MainViewModel : ObservableObject
         FindResults.Clear();
         foreach (var hit in hits)
             FindResults.Add(hit);
-        FindResultsTitle = $"Find All \"{text}\" ({hits.Count})";
+        FindResultsTitle = L.F("Find All \"{0}\" ({1})", text, hits.Count);
         ShowToolWindow(ToolWindows.FindResults);
-        SetStatus($"Matching lines: {hits.Count}", StatusKind.Ready);
+        SetStatus(L.F("Matching lines: {0}", hits.Count), StatusKind.Ready);
     }
 
     /// <summary>Files whose name contains the filter, for the Solution Explorer search box.</summary>

@@ -101,10 +101,10 @@ public sealed partial class ImagePage : ObservableObject, IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
         {
             Info = "";
-            Problem = $"{Name} could not be shown: {ex.Message}";
+            Problem = L.F("{0} could not be shown: {1}", Name, ex.Message);
         }
         var siblings = Siblings();
-        Place = siblings.Count > 1 ? $"{siblings.IndexOf(path) + 1} of {siblings.Count}" : "";
+        Place = siblings.Count > 1 ? L.F("{0} of {1}", siblings.IndexOf(path) + 1, siblings.Count) : "";
     }
 
     List<string> Siblings()
@@ -174,7 +174,7 @@ public sealed partial class MediaPage : ObservableObject, IDisposable
         _timer.Tick += (_, _) => Tick();
         if (!GstPlayer.IsAvailable)
         {
-            Problem = "Karvon plays videos and sounds with GStreamer, which this computer does not have: open it with the system's player.";
+            Problem = L.T("Karvon plays videos and sounds with GStreamer, which this computer does not have: open it with the system's player.");
             return;
         }
         try
@@ -189,7 +189,7 @@ public sealed partial class MediaPage : ObservableObject, IDisposable
             _player.Failed += text => Dispatcher.UIThread.Post(() =>
             {
                 IsPlaying = false;
-                Problem = $"{Name} could not be played: {text}";
+                Problem = L.F("{0} could not be played: {1}", Name, text);
             });
             _player.Volume = Volume / 100;
             _timer.Start();
@@ -197,7 +197,7 @@ public sealed partial class MediaPage : ObservableObject, IDisposable
         }
         catch (InvalidOperationException ex)
         {
-            Problem = $"{Name} could not be played: {ex.Message}";
+            Problem = L.F("{0} could not be played: {1}", Name, ex.Message);
         }
     }
 

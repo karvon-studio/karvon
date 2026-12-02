@@ -135,7 +135,7 @@ public sealed class AgensiSkillSource() : SkillSource(Id)
         PageOf(await CallTool("get_skill", new Dictionary<string, object?> { ["slug"] = skill.Location, ["reason"] = Reason }, cancellationToken));
 
     public override Task<IReadOnlyList<(string Path, byte[] Content)>> FilesAsync(RemoteSkill skill, CancellationToken cancellationToken) =>
-        throw new InvalidOperationException("Agensi's skills are not installed as files: Claude Code loads them through Agensi's MCP server.");
+        throw new InvalidOperationException(L.T("Agensi's skills are not installed as files: Claude Code loads them through Agensi's MCP server."));
 
     /// <summary>The catalog's skills: [{ slug, name, best_for, price_usd, pricing_type, requires, install_count, rating, url }].</summary>
     internal static IReadOnlyList<RemoteSkill> Skills(string json)
@@ -150,7 +150,7 @@ public sealed class AgensiSkillSource() : SkillSource(Id)
             parsed = null;
         }
         if (parsed is not JsonArray items)
-            throw new InvalidOperationException("Agensi answered: " + (json.Length > 200 ? json[..200] : json));
+            throw new InvalidOperationException(L.F("Agensi answered: {0}", json.Length > 200 ? json[..200] : json));
         var skills = new List<RemoteSkill>();
         foreach (var item in items.OfType<JsonObject>())
         {
@@ -299,7 +299,7 @@ public sealed partial class GitHubSkillSource : SkillSource
     {
         var match = SpecPattern().Match(spec);
         if (!match.Success)
-            throw new ArgumentException($"A GitHub source is github:owner/repo[/folder][@ref], not {spec}.");
+            throw new ArgumentException(L.F("A GitHub source is github:owner/repo[/folder][@ref], not {0}.", spec));
         _repo = match.Groups["repo"].Value;
         _folder = match.Groups["folder"].Value.Trim('/');
         _ref = match.Groups["ref"].Success ? match.Groups["ref"].Value : "HEAD";
@@ -392,10 +392,10 @@ public static partial class SkillMarketplace
         var scripts = files.Where(f => IsScript(f.Path, f.Content)).Select(f => (f.Path, Encoding.UTF8.GetString(f.Content))).ToList();
         var network = new List<string>();
         foreach (var tool in tools.Where(t => t.StartsWith("WebFetch", StringComparison.Ordinal) || t.StartsWith("WebSearch", StringComparison.Ordinal)))
-            network.Add($"it allows {tool}");
+            network.Add(L.F("it allows {0}", tool));
         foreach (var (path, text) in scripts)
             if (NetworkUse().Match(text) is { Success: true } use)
-                network.Add($"{path} uses {use.Value.Trim()}");
+                network.Add(L.F("{0} uses {1}", path, use.Value.Trim()));
         return new SkillReview(tools, scripts, network, files);
     }
 
@@ -431,7 +431,7 @@ public static partial class SkillMarketplace
     /// <summary>Writes the skill's files into the folder's skills or the user's (its old copy replaced); returns its folder.</summary>
     public static string Install(SkillLibrary library, RemoteSkill remote, SkillReview review, bool forFolder)
     {
-        var root = forFolder ? library.ProjectSkills ?? throw new InvalidOperationException("Open a solution to install a skill in its folder.") : library.UserSkills;
+        var root = forFolder ? library.ProjectSkills ?? throw new InvalidOperationException(L.T("Open a solution to install a skill in its folder.")) : library.UserSkills;
         var folder = Path.Combine(root, remote.FolderName);
         if (Directory.Exists(folder))
             Directory.Delete(folder, recursive: true);

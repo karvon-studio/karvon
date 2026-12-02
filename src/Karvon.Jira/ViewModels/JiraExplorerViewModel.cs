@@ -95,7 +95,10 @@ public sealed partial class JiraNode(JiraNodeKind kind, string title, string? de
     /// <summary>An issue's key, and its summary beside it.</summary>
     public string? IssueKey => Issue?.Key;
 
-    public string Name => Issue is { } issue ? issue.Summary : title;
+    /// <summary>A fixed title (Assigned to me, Filters, Loading...) shows in Karvon's language.</summary>
+    public bool IsFixedTitle { get; init; }
+
+    public string Name => Issue is { } issue ? issue.Summary : kind is JiraNodeKind.Folder or JiraNodeKind.Message || IsFixedTitle ? L.T(title) : title;
 
     /// <summary>How many issues a query found, once read (its row shows it).</summary>
     [ObservableProperty]
@@ -242,8 +245,8 @@ public sealed partial class JiraExplorerViewModel : ObservableObject, IDisposabl
     JiraNode SiteNode(JiraSite site)
     {
         var node = new JiraNode(JiraNodeKind.Site, site.Name, new Uri(site.Url).Host) { Site = site };
-        node.Children.Add(Query(site, "Assigned to me", "assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC", "User"));
-        node.Children.Add(Query(site, "Reported by me", "reporter = currentUser() ORDER BY updated DESC", "Pencil"));
+        node.Children.Add(Query(site, L.T("Assigned to me"), "assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC", "User", fixedTitle: true));
+        node.Children.Add(Query(site, L.T("Reported by me"), "reporter = currentUser() ORDER BY updated DESC", "Pencil", fixedTitle: true));
         node.Children.Add(new JiraNode(JiraNodeKind.Folder, "Filters")
         {
             Site = site,
@@ -258,8 +261,8 @@ public sealed partial class JiraExplorerViewModel : ObservableObject, IDisposabl
         return node;
     }
 
-    JiraNode Query(JiraSite site, string title, string jql, string? icon = null) =>
-        new JiraNode(JiraNodeKind.Query, title) { Site = site, Jql = jql, Load = () => IssuesAsync(site, jql), Icon = icon }.WithPlaceholder();
+    JiraNode Query(JiraSite site, string title, string jql, string? icon = null, bool fixedTitle = false) =>
+        new JiraNode(JiraNodeKind.Query, title) { Site = site, Jql = jql, Load = () => IssuesAsync(site, jql), Icon = icon, IsFixedTitle = fixedTitle }.WithPlaceholder();
 
     async Task<IReadOnlyList<JiraNode>> IssuesAsync(JiraSite site, string jql) =>
         [.. (await (await ClientAsync(site)).SearchAsync(jql, 50, default)).Select(i => new JiraNode(JiraNodeKind.Issue, $"{i.Key} {i.Summary}", i.Status) { Site = site, Issue = i })];
@@ -361,8 +364,8 @@ public sealed partial class JiraExplorerViewModel : ObservableObject, IDisposabl
         var me = await client.MyselfAsync(default);
         var (title, version, cloud) = await client.ServerInfoAsync(default);
         if (cloud != site.IsCloud)
-            throw new JiraException(cloud ? $"{site.Url} is Jira Cloud: it signs in with an email and an API token." : $"{site.Url} is not Jira Cloud: it signs in with a personal access token or a password.");
-        return $"Signed in as {me.DisplayName} ({title}{(version.Length > 0 ? " " + version : "")}).";
+            throw new JiraException(cloud ? L.F("{0} is Jira Cloud: it signs in with an email and an API token.", site.Url) : L.F("{0} is not Jira Cloud: it signs in with a personal access token or a password.", site.Url));
+        return L.F("Signed in as {0} ({1}).", me.DisplayName, $"{title}{(version.Length > 0 ? " " + version : "")}");
     }
 
     [RelayCommand]
@@ -371,7 +374,7 @@ public sealed partial class JiraExplorerViewModel : ObservableObject, IDisposabl
         if (await ShowAsync(new JiraSiteDialog(null, Secrets.HasKeyring, false, TestAsync)) is not { } form)
             return;
         Save(form);
-        Host.Status($"Jira: {form.Site.Name} added.");
+        Host.Status(L.F("Jira: {0} added.", form.Site.Name));
     }
 
     [RelayCommand]
@@ -406,7 +409,7 @@ public sealed partial class JiraExplorerViewModel : ObservableObject, IDisposabl
     async Task RemoveSiteAsync(JiraNode? node)
     {
         if (node?.Site is not { } site
-            || await ShowAsync(new ConfirmDialog($"Remove {site.Name}?", $"Karvon forgets {site.Url} and its token or password. Jira itself does not change.", "Remove", true)) is null)
+            || await ShowAsync(new ConfirmDialog(L.F("Remove {0}?", site.Name), L.F("Karvon forgets {0} and its token or password. Jira itself does not change.", site.Url), L.T("Remove"), true)) is null)
             return;
         List.Remove(site.Id);
         Secrets.Forget(site.Id);
@@ -482,7 +485,7 @@ public sealed partial class JiraExplorerViewModel : ObservableObject, IDisposabl
                 return;
             var key = await client.CreateAsync(form.Project!.Key, form.Type!.Id, form.Summary.Trim(), form.Description.Trim(),
                 JiraCreateDialog.DateOf(form.Start), JiraCreateDialog.DateOf(form.End), default);
-            Host.Status($"Jira: {key} made.");
+            Host.Status(L.F("Jira: {0} made.", key));
             OpenIssue(site, key);
         }
         catch (JiraException ex)

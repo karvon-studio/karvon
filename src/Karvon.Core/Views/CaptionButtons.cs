@@ -34,7 +34,7 @@ public sealed class CaptionButtons : StackPanel
     Button Make(string name, string tip, VsIcon icon, Action<Window> click)
     {
         var button = new Button { Name = name, Content = icon, Classes = { "caption" } };
-        ToolTip.SetTip(button, tip);
+        Loc.SetTip(button, tip);
         button.Click += (_, _) =>
         {
             if (_window is not null)
@@ -96,6 +96,6 @@ public sealed class CaptionButtons : StackPanel
     {
         var maximized = _window?.WindowState == WindowState.Maximized;
         _maximizeIcon.Kind = maximized ? "WindowRestore" : "WindowMaximize";
-        ToolTip.SetTip(_maximize, maximized ? "Restore Down" : "Maximize");
+        Loc.SetTip(_maximize, maximized ? "Restore Down" : "Maximize");
     }
 }

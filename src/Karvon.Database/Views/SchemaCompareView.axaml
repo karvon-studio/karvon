@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:Karvon.Views"
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
@@ -32,28 +32,28 @@
     <Border DockPanel.Dock="Top" Classes="toolbar" Padding="12,8">
       <StackPanel Spacing="6">
         <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Source}" x:DataType="vm:CompareEndpoint">
-          <TextBlock Classes="side" Text="Source" Foreground="{kt:ThemeBrush '#3ccf7e'}" ToolTip.Tip="The desired structure" />
-          <CheckBox Content="File" IsChecked="{Binding UseFile}" />
-          <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" IsVisible="{Binding !UseFile}" PlaceholderText="server" />
-          <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" IsVisible="{Binding !UseFile}" PlaceholderText="database" />
-          <ComboBox ItemsSource="{Binding Schemas}" SelectedItem="{Binding Schema}" MinWidth="150" IsVisible="{Binding !UseFile}" PlaceholderText="schema" />
-          <TextBox Text="{Binding FilePath}" Width="420" Watermark="schema.json or DDL .sql" IsVisible="{Binding UseFile}" />
-          <Button Classes="ghost" Content="Browse…" IsVisible="{Binding UseFile}" Command="{Binding $parent[UserControl].((vm:SchemaCompareViewModel)DataContext).BrowseSourceCommand}" />
+          <TextBlock Classes="side" l:Loc.Text="Source" Foreground="{kt:ThemeBrush '#3ccf7e'}" l:Loc.Tip="The desired structure" />
+          <CheckBox l:Loc.Content="File" IsChecked="{Binding UseFile}" />
+          <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" IsVisible="{Binding !UseFile}" l:Loc.PlaceholderText="server" />
+          <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" IsVisible="{Binding !UseFile}" l:Loc.PlaceholderText="database" />
+          <ComboBox ItemsSource="{Binding Schemas}" SelectedItem="{Binding Schema}" MinWidth="150" IsVisible="{Binding !UseFile}" l:Loc.PlaceholderText="schema" />
+          <TextBox Text="{Binding FilePath}" Width="420" l:Loc.Watermark="schema.json or DDL .sql" IsVisible="{Binding UseFile}" />
+          <Button Classes="ghost" l:Loc.Content="Browse…" IsVisible="{Binding UseFile}" Command="{Binding $parent[UserControl].((vm:SchemaCompareViewModel)DataContext).BrowseSourceCommand}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Target}" x:DataType="vm:CompareEndpoint">
-          <TextBlock Classes="side" Text="Target" Foreground="{kt:ThemeBrush '#e0862f'}" ToolTip.Tip="The database to migrate" />
-          <CheckBox Content="File" IsChecked="{Binding UseFile}" />
-          <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" IsVisible="{Binding !UseFile}" PlaceholderText="server" />
-          <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" IsVisible="{Binding !UseFile}" PlaceholderText="database" />
-          <ComboBox ItemsSource="{Binding Schemas}" SelectedItem="{Binding Schema}" MinWidth="150" IsVisible="{Binding !UseFile}" PlaceholderText="schema" />
-          <TextBox Text="{Binding FilePath}" Width="420" Watermark="schema.json or DDL .sql" IsVisible="{Binding UseFile}" />
-          <Button Classes="ghost" Content="Browse…" IsVisible="{Binding UseFile}" Command="{Binding $parent[UserControl].((vm:SchemaCompareViewModel)DataContext).BrowseTargetCommand}" />
+          <TextBlock Classes="side" l:Loc.Text="Target" Foreground="{kt:ThemeBrush '#e0862f'}" l:Loc.Tip="The database to migrate" />
+          <CheckBox l:Loc.Content="File" IsChecked="{Binding UseFile}" />
+          <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" IsVisible="{Binding !UseFile}" l:Loc.PlaceholderText="server" />
+          <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" IsVisible="{Binding !UseFile}" l:Loc.PlaceholderText="database" />
+          <ComboBox ItemsSource="{Binding Schemas}" SelectedItem="{Binding Schema}" MinWidth="150" IsVisible="{Binding !UseFile}" l:Loc.PlaceholderText="schema" />
+          <TextBox Text="{Binding FilePath}" Width="420" l:Loc.Watermark="schema.json or DDL .sql" IsVisible="{Binding UseFile}" />
+          <Button Classes="ghost" l:Loc.Content="Browse…" IsVisible="{Binding UseFile}" Command="{Binding $parent[UserControl].((vm:SchemaCompareViewModel)DataContext).BrowseTargetCommand}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Classes="primary" Content="Compare" Command="{Binding CompareCommand}" />
-          <Button Classes="ghost" Content="⇅ Swap" Command="{Binding SwapCommand}" />
-          <CheckBox Content="Ignore comments" IsChecked="{Binding IgnoreComments}" />
-          <CheckBox Content="Match constraints by definition" IsChecked="{Binding IgnoreConstraintNames}" />
+          <Button Classes="primary" l:Loc.Content="Compare" Command="{Binding CompareCommand}" />
+          <Button Classes="ghost" l:Loc.Content="⇅ Swap" Command="{Binding SwapCommand}" />
+          <CheckBox l:Loc.Content="Ignore comments" IsChecked="{Binding IgnoreComments}" />
+          <CheckBox l:Loc.Content="Match constraints by definition" IsChecked="{Binding IgnoreConstraintNames}" />
           <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="600"
                      Foreground="{Binding IsError, Converter={x:Static c:Converters.StatusBrush}}" />
         </StackPanel>
@@ -71,7 +71,7 @@
                 <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Include}" Margin="0,0,6,0" MinHeight="0" />
                 <TextBlock DockPanel.Dock="Left" Text="{Binding Marker}" Width="16" FontWeight="Bold" VerticalAlignment="Center"
                            Foreground="{Binding Marker, Converter={x:Static c:Converters.MarkerBrush}}" />
-                <TextBlock DockPanel.Dock="Right" Text="data loss" FontSize="11" Foreground="{StaticResource Danger}" VerticalAlignment="Center" IsVisible="{Binding IsDestructive}" Margin="8,0,0,0" />
+                <TextBlock DockPanel.Dock="Right" l:Loc.Text="data loss" FontSize="11" Foreground="{StaticResource Danger}" VerticalAlignment="Center" IsVisible="{Binding IsDestructive}" Margin="8,0,0,0" />
                 <TextBlock Text="{Binding Description}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
               </DockPanel>
             </DataTemplate>
@@ -82,11 +82,11 @@
       <DockPanel Grid.Column="2">
         <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" Padding="8,4">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Text="Migration script (target dialect)" Classes="dim" VerticalAlignment="Center" Margin="0,0,10,0" />
-            <Button Classes="ghost" Content="Copy" Command="{Binding CopyCommand}" />
-            <Button Classes="ghost" Content="Save…" Command="{Binding SaveCommand}" />
-            <Button Classes="ghost" Content="Open in Query Tool" Command="{Binding OpenInConsoleCommand}" />
-            <Button Classes="primary" Content="Apply to Target…" Command="{Binding ApplyCommand}" />
+            <TextBlock l:Loc.Text="Migration script (target dialect)" Classes="dim" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <Button Classes="ghost" l:Loc.Content="Copy" Command="{Binding CopyCommand}" />
+            <Button Classes="ghost" l:Loc.Content="Save…" Command="{Binding SaveCommand}" />
+            <Button Classes="ghost" l:Loc.Content="Open in Query Tool" Command="{Binding OpenInConsoleCommand}" />
+            <Button Classes="primary" l:Loc.Content="Apply to Target…" Command="{Binding ApplyCommand}" />
           </StackPanel>
         </Border>
         <c:SqlEditor x:Name="ScriptEditor" IsReadOnly="True" HighlightStatement="False" />

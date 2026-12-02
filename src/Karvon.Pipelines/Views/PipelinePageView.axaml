@@ -58,21 +58,21 @@
         <TextBlock Name="Facts" Text="{Binding Facts}" Classes="dkMuted" TextWrapping="Wrap" FontSize="13.5" />
         <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
           <Button Classes="dkPrimary" Command="{Binding RetryFailedCommand}" IsVisible="{Binding IsFailed}" Margin="0,0,8,6">
-            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="Restart" Width="14" Height="14" /><TextBlock Text="Re-run Failed Jobs" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="Restart" Width="14" Height="14" /><TextBlock v:Loc.Text="Re-run Failed Jobs" /></StackPanel>
           </Button>
-          <Button Classes="dkOutline" Content="Re-run All Jobs" Command="{Binding RetryAllCommand}" IsVisible="{Binding CanRetry}" Margin="0,0,8,6" />
-          <Button Classes="dkOutline" Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsActive}" Margin="0,0,8,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Re-run All Jobs" Command="{Binding RetryAllCommand}" IsVisible="{Binding CanRetry}" Margin="0,0,8,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsActive}" Margin="0,0,8,6" />
           <Button Classes="dkOutline" Command="{Binding OpenInBrowserCommand}" Margin="0,0,8,6">
-            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock Text="Open in Browser" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock v:Loc.Text="Open in Browser" /></StackPanel>
           </Button>
           <Button Classes="dkOutline claude" Command="{Binding AskClaudeCommand}" IsVisible="{Binding IsFailed}" Margin="0,0,8,6"
-                  ToolTip.Tip="The failed run as Claude Code's task: it reads the log with its pipeline tools">
+                  v:Loc.Tip="The failed run as Claude Code's task: it reads the log with its pipeline tools">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Claude" Width="14" Height="14" />
-              <TextBlock Text="Ask Claude to Fix" />
+              <TextBlock v:Loc.Text="Ask Claude to Fix" />
             </StackPanel>
           </Button>
-          <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
+          <Button Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Height="3" MinWidth="0" VerticalAlignment="Center" Margin="0,0,0,6" />
         </WrapPanel>
         <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#E5636E'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -91,9 +91,9 @@
                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="2" Text="{Binding Duration}" Classes="dkMuted" Margin="6,0" VerticalAlignment="Center" />
                 <Button Grid.Column="3" Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PipelinePageViewModel)DataContext).RetryJobCommand}" CommandParameter="{Binding}"
-                        IsVisible="{Binding CanRetry}" ToolTip.Tip="Re-run This Job"><v:VsIcon Kind="Restart" /></Button>
+                        IsVisible="{Binding CanRetry}" v:Loc.Tip="Re-run This Job"><v:VsIcon Kind="Restart" /></Button>
                 <Button Grid.Column="3" Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PipelinePageViewModel)DataContext).RetryJobCommand}" CommandParameter="{Binding}"
-                        IsVisible="{Binding CanPlay}" ToolTip.Tip="Start This Manual Job"><v:VsIcon Kind="DockerPlay" /></Button>
+                        IsVisible="{Binding CanPlay}" v:Loc.Tip="Start This Manual Job"><v:VsIcon Kind="DockerPlay" /></Button>
               </Grid>
             </StackPanel>
           </DataTemplate>
@@ -105,7 +105,7 @@
     <DockPanel Margin="20,13">
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" IsVisible="{Binding HasJob}">
         <Button DockPanel.Dock="Right" Classes="dkOutline" Command="{Binding OpenJobInBrowserCommand}" CommandParameter="{Binding SelectedJob}">
-          <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock Text="Open Job in Browser" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock v:Loc.Text="Open Job in Browser" /></StackPanel>
         </Button>
         <TextBlock Name="JobTitle" Text="{Binding SelectedJob.Name, FallbackValue=''}" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center" />
       </DockPanel>

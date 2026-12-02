@@ -81,10 +81,10 @@ public sealed class JavaModule : KarvonModule
                 return running;
             var installing = JavaTools.FindJdtls() is null;
             if (installing)
-                Workbench.Status($"Installing jdtls {JavaTools.JdtlsVersion}...");
+                Workbench.Status(L.F("Installing jdtls {0}...", JavaTools.JdtlsVersion));
             var server = await JdtlsServer.StartAsync(start);
             if (installing)
-                Workbench.Status($"jdtls {JavaTools.JdtlsVersion} installed.");
+                Workbench.Status(L.F("jdtls {0} installed.", JavaTools.JdtlsVersion));
             return _servers[start.Workspace] = server;
         }
         finally

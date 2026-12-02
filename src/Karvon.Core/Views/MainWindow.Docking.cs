@@ -568,11 +568,11 @@ public partial class MainWindow
         var current = SideOf(id);
         MenuItem Item(string header, DockSide side)
         {
-            var menuItem = new MenuItem { Header = header, IsEnabled = current != side };
+            var menuItem = new MenuItem { Header = L.T(header), IsEnabled = current != side };
             menuItem.Click += (_, _) => MoveToolWindow(item, side, remember: true);
             return menuItem;
         }
-        var floatItem = new MenuItem { Header = "Float", IsEnabled = !IsFloating(id) };
+        var floatItem = new MenuItem { Header = L.T("Float"), IsEnabled = !IsFloating(id) };
         floatItem.Click += (_, _) => FloatToolWindow(item, null, null, remember: true);
         return new ContextMenu
         {

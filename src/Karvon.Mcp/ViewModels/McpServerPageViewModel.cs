@@ -44,12 +44,12 @@ public sealed partial class McpToolItem(McpServerPageViewModel page, Tool tool) 
             return null;
         var said = new[]
         {
-            hints.ReadOnlyHint == true ? "reads only" : null,
-            hints.DestructiveHint == true && hints.ReadOnlyHint != true ? "may destroy data" : null,
-            hints.IdempotentHint == true ? "can be called again safely" : null,
-            hints.OpenWorldHint == true ? "reaches outside" : null,
+            hints.ReadOnlyHint == true ? L.T("reads only") : null,
+            hints.DestructiveHint == true && hints.ReadOnlyHint != true ? L.T("may destroy data") : null,
+            hints.IdempotentHint == true ? L.T("can be called again safely") : null,
+            hints.OpenWorldHint == true ? L.T("reaches outside") : null,
         }.OfType<string>().ToList();
-        return said.Count == 0 ? null : $"The server says it {string.Join(", ", said)}.";
+        return said.Count == 0 ? null : L.F("The server says it {0}.", string.Join(", ", said));
     }
 
     /// <summary>Calls the tool with the form's values; a wrong value is shown instead, and the tool is not called.</summary>
@@ -68,7 +68,7 @@ public sealed partial class McpToolItem(McpServerPageViewModel page, Tool tool) 
         }
         using var running = _running = new CancellationTokenSource();
         IsRunning = true;
-        Result = "Running…";
+        Result = L.T("Running…");
         IsError = false;
         try
         {
@@ -77,7 +77,7 @@ public sealed partial class McpToolItem(McpServerPageViewModel page, Tool tool) 
         }
         catch (OperationCanceledException)
         {
-            (Result, IsError) = ("Cancelled.", true);
+            (Result, IsError) = (L.T("Cancelled."), true);
         }
         finally
         {
@@ -120,7 +120,7 @@ public sealed partial class McpResourceItem(McpServerPageViewModel page, Resourc
     public async Task Read()
     {
         IsReading = true;
-        Content = "Reading…";
+        Content = L.T("Reading…");
         try
         {
             var reply = await page.EnsureConnectedAsync() ?? await page.Connection.ReadResourceAsync(Uri);
@@ -173,7 +173,7 @@ public sealed partial class McpPromptItem(McpServerPageViewModel page, Prompt pr
             return;
         }
         IsGetting = true;
-        Messages = "Asking…";
+        Messages = L.T("Asking…");
         try
         {
             var reply = await page.EnsureConnectedAsync() ?? await page.Connection.GetPromptAsync(Name, arguments);
@@ -253,9 +253,9 @@ public sealed partial class McpServerPageViewModel : ObservableObject, IDisposab
     public string? Waiting => Connection.Status switch
     {
         McpStatus.Connected => null,
-        McpStatus.Connecting => "Connecting…",
-        McpStatus.NotConnected => "Not connected.",
-        _ => Connection.StatusText,
+        McpStatus.Connecting => L.T("Connecting…"),
+        McpStatus.NotConnected => L.T("Not connected."),
+        _ => Connection.ShownStatusText,
     };
 
     public bool IsWaiting => Waiting is not null;
@@ -268,8 +268,8 @@ public sealed partial class McpServerPageViewModel : ObservableObject, IDisposab
     public bool ClaudeReadsItself => McpConfigs.ClaudeReadsItself(Node.Definition.Origin);
 
     public string ForClaudeTip => ClaudeReadsItself
-        ? "Claude Code reads this server from its own configuration (it asks once before it starts those of .mcp.json)."
-        : "The Claude Code sessions Karvon starts get this server (from the next session).";
+        ? L.T("Claude Code reads this server from its own configuration (it asks once before it starts those of .mcp.json).")
+        : L.T("The Claude Code sessions Karvon starts get this server (from the next session).");
 
     /// <summary>Whether the Claude Code sessions Karvon starts get it (always so for those Claude Code reads itself).</summary>
     public bool ForClaude
@@ -315,7 +315,7 @@ public sealed partial class McpServerPageViewModel : ObservableObject, IDisposab
     {
         if (!Connection.IsConnected)
             await _explorer.ConnectAsync(Node);
-        return Connection.IsConnected ? null : new McpReply($"{Node.Name} is {Connection.StatusText}.", true);
+        return Connection.IsConnected ? null : new McpReply(L.F("{0} is {1}.", Node.Name, Connection.ShownStatusText), true);
     }
 
     void OnNodeChanged(object? sender, PropertyChangedEventArgs e)

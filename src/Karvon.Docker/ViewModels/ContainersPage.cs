@@ -21,7 +21,7 @@ public sealed partial class ContainerRow : DockerTreeItem
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Name), nameof(Image), nameof(ShortId), nameof(FirstPort), nameof(HasPorts), nameof(MorePortsText), nameof(HasMorePorts),
-        nameof(PortsTip), nameof(LastStartedText), nameof(StateKind), nameof(StateText), nameof(IsUp), nameof(IsRunning), nameof(IsPaused), nameof(CpuText),
+        nameof(PortsTip), nameof(LastStartedText), nameof(StateKind), nameof(StateText), nameof(StateLabel), nameof(IsUp), nameof(IsRunning), nameof(IsPaused), nameof(CpuText),
         nameof(MemoryText), nameof(StartStopTip), nameof(PauseResumeText), nameof(IsFailing), nameof(Ports), nameof(TreeText))]
     public partial DockerContainer Container { get; set; }
 
@@ -80,10 +80,31 @@ public sealed partial class ContainerRow : DockerTreeItem
         }
     }
 
+    /// <summary><see cref="StateText"/> in Karvon's language, for the user (StateText, in English, is what Claude reads).</summary>
+    public string StateLabel
+    {
+        get
+        {
+            var c = Container;
+            var state = c.State switch
+            {
+                "running" => L.T("Running"),
+                "paused" => L.T("Paused"),
+                "exited" => c.ExitCode is { } code ? L.F("Exited ({0})", code) : L.T("Exited"),
+                "created" => L.T("Created"),
+                "restarting" => L.T("Restarting"),
+                "dead" => L.T("Dead"),
+                "removing" => L.T("Removing"),
+                _ => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(c.State),
+            };
+            return c.Health is { } health && c.IsRunning ? $"{state} ({L.T(health)})" : state;
+        }
+    }
+
     public string StartStopTip => IsUp ? "Stop" : "Start";
 
     /// <summary>Beside its name in the tree: where it listens, or how it ended.</summary>
-    public string TreeText => IsRunning && FirstPort is { } port ? port.Text : IsRunning ? "" : StateText;
+    public string TreeText => IsRunning && FirstPort is { } port ? port.Text : IsRunning ? "" : StateLabel;
 
     public string PauseResumeText => IsPaused ? "Resume" : "Pause";
 
@@ -92,7 +113,7 @@ public sealed partial class ContainerRow : DockerTreeItem
 
     public bool HasProblems => Problems.Count > 0;
 
-    public string ProblemsText => string.Join("\n", Problems.Select(p => p.Text));
+    public string ProblemsText => string.Join("\n", Problems.Select(p => p.Shown));
 
     internal void ProblemsChanged()
     {
@@ -123,7 +144,7 @@ public sealed partial class ContainerRow : DockerTreeItem
 
     public long MemoryLimit { get; private set; }
 
-    public string CpuText => IsRunning && Cpu is { } cpu ? cpu.ToString("0.00", CultureInfo.InvariantCulture) + "%" : IsRunning ? "" : "N/A";
+    public string CpuText => IsRunning && Cpu is { } cpu ? cpu.ToString("0.00", CultureInfo.InvariantCulture) + "%" : IsRunning ? "" : L.T("N/A");
 
     public string MemoryText => IsRunning && Memory is { } memory
         ? MemoryLimit > 0 ? $"{DockerFormat.Size(memory)} / {DockerFormat.Size(MemoryLimit)}" : DockerFormat.Size(memory)
@@ -173,11 +194,11 @@ public sealed partial class ContainerRow : DockerTreeItem
     }
 
     /// <summary>The Stats tab's figures: bytes a second received and sent, read and written, and the processes.</summary>
-    public string NetRateText => $"{Rate(NetReceiveHistory)} received · {Rate(NetSendHistory)} sent";
+    public string NetRateText => L.F("{0} received · {1} sent", Rate(NetReceiveHistory), Rate(NetSendHistory));
 
-    public string DiskRateText => $"{Rate(DiskReadHistory)} read · {Rate(DiskWriteHistory)} written";
+    public string DiskRateText => L.F("{0} read · {1} written", Rate(DiskReadHistory), Rate(DiskWriteHistory));
 
-    public string PidsText => LastStats is { } stats ? $"{stats.Pids} process{(stats.Pids == 1 ? "" : "es")}" : "";
+    public string PidsText => LastStats is { } stats ? L.F(stats.Pids == 1 ? "{0} process" : "{0} processes", stats.Pids) : "";
 
     static string Rate(List<double> history) => (history.Count == 0 ? "0 B" : DockerFormat.Size((long)history[^1])) + "/s";
 
@@ -277,23 +298,23 @@ public sealed partial class StackRow : DockerTreeItem
 
     public string StateKind => Children.Any(c => c.IsFailing) ? "failing" : RunningCount > 0 ? "running" : Children.Any(c => c.IsPaused) ? "paused" : "stopped";
 
-    public string StateText => RunningCount == Children.Count ? "Running" : RunningCount > 0 ? $"Running ({RunningCount}/{Children.Count})"
-        : Children.Any(c => c.IsFailing) ? "Exited with errors" : "Exited";
+    public string StateText => RunningCount == Children.Count ? L.T("Running") : RunningCount > 0 ? L.F("Running ({0}/{1})", RunningCount, Children.Count)
+        : Children.Any(c => c.IsFailing) ? L.T("Exited with errors") : L.T("Exited");
 
-    public string CpuText => RunningCount > 0 ? Children.Where(c => c.IsRunning).Sum(c => c.Cpu ?? 0).ToString("0.00", CultureInfo.InvariantCulture) + "%" : "N/A";
+    public string CpuText => RunningCount > 0 ? Children.Where(c => c.IsRunning).Sum(c => c.Cpu ?? 0).ToString("0.00", CultureInfo.InvariantCulture) + "%" : L.T("N/A");
 
     public string LastStartedText => Children.Max(c => c.Container.StartedAt) is { } started ? DockerFormat.Ago(started) : "";
 
     public string StartStopTip => IsUp ? "Stop" : "Start";
 
-    public string TreeText => $"{RunningCount}/{Children.Count} running";
+    public string TreeText => L.F("{0}/{1} running", RunningCount, Children.Count);
 
     /// <summary>The solution's compose file's problems, on its own stack.</summary>
     public IReadOnlyList<ComposeProblem> Problems => IsThisSolution ? _page.ComposeProblems : [];
 
     public bool HasProblems => Problems.Count > 0;
 
-    public string ProblemsText => string.Join("\n", Problems.Select(p => p.Text));
+    public string ProblemsText => string.Join("\n", Problems.Select(p => p.Shown));
 
     /// <summary>The stack's numbers follow its containers.</summary>
     internal void Refresh()
@@ -388,7 +409,7 @@ public sealed partial class ContainersPage : ObservableObject
     /// <summary>Containers exist, but the search or "only running" hides them all.</summary>
     public bool HasNoMatches => _rows.Count > 0 && Rows.Count == 0;
 
-    public string CountText => $"Showing {Rows.OfType<ContainerRow>().Count()} of {_rows.Count} containers";
+    public string CountText => L.F("Showing {0} of {1} containers", Rows.OfType<ContainerRow>().Count(), _rows.Count);
 
     [ObservableProperty]
     public partial string CpuUsageText { get; set; } = "0.00%";
@@ -409,7 +430,7 @@ public sealed partial class ContainersPage : ObservableObject
 
     public bool HasSelection => SelectedCount > 0;
 
-    public string SelectionText => SelectedCount == 1 ? "1 item selected" : $"{SelectedCount} items selected";
+    public string SelectionText => SelectedCount == 1 ? L.T("1 item selected") : L.F("{0} items selected", SelectedCount);
 
     /// <summary>The header's box: every container shown is ticked.</summary>
     public bool AllSelected
@@ -533,7 +554,7 @@ public sealed partial class ContainersPage : ObservableObject
     internal void UpdateSummary(double cpu, long memory, int cpus, long memoryTotal)
     {
         CpuUsageText = cpu.ToString("0.00", CultureInfo.InvariantCulture) + "%";
-        CpuLimitText = $"/ {cpus * 100}% ({cpus} CPUs available)";
+        CpuLimitText = L.F("/ {0}% ({1} CPUs available)", cpus * 100, cpus);
         MemoryUsageText = DockerFormat.Size(memory);
         MemoryLimitText = memoryTotal > 0 ? "/ " + DockerFormat.Size(memoryTotal) : "";
     }
@@ -626,8 +647,9 @@ public sealed partial class ContainersPage : ObservableObject
     async Task Stack(StackRow stack, string verb)
     {
         var children = stack.Children.Where(c => verb switch { "start" => !c.IsUp, "stop" => c.IsUp, _ => true }).ToList();
-        if (verb == "rm" && !await _explorer.ConfirmAsync($"Delete {stack.Name}?",
-                $"Its {stack.Children.Count} container{(stack.Children.Count == 1 ? "" : "s")} will be stopped and deleted; named volumes stay.", "Delete", danger: true))
+        if (verb == "rm" && !await _explorer.ConfirmAsync(L.F("Delete {0}?", stack.Name),
+                L.F(stack.Children.Count == 1 ? "Its {0} container will be stopped and deleted; named volumes stay." : "Its {0} containers will be stopped and deleted; named volumes stay.",
+                    stack.Children.Count), L.T("Delete"), danger: true))
             return;
         stack.BusyText = verb switch { "start" => "Starting…", "stop" => "Stopping…", "restart" => "Restarting…", _ => "Deleting…" };
         try
@@ -685,7 +707,8 @@ public sealed partial class ContainersPage : ObservableObject
     [RelayCommand]
     async Task ComposeDown()
     {
-        if (await _explorer.ConfirmAsync($"Compose down?", $"The containers and networks of {ComposeFileName} are stopped and removed; named volumes stay.", "Compose down", danger: true))
+        if (await _explorer.ConfirmAsync(L.T("Compose down?"), L.F("The containers and networks of {0} are stopped and removed; named volumes stay.", ComposeFileName),
+                L.T("Compose down"), danger: true))
             await ComposeAsync("Stopping…", ["down"]);
     }
 

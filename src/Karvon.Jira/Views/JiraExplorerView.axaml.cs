@@ -60,7 +60,10 @@ public static class JiraConverters
     public static readonly IValueConverter Muted = new FuncValueConverter<bool, IBrush>(muted => muted ? new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A7A7AE")) : new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#E6E6E8")));
 
     /// <summary>A secret box's hint: an edited site's secret stays unless a new one is typed.</summary>
-    public static readonly IValueConverter SecretPlaceholder = new FuncValueConverter<bool, string>(known => known ? "Unchanged (type a new one to replace it)" : "");
+    public static readonly IValueConverter SecretPlaceholder = new FuncValueConverter<bool, string>(known => known ? L.T("Unchanged (type a new one to replace it)") : "");
+
+    /// <summary>"Unassigned" in Karvon's language (a search row without an assignee).</summary>
+    public static string Unassigned => L.T("Unassigned");
 
     /// <summary>Test connection's word: red when it failed, green when it signed in.</summary>
     public static readonly IValueConverter MessageBrush = new FuncValueConverter<bool, IBrush>(failed => new SolidColorBrush(Karvon.Views.KarvonTheme.Color(failed ? "#F14C4C" : "#3FB950")));

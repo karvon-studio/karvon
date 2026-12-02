@@ -188,13 +188,13 @@ public static partial class DockerFormat
         if (time is not { } t)
             return "";
         var span = (now ?? DateTimeOffset.Now) - t;
-        static string Unit(int n, string unit) => $"{n} {unit}{(n == 1 ? "" : "s")} ago";
-        return span.TotalSeconds < 60 ? "Just now"
-            : span.TotalMinutes < 60 ? Unit((int)span.TotalMinutes, "minute")
-            : span.TotalHours < 24 ? Unit((int)span.TotalHours, "hour")
-            : span.TotalDays < 30 ? Unit((int)span.TotalDays, "day")
-            : span.TotalDays < 365 ? Unit((int)(span.TotalDays / 30), "month")
-            : Unit((int)(span.TotalDays / 365), "year");
+        static string Unit(int n, string one, string many) => L.F(n == 1 ? one : many, n);
+        return span.TotalSeconds < 60 ? L.T("Just now")
+            : span.TotalMinutes < 60 ? Unit((int)span.TotalMinutes, "{0} minute ago", "{0} minutes ago")
+            : span.TotalHours < 24 ? Unit((int)span.TotalHours, "{0} hour ago", "{0} hours ago")
+            : span.TotalDays < 30 ? Unit((int)span.TotalDays, "{0} day ago", "{0} days ago")
+            : span.TotalDays < 365 ? Unit((int)(span.TotalDays / 30), "{0} month ago", "{0} months ago")
+            : Unit((int)(span.TotalDays / 365), "{0} year ago", "{0} years ago");
     }
 
     /// <summary>

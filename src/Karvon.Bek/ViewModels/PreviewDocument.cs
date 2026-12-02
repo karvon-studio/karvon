@@ -22,9 +22,9 @@ public sealed class PreviewDocument : DocumentTab
 
     public override string Key => DocumentKey;
 
-    public override string Title => Preview.HasApp ? $"{Preview.Title} · Bek Preview" : "Bek Preview";
+    public override string Title => Preview.HasApp ? L.F("{0} · Bek Preview", Preview.Title) : L.T("Bek Preview");
 
-    public override string ToolTip => Preview.State?.App.Component ?? "Bek Preview";
+    public override string ToolTip => Preview.State?.App.Component ?? L.T("Bek Preview");
 
     void OnPreviewChanged(object? sender, PropertyChangedEventArgs e)
     {

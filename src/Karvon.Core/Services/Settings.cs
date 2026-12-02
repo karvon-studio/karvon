@@ -189,7 +189,7 @@ public sealed class Settings
     /// <summary>The generated memory files are written again when their source changes (never those written by hand).</summary>
     public bool SkillsSyncMemoryFiles { get; set; } = true;
 
-    /// <summary>The Claude Code panel's language: "en" or "uz" (English when not set).</summary>
+    /// <summary>Karvon Studio's language (the agent panels' too): "en", "ru" or "uz" (English when not set).</summary>
     public string? UiLanguage { get; set; }
 
     /// <summary>Karvon's colors: "dark", "light" or "system" (the desktop's); dark when not set. Used from Karvon Studio's start.</summary>

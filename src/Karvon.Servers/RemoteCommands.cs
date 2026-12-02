@@ -113,6 +113,7 @@ public static class RemoteCommands
         _ => $"{bytes} B",
     };
 
-    public static string Duration(TimeSpan span) => span.TotalDays >= 1 ? $"{(int)span.TotalDays} d {span.Hours} h"
-        : span.TotalHours >= 1 ? $"{span.Hours} h {span.Minutes} min" : $"{Math.Max(span.Minutes, 1)} min";
+    /// <summary>How long a machine has been up, as its page shows it (in Karvon's language).</summary>
+    public static string Duration(TimeSpan span) => span.TotalDays >= 1 ? L.F("{0} d {1} h", (int)span.TotalDays, span.Hours)
+        : span.TotalHours >= 1 ? L.F("{0} h {1} min", span.Hours, span.Minutes) : L.F("{0} min", Math.Max(span.Minutes, 1));
 }

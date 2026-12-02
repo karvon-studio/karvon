@@ -15,11 +15,11 @@
 
   <DockPanel>
     <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
-      <TextBlock Classes="toolTitle" Text="This Computer" />
+      <TextBlock Classes="toolTitle" v:Loc.Text="This Computer" />
     </Border>
     <Border DockPanel.Dock="Top" Padding="4,2">
       <StackPanel Orientation="Horizontal" Spacing="2">
-        <Button Name="RefreshButton" Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
+        <Button Name="RefreshButton" Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
       </StackPanel>
     </Border>
 
@@ -36,10 +36,10 @@
     <ListBox Name="Sections" ItemsSource="{Binding Sections}" Background="Transparent">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="mvm:MachineSection">
-          <Grid ColumnDefinitions="Auto,*" Background="Transparent" ToolTip.Tip="{Binding Description}">
+          <Grid ColumnDefinitions="Auto,*" Background="Transparent" ToolTip.Tip="{v:Tr Description}">
             <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" Foreground="{kt:ThemeBrush '#4DAAFC'}" />
             <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-              <Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Detail}" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+              <Run Text="{v:Tr Title}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Detail}" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
             </TextBlock>
           </Grid>
         </DataTemplate>

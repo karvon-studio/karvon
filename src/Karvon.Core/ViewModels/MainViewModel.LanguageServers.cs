@@ -193,7 +193,7 @@ public partial class MainViewModel
         }
         catch (Exception ex)
         {
-            ServerOutput.Append($"{info.Name} could not start: {ex.Message}");
+            ServerOutput.Append(L.F("{0} could not start: {1}", info.Name, ex.Message));
             return null;
         }
         if (Solution != solution)
@@ -201,11 +201,11 @@ public partial class MainViewModel
         // A folder whose packages are not there yet: its module's package restore offered (once a session).
         if (!info.Lints && Modules.FirstOrDefault(m => m.LanguageServers.Any(s => s.Id == info.Id)) is { } owner)
             _ = OfferPackageRestoreAsync(owner, solution.Directory);
-        ServerOutput.Append($"Starting {info.Name}...");
+        ServerOutput.Append(L.F("Starting {0}...", info.Name));
         // A workspace's server says how it is doing on the status bar, as Visual Studio's IntelliSense does.
         var workspace = info.ForWorkspace is not null;
         if (workspace)
-            ServerStatus = "IntelliSense: starting...";
+            ServerStatus = L.T("IntelliSense: starting...");
         try
         {
             var lsp = await info.StartAsync(new LanguageServerStart(solution.Directory, ServerOutput.Append, CancellationToken.None));
@@ -226,14 +226,14 @@ public partial class MainViewModel
                 lsp.Progress += text => Dispatcher.UIThread.Post(() =>
                 {
                     if (text is not null && !lsp.IsReady && IsServing(info, lsp))
-                        ServerStatus = "IntelliSense: " + text;
+                        ServerStatus = "IntelliSense: " + L.T(text);
                 });
                 lsp.Ready += () => Dispatcher.UIThread.Post(() =>
                 {
                     if (IsServing(info, lsp))
-                        ServerStatus = "IntelliSense: ready";
+                        ServerStatus = L.T("IntelliSense: ready");
                 });
-                ServerStatus = lsp.IsReady ? "IntelliSense: ready" : "IntelliSense: loading projects...";
+                ServerStatus = lsp.IsReady ? L.T("IntelliSense: ready") : L.T("IntelliSense: loading projects...");
             }
             lsp.SemanticTokensRefreshRequested += () => Dispatcher.UIThread.Post(() =>
             {
@@ -255,20 +255,20 @@ public partial class MainViewModel
                         d.Host.DetachLinter(lsp);
                     else
                         d.Host.Detach();
-                ServerOutput.Append($"{info.Name} stopped.");
+                ServerOutput.Append(L.F("{0} stopped.", info.Name));
                 if (workspace)
-                    ServerStatus = "IntelliSense: stopped (Tools > Restart Language Server)";
+                    ServerStatus = L.T("IntelliSense: stopped (Tools > Restart Language Server)");
             });
-            ServerOutput.Append($"{info.Name} started.");
+            ServerOutput.Append(L.F("{0} started.", info.Name));
             return lsp;
         }
         catch (Exception ex)
         {
             // A download that failed, a server that would not start...: the workspace stays open without it.
-            ServerOutput.Append($"{info.Name} could not start: {ex.Message}");
-            SetStatus($"{info.Name} could not start: see Output > Language Server.");
+            ServerOutput.Append(L.F("{0} could not start: {1}", info.Name, ex.Message));
+            SetStatus(L.F("{0} could not start: see Output > Language Server.", info.Name));
             if (workspace)
-                ServerStatus = "IntelliSense: unavailable";
+                ServerStatus = L.T("IntelliSense: unavailable");
             _moduleServers.Remove(info.Id);
             return null;
         }

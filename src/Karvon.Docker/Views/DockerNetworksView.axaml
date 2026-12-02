@@ -10,28 +10,28 @@
     <StackPanel DockPanel.Dock="Top" Spacing="16">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel>
-          <TextBlock Classes="dkTitle" Text="Networks" />
-          <TextBlock Classes="dkSubtitle" Text="How containers reach each other: compose makes one per project." />
+          <TextBlock Classes="dkTitle" v:Loc.Text="Networks" />
+          <TextBlock Classes="dkSubtitle" v:Loc.Text="How containers reach each other: compose makes one per project." />
         </StackPanel>
         <Button Name="CreateNetworkButton" Grid.Column="1" Classes="dkPrimary" Command="{Binding CreateCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <v:VsIcon Kind="Plus" Width="13" Height="13" />
-            <TextBlock Text="Create" VerticalAlignment="Center" />
+            <TextBlock v:Loc.Text="Create" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
       </Grid>
       <Panel Height="34">
         <Panel Width="300" HorizontalAlignment="Left" IsVisible="{Binding !HasSelection}">
-          <TextBox Name="SearchBox" Classes="dkSearch" Text="{Binding Search}" PlaceholderText="Search" />
+          <TextBox Name="SearchBox" Classes="dkSearch" Text="{Binding Search}" v:Loc.PlaceholderText="Search" />
           <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
         </Panel>
         <Border IsVisible="{Binding HasSelection}" Background="{kt:ThemeBrush '#1F2E4D'}" CornerRadius="6" Padding="8,0">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
-              <Button Classes="dkOutline" Command="{Binding DeleteSelectedCommand}" Content="Delete" Foreground="{kt:ThemeBrush '#FF7B72'}" />
+              <Button Classes="dkOutline" Command="{Binding DeleteSelectedCommand}" v:Loc.Content="Delete" Foreground="{kt:ThemeBrush '#FF7B72'}" />
             </StackPanel>
-            <Button Grid.Column="2" Classes="dkIcon" Width="26" Height="26" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="Clear selection">
+            <Button Grid.Column="2" Classes="dkIcon" Width="26" Height="26" Command="{Binding ClearSelectionCommand}" v:Loc.Tip="Clear selection">
               <v:VsIcon Kind="Close" Width="12" Height="12" />
             </Button>
           </Grid>
@@ -42,14 +42,14 @@
     <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
       <Border Classes="dkTableHeader">
         <dv:DockerColumns Layout="40,*180,124?1,90?4,70?2,100?5,120?3,80">
-          <CheckBox Classes="dkCheck" IsChecked="{Binding AllSelected}" ToolTip.Tip="Select all" />
-          <TextBlock dv:DockerColumns.Column="1" Text="Name" Classes="dkHeader" />
-          <TextBlock dv:DockerColumns.Column="2" Text="Network ID" Classes="dkHeader" />
-          <TextBlock dv:DockerColumns.Column="3" Text="Driver" Classes="dkHeader" />
-          <TextBlock dv:DockerColumns.Column="4" Text="Scope" Classes="dkHeader" />
-          <TextBlock dv:DockerColumns.Column="5" Text="Containers" Classes="dkHeader" />
-          <TextBlock dv:DockerColumns.Column="6" Text="Created" Classes="dkHeader" />
-          <TextBlock dv:DockerColumns.Column="7" Text="Actions" Classes="dkHeader" HorizontalAlignment="Right" Margin="0,0,12,0" />
+          <CheckBox Classes="dkCheck" IsChecked="{Binding AllSelected}" v:Loc.Tip="Select all" />
+          <TextBlock dv:DockerColumns.Column="1" v:Loc.Text="Name" Classes="dkHeader" />
+          <TextBlock dv:DockerColumns.Column="2" v:Loc.Text="Network ID" Classes="dkHeader" />
+          <TextBlock dv:DockerColumns.Column="3" v:Loc.Text="Driver" Classes="dkHeader" />
+          <TextBlock dv:DockerColumns.Column="4" v:Loc.Text="Scope" Classes="dkHeader" />
+          <TextBlock dv:DockerColumns.Column="5" v:Loc.Text="Containers" Classes="dkHeader" />
+          <TextBlock dv:DockerColumns.Column="6" v:Loc.Text="Created" Classes="dkHeader" />
+          <TextBlock dv:DockerColumns.Column="7" v:Loc.Text="Actions" Classes="dkHeader" HorizontalAlignment="Right" Margin="0,0,12,0" />
         </dv:DockerColumns>
       </Border>
       <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
@@ -63,11 +63,11 @@
                     <StackPanel dv:DockerColumns.Column="1" Orientation="Horizontal" Spacing="10">
                       <v:VsIcon Kind="DockerNetwork" Width="18" Height="18" Classes="state" Classes.running="{Binding HasContainers}" />
                       <StackPanel VerticalAlignment="Center">
-                        <Button Classes="dkLink plain" Command="{Binding OpenCommand}" ToolTip.Tip="View details">
+                        <Button Classes="dkLink plain" Command="{Binding OpenCommand}" v:Loc.Tip="View details">
                           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                         </Button>
-                        <TextBlock Text="{Binding Project, StringFormat='compose project {0}'}" FontSize="11" Classes="dkMuted"
-                                   IsVisible="{Binding Project, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock FontSize="11" Classes="dkMuted"
+                                   IsVisible="{Binding Project, Converter={x:Static ObjectConverters.IsNotNull}}"><Run v:Loc.Text="compose project " /><Run Text="{Binding Project}" /></TextBlock>
                       </StackPanel>
                     </StackPanel>
                     <TextBlock dv:DockerColumns.Column="2" Classes="dkCell dkMono" Text="{Binding ShortId}" />
@@ -76,7 +76,7 @@
                     <TextBlock dv:DockerColumns.Column="5" Classes="dkCell" Text="{Binding ContainersText}" />
                     <TextBlock dv:DockerColumns.Column="6" Classes="dkCell" Text="{Binding CreatedText}" />
                     <StackPanel dv:DockerColumns.Column="7" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" Margin="0,0,4,0">
-                      <Button Classes="dkIcon" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete" IsEnabled="{Binding CanDelete}">
+                      <Button Classes="dkIcon" Command="{Binding DeleteCommand}" v:Loc.Tip="Delete" IsEnabled="{Binding CanDelete}">
                         <v:VsIcon Kind="DockerDelete" />
                       </Button>
                     </StackPanel>
@@ -86,9 +86,9 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel IsVisible="{Binding HasNoMatches}" HorizontalAlignment="Center" Margin="0,48,0,0" Spacing="8">
-            <TextBlock Text="No networks match" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock v:Loc.Text="No networks match" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
             <Button Classes="dkLink" HorizontalAlignment="Center" Command="{Binding ClearSearchCommand}">
-              <TextBlock Text="Clear the search" />
+              <TextBlock v:Loc.Text="Clear the search" />
             </Button>
           </StackPanel>
         </StackPanel>

@@ -24,8 +24,8 @@ public sealed partial class GitStashItem(GitRepository repository, GitStash stas
     static string Ago(DateTimeOffset at)
     {
         var span = DateTimeOffset.Now - at;
-        return span.TotalMinutes < 1 ? "just now" : span.TotalHours < 1 ? $"{(int)span.TotalMinutes} min ago"
-            : span.TotalDays < 1 ? $"{(int)span.TotalHours} h ago" : span.TotalDays < 2 ? "yesterday" : $"{(int)span.TotalDays} days ago";
+        return span.TotalMinutes < 1 ? L.T("just now") : span.TotalHours < 1 ? L.F("{0} min ago", (int)span.TotalMinutes)
+            : span.TotalDays < 1 ? L.F("{0} h ago", (int)span.TotalHours) : span.TotalDays < 2 ? L.T("yesterday") : L.F("{0} days ago", (int)span.TotalDays);
     }
 }
 
@@ -80,28 +80,28 @@ public partial class MainViewModel
     }
 
     [RelayCommand]
-    Task StashAll() => StashAsync(GitStashMode.All, "Stash all");
+    Task StashAll() => StashAsync(GitStashMode.All, L.T("Stash all"));
 
     [RelayCommand]
-    Task StashKeepStaged() => StashAsync(GitStashMode.KeepStaged, "Stash all and keep staged");
+    Task StashKeepStaged() => StashAsync(GitStashMode.KeepStaged, L.T("Stash all and keep staged"));
 
     [RelayCommand]
-    Task StashStaged() => StashAsync(GitStashMode.Staged, "Stash staged");
+    Task StashStaged() => StashAsync(GitStashMode.Staged, L.T("Stash staged"));
 
     [RelayCommand]
     Task ApplyStash(GitStashItem? item) => item is null ? Task.CompletedTask
-        : HistoryOperationAsync($"Apply {item.Stash.Ref}", () => item.Repository.ApplyStashAsync(item.Stash.Ref, pop: false), workingTree: true);
+        : HistoryOperationAsync(L.F("Apply {0}", item.Stash.Ref), () => item.Repository.ApplyStashAsync(item.Stash.Ref, pop: false), workingTree: true);
 
     [RelayCommand]
     Task PopStash(GitStashItem? item) => item is null ? Task.CompletedTask
-        : HistoryOperationAsync($"Pop {item.Stash.Ref}", () => item.Repository.ApplyStashAsync(item.Stash.Ref, pop: true), workingTree: true);
+        : HistoryOperationAsync(L.F("Pop {0}", item.Stash.Ref), () => item.Repository.ApplyStashAsync(item.Stash.Ref, pop: true), workingTree: true);
 
     [RelayCommand]
     async Task DropStash(GitStashItem? item)
     {
-        if (item is null || Dialogs is not null && await Dialogs.ConfirmAsync("Drop Stash", $"Drop {item.Stash.Ref} ({item.Title})? Its changes are gone.") != true)
+        if (item is null || Dialogs is not null && await Dialogs.ConfirmAsync(L.T("Drop Stash"), L.F("Drop {0} ({1})? Its changes are gone.", item.Stash.Ref, item.Title)) != true)
             return;
-        await HistoryOperationAsync($"Drop {item.Stash.Ref}", () => item.Repository.DropStashAsync(item.Stash.Ref));
+        await HistoryOperationAsync(L.F("Drop {0}", item.Stash.Ref), () => item.Repository.DropStashAsync(item.Stash.Ref));
     }
 
     /// <summary>A stash opened (its files read) or closed.</summary>

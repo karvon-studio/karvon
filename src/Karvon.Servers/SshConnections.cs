@@ -118,8 +118,9 @@ public sealed class SshConnections(string knownHostsFile, IServerPrompts prompts
             tunnel.Start();
             (address, port) = ("127.0.0.1", (int)tunnel.BoundPort);
         }
-        var keyProblems = new List<string>();
-        var keys = await LoadKeysAsync(host, keyProblems.Add);
+        // Each in English (the keyring's label of a password kept) and as the user reads it.
+        var keyProblems = new List<(string Said, string Shown)>();
+        var keys = await LoadKeysAsync(host, (said, shown) => keyProblems.Add((said, shown)));
         string? password = Secret("password:" + host.Name);
         for (var attempt = 0; attempt < 4; attempt++)
         {
@@ -173,7 +174,9 @@ public sealed class SshConnections(string knownHostsFile, IServerPrompts prompts
             {
                 client.Dispose();
                 Forget("password:" + host.Name);
-                password = await AskPasswordAsync(host, password is null ? string.Join(" ", keyProblems) : "The password was not accepted. " + ex.Message);
+                password = password is null
+                    ? await AskPasswordAsync(host, string.Join(" ", keyProblems.Select(p => p.Said)), string.Join(" ", keyProblems.Select(p => p.Shown)))
+                    : await AskPasswordAsync(host, "The password was not accepted. " + ex.Message, L.F("The password was not accepted. {0}", ex.Message));
             }
             catch
             {
@@ -235,7 +238,7 @@ public sealed class SshConnections(string knownHostsFile, IServerPrompts prompts
         return connection.Latency;
     }
 
-    async Task<List<IPrivateKeySource>> LoadKeysAsync(ServerHost host, Action<string> problem)
+    async Task<List<IPrivateKeySource>> LoadKeysAsync(ServerHost host, Action<string, string> problem)
     {
         var keys = new List<IPrivateKeySource>();
         foreach (var file in (host.IdentityFiles.Count > 0 ? host.IdentityFiles : SshConfig.DefaultKeys).Where(File.Exists))
@@ -250,16 +253,17 @@ public sealed class SshConnections(string knownHostsFile, IServerPrompts prompts
                 }
                 catch (SshPassPhraseNullOrEmptyException)
                 {
-                    passphrase = await AskAsync(host, "passphrase:" + file, $"Passphrase for {file}");
+                    passphrase = await AskAsync(host, "passphrase:" + file, $"Passphrase for {file}", L.F("Passphrase for {0}", file));
                 }
                 catch (SshException ex) when (passphrase is not null)
                 {
                     Forget("passphrase:" + file);
-                    passphrase = await AskAsync(host, "passphrase:" + file, $"The passphrase was wrong ({ex.Message}). Passphrase for {file}");
+                    passphrase = await AskAsync(host, "passphrase:" + file, $"The passphrase was wrong ({ex.Message}). Passphrase for {file}",
+                        L.F("The passphrase was wrong ({0}). Passphrase for {1}", ex.Message, file));
                 }
                 catch (Exception ex) when (ex is SshException or IOException or UnauthorizedAccessException or InvalidOperationException)
                 {
-                    problem($"{file} could not be read: {ex.Message}.");
+                    problem($"{file} could not be read: {ex.Message}.", L.F("{0} could not be read: {1}.", file, ex.Message));
                     break;
                 }
                 if (passphrase is null)
@@ -269,15 +273,18 @@ public sealed class SshConnections(string knownHostsFile, IServerPrompts prompts
         return keys;
     }
 
-    async Task<string?> AskPasswordAsync(ServerHost host, string why)
+    /// <summary>The password, asked with why (<paramref name="why"/> in English, <paramref name="shownWhy"/> as the user reads it).</summary>
+    async Task<string?> AskPasswordAsync(ServerHost host, string why, string shownWhy)
     {
-        var password = await AskAsync(host, "password:" + host.Name, (why.Length > 0 ? why + " " : "") + $"Password for {host.Target}");
+        var password = await AskAsync(host, "password:" + host.Name, (why.Length > 0 ? why + " " : "") + $"Password for {host.Target}",
+            (shownWhy.Length > 0 ? shownWhy + " " : "") + L.F("Password for {0}", host.Target));
         return password ?? throw new ServerException($"No key or password for {host.Name}: add an IdentityFile in ~/.ssh/config, or connect with a password.");
     }
 
-    async Task<string?> AskAsync(ServerHost host, string key, string question)
+    /// <summary>A secret asked: <paramref name="shown"/> is the question as the user reads it, <paramref name="question"/> the keyring's label (English).</summary>
+    async Task<string?> AskAsync(ServerHost host, string key, string question, string shown)
     {
-        if (await prompts.SecretAsync(host, question) is not { } answer)
+        if (await prompts.SecretAsync(host, shown) is not { } answer)
             return null;
         lock (_secrets)
             _secrets[key] = answer.Secret;

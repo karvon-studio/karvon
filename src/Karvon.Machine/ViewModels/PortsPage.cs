@@ -33,13 +33,13 @@ public sealed class PortRow
 
     public bool IsLocalOnly => Ports.All(p => p.IsLocalOnly);
 
-    public string AddressText => IsEverywhere ? "All addresses" : IsLocalOnly ? "This computer only"
+    public string AddressText => IsEverywhere ? L.T("All addresses") : IsLocalOnly ? L.T("This computer only")
         : Ports.Count == 1 ? Port.Address : $"{Port.Address} +{Ports.Count - 1}";
 
-    public string AddressTip => (IsEverywhere ? "Reached from the network too (unless a firewall says no):\n"
-        : IsLocalOnly ? "Only programs on this computer reach it:\n" : "") + string.Join("\n", Addresses);
+    public string AddressTip => (IsEverywhere ? L.T("Reached from the network too (unless a firewall says no):") + "\n"
+        : IsLocalOnly ? L.T("Only programs on this computer reach it:") + "\n" : "") + string.Join("\n", Addresses);
 
-    public string ProcessText => Port.Process ?? (Port.Pid is null ? "Another user's" : "?");
+    public string ProcessText => Port.Process ?? (Port.Pid is null ? L.T("Another user's") : "?");
 
     public string PidText => Port.Pid?.ToString(CultureInfo.InvariantCulture) ?? "";
 
@@ -49,6 +49,9 @@ public sealed class PortRow
     public string CommandText => Redaction.Text(Port.CommandLine ?? "");
 
     public bool CanOpen => Port.Protocol == "TCP";
+
+    /// <summary>Its open button's tooltip: "Open http://localhost:5000".</summary>
+    public string OpenTip => L.F("Open {0}", Port.Url);
 
     /// <summary>Its process is the user's own (not another user's, not the system's).</summary>
     public bool IsMine => Port.Pid is not null && (Port.User is null || Port.User == Environment.UserName);
@@ -100,7 +103,7 @@ public sealed partial class PortsPage(MachineExplorerViewModel explorer) : Obser
 
     public string NetworkText => _all.Count(r => !r.IsLocalOnly).ToString(CultureInfo.InvariantCulture);
 
-    public string CountText => Rows.Count == _all.Count ? $"{_all.Count} ports" : $"Showing {Rows.Count} of {_all.Count}";
+    public string CountText => Rows.Count == _all.Count ? L.F("{0} ports", _all.Count) : L.F("Showing {0} of {1}", Rows.Count, _all.Count);
 
     partial void OnSearchChanged(string value) => Show();
 
@@ -146,9 +149,9 @@ public sealed partial class PortsPage(MachineExplorerViewModel explorer) : Obser
         if (row is not { CanStop: true, Port.Pid: { } pid })
             return;
         if (await Explorer.Host.ConfirmAsync("Stop the Process",
-                $"Stop {row.ProcessText} (process {pid})? It listens on {row.Protocol} port {row.PortText}; what it has not saved is lost.") != true)
+                L.F("Stop {0} (process {1})? It listens on {2} port {3}; what it has not saved is lost.", row.ProcessText, pid, row.Protocol, row.PortText)) != true)
             return;
-        Problem = await Task.Run(() => MachineExplorerViewModel.StopProcess(pid));
+        Problem = await Task.Run(() => MachineExplorerViewModel.StopProcess(pid, forUser: true));
         await Explorer.RefreshAsync();
     }
 }

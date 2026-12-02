@@ -133,7 +133,12 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
 
     /// <inheritdoc />
     public override string ToolTip => (FilePath is { } path ? path + "\n" : string.Empty)
-        + $"Query Tool — {Server.Name} › {Database ?? "(default)"}" + (Server.ReadOnly ? " (read-only)" : string.Empty);
+        + L.F("Query Tool — {0} › {1}", Server.Name, Database ?? L.T("(default)")) + (Server.ReadOnly ? L.T(" (read-only)") : string.Empty);
+
+    /// <summary>Gets the open transaction's badge ("tx open · 3").</summary>
+    public string TransactionText => L.F("tx open · {0}", PendingStatements);
+
+    partial void OnPendingStatementsChanged(int value) => OnPropertyChanged(nameof(TransactionText));
 
     /// <summary>Gets a value indicating whether the file has unsaved changes.</summary>
     public bool IsDirty => FilePath is not null && QueryText != _savedText;
@@ -296,7 +301,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
             Log(Plan.Summary, MessageKind.Success);
             if (analyze && info.CanModify)
             {
-                Log("The analyzed statement was rolled back.", MessageKind.Info);
+                Log(L.T("The analyzed statement was rolled back."), MessageKind.Info);
             }
         }
         catch (IntrospectionException ex)
@@ -313,7 +318,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
         }
         catch (OperationCanceledException)
         {
-            Status = "Cancelled.";
+            Status = L.T("Cancelled.");
         }
         finally
         {
@@ -331,7 +336,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
         if (_cancel is { IsCancellationRequested: false } cancel)
         {
             cancel.Cancel();
-            Log("Cancelling…", MessageKind.Info);
+            Log(L.T("Cancelling…"), MessageKind.Info);
         }
     }
 
@@ -382,13 +387,13 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
             _savedText = text;
             Attach();
             OnFileStateChanged();
-            Status = $"Saved {Path.GetFileName(FilePath)}.";
+            Status = L.F("Saved {0}.", Path.GetFileName(FilePath));
             IsError = false;
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Status = $"Could not save: {ex.Message}";
+            Status = L.F("Could not save: {0}", ex.Message);
             IsError = true;
             return false;
         }
@@ -416,15 +421,15 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
     {
         if (FilePath is null || _context.Dialogs is not { } dialogs)
         {
-            Status = "Local history is kept for saved SQL files — save the console first (Ctrl+S).";
+            Status = L.T("Local history is kept for saved SQL files — save the console first (Ctrl+S).");
             return;
         }
 
         var files = _context.Files ?? new Bengine.Introspection.Projects.SqlFiles();
-        if (await dialogs.ShowLocalHistoryAsync($"Local History — {Path.GetFileName(FilePath)}", files.History(FilePath), QueryText) is { } restored)
+        if (await dialogs.ShowLocalHistoryAsync(L.F("Local History — {0}", Path.GetFileName(FilePath)), files.History(FilePath), QueryText) is { } restored)
         {
             QueryText = restored;
-            Log($"Restored a version of {Path.GetFileName(FilePath)} from local history (not saved yet).", MessageKind.Info);
+            Log(L.F("Restored a version of {0} from local history (not saved yet).", Path.GetFileName(FilePath)), MessageKind.Info);
         }
     }
 
@@ -464,7 +469,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
     public async Task<bool> CanCloseAsync()
     {
         if (IsDirty && _context.Dialogs is { } ask
-            && await ask.ConfirmAsync("Unsaved Changes", $"Save the changes to {Path.GetFileName(FilePath)} before closing? (No discards them.)"))
+            && await ask.ConfirmAsync(L.T("Unsaved Changes"), L.F("Save the changes to {0} before closing? (No discards them.)", Path.GetFileName(FilePath))))
         {
             await SaveAsync();
         }
@@ -480,8 +485,8 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
         if (_session is { InTransaction: true } && _context.Dialogs is { } dialogs)
         {
             var commit = await dialogs.ConfirmAsync(
-                "Open Transaction",
-                $"The console has an open transaction with {PendingStatements} statement(s). Commit it before closing? (No rolls it back.)");
+                L.T("Open Transaction"),
+                L.F("The console has an open transaction with {0} statement(s). Commit it before closing? (No rolls it back.)", PendingStatements));
             await EndTransactionAsync(commit);
         }
     }
@@ -511,7 +516,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
 
         if (_session.InTransaction)
         {
-            Log("Finish the open transaction (Commit or Rollback) before switching databases.", MessageKind.Error);
+            Log(L.T("Finish the open transaction (Commit or Rollback) before switching databases."), MessageKind.Error);
             Dispatcher.UIThread.Post(() => Database = oldValue);
             return;
         }
@@ -523,7 +528,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
     {
         if (value == TransactionMode.Auto && _session is { InTransaction: true })
         {
-            Log("Switching to auto-commit: commit or roll back the open transaction first.", MessageKind.Info);
+            Log(L.T("Switching to auto-commit: commit or roll back the open transaction first."), MessageKind.Info);
         }
     }
 
@@ -536,7 +541,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
             IsConnected = false;
         }
 
-        Log($"Switched to database {Database}.", MessageKind.Info);
+        Log(L.F("Switched to database {0}.", Database), MessageKind.Info);
         await LoadCatalogAsync(refresh: false);
     }
 
@@ -548,7 +553,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
         }
         catch (IntrospectionException ex)
         {
-            Log($"Could not load metadata for completion: {ex.Message}", MessageKind.Info);
+            Log(L.F("Could not load metadata for completion: {0}", ex.Message), MessageKind.Info);
         }
     }
 
@@ -564,7 +569,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
             await _session.DisposeAsync();
             _session = null;
             InTransaction = false;
-            Log("The connection was lost; reconnecting.", MessageKind.Info);
+            Log(L.T("The connection was lost; reconnecting."), MessageKind.Info);
         }
 
         _session = await _context.OpenSession(Database);
@@ -594,7 +599,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
         _cancel = new CancellationTokenSource();
         _clock.Restart();
         _timer.Start();
-        Status = "Running…";
+        Status = L.T("Running…");
         var keepResults = Results.Where(r => r.IsPinned).ToList();
         var fresh = new List<ResultSetViewModel>();
         var catalogStale = false;
@@ -622,7 +627,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
                 {
                     if (_context.Dialogs is null || await _context.Dialogs.AskParametersAsync(names, _parameters) is not { } values)
                     {
-                        Log("Cancelled: parameter values were not given.", MessageKind.Info);
+                        Log(L.T("Cancelled: parameter values were not given."), MessageKind.Info);
                         break;
                     }
 
@@ -653,7 +658,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
                     await session.BeginTransactionAsync(Isolation, _cancel.Token);
                     InTransaction = true;
                     PendingStatements = 0;
-                    Log($"Transaction started{(Isolation == IsolationLevel.Unspecified ? string.Empty : $" ({Isolation})")}.", MessageKind.Info);
+                    Log(Isolation == IsolationLevel.Unspecified ? L.T("Transaction started.") : L.F("Transaction started ({0}).", Isolation), MessageKind.Info);
                 }
 
                 Log(OneLine(sql), MessageKind.Statement);
@@ -673,17 +678,19 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
                     {
                         if (result.IsQuery)
                         {
-                            var title = $"Result {++_resultCounter}";
+                            var title = L.F("Result {0}", ++_resultCounter);
                             fresh.Add(new ResultSetViewModel(title, sql, result));
                             rows = (rows ?? 0) + result.Rows.Count;
-                            Log($"{result.Rows.Count:N0} row(s) retrieved{(result.Truncated ? $" (limited to {MaxRows:N0})" : string.Empty)} in {started.Elapsed.TotalMilliseconds:N0} ms", MessageKind.Success);
+                            Log(result.Truncated
+                                ? L.F("{0:N0} row(s) retrieved (limited to {1:N0}) in {2:N0} ms", result.Rows.Count, MaxRows, started.Elapsed.TotalMilliseconds)
+                                : L.F("{0:N0} row(s) retrieved in {1:N0} ms", result.Rows.Count, started.Elapsed.TotalMilliseconds), MessageKind.Success);
                         }
                         else
                         {
                             rows = result.RowsAffected;
                             Log(result.RowsAffected >= 0
-                                ? $"{result.RowsAffected:N0} row(s) affected in {started.Elapsed.TotalMilliseconds:N0} ms"
-                                : $"Completed in {started.Elapsed.TotalMilliseconds:N0} ms", MessageKind.Success);
+                                ? L.F("{0:N0} row(s) affected in {1:N0} ms", result.RowsAffected, started.Elapsed.TotalMilliseconds)
+                                : L.F("Completed in {0:N0} ms", started.Elapsed.TotalMilliseconds), MessageKind.Success);
                         }
                     }
 
@@ -709,7 +716,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
 
                     if (session.InTransaction && Provider == DatabaseProvider.PostgreSql)
                     {
-                        Log("PostgreSQL aborted the transaction; roll it back to continue.", MessageKind.Info);
+                        Log(L.T("PostgreSQL aborted the transaction; roll it back to continue."), MessageKind.Info);
                     }
 
                     break;
@@ -719,14 +726,14 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
             if (!IsError)
             {
                 Status = _cancel.IsCancellationRequested
-                    ? "Cancelled."
-                    : $"{ran} statement(s) executed in {FormatElapsed(_clock.Elapsed)}" + (session.InTransaction ? " · transaction open" : string.Empty);
+                    ? L.T("Cancelled.")
+                    : L.F("{0} statement(s) executed in {1}", ran, FormatElapsed(_clock.Elapsed)) + (session.InTransaction ? L.T(" · transaction open") : string.Empty);
             }
         }
         catch (OperationCanceledException)
         {
-            Status = "Cancelled.";
-            Log("Statement cancelled.", MessageKind.Error);
+            Status = L.T("Cancelled.");
+            Log(L.T("Statement cancelled."), MessageKind.Error);
         }
         catch (IntrospectionException ex)
         {
@@ -769,7 +776,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
     {
         if (Server.ReadOnly && info.CanModify)
         {
-            var message = $"\"{Server.Name}\" is read-only: {info.Verb} statements are not run. Clear Read-only in the server properties to allow changes.";
+            var message = L.F("\"{0}\" is read-only: {1} statements are not run. Clear Read-only in the server properties to allow changes.", Server.Name, info.Verb);
             Log(message, MessageKind.Error);
             Status = message;
             IsError = true;
@@ -777,12 +784,12 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
         }
 
         var unfiltered = Provider == DatabaseProvider.MongoDb
-            ? $"This {info.Verb} has an empty filter and affects every document of the collection"
-            : $"This {info.Verb} has no WHERE clause and affects every row of the table";
+            ? L.F("This {0} has an empty filter and affects every document of the collection", info.Verb)
+            : L.F("This {0} has no WHERE clause and affects every row of the table", info.Verb);
         if (info.IsUnfilteredDml && _context.Dialogs is { } dialogs
-            && !await dialogs.ConfirmAsync("Unsafe Statement", $"{unfiltered}:\n\n{OneLine(sql)}\n\nRun it anyway?"))
+            && !await dialogs.ConfirmAsync(L.T("Unsafe Statement"), $"{unfiltered}:\n\n{OneLine(sql)}\n\n" + L.T("Run it anyway?")))
         {
-            Log(Provider == DatabaseProvider.MongoDb ? $"Not run: {info.Verb} with an empty filter." : $"Not run: {info.Verb} without WHERE.", MessageKind.Info);
+            Log(Provider == DatabaseProvider.MongoDb ? L.F("Not run: {0} with an empty filter.", info.Verb) : L.F("Not run: {0} without WHERE.", info.Verb), MessageKind.Info);
             return false;
         }
 
@@ -793,7 +800,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
     {
         if (_session is not { InTransaction: true } session)
         {
-            Log("No transaction is open.", MessageKind.Info);
+            Log(L.T("No transaction is open."), MessageKind.Info);
             return;
         }
 
@@ -808,8 +815,8 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
                 await session.RollbackAsync();
             }
 
-            Log(commit ? $"Committed {PendingStatements} statement(s)." : $"Rolled back {PendingStatements} statement(s).", MessageKind.Success);
-            Status = commit ? "Transaction committed." : "Transaction rolled back.";
+            Log(commit ? L.F("Committed {0} statement(s).", PendingStatements) : L.F("Rolled back {0} statement(s).", PendingStatements), MessageKind.Success);
+            Status = commit ? L.T("Transaction committed.") : L.T("Transaction rolled back.");
             IsError = false;
         }
         catch (IntrospectionException ex)
@@ -866,12 +873,14 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
         {
             if (result.IsQuery)
             {
-                fresh.Add(new ResultSetViewModel($"Result {++_resultCounter}", sql, result));
-                Log($"{result.Rows.Count:N0} row(s) retrieved{(result.Truncated ? " (limited)" : string.Empty)} in {result.ElapsedMilliseconds:N0} ms", MessageKind.Success);
+                fresh.Add(new ResultSetViewModel(L.F("Result {0}", ++_resultCounter), sql, result));
+                Log(result.Truncated
+                    ? L.F("{0:N0} row(s) retrieved (limited) in {1:N0} ms", result.Rows.Count, result.ElapsedMilliseconds)
+                    : L.F("{0:N0} row(s) retrieved in {1:N0} ms", result.Rows.Count, result.ElapsedMilliseconds), MessageKind.Success);
             }
             else
             {
-                Log(result.RowsAffected >= 0 ? $"{result.RowsAffected:N0} row(s) affected in {result.ElapsedMilliseconds:N0} ms" : $"Completed in {result.ElapsedMilliseconds:N0} ms",
+                Log(result.RowsAffected >= 0 ? L.F("{0:N0} row(s) affected in {1:N0} ms", result.RowsAffected, result.ElapsedMilliseconds) : L.F("Completed in {0:N0} ms", result.ElapsedMilliseconds),
                     MessageKind.Success);
             }
         }
@@ -885,7 +894,7 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
             }
         }
         SelectedResult = fresh.Count > 0 ? fresh[^1] : Output;
-        Status = $"{by}: {results.Count} statement result(s)";
+        Status = L.F("{0}: {1} statement result(s)", by, results.Count);
     }
 
     /// <summary>A plan explained elsewhere (by Claude), in this console's Plan tab.</summary>

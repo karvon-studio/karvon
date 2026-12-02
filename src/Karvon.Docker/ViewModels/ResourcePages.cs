@@ -35,7 +35,7 @@ public sealed partial class ImageRow : DockerTreeItem
 
     public bool InUse => Image.InUse;
 
-    public string StatusText => Image.InUse ? "In use" : "Unused";
+    public string StatusText => Image.InUse ? L.T("In use") : L.T("Unused");
 
     public bool CanRun => true;
 
@@ -133,7 +133,7 @@ public sealed partial class ImagesPage : ObservableObject
 
     public bool HasSelection => SelectedCount > 0;
 
-    public string SelectionText => SelectedCount == 1 ? "1 item selected" : $"{SelectedCount} items selected";
+    public string SelectionText => SelectedCount == 1 ? L.T("1 item selected") : L.F("{0} items selected", SelectedCount);
 
     public bool AllSelected
     {
@@ -176,8 +176,9 @@ public sealed partial class ImagesPage : ObservableObject
                 _rows[Key(image)] = new ImageRow(this, image);
         }
         var unused = usage.Images.Where(i => !i.InUse).ToList();
-        TotalText = $"{DockerFormat.Size(usage.ImagesSize)} / {usage.Images.Count} image{(usage.Images.Count == 1 ? "" : "s")}";
-        UnusedText = unused.Count == 0 ? "All images are in use" : $"{DockerFormat.Size(unused.Sum(i => i.Size))} in {unused.Count} unused image{(unused.Count == 1 ? "" : "s")}";
+        TotalText = L.F(usage.Images.Count == 1 ? "{0} / {1} image" : "{0} / {1} images", DockerFormat.Size(usage.ImagesSize), usage.Images.Count);
+        UnusedText = unused.Count == 0 ? L.T("All images are in use")
+            : L.F(unused.Count == 1 ? "{0} in {1} unused image" : "{0} in {1} unused images", DockerFormat.Size(unused.Sum(i => i.Size)), unused.Count);
         OnPropertyChanged(nameof(Count));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(UnusedCount));
@@ -246,8 +247,8 @@ public sealed partial class ImagesPage : ObservableObject
             return;
         var inUse = rows.Count(r => r.InUse);
         var what = rows.Count == 1 ? rows[0].Image.Reference : $"{rows.Count} images";
-        if (!await _explorer.ConfirmAsync($"Delete {what}?",
-                inUse > 0 ? "Containers use it: delete those containers first, or Docker refuses." : "It can be pulled again later.", "Delete", danger: true))
+        if (!await _explorer.ConfirmAsync(L.F("Delete {0}?", rows.Count == 1 ? what : L.F("{0} images", rows.Count)),
+                inUse > 0 ? L.T("Containers use it: delete those containers first, or Docker refuses.") : L.T("It can be pulled again later."), L.T("Delete"), danger: true))
             return;
         foreach (var row in rows)
             row.BusyText = "Deleting…";
@@ -278,7 +279,7 @@ public sealed partial class ImagesPage : ObservableObject
         if (reference.Length == 0)
             return;
         IsPullRunning = true;
-        PullStatus = $"Pulling {reference}…";
+        PullStatus = L.F("Pulling {0}…", reference);
         PullCommand.NotifyCanExecuteChanged();
         try
         {
@@ -312,8 +313,9 @@ public sealed partial class ImagesPage : ObservableObject
         var unused = _rows.Values.Where(r => !r.InUse).ToList();
         if (unused.Count == 0)
             return;
-        if (!await _explorer.ConfirmAsync("Clean up unused images?",
-                $"{unused.Count} image{(unused.Count == 1 ? "" : "s")} that no container uses ({DockerFormat.Size(unused.Sum(r => r.Image.Size))}) will be deleted.", "Clean up", danger: true))
+        if (!await _explorer.ConfirmAsync(L.T("Clean up unused images?"),
+                L.F(unused.Count == 1 ? "{0} image that no container uses ({1}) will be deleted." : "{0} images that no container uses ({1}) will be deleted.",
+                    unused.Count, DockerFormat.Size(unused.Sum(r => r.Image.Size))), L.T("Clean up"), danger: true))
             return;
         foreach (var row in unused)
             row.BusyText = "Deleting…";
@@ -356,11 +358,11 @@ public sealed partial class VolumeRow : DockerTreeItem
 
     public bool InUse => Volume.InUse;
 
-    public string StatusText => Volume.InUse ? "In use" : "";
+    public string StatusText => Volume.InUse ? L.T("In use") : "";
 
     public string CreatedText => DockerFormat.Ago(Volume.Created);
 
-    public string SizeText => Volume.Size is { } size ? DockerFormat.Size(size) : "N/A";
+    public string SizeText => Volume.Size is { } size ? DockerFormat.Size(size) : L.T("N/A");
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
@@ -426,7 +428,7 @@ public sealed partial class VolumesPage : ObservableObject
 
     public bool HasSelection => SelectedCount > 0;
 
-    public string SelectionText => SelectedCount == 1 ? "1 item selected" : $"{SelectedCount} items selected";
+    public string SelectionText => SelectedCount == 1 ? L.T("1 item selected") : L.F("{0} items selected", SelectedCount);
 
     public bool AllSelected
     {
@@ -465,7 +467,7 @@ public sealed partial class VolumesPage : ObservableObject
             else
                 _rows[volume.Name] = new VolumeRow(this, volume);
         }
-        TotalText = $"{DockerFormat.Size(volumes.Sum(v => v.Size ?? 0))} / {volumes.Count} volume{(volumes.Count == 1 ? "" : "s")}";
+        TotalText = L.F(volumes.Count == 1 ? "{0} / {1} volume" : "{0} / {1} volumes", DockerFormat.Size(volumes.Sum(v => v.Size ?? 0)), volumes.Count);
         OnPropertyChanged(nameof(Count));
         OnPropertyChanged(nameof(IsEmpty));
         Rebuild();
@@ -519,8 +521,9 @@ public sealed partial class VolumesPage : ObservableObject
         if (rows.Count == 0)
             return;
         var what = rows.Count == 1 ? rows[0].Name : $"{rows.Count} volumes";
-        if (!await _explorer.ConfirmAsync($"Delete {what}?", "The data in it is lost for good." + (rows.Any(r => r.InUse) ? " A volume a container uses cannot be deleted." : ""),
-                "Delete", danger: true))
+        if (!await _explorer.ConfirmAsync(L.F("Delete {0}?", rows.Count == 1 ? what : L.F("{0} volumes", rows.Count)),
+                L.T("The data in it is lost for good.") + (rows.Any(r => r.InUse) ? L.T(" A volume a container uses cannot be deleted.") : ""),
+                L.T("Delete"), danger: true))
             return;
         foreach (var row in rows)
             row.BusyText = "Deleting…";
@@ -543,7 +546,7 @@ public sealed partial class VolumesPage : ObservableObject
     [RelayCommand]
     async Task Create()
     {
-        if (await _explorer.ShowAsync(new InputDialog("New volume", "Name", "my-volume", "Create")) is not { } dialog || dialog.Text.Trim() is not { Length: > 0 } name)
+        if (await _explorer.ShowAsync(new InputDialog(L.T("New volume"), L.T("Name"), "my-volume", L.T("Create"))) is not { } dialog || dialog.Text.Trim() is not { Length: > 0 } name)
             return;
         try
         {
@@ -643,7 +646,7 @@ public sealed partial class NetworksPage : ObservableObject
 
     public bool HasSelection => SelectedCount > 0;
 
-    public string SelectionText => SelectedCount == 1 ? "1 item selected" : $"{SelectedCount} items selected";
+    public string SelectionText => SelectedCount == 1 ? L.T("1 item selected") : L.F("{0} items selected", SelectedCount);
 
     public bool AllSelected
     {
@@ -726,7 +729,8 @@ public sealed partial class NetworksPage : ObservableObject
         if (rows.Count == 0)
             return;
         var what = rows.Count == 1 ? rows[0].Name : $"{rows.Count} networks";
-        if (!await _explorer.ConfirmAsync($"Delete {what}?", "Containers still attached to it keep it from being deleted.", "Delete", danger: true))
+        if (!await _explorer.ConfirmAsync(L.F("Delete {0}?", rows.Count == 1 ? what : L.F("{0} networks", rows.Count)),
+                L.T("Containers still attached to it keep it from being deleted."), L.T("Delete"), danger: true))
             return;
         foreach (var row in rows)
             row.BusyText = "Deleting…";
@@ -749,7 +753,7 @@ public sealed partial class NetworksPage : ObservableObject
     [RelayCommand]
     async Task Create()
     {
-        if (await _explorer.ShowAsync(new InputDialog("New network", "Name", "my-network", "Create", ["bridge", "ipvlan", "macvlan"])) is not { } dialog
+        if (await _explorer.ShowAsync(new InputDialog(L.T("New network"), L.T("Name"), "my-network", L.T("Create"), ["bridge", "ipvlan", "macvlan"])) is not { } dialog
             || dialog.Text.Trim() is not { Length: > 0 } name)
             return;
         try

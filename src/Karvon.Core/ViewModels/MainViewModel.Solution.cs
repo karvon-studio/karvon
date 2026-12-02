@@ -97,24 +97,24 @@ public partial class MainViewModel
             return;
         var output = ((Modules.IWorkbench)this).Output("Package Manager");
         var change = source.Remove(dependency);
-        SetStatus($"Removing {dependency.Id}...", StatusKind.Busy);
+        SetStatus(L.F("Removing {0}...", dependency.Id), StatusKind.Busy);
         try
         {
             if (change.Command is { } command)
             {
                 output.Append("> " + command.CommandLine);
                 var code = await ((Modules.IWorkbench)this).RunAsync(command, output.Append, CancellationToken.None);
-                SetStatus(code == 0 ? $"{dependency.Id} removed." : $"{command.CommandLine} failed: see Output (Package Manager).");
+                SetStatus(code == 0 ? L.F("{0} removed.", dependency.Id) : L.F("{0} failed: see Output (Package Manager).", command.CommandLine));
             }
             else
             {
                 output.Append(change.Title + ": " + await change.Edit!(CancellationToken.None));
-                SetStatus($"{dependency.Id} removed.");
+                SetStatus(L.F("{0} removed.", dependency.Id));
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Xml.XmlException or System.ComponentModel.Win32Exception)
         {
-            SetStatus($"{dependency.Id} was not removed: {ex.Message}");
+            SetStatus(L.F("{0} was not removed: {1}", dependency.Id, ex.Message));
         }
         RefreshDependencies(source.Directory);
         RefreshWorkspaceTasks();
@@ -141,7 +141,7 @@ public partial class MainViewModel
         }
         catch (Exception ex)
         {
-            SetStatus("The solution could not be read again: " + ex.Message);
+            SetStatus(L.F("The solution could not be read again: {0}", ex.Message));
             return;
         }
         if (Solution != solution)
@@ -297,7 +297,7 @@ public partial class MainViewModel
         if (projects.Count == 0 || !await EditSolutionAsync((editor, solution) => editor.AddProjectsAsync(solution, projects, folder)))
             return false;
         await ReloadSolutionAsync(projects[0]);
-        SetStatus(projects.Count == 1 ? $"{Path.GetFileNameWithoutExtension(projects[0])} was added to the solution." : $"{projects.Count} projects were added to the solution.");
+        SetStatus(projects.Count == 1 ? L.F("{0} was added to the solution.", Path.GetFileNameWithoutExtension(projects[0])) : L.F("{0} projects were added to the solution.", projects.Count));
         return true;
     }
 
@@ -328,7 +328,7 @@ public partial class MainViewModel
         if (Dialogs is null || Solution is not { } solution)
             return null;
         var folder = node.SolutionFolder ?? ISolutionEditor.SolutionItems;
-        var choice = await Dialogs.ChooseNewItemAsync($"Add New Item - {folder.Trim('/').Split('/')[^1]}", solution.Directory, template ?? ItemTemplates.TextFile);
+        var choice = await Dialogs.ChooseNewItemAsync(L.F("Add New Item - {0}", folder.Trim('/').Split('/')[^1]), solution.Directory, template ?? ItemTemplates.TextFile);
         if (choice is null || WriteItem(solution.Directory, choice.Template, choice.Name) is not { } path
             || !await EditSolutionAsync((editor, sln) => editor.AddFilesAsync(sln, folder, [path])))
             return null;
@@ -342,7 +342,7 @@ public partial class MainViewModel
     {
         if (Dialogs is null)
             return [];
-        var files = await Dialogs.PickFilesAsync("Add Existing Item");
+        var files = await Dialogs.PickFilesAsync(L.T("Add Existing Item"));
         if (files.Count == 0 || !await EditSolutionAsync((editor, sln) => editor.AddFilesAsync(sln, node.SolutionFolder ?? ISolutionEditor.SolutionItems, files)))
             return [];
         await ReloadSolutionAsync(files[^1]);
@@ -368,7 +368,7 @@ public partial class MainViewModel
         };
         if (change is null)
             return false;
-        var question = node.Kind == NodeKind.SolutionFolder ? $"'{node.Name}' and all its contents will be removed." : $"'{node.Name}' will be removed.";
+        var question = node.Kind == NodeKind.SolutionFolder ? L.F("'{0}' and all its contents will be removed.", node.Name) : L.F("'{0}' will be removed.", node.Name);
         if (await Dialogs.ConfirmAsync("Karvon", question) != true || !await EditSolutionAsync(change))
             return false;
         await ReloadSolutionAsync();
@@ -514,7 +514,7 @@ public partial class MainViewModel
         var init = await GitRepository.InitAsync(solution.Directory);
         if (!init.Success)
         {
-            SetStatus("git init failed: " + init.Output.Trim());
+            SetStatus(L.F("git init failed: {0}", init.Output.Trim()));
             return false;
         }
         // Its languages' .gitignore (.NET's: the SDK's), from the first module that has one for it.
@@ -525,7 +525,7 @@ public partial class MainViewModel
         CloseGit();
         await OpenGitAsync(solution);
         ShowToolWindow(ToolWindows.GitChanges);
-        SetStatus("A Git repository was created in " + solution.Directory);
+        SetStatus(L.F("A Git repository was created in {0}", solution.Directory));
         return HasGit;
     }
 }

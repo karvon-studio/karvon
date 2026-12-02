@@ -19,16 +19,16 @@ public sealed class DiagramView : UserControl
     /// <summary>Creates the view.</summary>
     public DiagramView()
     {
-        var schema = new ComboBox { MinWidth = 160, PlaceholderText = "all schemas", [!ComboBox.ItemsSourceProperty] = new Avalonia.Data.Binding("Schemas"), [!ComboBox.SelectedItemProperty] = new Avalonia.Data.Binding("Schema") { Mode = Avalonia.Data.BindingMode.TwoWay } };
-        var views = new CheckBox { Content = "Views", [!ToggleButton.IsCheckedProperty] = new Avalonia.Data.Binding("IncludeViews") { Mode = Avalonia.Data.BindingMode.TwoWay } };
-        var keys = new CheckBox { Content = "Keys only" };
+        var schema = new ComboBox { MinWidth = 160, [Karvon.Views.Loc.PlaceholderTextProperty] = "all schemas", [!ComboBox.ItemsSourceProperty] = new Avalonia.Data.Binding("Schemas"), [!ComboBox.SelectedItemProperty] = new Avalonia.Data.Binding("Schema") { Mode = Avalonia.Data.BindingMode.TwoWay } };
+        var views = new CheckBox { [Karvon.Views.Loc.ContentProperty] = "Views", [!ToggleButton.IsCheckedProperty] = new Avalonia.Data.Binding("IncludeViews") { Mode = Avalonia.Data.BindingMode.TwoWay } };
+        var keys = new CheckBox { [Karvon.Views.Loc.ContentProperty] = "Keys only" };
         keys.IsCheckedChanged += (_, _) =>
         {
             _canvas.KeysOnly = keys.IsChecked == true;
             _canvas.Relayout();
             Dispatcher.UIThread.Post(_canvas.Fit, DispatcherPriority.Background);
         };
-        var search = new TextBox { Width = 180, Watermark = "Find table…" };
+        var search = new TextBox { Width = 180, [Karvon.Views.Loc.WatermarkProperty] = "Find table…" };
         search.TextChanged += (_, _) => _canvas.Reveal(search.Text ?? string.Empty);
         var fit = Button("Fit", _canvas.Fit);
         var layout = Button("Re-layout", () =>
@@ -66,7 +66,7 @@ public sealed class DiagramView : UserControl
 
     private static Button Button(string text, Action action)
     {
-        var button = new Button { Content = text, Classes = { "ghost" } };
+        var button = new Button { [Karvon.Views.Loc.ContentProperty] = text, Classes = { "ghost" } };
         button.Click += (_, _) => action();
         return button;
     }

@@ -57,9 +57,9 @@ public sealed class UsageChart : Control
             var label = Label($"{100 - i * 25}%");
             context.DrawText(label, new Point(Left - 8 - label.Width, y - label.Height / 2));
         }
-        var ago = Label("5 min ago");
+        var ago = Label(L.T("5 min ago"));
         context.DrawText(ago, new Point(Left, Top + height + 4));
-        var now = Label("now");
+        var now = Label(L.T("now"));
         context.DrawText(now, new Point(Left + width - now.Width, Top + height + 4));
         if (Values is not { Count: > 1 } values || Stroke is not ISolidColorBrush stroke)
             return;

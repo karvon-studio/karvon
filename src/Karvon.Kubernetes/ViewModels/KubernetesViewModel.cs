@@ -73,11 +73,15 @@ public sealed partial class KubeGroup(KubeKind kind) : ObservableObject
 
     public bool HasProblems => Problems > 0;
 
+    /// <summary>"2 failing", in Karvon's language.</summary>
+    public string ProblemsText => L.F("{0} failing", Problems);
+
     internal void Changed()
     {
         OnPropertyChanged(nameof(Count));
         OnPropertyChanged(nameof(Problems));
         OnPropertyChanged(nameof(HasProblems));
+        OnPropertyChanged(nameof(ProblemsText));
     }
 }
 
@@ -121,7 +125,7 @@ public sealed partial class PortForwardRow : ObservableObject, IDisposable
 /// <summary>A choice of the window's namespace box: one namespace, or every one (null).</summary>
 public sealed record NamespaceChoice(string? Name)
 {
-    public override string ToString() => Name ?? "All Namespaces";
+    public override string ToString() => Name ?? L.T("All Namespaces");
 }
 
 /// <summary>
@@ -222,7 +226,7 @@ public sealed partial class KubernetesViewModel : ObservableObject, IDisposable
 
     /// <summary>A change asked first; red on a production cluster or when it cannot be undone.</summary>
     internal async Task<bool> ConfirmAsync(string title, string message, string confirm, bool danger = false) =>
-        await ShowAsync(new ConfirmDialog(title, IsProduction ? $"{message}\n\n{Context!.Name} is a production cluster." : message, confirm, danger || IsProduction)) is not null;
+        await ShowAsync(new ConfirmDialog(title, IsProduction ? $"{message}\n\n{L.F("{0} is a production cluster.", Context!.Name)}" : message, confirm, danger || IsProduction)) is not null;
 
     string SettingsFile => Path.Combine(Host.ConfigDirectory, "kubernetes.json");
 
@@ -285,7 +289,7 @@ public sealed partial class KubernetesViewModel : ObservableObject, IDisposable
     {
         if (Kubectl is null)
         {
-            Message = "kubectl was not found. Install it, with a kubeconfig (~/.kube/config) for your clusters: Karvon uses it as you do.";
+            Message = L.T("kubectl was not found. Install it, with a kubeconfig (~/.kube/config) for your clusters: Karvon uses it as you do.");
             return;
         }
         IsBusy = true;
@@ -303,7 +307,7 @@ public sealed partial class KubernetesViewModel : ObservableObject, IDisposable
                 _loading = false;
                 if (Contexts.Count == 0)
                 {
-                    Message = "kubeconfig has no contexts: add one for a cluster (kubectl config set-context, or your cloud's CLI).";
+                    Message = L.T("kubeconfig has no contexts: add one for a cluster (kubectl config set-context, or your cloud's CLI).");
                     return;
                 }
                 Message = null;
@@ -591,7 +595,7 @@ public sealed partial class KubernetesViewModel : ObservableObject, IDisposable
         }));
         Forwards.Add(row);
         OnPropertyChanged(nameof(HasForwards));
-        Host.Status($"Forwarding {row.Title} to {row.Url}");
+        Host.Status(L.F("Forwarding {0} to {1}", row.Title, row.Url));
         return row;
     }
 

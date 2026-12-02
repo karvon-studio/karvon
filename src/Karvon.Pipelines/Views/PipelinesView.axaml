@@ -23,16 +23,16 @@
 
   <DockPanel>
     <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
-      <TextBlock Classes="toolTitle" Text="Pipelines" />
+      <TextBlock Classes="toolTitle" v:Loc.Text="Pipelines" />
     </Border>
     <Border DockPanel.Dock="Top" Padding="4,2">
       <DockPanel>
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button Name="RefreshButton" Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
-          <ToggleButton Name="AllBranchesButton" Classes="tb" Padding="4,1" IsChecked="{Binding AllBranches}" ToolTip.Tip="Every branch's runs (else the checked-out branch's)">
+          <Button Name="RefreshButton" Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
+          <ToggleButton Name="AllBranchesButton" Classes="tb" Padding="4,1" IsChecked="{Binding AllBranches}" v:Loc.Tip="Every branch's runs (else the checked-out branch's)">
             <v:VsIcon Kind="Branch" />
           </ToggleButton>
-          <Button Classes="tbi" Command="{Binding SignInCommand}" IsVisible="{Binding HasRepository}" ToolTip.Tip="Token…"><v:VsIcon Kind="Plug" /></Button>
+          <Button Classes="tbi" Command="{Binding SignInCommand}" IsVisible="{Binding HasRepository}" v:Loc.Tip="Token…"><v:VsIcon Kind="Plug" /></Button>
         </StackPanel>
         <ComboBox Name="RepositoryBox" ItemsSource="{Binding Repositories}" SelectedItem="{Binding Repository}" IsVisible="{Binding HasManyRepositories}"
                   MinWidth="140" Margin="6,0,0,0" HorizontalAlignment="Right" />
@@ -46,8 +46,8 @@
     <StackPanel DockPanel.Dock="Top" IsVisible="{Binding NeedsToken}" Margin="12,8" Spacing="8">
       <TextBlock Text="{Binding Repository.ProviderName, FallbackValue=''}" FontWeight="SemiBold" />
       <TextBlock Classes="dkMuted" TextWrapping="Wrap"
-                 Text="Karvon reads the runs with your own sign-in: gh auth login for GitHub, a personal access token for a GitLab (kept in the system keyring; Claude Code never sees it)." />
-      <Button Name="SignInButton" Classes="dkPrimary" Content="Sign In…" Command="{Binding SignInCommand}" HorizontalAlignment="Left" />
+                 v:Loc.Text="Karvon reads the runs with your own sign-in: gh auth login for GitHub, a personal access token for a GitLab (kept in the system keyring; Claude Code never sees it)." />
+      <Button Name="SignInButton" Classes="dkPrimary" v:Loc.Content="Sign In…" Command="{Binding SignInCommand}" HorizontalAlignment="Left" />
     </StackPanel>
     <TextBlock DockPanel.Dock="Top" Name="Message" Text="{Binding Message}" Classes="dkMuted" TextWrapping="Wrap" Margin="12,8"
                IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -65,11 +65,11 @@
               <TextBlock Text="{Binding Duration}" Classes="dkMuted" FontSize="12" VerticalAlignment="Top" Margin="0,2,0,0" HorizontalAlignment="Right" />
               <StackPanel Classes="rowActions" Orientation="Horizontal" Spacing="1" VerticalAlignment="Bottom" Background="{StaticResource VsToolWindowBrush}">
                 <Button Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PipelinesViewModel)DataContext).RetryCommand}" CommandParameter="{Binding}"
-                        IsVisible="{Binding IsFailed}" ToolTip.Tip="Re-run Failed Jobs"><v:VsIcon Kind="Restart" /></Button>
+                        IsVisible="{Binding IsFailed}" v:Loc.Tip="Re-run Failed Jobs"><v:VsIcon Kind="Restart" /></Button>
                 <Button Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PipelinesViewModel)DataContext).CancelCommand}" CommandParameter="{Binding}"
-                        IsVisible="{Binding IsActive}" ToolTip.Tip="Cancel"><v:VsIcon Kind="Stop" /></Button>
+                        IsVisible="{Binding IsActive}" v:Loc.Tip="Cancel"><v:VsIcon Kind="Stop" /></Button>
                 <Button Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PipelinesViewModel)DataContext).OpenInBrowserCommand}" CommandParameter="{Binding}"
-                        ToolTip.Tip="Open in Browser"><v:VsIcon Kind="Globe" /></Button>
+                        v:Loc.Tip="Open in Browser"><v:VsIcon Kind="Globe" /></Button>
               </StackPanel>
             </Panel>
           </Grid>

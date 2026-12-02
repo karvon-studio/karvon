@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:Karvon.Views"
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="using:Karvon.Ui"
@@ -16,12 +16,12 @@
         <DataTemplate DataType="ui:InputDialog" x:DataType="ui:InputDialog">
           <Border Classes="dkCard" Width="440" Padding="15,13" Background="{kt:ThemeBrush '#2B2B2F'}">
             <StackPanel Spacing="12">
-              <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding Label}" Classes="dkMuted" />
+              <TextBlock Text="{l:Tr Title}" FontSize="16" FontWeight="SemiBold" />
+              <TextBlock Text="{l:Tr Label}" Classes="dkMuted" />
               <TextBox Name="NameBox" Classes="dkField" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" />
               <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                <Button Classes="dkOutline" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="True" />
-                <Button Classes="dkPrimary" Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" IsEnabled="{Binding CanConfirm}" IsDefault="True" />
+                <Button Classes="dkOutline" Command="{Binding CancelCommand}" l:Loc.Content="Cancel" IsCancel="True" />
+                <Button Classes="dkPrimary" Command="{Binding ConfirmCommand}" Content="{l:Tr ConfirmText}" IsEnabled="{Binding CanConfirm}" IsDefault="True" />
               </StackPanel>
             </StackPanel>
           </Border>
@@ -29,11 +29,11 @@
         <DataTemplate DataType="ui:ConfirmDialog" x:DataType="ui:ConfirmDialog">
           <Border Classes="dkCard" Width="460" Padding="15,13" Background="{kt:ThemeBrush '#2B2B2F'}">
             <StackPanel Spacing="12">
-              <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
+              <TextBlock Text="{l:Tr Title}" FontSize="16" FontWeight="SemiBold" />
               <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Classes="dkMuted" />
               <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                <Button Classes="dkOutline" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="True" />
-                <Button Classes="dkDanger" Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" />
+                <Button Classes="dkOutline" Command="{Binding CancelCommand}" l:Loc.Content="Cancel" IsCancel="True" />
+                <Button Classes="dkDanger" Command="{Binding ConfirmCommand}" Content="{l:Tr ConfirmText}" />
               </StackPanel>
             </StackPanel>
           </Border>

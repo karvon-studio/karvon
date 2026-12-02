@@ -13,17 +13,17 @@
           <!-- The design's zoom: one rounded group -->
           <Border Background="{kt:ThemeBrush '#2B2B2F'}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="8" Padding="2">
             <StackPanel Orientation="Horizontal">
-              <Button Name="ZoomOutButton" Classes="tbi" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom Out"><v:VsIcon Kind="Minus" /></Button>
-              <Button Name="ZoomText" Classes="tb" MinWidth="60" FontWeight="SemiBold" Command="{Binding ActualSizeCommand}" ToolTip.Tip="Actual Size" Content="{Binding ZoomText}" />
-              <Button Name="ZoomInButton" Classes="tbi" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom In"><v:VsIcon Kind="Plus" /></Button>
+              <Button Name="ZoomOutButton" Classes="tbi" Command="{Binding ZoomOutCommand}" v:Loc.Tip="Zoom Out"><v:VsIcon Kind="Minus" /></Button>
+              <Button Name="ZoomText" Classes="tb" MinWidth="60" FontWeight="SemiBold" Command="{Binding ActualSizeCommand}" v:Loc.Tip="Actual Size" Content="{Binding ZoomText}" />
+              <Button Name="ZoomInButton" Classes="tbi" Command="{Binding ZoomInCommand}" v:Loc.Tip="Zoom In"><v:VsIcon Kind="Plus" /></Button>
             </StackPanel>
           </Border>
-          <ToggleButton Name="FitWidthButton" Classes="count" IsChecked="{Binding FitWidth}" ToolTip.Tip="The pages as wide as the view">
-            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="Expand" Width="13" Height="13" /><TextBlock Text="Fit Width" /></StackPanel>
+          <ToggleButton Name="FitWidthButton" Classes="count" IsChecked="{Binding FitWidth}" v:Loc.Tip="The pages as wide as the view">
+            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="Expand" Width="13" Height="13" /><TextBlock v:Loc.Text="Fit Width" /></StackPanel>
           </ToggleButton>
-          <Button Name="ReloadButton" Classes="tbi" Command="{Binding ReloadCommand}" ToolTip.Tip="Reload"><v:VsIcon Kind="Refresh" /></Button>
-          <Button Name="OpenExternallyButton" Classes="plain" Command="{Binding OpenExternallyCommand}" ToolTip.Tip="Open with the program the system opens it with">
-            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock Text="Open Externally" /></StackPanel>
+          <Button Name="ReloadButton" Classes="tbi" Command="{Binding ReloadCommand}" v:Loc.Tip="Reload"><v:VsIcon Kind="Refresh" /></Button>
+          <Button Name="OpenExternallyButton" Classes="plain" Command="{Binding OpenExternallyCommand}" v:Loc.Tip="Open with the program the system opens it with">
+            <StackPanel Orientation="Horizontal" Spacing="7"><v:VsIcon Kind="DockerLink" Width="14" Height="14" /><TextBlock v:Loc.Text="Open Externally" /></StackPanel>
           </Button>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

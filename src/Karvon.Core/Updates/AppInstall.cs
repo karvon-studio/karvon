@@ -68,13 +68,13 @@ public sealed record AppInstall(Distribution Distribution, string Version, strin
     /// <summary>What it is, as the installer says it.</summary>
     public string Description => Distribution switch
     {
-        Distribution.Deb => "Debian package",
+        Distribution.Deb => L.T("Debian package"),
         Distribution.AppImage => "AppImage",
-        Distribution.Tar => "Linux .tar.gz",
-        Distribution.Dmg => "macOS app",
-        Distribution.Setup => "Windows installer",
-        Distribution.Zip => "Windows .zip",
-        _ => "built from the sources",
+        Distribution.Tar => L.T("Linux .tar.gz"),
+        Distribution.Dmg => L.T("macOS app"),
+        Distribution.Setup => L.T("Windows installer"),
+        Distribution.Zip => L.T("Windows .zip"),
+        _ => L.T("built from the sources"),
     };
 
     /// <summary>A Mac's architecture, as the .dmg's name says it.</summary>

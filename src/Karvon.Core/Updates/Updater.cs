@@ -69,7 +69,7 @@ public sealed partial class Updater(AppInstall install, UpdateFeed feed, string 
         if (State is UpdateState.Downloading or UpdateState.Installing)
             return Latest;
         State = UpdateState.Checking;
-        Message = "Checking for updates...";
+        Message = L.T("Checking for updates...");
         try
         {
             var releases = await feed.ReleasesAsync(ct);
@@ -79,8 +79,8 @@ public sealed partial class Updater(AppInstall install, UpdateFeed feed, string 
             if (State == UpdateState.Ready && _staged is not null)
                 return Latest;
             (State, Message) = IsNewer && install.CanUpdate
-                ? (UpdateState.Available, $"Karvon Studio {Latest!.Version} is available.")
-                : (UpdateState.UpToDate, Latest is null ? "No release yet." : IsNewer ? $"Karvon Studio {Latest.Version} is out (this build is of the sources: it updates with git pull)." : "Karvon Studio is up to date.");
+                ? (UpdateState.Available, L.F("Karvon Studio {0} is available.", Latest!.Version))
+                : (UpdateState.UpToDate, Latest is null ? L.T("No release yet.") : IsNewer ? L.F("Karvon Studio {0} is out (this build is of the sources: it updates with git pull).", Latest.Version) : L.T("Karvon Studio is up to date."));
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException or JsonException or TaskCanceledException && !ct.IsCancellationRequested)
         {
@@ -116,12 +116,12 @@ public sealed partial class Updater(AppInstall install, UpdateFeed feed, string 
             if (expected is null)
                 throw new InvalidOperationException($"SHA256SUMS does not list {asset.Name}.");
             var file = Path.Combine(folder, asset.Name);
-            Message = $"Downloading Karvon Studio {release.Version}...";
+            Message = L.F("Downloading Karvon Studio {0}...", release.Version);
             // Said at once, as it comes (Progress<T> would say it later, after what came next).
             await feed.DownloadAsync(release, asset, file, new Inline<(long Done, long Total)>(p =>
             {
                 Progress = p.Total > 0 ? (double)p.Done / p.Total : 0;
-                Message = $"Downloading Karvon Studio {release.Version}: {p.Done >> 20} MB of {p.Total >> 20} MB";
+                Message = L.F("Downloading Karvon Studio {0}: {1} MB of {2} MB", release.Version, p.Done >> 20, p.Total >> 20);
             }), ct);
             string actual;
             await using (var stream = File.OpenRead(file))
@@ -132,7 +132,7 @@ public sealed partial class Updater(AppInstall install, UpdateFeed feed, string 
                 File.Delete(file);
                 throw new InvalidOperationException($"{asset.Name}'s checksum is not the release's: it was not kept.");
             }
-            Message = $"Unpacking Karvon Studio {release.Version}...";
+            Message = L.F("Unpacking Karvon Studio {0}...", release.Version);
             _staged = await Task.Run(() => StageAsync(file, release.Version, ct), ct);
             (State, Message, Progress) = (UpdateState.Ready, $"Karvon Studio {release.Version} is ready: it installs when Karvon Studio restarts.", 1);
             return true;
@@ -252,7 +252,7 @@ public sealed partial class Updater(AppInstall install, UpdateFeed feed, string 
         if (State != UpdateState.Ready || _staged is not { } staged || Latest is not { } release)
             return false;
         State = UpdateState.Installing;
-        Message = $"Installing Karvon Studio {release.Version}...";
+        Message = L.F("Installing Karvon Studio {0}...", release.Version);
         try
         {
             switch (install.Distribution)

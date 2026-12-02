@@ -11,8 +11,9 @@ public sealed partial class PostmanAuthField : ObservableObject
 
     internal PostmanAuthField(string key, string label, string hint, IReadOnlyList<(string Value, string Name)>? choices, Action edited)
     {
-        (Key, Label, Hint, _choices, _edited) = (key, label, hint, choices ?? [], edited);
-        Choices = [.. _choices.Select(c => c.Name)];
+        // Its label, hint and choices in Karvon's language; its key and the choices' values as Postman has them.
+        (Key, Label, Hint, _choices, _edited) = (key, L.T(label), L.T(hint), choices ?? [], edited);
+        Choices = [.. _choices.Select(c => L.T(c.Name))];
     }
 
     public string Key { get; }
@@ -60,7 +61,9 @@ public sealed class PostmanAuthFields
     public PostmanAuthFields(Action edited)
     {
         _edited = edited;
-        PostmanAuthField Field(string key, string label, string hint = "", IReadOnlyList<(string, string)>? choices = null) => new(key, label, hint, choices, OnEdited);
+        // The key and a choice's value are what the collection keeps; the label, the hint and a choice's name are shown, in Karvon's language.
+        PostmanAuthField Field(string key, string label, string hint = "", IReadOnlyList<(string, string)>? choices = null) =>
+            new(key, L.T(label), L.T(hint), choices?.Select(c => (c.Item1, L.T(c.Item2))).ToList(), OnEdited);
         All = new Dictionary<string, IReadOnlyList<PostmanAuthField>>
         {
             [PostmanAuth.Aws] =

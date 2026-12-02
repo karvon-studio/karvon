@@ -7,7 +7,11 @@ namespace Karvon.Skills.ViewModels;
 /// <summary>A skill in the marketplace's list: where it is from, its price, and whether it is installed (and older).</summary>
 public sealed record SkillsMarketRow(SkillSource Source, RemoteSkill Skill, bool Installed, bool Update)
 {
-    public string Badge => Update ? "update" : Installed ? "installed" : Skill.IsLicensed ? Skill.Price : "";
+    public string Badge => Update ? L.T("update") : Installed ? L.T("installed") : Skill.IsLicensed ? PriceOf(Skill) : "";
+
+    /// <summary>Its price as shown: free, $5.00, $5.00 a month.</summary>
+    public static string PriceOf(RemoteSkill skill) =>
+        skill.IsFree ? L.T("free") : skill.Price.EndsWith(" a month", StringComparison.Ordinal) ? L.F("{0} a month", skill.Price[..^" a month".Length]) : skill.Price;
 
     public bool HasBadge => Badge.Length > 0;
 
@@ -21,7 +25,7 @@ public sealed record SkillsMarketRow(SkillSource Source, RemoteSkill Skill, bool
         Skill.Source,
         Skill.Category,
         Skill.Rating is { } r ? $"★ {r:0.0}" : null,
-        Skill.Installs is { } n ? $"{n} installs" : null,
+        Skill.Installs is { } n ? L.F("{0} installs", n) : null,
     }.Where(s => s is { Length: > 0 }));
 }
 
@@ -31,6 +35,9 @@ public sealed partial class SkillScript(string path, string text) : ObservableOb
     public string Path { get; } = path;
 
     public string Text { get; } = text;
+
+    /// <summary>Its button: "Show run.sh".</summary>
+    public string ShowText => L.F("Show {0}", Path);
 
     [ObservableProperty]
     public partial bool IsShown { get; set; }
@@ -64,19 +71,19 @@ public sealed partial class SkillsMarketDetail(SkillsMarketplaceViewModel market
 
     public string Description => Row.Skill.Description;
 
-    public string Meta => Row.Meta + (Row.Skill.Version.Length > 0 ? $" · version {Row.Skill.Version}" : "") + (IsLicensed ? " · " + PriceText : "");
+    public string Meta => Row.Meta + (Row.Skill.Version.Length > 0 ? " · " + L.F("version {0}", Row.Skill.Version) : "") + (IsLicensed ? " · " + PriceText : "");
 
-    public string PriceText => Row.Skill.IsFree ? "free" : Row.Skill.Price;
+    public string PriceText => SkillsMarketRow.PriceOf(Row.Skill);
 
-    public string Tools => Review.AllowedTools.Count == 0 ? "none named (Claude Code's own permissions apply)" : string.Join(", ", Review.AllowedTools);
+    public string Tools => Review.AllowedTools.Count == 0 ? L.T("none named (Claude Code's own permissions apply)") : string.Join(", ", Review.AllowedTools);
 
-    public string Network => Review.Network.Count == 0 ? "no sign of it" : string.Join("; ", Review.Network);
+    public string Network => Review.Network.Count == 0 ? L.T("no sign of it") : string.Join("; ", Review.Network);
 
     public bool UsesNetwork => Review.Network.Count > 0;
 
-    public string Requires => Row.Skill.Requires.Count == 0 ? "nothing named" : string.Join(", ", Row.Skill.Requires);
+    public string Requires => Row.Skill.Requires.Count == 0 ? L.T("nothing named") : string.Join(", ", Row.Skill.Requires);
 
-    public string ScriptsText => Review.Scripts.Count == 0 ? "none" : string.Join(", ", Review.Scripts.Select(s => s.Path));
+    public string ScriptsText => Review.Scripts.Count == 0 ? L.T("none") : string.Join(", ", Review.Scripts.Select(s => s.Path));
 
     public bool HasScripts => Review.Scripts.Count > 0;
 
@@ -84,11 +91,11 @@ public sealed partial class SkillsMarketDetail(SkillsMarketplaceViewModel market
 
     public string FilesText => string.Join(", ", Review.Files.Select(f => f.Path));
 
-    public string InstalledText => Installed is null ? "" : $"In {Installed.Where}: {Installed.Folder}" + (update ? ". A newer version is there." : "");
+    public string InstalledText => Installed is null ? "" : L.F("In {0}: {1}", Installed.Where, Installed.Folder) + (update ? L.T(". A newer version is there.") : "");
 
     /// <summary>How a licensed skill is used: through its source's MCP server, never saved in a skills folder.</summary>
-    public string LicensedText => (Row.Skill.IsFree ? "Free. " : $"{Row.Skill.Price}: Claude Code asks before it buys it (Agensi's credit, 1 credit = $1). ")
-        + "Agensi's skills are licensed to run through Agensi: Claude Code gets its MCP server (you sign in once) and loads the skill when it is used, its latest version each time. It is not saved in a skills folder.";
+    public string LicensedText => (Row.Skill.IsFree ? L.T("Free. ") : L.F("{0}: Claude Code asks before it buys it (Agensi's credit, 1 credit = $1). ", PriceText))
+        + L.T("Agensi's skills are licensed to run through Agensi: Claude Code gets its MCP server (you sign in once) and loads the skill when it is used, its latest version each time. It is not saved in a skills folder.");
 
     /// <summary>A new one goes in this folder's skills (with a solution open) or the user's.</summary>
     [ObservableProperty]
@@ -103,7 +110,7 @@ public sealed partial class SkillsMarketDetail(SkillsMarketplaceViewModel market
 
     public bool CanChooseFolder => marketplace.Explorer.Library.Workspace is not null;
 
-    public string InstallText => Installed is null ? "Install" : update ? "Update" : "Install again";
+    public string InstallText => Installed is null ? L.T("Install") : update ? L.T("Update") : L.T("Install again");
 
     [ObservableProperty]
     public partial string? Result { get; set; }
@@ -115,13 +122,13 @@ public sealed partial class SkillsMarketDetail(SkillsMarketplaceViewModel market
         {
             var forFolder = Installed is null ? ForFolder && CanChooseFolder : Installed.Scope == SkillScope.Project;
             var folder = SkillMarketplace.Install(marketplace.Explorer.Library, Row.Skill, Review, forFolder);
-            Result = $"Installed in {folder}.";
+            Result = L.F("Installed in {0}.", folder);
             marketplace.Explorer.Refresh();
             _ = marketplace.LoadAsync();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Result = "Not installed: " + ex.Message;
+            Result = L.F("Not installed: {0}", ex.Message);
         }
     }
 
@@ -129,15 +136,15 @@ public sealed partial class SkillsMarketDetail(SkillsMarketplaceViewModel market
     [RelayCommand]
     async Task UseInClaude()
     {
-        Result = "Adding Agensi to Claude Code…";
+        Result = L.T("Adding Agensi to Claude Code…");
         if (await marketplace.Explorer.Host.EnsureClaudeMcpServerAsync(AgensiSkillSource.Id, AgensiSkillSource.ConnectorUrl) is { } problem)
         {
-            Result = "Agensi was not added to Claude Code: " + problem;
+            Result = L.F("Agensi was not added to Claude Code: {0}", problem);
             return;
         }
         marketplace.Explorer.Host.AskClaude($"Use the Agensi skill \"{Row.Skill.Name}\" (slug {Row.Skill.Location}): load it with get_skill and ask me what you need to get started.");
-        Result = "The prompt is in Claude Code. The first time, sign in to Agensi when Claude Code asks (or Authenticate it in the Claude panel's MCP servers)."
-            + (Row.Skill.IsFree ? "" : " Claude asks before it buys the skill.");
+        Result = L.T("The prompt is in Claude Code. The first time, sign in to Agensi when Claude Code asks (or Authenticate it in the Claude panel's MCP servers).")
+            + (Row.Skill.IsFree ? "" : L.T(" Claude asks before it buys the skill."));
     }
 
     [RelayCommand]
@@ -150,16 +157,16 @@ public sealed partial class SkillsMarketDetail(SkillsMarketplaceViewModel market
     [RelayCommand]
     async Task Remove()
     {
-        if (Installed is not { } skill || !await marketplace.Explorer.ConfirmAsync($"Remove {skill.Name}?", $"Its folder is deleted: {skill.Folder}.", "Remove", danger: true))
+        if (Installed is not { } skill || !await marketplace.Explorer.ConfirmAsync(L.F("Remove {0}?", skill.Name), L.F("Its folder is deleted: {0}.", skill.Folder), L.T("Remove"), danger: true))
             return;
         try
         {
             Directory.Delete(skill.Folder, recursive: true);
-            Result = "Removed.";
+            Result = L.T("Removed.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Result = "Not removed: " + ex.Message;
+            Result = L.F("Not removed: {0}", ex.Message);
         }
         marketplace.Explorer.Refresh();
         _ = marketplace.LoadAsync();
@@ -180,6 +187,8 @@ public sealed partial class SkillsMarketplaceViewModel : ObservableObject
     List<SkillsMarketRow> _found = [];
     CancellationTokenSource? _searching;
     string? _searchingAt;
+    // What Show said of the list (Nothing matches., Searching...): the next Show says it again or clears it.
+    string? _listSays;
     int _loads;
     int _opens;
 
@@ -232,9 +241,9 @@ public sealed partial class SkillsMarketplaceViewModel : ObservableObject
 
     public string SourcesLabel => Specs.Count switch
     {
-        0 => "Sources: none",
-        1 => "Sources: " + Specs[0],
-        var n => $"Sources: {n}",
+        0 => L.T("Sources: none"),
+        1 => L.F("Sources: {0}", Specs[0]),
+        var n => L.F("Sources: {0}", n),
     };
 
     public static IReadOnlyList<string> Filters { get; } = ["All", "Installed", "Updates", "Free"];
@@ -305,7 +314,7 @@ public sealed partial class SkillsMarketplaceViewModel : ObservableObject
     {
         var load = ++_loads;
         var specs = Specs;
-        Status = specs.Count == 0 ? "No sources: add one above." : "Reading the sources…";
+        Status = specs.Count == 0 ? L.T("No sources: add one above.") : L.T("Reading the sources…");
         var (skills, problems) = await SkillMarketplace.ListAsync(specs, CancellationToken.None);
         if (load != _loads)
             return;
@@ -313,7 +322,7 @@ public sealed partial class SkillsMarketplaceViewModel : ObservableObject
         _found = [];
         Reset(SourceNames, Source, EverySource, _rows.Select(r => r.Source.Name).Distinct(), value => Source = value);
         Reset(Categories, Category, "Every category", _rows.Select(r => r.Skill.Category).OfType<string>().Distinct().Order(StringComparer.Ordinal), value => Category = value);
-        Status = specs.Count == 0 ? "No sources: add one above." : string.Join("\n", problems.Select(p => "Could not read " + p));
+        Status = specs.Count == 0 ? L.T("No sources: add one above.") : string.Join("\n", problems.Select(p => L.F("Could not read {0}", p)));
         Show();
         if (Search.Trim().Length > 0)
             Searched = SearchSourcesAsync(Search);
@@ -361,7 +370,7 @@ public sealed partial class SkillsMarketplaceViewModel : ObservableObject
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or IOException)
                 {
-                    Status = $"Could not search {source.Name}: {ex.Message}";
+                    Status = L.F("Could not search {0}: {1}", source.Name, ex.Message);
                 }
             if (searching.IsCancellationRequested)
                 return;
@@ -405,12 +414,13 @@ public sealed partial class SkillsMarketplaceViewModel : ObservableObject
             Shown.Add(row);
         Selected = shown.FirstOrDefault(r => r.Skill.Name == selected?.Skill.Name && r.Source == selected.Source);
         // What the list says when it is empty: a search still under way, or nothing found.
-        if (Status is "Nothing matches." || Status?.StartsWith("Searching ", StringComparison.Ordinal) == true)
+        if (Status is not null && Status == _listSays)
             Status = null;
         if (_searchingAt is { } at && query.Length > 0)
-            Status = $"Searching {at}…";
+            Status = L.F("Searching {0}…", at);
         else if (shown.Count == 0 && _rows.Count > 0 && !HasStatus)
-            Status = "Nothing matches.";
+            Status = L.T("Nothing matches.");
+        _listSays = Status;
     }
 
     /// <summary>Chooses a skill by its name (tests).</summary>
@@ -432,7 +442,7 @@ public sealed partial class SkillsMarketplaceViewModel : ObservableObject
                     return;
                 var (tools, hosts) = AgensiSkillSource.PermissionsOf(page);
                 page = AgensiSkillSource.WithoutPermissions(page);
-                var network = hosts.Select(h => "it reaches " + h).Concat(row.Skill.Requires.Where(r => r.Contains("web", StringComparison.OrdinalIgnoreCase)).Select(r => "it needs " + r)).ToList();
+                var network = hosts.Select(h => L.F("it reaches {0}", h)).Concat(row.Skill.Requires.Where(r => r.Contains("web", StringComparison.OrdinalIgnoreCase)).Select(r => L.F("it needs {0}", r))).ToList();
                 Detail = new SkillsMarketDetail(this, row, new SkillReview(tools, [], network, []), null, false, page);
                 return;
             }
@@ -445,7 +455,7 @@ public sealed partial class SkillsMarketplaceViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Status = $"Could not read {row.Skill.Name}: {ex.Message}";
+            Status = L.F("Could not read {0}: {1}", row.Skill.Name, ex.Message);
         }
     }
 }

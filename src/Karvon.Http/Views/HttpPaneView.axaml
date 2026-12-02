@@ -31,25 +31,25 @@
     <Border DockPanel.Dock="Top" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1" Padding="11,8">
       <DockPanel>
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Name="SendButton" Classes="dkOutline" Command="{Binding SendCurrentCommand}" ToolTip.Tip="Send the request at the caret">
+          <Button Name="SendButton" Classes="dkOutline" Command="{Binding SendCurrentCommand}" v:Loc.Tip="Send the request at the caret">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <v:VsIcon Kind="Start" Width="14" Height="14" />
-              <TextBlock Text="Send Request" />
+              <TextBlock v:Loc.Text="Send Request" />
             </StackPanel>
           </Button>
-          <Button Classes="tbi" Command="{Binding CancelCommand}" IsVisible="{Binding IsSending}" ToolTip.Tip="Cancel"><v:VsIcon Kind="Stop" /></Button>
+          <Button Classes="tbi" Command="{Binding CancelCommand}" IsVisible="{Binding IsSending}" v:Loc.Tip="Cancel"><v:VsIcon Kind="Stop" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsSending}" Width="50" Height="3" MinWidth="0" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-          <TextBlock Text="Environment" Classes="dkMuted" VerticalAlignment="Center" />
+          <TextBlock v:Loc.Text="Environment" Classes="dkMuted" VerticalAlignment="Center" />
           <ComboBox Name="EnvironmentBox" ItemsSource="{Binding Environments}" SelectedItem="{Binding Environment}" MinWidth="140"
-                    ToolTip.Tip="http-client.env.json's environment" />
-          <Button Classes="tbi" Command="{Binding LoadEnvironmentsCommand}" CommandParameter="{x:Null}" ToolTip.Tip="Read the environments again"><v:VsIcon Kind="Refresh" /></Button>
+                    v:Loc.Tip="http-client.env.json's environment" />
+          <Button Classes="tbi" Command="{Binding LoadEnvironmentsCommand}" CommandParameter="{x:Null}" v:Loc.Tip="Read the environments again"><v:VsIcon Kind="Refresh" /></Button>
         </StackPanel>
       </DockPanel>
     </Border>
 
-    <TextBlock DockPanel.Dock="Top" Text="{Binding Hint}" Classes="dkMuted" TextWrapping="Wrap" Margin="12,10"
+    <TextBlock DockPanel.Dock="Top" Text="{v:Tr Hint}" Classes="dkMuted" TextWrapping="Wrap" Margin="12,10"
                IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
     <!-- What came back -->
@@ -65,9 +65,9 @@
           <TextBlock Name="Summary" Text="{Binding Summary}" Classes="dkMuted" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Orientation="Horizontal">
-          <Button Classes="dkTab" Classes.selected="{Binding IsBody}" Command="{Binding ShowTabCommand}" CommandParameter="body" Content="Body" />
-          <Button Classes="dkTab" Classes.selected="{Binding IsHeaders}" Command="{Binding ShowTabCommand}" CommandParameter="headers" Content="Headers" />
-          <Button Classes="dkTab" Classes.selected="{Binding IsRequest}" Command="{Binding ShowTabCommand}" CommandParameter="request" Content="Request" />
+          <Button Classes="dkTab" Classes.selected="{Binding IsBody}" Command="{Binding ShowTabCommand}" CommandParameter="body" v:Loc.Content="Body" />
+          <Button Classes="dkTab" Classes.selected="{Binding IsHeaders}" Command="{Binding ShowTabCommand}" CommandParameter="headers" v:Loc.Content="Headers" />
+          <Button Classes="dkTab" Classes.selected="{Binding IsRequest}" Command="{Binding ShowTabCommand}" CommandParameter="request" v:Loc.Content="Request" />
         </StackPanel>
       </StackPanel>
     </Border>
@@ -76,8 +76,8 @@
     <Border DockPanel.Dock="Bottom" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,1,0,0" MaxHeight="220" IsVisible="{Binding HasExchange}">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="11,8,11,6">
-          <TextBlock Text="History" FontWeight="SemiBold" FontSize="14" />
-          <TextBlock Text="this session" Classes="dkMuted" VerticalAlignment="Center" />
+          <TextBlock v:Loc.Text="History" FontWeight="SemiBold" FontSize="14" />
+          <TextBlock v:Loc.Text="this session" Classes="dkMuted" VerticalAlignment="Center" />
         </StackPanel>
         <ListBox Name="History" ItemsSource="{Binding History}" Background="Transparent">
           <ListBox.ItemTemplate>

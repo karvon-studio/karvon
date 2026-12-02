@@ -176,20 +176,21 @@ public sealed partial class ServersModule : KarvonModule, IServersHost
     internal async Task OpenRemoteFolderAsync(ServerHost host, string path, IRemoteFiles? files)
     {
         var folder = RemoteFolder.For(RemoteFoldersRoot, host.Name, path);
-        Workbench.Status($"Copying {host.Name}:{path}...");
+        Workbench.Status(L.F("Copying {0}:{1}...", host.Name, path));
         try
         {
             files ??= new SftpRemoteFiles(await EnsureExplorer().Connections.SftpAsync(host));
             var pulled = await folder.PullAsync(files, CancellationToken.None);
             if (!Directory.EnumerateFileSystemEntries(folder.LocalRoot).Any())
             {
-                Workbench.Status($"{host.Name}:{path} has no files to open" + (pulled.Left.Count > 0 ? $" (left there: {string.Join(", ", pulled.Left.Take(3))})." : "."));
+                Workbench.Status(pulled.Left.Count > 0 ? L.F("{0}:{1} has no files to open (left there: {2}).", host.Name, path, string.Join(", ", pulled.Left.Take(3)))
+                    : L.F("{0}:{1} has no files to open.", host.Name, path));
                 return;
             }
         }
         catch (Exception ex) when (ex is ServerException or Renci.SshNet.Common.SshException or IOException or UnauthorizedAccessException or System.Net.Sockets.SocketException)
         {
-            Workbench.Status($"{host.Name}:{path} could not be copied: {ex.Message}");
+            Workbench.Status(L.F("{0}:{1} could not be copied: {2}", host.Name, path, ex.Message));
             return;
         }
         _opening = (folder.LocalRoot, host, files);
@@ -219,7 +220,7 @@ public sealed partial class ServersModule : KarvonModule, IServersHost
             return;
         if ((opening?.Host ?? EnsureExplorer().Find(folder.Server)?.Host) is not { } host)
         {
-            Workbench.Status($"{Path.GetFileName(dir)} is a copy of a folder of {folder.Server}, which is no longer one of the Servers: it is opened as a folder here.");
+            Workbench.Status(L.F("{0} is a copy of a folder of {1}, which is no longer one of the Servers: it is opened as a folder here.", Path.GetFileName(dir), folder.Server));
             return;
         }
         Func<CancellationToken, Task<IRemoteFiles>> files = opening is { } given
@@ -228,7 +229,7 @@ public sealed partial class ServersModule : KarvonModule, IServersHost
         _remote = new RemoteFolderSession(folder, host, files, Workbench.Status, (title, message, confirm) => EnsureExplorer().ConfirmAsync(title, message, confirm, danger: true));
         _remote.Watch();
         _remoteStatus.Text = $"SSH: {host.Name}";
-        _remoteStatus.ToolTip = $"A copy of {host.Name}:{folder.RemoteRoot}: what changes here goes there; tasks, builds and the terminal run there. Click to pull what changed there.";
+        _remoteStatus.ToolTip = L.F("A copy of {0}:{1}: what changes here goes there; tasks, builds and the terminal run there. Click to pull what changed there.", host.Name, folder.RemoteRoot);
         _remoteStatus.Click = () => _ = _remote?.PullAsync();
         _remoteStatus.IsVisible = true;
         if (opening is null)

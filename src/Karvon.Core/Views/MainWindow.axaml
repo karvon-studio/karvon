@@ -46,52 +46,52 @@
     <Grid Name="TitleBar" DockPanel.Dock="Top" Height="36" ColumnDefinitions="Auto,Auto,*,Auto" Background="{StaticResource VsEnvironmentBrush}">
       <Image Name="TitleLogo" Source="/Assets/karvon.png" Width="18" Height="18" Margin="12,0,5,0" VerticalAlignment="Center" IsHitTestVisible="False" />
     <Menu Name="MainMenu" Grid.Column="1" VerticalAlignment="Center" Background="Transparent">
-      <MenuItem Header="_File">
-        <MenuItem Header="Start _Window" Click="OnStartWindow" />
-        <MenuItem Header="_New">
-          <MenuItem Header="_Project..." InputGesture="Ctrl+Shift+N" Click="OnNewProject" />
+      <MenuItem v:Loc.Header="_File">
+        <MenuItem v:Loc.Header="Start _Window" Click="OnStartWindow" />
+        <MenuItem v:Loc.Header="_New">
+          <MenuItem v:Loc.Header="_Project..." InputGesture="Ctrl+Shift+N" Click="OnNewProject" />
         </MenuItem>
-        <MenuItem Header="_Open Project/Solution..." InputGesture="Ctrl+Shift+O" Command="{Binding OpenSolutionCommand}" />
-        <MenuItem Header="Open F_ile..." InputGesture="Ctrl+O" Command="{Binding OpenFileCommand}" />
-        <MenuItem Header="Open _Folder..." Command="{Binding OpenFolderCommand}" />
-        <MenuItem Header="Clone _Repository..." Click="OnCloneRepository" />
-        <MenuItem Name="RecentMenu" Header="Recent _Solutions" />
-        <MenuItem Header="_Close Solution" Command="{Binding CloseSolutionCommand}" />
+        <MenuItem v:Loc.Header="_Open Project/Solution..." InputGesture="Ctrl+Shift+O" Command="{Binding OpenSolutionCommand}" />
+        <MenuItem v:Loc.Header="Open F_ile..." InputGesture="Ctrl+O" Command="{Binding OpenFileCommand}" />
+        <MenuItem v:Loc.Header="Open _Folder..." Command="{Binding OpenFolderCommand}" />
+        <MenuItem v:Loc.Header="Clone _Repository..." Click="OnCloneRepository" />
+        <MenuItem Name="RecentMenu" v:Loc.Header="Recent _Solutions" />
+        <MenuItem v:Loc.Header="_Close Solution" Command="{Binding CloseSolutionCommand}" />
         <Separator />
-        <MenuItem Header="_Save" InputGesture="Ctrl+S" Command="{Binding SaveCommand}" />
-        <MenuItem Header="Save A_ll" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAllCommand}" />
-        <MenuItem Header="Close _Document" InputGesture="Ctrl+F4" Command="{Binding CloseDocumentCommand}" />
+        <MenuItem v:Loc.Header="_Save" InputGesture="Ctrl+S" Command="{Binding SaveCommand}" />
+        <MenuItem v:Loc.Header="Save A_ll" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAllCommand}" />
+        <MenuItem v:Loc.Header="Close _Document" InputGesture="Ctrl+F4" Command="{Binding CloseDocumentCommand}" />
         <Separator />
-        <MenuItem Header="E_xit" Click="OnExit" />
+        <MenuItem v:Loc.Header="E_xit" Click="OnExit" />
       </MenuItem>
-      <MenuItem Header="_Edit">
-        <MenuItem Header="_Undo" InputGesture="Ctrl+Z" Click="OnUndo" />
-        <MenuItem Header="_Redo" InputGesture="Ctrl+Y" Click="OnRedo" />
-        <MenuItem Header="_Duplicate" InputGesture="Ctrl+D" Click="OnDuplicate" />
+      <MenuItem v:Loc.Header="_Edit">
+        <MenuItem v:Loc.Header="_Undo" InputGesture="Ctrl+Z" Click="OnUndo" />
+        <MenuItem v:Loc.Header="_Redo" InputGesture="Ctrl+Y" Click="OnRedo" />
+        <MenuItem v:Loc.Header="_Duplicate" InputGesture="Ctrl+D" Click="OnDuplicate" />
         <Separator />
-        <MenuItem Header="_Find..." InputGesture="Ctrl+F" Click="OnFind" />
-        <MenuItem Header="Find in _Files..." InputGesture="Ctrl+Shift+F" Click="OnFindInFiles" />
-        <MenuItem Header="Go To _Line..." InputGesture="Ctrl+G" Click="OnGoToLine" />
-        <MenuItem Header="Go To _All..." InputGesture="Ctrl+T" Click="OnGoToAll" />
+        <MenuItem v:Loc.Header="_Find..." InputGesture="Ctrl+F" Click="OnFind" />
+        <MenuItem v:Loc.Header="Find in _Files..." InputGesture="Ctrl+Shift+F" Click="OnFindInFiles" />
+        <MenuItem v:Loc.Header="Go To _Line..." InputGesture="Ctrl+G" Click="OnGoToLine" />
+        <MenuItem v:Loc.Header="Go To _All..." InputGesture="Ctrl+T" Click="OnGoToAll" />
         <Separator />
-        <MenuItem Header="_Advanced">
+        <MenuItem v:Loc.Header="_Advanced">
           <!-- Avalonia's KeyGesture cannot express chords, so the chord is shown as text. -->
           <MenuItem Click="OnFormatDocument">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Format Document" />
+                <TextBlock v:Loc.Text="Format Document" />
                 <TextBlock Grid.Column="1" Text="Ctrl+K, Ctrl+D" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
               </Grid>
             </MenuItem.Header>
           </MenuItem>
-          <MenuItem Header="Make _Uppercase" InputGesture="Ctrl+Shift+U" Click="OnMakeUppercase" />
-          <MenuItem Header="Make _Lowercase" InputGesture="Ctrl+U" Click="OnMakeLowercase" />
-          <MenuItem Header="Move Selected Lines U_p" InputGesture="Alt+Up" Click="OnMoveLinesUp" />
-          <MenuItem Header="Move Selected Lines Do_wn" InputGesture="Alt+Down" Click="OnMoveLinesDown" />
+          <MenuItem v:Loc.Header="Make _Uppercase" InputGesture="Ctrl+Shift+U" Click="OnMakeUppercase" />
+          <MenuItem v:Loc.Header="Make _Lowercase" InputGesture="Ctrl+U" Click="OnMakeLowercase" />
+          <MenuItem v:Loc.Header="Move Selected Lines U_p" InputGesture="Alt+Up" Click="OnMoveLinesUp" />
+          <MenuItem v:Loc.Header="Move Selected Lines Do_wn" InputGesture="Alt+Down" Click="OnMoveLinesDown" />
           <MenuItem Click="OnCommentSelection">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Comment Selection" />
+                <TextBlock v:Loc.Text="Comment Selection" />
                 <TextBlock Grid.Column="1" Text="Ctrl+K, Ctrl+C" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
               </Grid>
             </MenuItem.Header>
@@ -99,7 +99,7 @@
           <MenuItem Click="OnUncommentSelection">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Uncomment Selection" />
+                <TextBlock v:Loc.Text="Uncomment Selection" />
                 <TextBlock Grid.Column="1" Text="Ctrl+K, Ctrl+U" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
               </Grid>
             </MenuItem.Header>
@@ -107,17 +107,17 @@
           <MenuItem Click="OnToggleLineComment">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Toggle Line Comment" />
+                <TextBlock v:Loc.Text="Toggle Line Comment" />
                 <TextBlock Grid.Column="1" Text="Ctrl+K, Ctrl+/" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
               </Grid>
             </MenuItem.Header>
           </MenuItem>
         </MenuItem>
-        <MenuItem Header="Out_lining">
+        <MenuItem v:Loc.Header="Out_lining">
           <MenuItem Click="OnToggleOutlining">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Toggle Outlining Expansion" />
+                <TextBlock v:Loc.Text="Toggle Outlining Expansion" />
                 <TextBlock Grid.Column="1" Text="Ctrl+M, Ctrl+M" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
               </Grid>
             </MenuItem.Header>
@@ -125,7 +125,7 @@
           <MenuItem Click="OnToggleAllOutlining">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Toggle All Outlining" />
+                <TextBlock v:Loc.Text="Toggle All Outlining" />
                 <TextBlock Grid.Column="1" Text="Ctrl+M, Ctrl+L" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
               </Grid>
             </MenuItem.Header>
@@ -133,7 +133,7 @@
           <MenuItem Click="OnCollapseToDefinitions">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Collapse to Definitions" />
+                <TextBlock v:Loc.Text="Collapse to Definitions" />
                 <TextBlock Grid.Column="1" Text="Ctrl+M, Ctrl+O" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
               </Grid>
             </MenuItem.Header>
@@ -141,35 +141,35 @@
           <MenuItem Click="OnExpandAllOutlining">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Expand All Outlining" />
+                <TextBlock v:Loc.Text="Expand All Outlining" />
                 <TextBlock Grid.Column="1" Text="Ctrl+M, Ctrl+X" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
               </Grid>
             </MenuItem.Header>
           </MenuItem>
         </MenuItem>
-        <MenuItem Header="_Go To Definition" InputGesture="F12" Click="OnGoToDefinition" />
-        <MenuItem Header="Go To _Implementation" InputGesture="Ctrl+F12" Click="OnGoToImplementation" />
-        <MenuItem Header="Find All _References" InputGesture="Shift+F12" Click="OnFindReferences" />
-        <MenuItem Header="Re_name..." InputGesture="F2" Click="OnRename" />
+        <MenuItem v:Loc.Header="_Go To Definition" InputGesture="F12" Click="OnGoToDefinition" />
+        <MenuItem v:Loc.Header="Go To _Implementation" InputGesture="Ctrl+F12" Click="OnGoToImplementation" />
+        <MenuItem v:Loc.Header="Find All _References" InputGesture="Shift+F12" Click="OnFindReferences" />
+        <MenuItem v:Loc.Header="Re_name..." InputGesture="F2" Click="OnRename" />
       </MenuItem>
-      <MenuItem Name="ViewMenu" Header="_View">
-        <MenuItem Header="Solution _Explorer" InputGesture="Ctrl+Alt+L" Click="OnShowSolutionExplorer" />
+      <MenuItem Name="ViewMenu" v:Loc.Header="_View">
+        <MenuItem v:Loc.Header="Solution _Explorer" InputGesture="Ctrl+Alt+L" Click="OnShowSolutionExplorer" />
         <MenuItem Click="OnShowErrorList">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Error List" />
+              <TextBlock v:Loc.Text="Error List" />
               <TextBlock Grid.Column="1" Text="Ctrl+\, E" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
         </MenuItem>
-        <MenuItem Header="_Output" InputGesture="Ctrl+Alt+O" Click="OnShowOutput" />
-        <MenuItem Header="_Test Explorer" Click="OnShowTestExplorer" />
-        <MenuItem Header="_Git Changes" Command="{Binding ShowGitChangesCommand}" />
+        <MenuItem v:Loc.Header="_Output" InputGesture="Ctrl+Alt+O" Click="OnShowOutput" />
+        <MenuItem v:Loc.Header="_Test Explorer" Click="OnShowTestExplorer" />
+        <MenuItem v:Loc.Header="_Git Changes" Command="{Binding ShowGitChangesCommand}" />
         <!-- The modules' tool windows go here (MainWindow.Modules.cs) -->
         <MenuItem Name="ViewTerminalItem" Command="{Binding ShowTerminalCommand}">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Terminal" />
+              <TextBlock v:Loc.Text="Terminal" />
               <TextBlock Grid.Column="1" Text="Ctrl+`" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
@@ -177,7 +177,7 @@
         <MenuItem Command="{Binding NavigateBackwardCommand}">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Navigate Backward" />
+              <TextBlock v:Loc.Text="Navigate Backward" />
               <TextBlock Grid.Column="1" Text="Ctrl+-" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
@@ -185,18 +185,18 @@
         <MenuItem Command="{Binding NavigateForwardCommand}">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Navigate Forward" />
+              <TextBlock v:Loc.Text="Navigate Forward" />
               <TextBlock Grid.Column="1" Text="Ctrl+Shift+-" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
         </MenuItem>
-        <MenuItem Header="F_ull Screen" InputGesture="Shift+Alt+Enter" Click="OnFullScreen" />
-        <MenuItem Name="OsViewMenuItem" Header="_OS View" ToggleType="CheckBox" IsChecked="{Binding OsView}" Command="{Binding ToggleOsViewCommand}" />
+        <MenuItem v:Loc.Header="F_ull Screen" InputGesture="Shift+Alt+Enter" Click="OnFullScreen" />
+        <MenuItem Name="OsViewMenuItem" v:Loc.Header="_OS View" ToggleType="CheckBox" IsChecked="{Binding OsView}" Command="{Binding ToggleOsViewCommand}" />
         <Separator />
         <MenuItem Click="OnZoomIn">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Zoom In" />
+              <TextBlock v:Loc.Text="Zoom In" />
               <TextBlock Grid.Column="1" Text="Ctrl+Shift+." Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
@@ -204,7 +204,7 @@
         <MenuItem Click="OnZoomOut">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Zoom Out" />
+              <TextBlock v:Loc.Text="Zoom Out" />
               <TextBlock Grid.Column="1" Text="Ctrl+Shift+," Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
@@ -212,51 +212,51 @@
         <MenuItem Click="OnZoomReset">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Reset Zoom" />
+              <TextBlock v:Loc.Text="Reset Zoom" />
               <TextBlock Grid.Column="1" Text="Ctrl+0" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
         </MenuItem>
         <Separator />
-        <MenuItem Header="Inlay _Hints" ToggleType="CheckBox" IsChecked="{Binding InlayHints}" Command="{Binding ToggleInlayHintsCommand}" />
-        <MenuItem Header="Code_Lens" ToggleType="CheckBox" IsChecked="{Binding CodeLens}" Command="{Binding ToggleCodeLensCommand}" />
-        <MenuItem Header="_Sticky Scroll" ToggleType="CheckBox" IsChecked="{Binding StickyScroll}" Command="{Binding ToggleStickyScrollCommand}" />
-        <MenuItem Header="_Minimap" ToggleType="CheckBox" IsChecked="{Binding Minimap}" Command="{Binding ToggleMinimapCommand}" />
+        <MenuItem v:Loc.Header="Inlay _Hints" ToggleType="CheckBox" IsChecked="{Binding InlayHints}" Command="{Binding ToggleInlayHintsCommand}" />
+        <MenuItem v:Loc.Header="Code_Lens" ToggleType="CheckBox" IsChecked="{Binding CodeLens}" Command="{Binding ToggleCodeLensCommand}" />
+        <MenuItem v:Loc.Header="_Sticky Scroll" ToggleType="CheckBox" IsChecked="{Binding StickyScroll}" Command="{Binding ToggleStickyScrollCommand}" />
+        <MenuItem v:Loc.Header="_Minimap" ToggleType="CheckBox" IsChecked="{Binding Minimap}" Command="{Binding ToggleMinimapCommand}" />
       </MenuItem>
-      <MenuItem Header="_Build">
-        <MenuItem Header="_Build Solution" InputGesture="Ctrl+Shift+B" Command="{Binding BuildSolutionCommand}" />
-        <MenuItem Header="_Rebuild Solution" Command="{Binding RebuildSolutionCommand}" />
-        <MenuItem Header="_Clean Solution" Command="{Binding CleanSolutionCommand}" />
+      <MenuItem v:Loc.Header="_Build">
+        <MenuItem v:Loc.Header="_Build Solution" InputGesture="Ctrl+Shift+B" Command="{Binding BuildSolutionCommand}" />
+        <MenuItem v:Loc.Header="_Rebuild Solution" Command="{Binding RebuildSolutionCommand}" />
+        <MenuItem v:Loc.Header="_Clean Solution" Command="{Binding CleanSolutionCommand}" />
         <Separator />
         <!-- Filled when it opens: the folder's tasks (.vscode/tasks.json, the modules' package.json scripts...) -->
-        <MenuItem Name="RunTaskMenu" Header="Run _Task" SubmenuOpened="OnRunTaskMenuOpened">
-          <MenuItem Header="No tasks" IsEnabled="False" />
+        <MenuItem Name="RunTaskMenu" v:Loc.Header="Run _Task" SubmenuOpened="OnRunTaskMenuOpened">
+          <MenuItem v:Loc.Header="No tasks" IsEnabled="False" />
         </MenuItem>
         <Separator />
-        <MenuItem Header="Cance_l" InputGesture="Ctrl+Pause" Command="{Binding CancelBuildCommand}" />
+        <MenuItem v:Loc.Header="Cance_l" InputGesture="Ctrl+Pause" Command="{Binding CancelBuildCommand}" />
       </MenuItem>
-      <MenuItem Header="_Debug">
+      <MenuItem v:Loc.Header="_Debug">
         <MenuItem Header="{Binding StartButtonText, StringFormat={}Start / {0}}" InputGesture="F5" Command="{Binding StartDebuggingCommand}" />
-        <MenuItem Header="Start _Without Debugging" InputGesture="Ctrl+F5" Command="{Binding StartWithoutDebuggingCommand}" />
-        <MenuItem Header="Stop _Debugging" InputGesture="Shift+F5" Command="{Binding StopCommand}" />
-        <MenuItem Header="_Restart" InputGesture="Ctrl+Shift+F5" Command="{Binding RestartCommand}" />
-        <MenuItem Header="_Hot Reload" InputGesture="Alt+F10" Command="{Binding ApplyHotReloadCommand}">
+        <MenuItem v:Loc.Header="Start _Without Debugging" InputGesture="Ctrl+F5" Command="{Binding StartWithoutDebuggingCommand}" />
+        <MenuItem v:Loc.Header="Stop _Debugging" InputGesture="Shift+F5" Command="{Binding StopCommand}" />
+        <MenuItem v:Loc.Header="_Restart" InputGesture="Ctrl+Shift+F5" Command="{Binding RestartCommand}" />
+        <MenuItem v:Loc.Header="_Hot Reload" InputGesture="Alt+F10" Command="{Binding ApplyHotReloadCommand}">
           <MenuItem.Icon><v:VsIcon Kind="HotReload" /></MenuItem.Icon>
         </MenuItem>
-        <MenuItem Header="Enable Hot Reload (else Restart on Save)" ToggleType="CheckBox" IsChecked="{Binding HotReload}" Command="{Binding ToggleHotReloadCommand}" />
-        <MenuItem Header="Brea_k All" InputGesture="Ctrl+Alt+Pause" Command="{Binding BreakAllCommand}" />
+        <MenuItem v:Loc.Header="Enable Hot Reload (else Restart on Save)" ToggleType="CheckBox" IsChecked="{Binding HotReload}" Command="{Binding ToggleHotReloadCommand}" />
+        <MenuItem v:Loc.Header="Brea_k All" InputGesture="Ctrl+Alt+Pause" Command="{Binding BreakAllCommand}" />
         <Separator />
-        <MenuItem Header="Step _Into" InputGesture="F11" Command="{Binding StepIntoCommand}" />
-        <MenuItem Header="Step _Over" InputGesture="F10" Command="{Binding StepOverCommand}" />
-        <MenuItem Header="Step Ou_t" InputGesture="Shift+F11" Command="{Binding StepOutCommand}" />
+        <MenuItem v:Loc.Header="Step _Into" InputGesture="F11" Command="{Binding StepIntoCommand}" />
+        <MenuItem v:Loc.Header="Step _Over" InputGesture="F10" Command="{Binding StepOverCommand}" />
+        <MenuItem v:Loc.Header="Step Ou_t" InputGesture="Shift+F11" Command="{Binding StepOutCommand}" />
         <Separator />
-        <MenuItem Header="Toggle _Breakpoint" InputGesture="F9" Click="OnToggleBreakpoint" />
-        <MenuItem Header="Delete _All Breakpoints" InputGesture="Ctrl+Shift+F9" Command="{Binding DeleteAllBreakpointsCommand}" />
+        <MenuItem v:Loc.Header="Toggle _Breakpoint" InputGesture="F9" Click="OnToggleBreakpoint" />
+        <MenuItem v:Loc.Header="Delete _All Breakpoints" InputGesture="Ctrl+Shift+F9" Command="{Binding DeleteAllBreakpointsCommand}" />
         <Separator />
         <MenuItem Click="OnShowLocals">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Locals" />
+              <TextBlock v:Loc.Text="Locals" />
               <TextBlock Grid.Column="1" Text="Ctrl+Alt+V, L" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
@@ -264,22 +264,22 @@
         <MenuItem Click="OnShowWatch">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Watch" />
+              <TextBlock v:Loc.Text="Watch" />
               <TextBlock Grid.Column="1" Text="Ctrl+Alt+W, 1" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
         </MenuItem>
-        <MenuItem Header="_Call Stack" InputGesture="Ctrl+Alt+C" Click="OnShowCallStack" />
-        <MenuItem Header="_Breakpoints" InputGesture="Ctrl+Alt+B" Command="{Binding ShowBreakpointsWindowCommand}" />
-        <MenuItem Header="_Immediate" InputGesture="Ctrl+Alt+I" Command="{Binding ShowImmediateWindowCommand}" />
-        <MenuItem Header="E_xception Settings" InputGesture="Ctrl+Alt+E" Command="{Binding ShowExceptionSettingsCommand}" />
-        <MenuItem Header="Show _Diagnostic Tools" InputGesture="Ctrl+Alt+F2" Command="{Binding ShowDiagnosticToolsCommand}" />
+        <MenuItem v:Loc.Header="_Call Stack" InputGesture="Ctrl+Alt+C" Click="OnShowCallStack" />
+        <MenuItem v:Loc.Header="_Breakpoints" InputGesture="Ctrl+Alt+B" Command="{Binding ShowBreakpointsWindowCommand}" />
+        <MenuItem v:Loc.Header="_Immediate" InputGesture="Ctrl+Alt+I" Command="{Binding ShowImmediateWindowCommand}" />
+        <MenuItem v:Loc.Header="E_xception Settings" InputGesture="Ctrl+Alt+E" Command="{Binding ShowExceptionSettingsCommand}" />
+        <MenuItem v:Loc.Header="Show _Diagnostic Tools" InputGesture="Ctrl+Alt+F2" Command="{Binding ShowDiagnosticToolsCommand}" />
       </MenuItem>
-      <MenuItem Header="_Test">
+      <MenuItem v:Loc.Header="_Test">
         <MenuItem Command="{Binding RunAllTestsCommand}">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Run All Tests" />
+              <TextBlock v:Loc.Text="Run All Tests" />
               <TextBlock Grid.Column="1" Text="Ctrl+R, A" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
@@ -287,7 +287,7 @@
         <MenuItem Command="{Binding RepeatLastTestRunCommand}">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Repeat Last Run" />
+              <TextBlock v:Loc.Text="Repeat Last Run" />
               <TextBlock Grid.Column="1" Text="Ctrl+R, L" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
@@ -295,7 +295,7 @@
         <MenuItem Command="{Binding DebugAllTestsCommand}">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Debug All Tests" />
+              <TextBlock v:Loc.Text="Debug All Tests" />
               <TextBlock Grid.Column="1" Text="Ctrl+R, Ctrl+A" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
@@ -303,81 +303,81 @@
         <MenuItem Command="{Binding RunFailedTestsCommand}">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Run Failed Tests" />
+              <TextBlock v:Loc.Text="Run Failed Tests" />
               <TextBlock Grid.Column="1" Text="Ctrl+R, F" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
         </MenuItem>
-        <MenuItem Header="Re_fresh Tests" Command="{Binding RefreshTestsCommand}" />
-        <MenuItem Header="_Cancel Test Run" Command="{Binding CancelTestRunCommand}" />
+        <MenuItem v:Loc.Header="Re_fresh Tests" Command="{Binding RefreshTestsCommand}" />
+        <MenuItem v:Loc.Header="_Cancel Test Run" Command="{Binding CancelTestRunCommand}" />
         <Separator />
-        <MenuItem Header="Analyze Code C_overage for All Tests" Command="{Binding AnalyzeCodeCoverageCommand}" />
-        <MenuItem Header="Load Coverage _Report..." Command="{Binding LoadCoverageReportCommand}" />
-        <MenuItem Header="Show Code Coverage Colo_ring" ToggleType="CheckBox" IsChecked="{Binding ShowCoverageColoring}" Command="{Binding ToggleCoverageColoringCommand}" />
-        <MenuItem Header="Code Coverage Res_ults" Click="OnShowCoverageResults" />
+        <MenuItem v:Loc.Header="Analyze Code C_overage for All Tests" Command="{Binding AnalyzeCodeCoverageCommand}" />
+        <MenuItem v:Loc.Header="Load Coverage _Report..." Command="{Binding LoadCoverageReportCommand}" />
+        <MenuItem v:Loc.Header="Show Code Coverage Colo_ring" ToggleType="CheckBox" IsChecked="{Binding ShowCoverageColoring}" Command="{Binding ToggleCoverageColoringCommand}" />
+        <MenuItem v:Loc.Header="Code Coverage Res_ults" Click="OnShowCoverageResults" />
         <Separator />
         <MenuItem Click="OnShowTestExplorer">
           <MenuItem.Header>
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Test Explorer" />
+              <TextBlock v:Loc.Text="Test Explorer" />
               <TextBlock Grid.Column="1" Text="Ctrl+E, T" Margin="32,0,0,0" Foreground="{StaticResource VsGrayTextBrush}" />
             </Grid>
           </MenuItem.Header>
         </MenuItem>
       </MenuItem>
-      <MenuItem Header="_Git" IsEnabled="{Binding HasGit}">
-        <MenuItem Header="_Commit or Stash..." Command="{Binding ShowGitChangesCommand}" />
-        <MenuItem Header="Compare with _Unmodified" Command="{Binding CompareActiveWithUnmodifiedCommand}" />
-        <MenuItem Header="View Branch _History" Command="{Binding ShowHistoryCommand}" />
-        <MenuItem Header="_Blame (Annotate)" Command="{Binding ToggleBlameCommand}" />
-        <MenuItem Header="Show _Line Blame" ToggleType="CheckBox" IsChecked="{Binding LineBlame}" Command="{Binding ToggleLineBlameCommand}" />
-        <MenuItem Header="Manage _Worktrees" Command="{Binding ManageWorktreesCommand}" />
+      <MenuItem v:Loc.Header="_Git" IsEnabled="{Binding HasGit}">
+        <MenuItem v:Loc.Header="_Commit or Stash..." Command="{Binding ShowGitChangesCommand}" />
+        <MenuItem v:Loc.Header="Compare with _Unmodified" Command="{Binding CompareActiveWithUnmodifiedCommand}" />
+        <MenuItem v:Loc.Header="View Branch _History" Command="{Binding ShowHistoryCommand}" />
+        <MenuItem v:Loc.Header="_Blame (Annotate)" Command="{Binding ToggleBlameCommand}" />
+        <MenuItem v:Loc.Header="Show _Line Blame" ToggleType="CheckBox" IsChecked="{Binding LineBlame}" Command="{Binding ToggleLineBlameCommand}" />
+        <MenuItem v:Loc.Header="Manage _Worktrees" Command="{Binding ManageWorktreesCommand}" />
         <Separator />
-        <MenuItem Header="_Fetch" Command="{Binding FetchCommand}" />
-        <MenuItem Header="_Pull" Command="{Binding PullCommand}" />
-        <MenuItem Header="P_ush" Command="{Binding PushCommand}" />
-        <MenuItem Header="_Sync (Pull then Push)" Command="{Binding SyncCommand}" />
+        <MenuItem v:Loc.Header="_Fetch" Command="{Binding FetchCommand}" />
+        <MenuItem v:Loc.Header="_Pull" Command="{Binding PullCommand}" />
+        <MenuItem v:Loc.Header="P_ush" Command="{Binding PushCommand}" />
+        <MenuItem v:Loc.Header="_Sync (Pull then Push)" Command="{Binding SyncCommand}" />
         <Separator />
-        <MenuItem Header="_New Branch..." Command="{Binding NewBranchCommand}" />
+        <MenuItem v:Loc.Header="_New Branch..." Command="{Binding NewBranchCommand}" />
       </MenuItem>
-      <MenuItem Header="_Tools">
-        <MenuItem Header="_Restart Language Server" Command="{Binding RestartLanguageServerCommand}" />
-        <MenuItem Header="_Settings Sync">
-          <MenuItem Header="_Turn On..." Command="{Binding TurnOnSettingsSyncCommand}" IsVisible="{Binding !IsSettingsSyncOn}" />
-          <MenuItem Header="_Sync Now" Command="{Binding SyncSettingsNowCommand}" IsVisible="{Binding IsSettingsSyncOn}" />
-          <MenuItem Header="Turn _Off" Command="{Binding TurnOffSettingsSyncCommand}" IsVisible="{Binding IsSettingsSyncOn}" />
+      <MenuItem v:Loc.Header="_Tools">
+        <MenuItem v:Loc.Header="_Restart Language Server" Command="{Binding RestartLanguageServerCommand}" />
+        <MenuItem v:Loc.Header="_Settings Sync">
+          <MenuItem v:Loc.Header="_Turn On..." Command="{Binding TurnOnSettingsSyncCommand}" IsVisible="{Binding !IsSettingsSyncOn}" />
+          <MenuItem v:Loc.Header="_Sync Now" Command="{Binding SyncSettingsNowCommand}" IsVisible="{Binding IsSettingsSyncOn}" />
+          <MenuItem v:Loc.Header="Turn _Off" Command="{Binding TurnOffSettingsSyncCommand}" IsVisible="{Binding IsSettingsSyncOn}" />
         </MenuItem>
-        <MenuItem Header="_Vault" IsVisible="{Binding HasVault}">
-          <MenuItem Header="_Set Passphrase..." Command="{Binding SetVaultPassphraseCommand}" IsVisible="{Binding CanSetVaultPassphrase}" />
-          <MenuItem Header="_Change Passphrase..." Command="{Binding SetVaultPassphraseCommand}" IsVisible="{Binding HasVaultPassphrase}" />
-          <MenuItem Header="_Remove Passphrase..." Command="{Binding RemoveVaultPassphraseCommand}" IsVisible="{Binding HasVaultPassphrase}" />
-          <MenuItem Header="_Unlock..." Command="{Binding UnlockVaultCommand}" IsVisible="{Binding IsVaultLocked}" />
+        <MenuItem v:Loc.Header="_Vault" IsVisible="{Binding HasVault}">
+          <MenuItem v:Loc.Header="_Set Passphrase..." Command="{Binding SetVaultPassphraseCommand}" IsVisible="{Binding CanSetVaultPassphrase}" />
+          <MenuItem v:Loc.Header="_Change Passphrase..." Command="{Binding SetVaultPassphraseCommand}" IsVisible="{Binding HasVaultPassphrase}" />
+          <MenuItem v:Loc.Header="_Remove Passphrase..." Command="{Binding RemoveVaultPassphraseCommand}" IsVisible="{Binding HasVaultPassphrase}" />
+          <MenuItem v:Loc.Header="_Unlock..." Command="{Binding UnlockVaultCommand}" IsVisible="{Binding IsVaultLocked}" />
         </MenuItem>
-        <MenuItem Header="Reset _Window Layout" Click="OnResetWindowLayout" />
+        <MenuItem v:Loc.Header="Reset _Window Layout" Click="OnResetWindowLayout" />
         <Separator />
-        <MenuItem Header="_Get Tools and Features..." Click="OnGetToolsAndFeatures" />
+        <MenuItem v:Loc.Header="_Get Tools and Features..." Click="OnGetToolsAndFeatures" />
         <Separator />
-        <MenuItem Name="SettingsMenuItem" Header="S_ettings..." InputGesture="Ctrl+OemComma" Command="{Binding ShowSettingsCommand}" />
+        <MenuItem Name="SettingsMenuItem" v:Loc.Header="S_ettings..." InputGesture="Ctrl+OemComma" Command="{Binding ShowSettingsCommand}" />
       </MenuItem>
-      <MenuItem Name="WindowMenu" Header="_Window">
-        <MenuItem Name="SplitMenuItem" Header="Spl_it" Click="OnSplitWindow" />
+      <MenuItem Name="WindowMenu" v:Loc.Header="_Window">
+        <MenuItem Name="SplitMenuItem" v:Loc.Header="Spl_it" Click="OnSplitWindow" />
         <Separator />
-        <MenuItem Name="FloatMenuItem" Header="_Float" Command="{Binding FloatDocumentCommand}" />
-        <MenuItem Name="DockMenuItem" Header="Dock as Tabbed Docu_ment" Command="{Binding DockDocumentCommand}" />
+        <MenuItem Name="FloatMenuItem" v:Loc.Header="_Float" Command="{Binding FloatDocumentCommand}" />
+        <MenuItem Name="DockMenuItem" v:Loc.Header="Dock as Tabbed Docu_ment" Command="{Binding DockDocumentCommand}" />
         <Separator />
-        <MenuItem Name="PinMenuItem" Header="Pin _Tab" Command="{Binding TogglePinCommand}" CommandParameter="{Binding ActiveDocument}" />
+        <MenuItem Name="PinMenuItem" v:Loc.Header="Pin _Tab" Command="{Binding TogglePinCommand}" CommandParameter="{Binding ActiveDocument}" />
         <Separator />
-        <MenuItem Name="NewHorizontalGroupMenuItem" Header="New Hori_zontal Tab Group" Command="{Binding NewHorizontalTabGroupCommand}" />
-        <MenuItem Name="NewVerticalGroupMenuItem" Header="New _Vertical Tab Group" Command="{Binding NewVerticalTabGroupCommand}" />
-        <MenuItem Name="NextGroupMenuItem" Header="Move to Ne_xt Tab Group" Command="{Binding MoveToNextTabGroupCommand}" />
-        <MenuItem Name="PreviousGroupMenuItem" Header="Move to P_revious Tab Group" Command="{Binding MoveToPreviousTabGroupCommand}" />
+        <MenuItem Name="NewHorizontalGroupMenuItem" v:Loc.Header="New Hori_zontal Tab Group" Command="{Binding NewHorizontalTabGroupCommand}" />
+        <MenuItem Name="NewVerticalGroupMenuItem" v:Loc.Header="New _Vertical Tab Group" Command="{Binding NewVerticalTabGroupCommand}" />
+        <MenuItem Name="NextGroupMenuItem" v:Loc.Header="Move to Ne_xt Tab Group" Command="{Binding MoveToNextTabGroupCommand}" />
+        <MenuItem Name="PreviousGroupMenuItem" v:Loc.Header="Move to P_revious Tab Group" Command="{Binding MoveToPreviousTabGroupCommand}" />
         <Separator />
-        <MenuItem Header="C_lose All Tabs" Command="{Binding CloseAllDocumentsCommand}" />
+        <MenuItem v:Loc.Header="C_lose All Tabs" Command="{Binding CloseAllDocumentsCommand}" />
       </MenuItem>
-      <MenuItem Header="_Help">
-        <MenuItem Header="_Keyboard Shortcuts" Click="OnShortcuts" />
-        <MenuItem Header="_Check for Updates" Click="OnCheckForUpdates" />
-        <MenuItem Header="_About Karvon" Click="OnAbout" />
+      <MenuItem v:Loc.Header="_Help">
+        <MenuItem v:Loc.Header="_Keyboard Shortcuts" Click="OnShortcuts" />
+        <MenuItem v:Loc.Header="_Check for Updates" Click="OnCheckForUpdates" />
+        <MenuItem v:Loc.Header="_About Karvon" Click="OnAbout" />
       </MenuItem>
     </Menu>
       <TextBlock Name="TitleText" Grid.Column="2" Text="{Binding WindowTitle}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,0"
@@ -388,7 +388,7 @@
     <!-- ===== Standard toolbar (VS layout: files | undo | configuration | start | debug | build) ===== -->
     <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1" Padding="8,3">
       <DockPanel>
-      <Button Name="SettingsButton" DockPanel.Dock="Right" Classes="tbi" Command="{Binding ShowSettingsCommand}" ToolTip.Tip="Settings (Ctrl+,)"><v:VsIcon Kind="Settings" /></Button>
+      <Button Name="SettingsButton" DockPanel.Dock="Right" Classes="tbi" Command="{Binding ShowSettingsCommand}" v:Loc.Tip="Settings (Ctrl+,)"><v:VsIcon Kind="Settings" /></Button>
       <!-- The modules' buttons, before Settings (Telegram's remote control) -->
       <ItemsControl Name="ModuleToolbarButtons" DockPanel.Dock="Right" ItemsSource="{Binding ToolbarButtons}" Margin="0,0,2,0">
         <ItemsControl.ItemsPanel>
@@ -399,7 +399,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="mod:ModuleToolbarButton">
             <Panel>
-              <Button Classes="tbi" Command="{Binding ActivateCommand}" IsVisible="{Binding !HasMenu}" ToolTip.Tip="{Binding ToolTip}">
+              <Button Classes="tbi" Command="{Binding ActivateCommand}" IsVisible="{Binding !HasMenu}" ToolTip.Tip="{v:Tr ToolTip}">
                 <Panel>
                   <v:VsIcon Kind="{Binding Icon}" Opacity="{Binding IsDimmed, Converter={x:Static v:VsConverters.DimmedOpacity}}" />
                   <Ellipse Width="6" Height="6" Fill="{kt:ThemeBrush '#89D185'}" Stroke="{StaticResource VsEnvironmentBrush}" StrokeThickness="1"
@@ -407,12 +407,12 @@
                 </Panel>
               </Button>
               <!-- A button with a menu (Telegram: on or off, its window). -->
-              <Button Name="ModuleMenuButton" Classes="tbi" IsVisible="{Binding HasMenu}" ToolTip.Tip="{Binding ToolTip}">
+              <Button Name="ModuleMenuButton" Classes="tbi" IsVisible="{Binding HasMenu}" ToolTip.Tip="{v:Tr ToolTip}">
                 <Button.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedRight" ItemsSource="{Binding Menu}">
                     <MenuFlyout.ItemContainerTheme>
                       <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="mod:ModuleToolbarMenuItem">
-                        <Setter Property="Header" Value="{Binding Header}" />
+                        <Setter Property="Header" Value="{v:Tr Header}" />
                         <Setter Property="Command" Value="{Binding RunCommand}" />
                         <Setter Property="IsChecked" Value="{Binding IsChecked}" />
                         <Setter Property="IsVisible" Value="{Binding IsVisible}" />
@@ -432,52 +432,52 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
       <StackPanel Orientation="Horizontal" Spacing="1">
-        <Button Classes="tbi" ToolTip.Tip="Open Project/Solution (Ctrl+Shift+O)" Command="{Binding OpenSolutionCommand}"><v:VsIcon Kind="Open" /></Button>
-        <Button Classes="tbi" ToolTip.Tip="Save (Ctrl+S)" Command="{Binding SaveCommand}"><v:VsIcon Kind="Save" /></Button>
-        <Button Classes="tbi" ToolTip.Tip="Save All (Ctrl+Shift+S)" Command="{Binding SaveAllCommand}"><v:VsIcon Kind="SaveAll" /></Button>
+        <Button Classes="tbi" v:Loc.Tip="Open Project/Solution (Ctrl+Shift+O)" Command="{Binding OpenSolutionCommand}"><v:VsIcon Kind="Open" /></Button>
+        <Button Classes="tbi" v:Loc.Tip="Save (Ctrl+S)" Command="{Binding SaveCommand}"><v:VsIcon Kind="Save" /></Button>
+        <Button Classes="tbi" v:Loc.Tip="Save All (Ctrl+Shift+S)" Command="{Binding SaveAllCommand}"><v:VsIcon Kind="SaveAll" /></Button>
         <Border Classes="tbsep" />
-        <Button Classes="tbi" ToolTip.Tip="Undo (Ctrl+Z)" Click="OnUndo"><v:VsIcon Kind="Undo" /></Button>
-        <Button Classes="tbi" ToolTip.Tip="Redo (Ctrl+Y)" Click="OnRedo"><v:VsIcon Kind="Redo" /></Button>
+        <Button Classes="tbi" v:Loc.Tip="Undo (Ctrl+Z)" Click="OnUndo"><v:VsIcon Kind="Undo" /></Button>
+        <Button Classes="tbi" v:Loc.Tip="Redo (Ctrl+Y)" Click="OnRedo"><v:VsIcon Kind="Redo" /></Button>
         <Border Classes="tbsep" />
-        <ComboBox Classes="tb" Width="96" ItemsSource="{Binding Configurations}" SelectedItem="{Binding Configuration}" ToolTip.Tip="Solution Configurations" />
-        <ComboBox Classes="tb" Width="170" Margin="4,0,0,0" ItemsSource="{Binding StartupProjects}" SelectedItem="{Binding StartupProject}" ToolTip.Tip="Startup Project"
+        <ComboBox Classes="tb" Width="96" ItemsSource="{Binding Configurations}" SelectedItem="{Binding Configuration}" v:Loc.Tip="Solution Configurations" />
+        <ComboBox Classes="tb" Width="170" Margin="4,0,0,0" ItemsSource="{Binding StartupProjects}" SelectedItem="{Binding StartupProject}" v:Loc.Tip="Startup Project"
                   IsVisible="{Binding !IsFolderWorkspace}" />
         <!-- A folder runs one of its run tasks (package.json's start, dev...) -->
         <ComboBox Name="StartupItemBox" Classes="tb" Width="170" Margin="4,0,0,0" ItemsSource="{Binding StartupItems}" SelectedItem="{Binding StartupItem}"
-                  ToolTip.Tip="Startup Item" IsVisible="{Binding IsFolderWorkspace}" />
+                  v:Loc.Tip="Startup Item" IsVisible="{Binding IsFolderWorkspace}" />
         <Border Classes="tbsep" />
         <!-- VS's split Start button: run the startup project, ▾ picks the launch profile -->
         <!-- The design's run pill: the green start and the profile's chevron in one rounded box -->
         <Border Classes="runPill">
           <StackPanel Orientation="Horizontal">
-            <Button Classes="tb" Padding="8,0,6,0" Command="{Binding StartDebuggingCommand}" ToolTip.Tip="Start Debugging (F5)">
+            <Button Classes="tb" Padding="8,0,6,0" Command="{Binding StartDebuggingCommand}" v:Loc.Tip="Start Debugging (F5)">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <v:VsIcon Kind="Start" Width="14" Height="14" />
-                <TextBlock Text="{Binding StartButtonText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <TextBlock Text="{v:Tr StartButtonText}" VerticalAlignment="Center" FontWeight="SemiBold" />
               </StackPanel>
             </Button>
-            <Button Classes="tbi" Width="20" Padding="0" Click="OnLaunchProfilesClick" ToolTip.Tip="Launch profiles"><v:VsIcon Kind="Chevron" Width="12" Height="12" /></Button>
+            <Button Classes="tbi" Width="20" Padding="0" Click="OnLaunchProfilesClick" v:Loc.Tip="Launch profiles"><v:VsIcon Kind="Chevron" Width="12" Height="12" /></Button>
           </StackPanel>
         </Border>
-        <Button Classes="tbi" Command="{Binding StartWithoutDebuggingCommand}" ToolTip.Tip="Start Without Debugging (Ctrl+F5)"><v:VsIcon Kind="StartNoDebug" /></Button>
+        <Button Classes="tbi" Command="{Binding StartWithoutDebuggingCommand}" v:Loc.Tip="Start Without Debugging (Ctrl+F5)"><v:VsIcon Kind="StartNoDebug" /></Button>
         <Button Name="HotReloadButton" Classes="tbi" Command="{Binding ApplyHotReloadCommand}" IsVisible="{Binding HotReload}"
-                ToolTip.Tip="Hot Reload (Alt+F10): saves your changes, which the running app applies without restarting (or, where its language cannot, restarts with them)"><v:VsIcon Kind="HotReload" /></Button>
+                v:Loc.Tip="Hot Reload (Alt+F10): saves your changes, which the running app applies without restarting (or, where its language cannot, restarts with them)"><v:VsIcon Kind="HotReload" /></Button>
         <StackPanel Orientation="Horizontal" Spacing="1" IsVisible="{Binding IsDebugging}">
           <Border Classes="tbsep" />
-          <Button Classes="tbi" Command="{Binding BreakAllCommand}" ToolTip.Tip="Break All (Ctrl+Alt+Break)"><v:VsIcon Kind="Pause" /></Button>
+          <Button Classes="tbi" Command="{Binding BreakAllCommand}" v:Loc.Tip="Break All (Ctrl+Alt+Break)"><v:VsIcon Kind="Pause" /></Button>
         </StackPanel>
-        <Button Classes="tbi" Command="{Binding StopCommand}" ToolTip.Tip="Stop (Shift+F5)"><v:VsIcon Kind="Stop" /></Button>
+        <Button Classes="tbi" Command="{Binding StopCommand}" v:Loc.Tip="Stop (Shift+F5)"><v:VsIcon Kind="Stop" /></Button>
         <StackPanel Orientation="Horizontal" Spacing="1" IsVisible="{Binding IsDebugging}">
-          <Button Classes="tbi" Command="{Binding RestartCommand}" ToolTip.Tip="Restart (Ctrl+Shift+F5)"><v:VsIcon Kind="Restart" /></Button>
+          <Button Classes="tbi" Command="{Binding RestartCommand}" v:Loc.Tip="Restart (Ctrl+Shift+F5)"><v:VsIcon Kind="Restart" /></Button>
           <Border Classes="tbsep" />
-          <Button Classes="tbi" Command="{Binding StepIntoCommand}" ToolTip.Tip="Step Into (F11)"><v:VsIcon Kind="StepInto" /></Button>
-          <Button Classes="tbi" Command="{Binding StepOverCommand}" ToolTip.Tip="Step Over (F10)"><v:VsIcon Kind="StepOver" /></Button>
-          <Button Classes="tbi" Command="{Binding StepOutCommand}" ToolTip.Tip="Step Out (Shift+F11)"><v:VsIcon Kind="StepOut" /></Button>
+          <Button Classes="tbi" Command="{Binding StepIntoCommand}" v:Loc.Tip="Step Into (F11)"><v:VsIcon Kind="StepInto" /></Button>
+          <Button Classes="tbi" Command="{Binding StepOverCommand}" v:Loc.Tip="Step Over (F10)"><v:VsIcon Kind="StepOver" /></Button>
+          <Button Classes="tbi" Command="{Binding StepOutCommand}" v:Loc.Tip="Step Out (Shift+F11)"><v:VsIcon Kind="StepOut" /></Button>
         </StackPanel>
         <Border Classes="tbsep" />
-        <Button Classes="tbi" Command="{Binding BuildSolutionCommand}" ToolTip.Tip="Build Solution (Ctrl+Shift+B)"><v:VsIcon Kind="Build" /></Button>
+        <Button Classes="tbi" Command="{Binding BuildSolutionCommand}" v:Loc.Tip="Build Solution (Ctrl+Shift+B)"><v:VsIcon Kind="Build" /></Button>
         <Border Classes="tbsep" />
-        <Button Classes="tbi" Command="{Binding ShowClaudeCommand}" IsVisible="{Binding HasClaude}" ToolTip.Tip="Claude Code (Ctrl+Esc)"><v:VsIcon Kind="Claude" /></Button>
+        <Button Classes="tbi" Command="{Binding ShowClaudeCommand}" IsVisible="{Binding HasClaude}" v:Loc.Tip="Claude Code (Ctrl+Esc)"><v:VsIcon Kind="Claude" /></Button>
       </StackPanel>
       </DockPanel>
     </Border>
@@ -501,28 +501,28 @@
         </Style>
       </Border.Styles>
       <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" Margin="8,0,4,0">
-        <TextBlock Classes="sb" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="4,0,8,0" />
+        <TextBlock Classes="sb" Text="{v:Tr StatusText}" TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="4,0,8,0" />
         <!-- Git: the branch, how far it is from its upstream, what is changed -->
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
-          <Button Classes="tb sb" Click="OnBranchButtonClick" ToolTip.Tip="Branch" IsVisible="{Binding HasGit}">
+          <Button Classes="tb sb" Click="OnBranchButtonClick" v:Loc.Tip="Branch" IsVisible="{Binding HasGit}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Branch" />
               <TextBlock Text="{Binding GitBranch}" />
             </StackPanel>
           </Button>
-          <Button Classes="tb sb" Click="OnBranchButtonClick" ToolTip.Tip="Ahead and behind its upstream" IsVisible="{Binding GitSyncText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <Button Classes="tb sb" Click="OnBranchButtonClick" v:Loc.Tip="Ahead and behind its upstream" IsVisible="{Binding GitSyncText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <StackPanel Orientation="Horizontal" Spacing="5">
               <v:VsIcon Kind="Sync" />
               <TextBlock Text="{Binding GitSyncText}" />
             </StackPanel>
           </Button>
-          <Button Classes="tb sb" Command="{Binding ShowGitChangesCommand}" ToolTip.Tip="Pending changes" IsVisible="{Binding HasGit}">
+          <Button Classes="tb sb" Command="{Binding ShowGitChangesCommand}" v:Loc.Tip="Pending changes" IsVisible="{Binding HasGit}">
             <StackPanel Orientation="Horizontal" Spacing="5">
               <v:VsIcon Kind="Pencil" />
               <TextBlock Text="{Binding GitChangeCount}" />
             </StackPanel>
           </Button>
-          <Button Classes="tb sb" Command="{Binding ShowErrorListCommand}" ToolTip.Tip="Error List" IsVisible="{Binding HasSolution}">
+          <Button Classes="tb sb" Command="{Binding ShowErrorListCommand}" v:Loc.Tip="Error List" IsVisible="{Binding HasSolution}">
             <StackPanel Orientation="Horizontal" Spacing="5">
               <v:VsIcon Kind="ErrorLine" />
               <TextBlock Text="{Binding ErrorCount}" />
@@ -531,15 +531,15 @@
             </StackPanel>
           </Button>
         </StackPanel>
-        <TextBlock Grid.Column="3" Classes="sb" Text="{Binding ServerStatus}" Margin="0,0,13,0" />
+        <TextBlock Grid.Column="3" Classes="sb" Text="{v:Tr ServerStatus}" Margin="0,0,13,0" />
         <TextBlock Grid.Column="4" Classes="sb" Text="{Binding CaretText}" Margin="0,0,13,0" />
         <TextBlock Grid.Column="5" Classes="sb" Text="{Binding EditorInfoText}" Margin="0,0,10,0" xml:space="preserve" />
         <!-- The update, as Visual Studio's notification: a click opens Karvon Studio Installer -->
         <Button Name="UpdateBadge" Grid.Column="6" Classes="tb sb" Margin="0,0,4,0" IsVisible="{Binding HasUpdateBadge}" Click="OnUpdateBadgeClick"
-                ToolTip.Tip="Karvon Studio Installer">
+                v:Loc.Tip="Karvon Studio Installer">
           <StackPanel Orientation="Horizontal" Spacing="5">
             <v:VsIcon Kind="Pull" />
-            <TextBlock Text="{Binding UpdateBadge}" />
+            <TextBlock Text="{v:Tr UpdateBadge}" />
           </StackPanel>
         </Button>
         <!-- The modules' items (Pipelines: the branch's last run) -->
@@ -601,15 +601,15 @@
               <Border Width="52" Height="52" CornerRadius="13" ClipToBounds="True" VerticalAlignment="Center">
                 <Image Source="/Assets/karvon.png" Stretch="UniformToFill" />
               </Border>
-              <TextBlock Text="Karvon Studio" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Karvon Studio" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
             <WrapPanel Margin="0,20,0,0">
               <Button Classes="startCard" Command="{Binding OpenSolutionCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Border Classes="startTile"><v:VsIcon Kind="FolderOpenLine" /></Border>
                   <StackPanel Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Text="Open a project or solution" FontSize="15" FontWeight="SemiBold" />
-                    <TextBlock Text=".sln, .slnx, .csproj or a project file" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock v:Loc.Text="Open a project or solution" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock v:Loc.Text=".sln, .slnx, .csproj or a project file" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
                   </StackPanel>
                 </StackPanel>
               </Button>
@@ -617,8 +617,8 @@
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Border Classes="startTile"><v:VsIcon Kind="AddBox" /></Border>
                   <StackPanel Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Text="Create a new project" FontSize="15" FontWeight="SemiBold" />
-                    <TextBlock Text="dotnet new's templates and the languages' own" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock v:Loc.Text="Create a new project" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock v:Loc.Text="dotnet new's templates and the languages' own" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
                   </StackPanel>
                 </StackPanel>
               </Button>
@@ -626,13 +626,13 @@
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Border Classes="startTile"><v:VsIcon Kind="Download" /></Border>
                   <StackPanel Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Text="Clone a repository" FontSize="15" FontWeight="SemiBold" />
-                    <TextBlock Text="From GitHub, GitLab or any Git address" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock v:Loc.Text="Clone a repository" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock v:Loc.Text="From GitHub, GitLab or any Git address" FontSize="12.5" Foreground="{StaticResource VsGrayTextBrush}" />
                   </StackPanel>
                 </StackPanel>
               </Button>
             </WrapPanel>
-            <TextBlock Text="Open recent" FontSize="20" FontWeight="SemiBold" Margin="0,21,0,8" />
+            <TextBlock v:Loc.Text="Open recent" FontSize="20" FontWeight="SemiBold" Margin="0,21,0,8" />
             <!-- At the left, as wide as its widest row (its rows' 760 at most): wider cards over it leave it there. -->
             <ItemsControl ItemsSource="{Binding RecentSolutions}" HorizontalAlignment="Left" MinWidth="480" MaxWidth="760">
               <ItemsControl.ItemTemplate>
@@ -659,7 +659,7 @@
             <TabControl Name="BottomTabs" TabStripPlacement="Bottom" Padding="0" SelectionChanged="OnBottomTabSelected"
                         ItemContainerTheme="{StaticResource VsToolTab}">
               <!-- Error List -->
-              <TabItem Header="Error List" Tag="ErrorList">
+              <TabItem v:Loc.Header="Error List" Tag="ErrorList">
                 <DockPanel>
                   <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}" Padding="8,4">
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -681,16 +681,16 @@
                           <TextBlock Text="{Binding MessageCountText}" />
                         </StackPanel>
                       </ToggleButton>
-                      <TextBlock Text="Build + IntelliSense" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="Medium" Foreground="{StaticResource VsGrayTextBrush}" />
+                      <TextBlock v:Loc.Text="Build + IntelliSense" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="Medium" Foreground="{StaticResource VsGrayTextBrush}" />
                     </StackPanel>
                   </Border>
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="28,90,*,130,200,60" Background="{StaticResource VsToolWindowBrush}" Height="28" Margin="6,0"
                         TextElement.FontWeight="Medium">
-                    <TextBlock Grid.Column="1" Text="Code" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="2" Text="Description" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="3" Text="Project" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="4" Text="File" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
-                    <TextBlock Grid.Column="5" Text="Line" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock Grid.Column="1" v:Loc.Text="Code" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock Grid.Column="2" v:Loc.Text="Description" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock Grid.Column="3" v:Loc.Text="Project" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock Grid.Column="4" v:Loc.Text="File" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock Grid.Column="5" v:Loc.Text="Line" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" />
                   </Grid>
                   <ListBox Name="ErrorListBox" Classes="dense" ItemsSource="{Binding Errors}" DoubleTapped="OnErrorDoubleTapped">
                     <ListBox.ItemTemplate>
@@ -710,13 +710,13 @@
               </TabItem>
 
               <!-- Output -->
-              <TabItem Header="Output" Tag="Output">
+              <TabItem v:Loc.Header="Output" Tag="Output">
                 <DockPanel>
                   <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" Padding="4,2">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock Text="Show output from:" VerticalAlignment="Center" />
+                      <TextBlock v:Loc.Text="Show output from:" VerticalAlignment="Center" />
                       <ComboBox Classes="tb" Width="200" ItemsSource="{Binding OutputChannels}" SelectedItem="{Binding SelectedOutput}" />
-                      <Button Classes="tbi" Click="OnClearOutput" ToolTip.Tip="Clear All"><v:VsIcon Kind="ClearAll" /></Button>
+                      <Button Classes="tbi" Click="OnClearOutput" v:Loc.Tip="Clear All"><v:VsIcon Kind="ClearAll" /></Button>
                     </StackPanel>
                   </Border>
                   <ae:TextEditor Name="OutputEditor"
@@ -732,7 +732,7 @@
               </TabItem>
 
               <!-- Find Symbol Results -->
-              <TabItem Header="{Binding FindResultsTitle}" Tag="FindResults">
+              <TabItem Header="{v:Tr FindResultsTitle}" Tag="FindResults">
                 <ListBox Name="FindResultsBox" Classes="dense" ItemsSource="{Binding FindResults}" DoubleTapped="OnFindResultDoubleTapped">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:FindResultItem">
@@ -743,12 +743,12 @@
               </TabItem>
 
               <!-- Locals -->
-              <TabItem Header="Locals" Tag="Locals">
+              <TabItem v:Loc.Header="Locals" Tag="Locals">
                 <DockPanel>
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220" Classes="tableHeader">
-                    <TextBlock Text="Name" Margin="17,0,0,0" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="Type" VerticalAlignment="Center" />
+                    <TextBlock v:Loc.Text="Name" Margin="17,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" v:Loc.Text="Value" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" v:Loc.Text="Type" VerticalAlignment="Center" />
                   </Grid>
                   <TreeView Name="LocalsTree" ItemsSource="{Binding Locals}" Background="Transparent">
                     <TreeView.Styles>
@@ -770,14 +770,14 @@
               </TabItem>
 
               <!-- Watch -->
-              <TabItem Header="Watch 1" Tag="Watch">
+              <TabItem v:Loc.Header="Watch 1" Tag="Watch">
                 <DockPanel>
                   <TextBox Name="WatchInput" DockPanel.Dock="Top" Classes="search" Margin="4"
-                           PlaceholderText="Add item to watch (Enter)" KeyDown="OnWatchInputKeyDown" />
+                           v:Loc.PlaceholderText="Add item to watch (Enter)" KeyDown="OnWatchInputKeyDown" />
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="260,*,220,28" Classes="tableHeader">
-                    <TextBlock Text="Name" Margin="8,0,0,0" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="Type" VerticalAlignment="Center" />
+                    <TextBlock v:Loc.Text="Name" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" v:Loc.Text="Value" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" v:Loc.Text="Type" VerticalAlignment="Center" />
                   </Grid>
                   <ListBox Classes="dense" ItemsSource="{Binding Watches}">
                     <ListBox.ItemTemplate>
@@ -786,7 +786,7 @@
                           <TextBlock Text="{Binding Expression}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                           <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" VerticalAlignment="Center" FontFamily="{StaticResource VsCodeFont}" />
                           <TextBlock Grid.Column="2" Text="{Binding Type}" VerticalAlignment="Center" Foreground="{StaticResource VsGrayTextBrush}" TextTrimming="CharacterEllipsis" />
-                          <Button Grid.Column="3" Classes="tb" Padding="3,0" MinHeight="16" ToolTip.Tip="Delete Watch"
+                          <Button Grid.Column="3" Classes="tb" Padding="3,0" MinHeight="16" v:Loc.Tip="Delete Watch"
                                   Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveWatchCommand}"
                                   CommandParameter="{Binding}"><v:VsIcon Kind="Close" Width="12" Height="12" /></Button>
                         </Grid>
@@ -797,11 +797,11 @@
               </TabItem>
 
               <!-- Call Stack -->
-              <TabItem Header="Call Stack" Tag="CallStack">
+              <TabItem v:Loc.Header="Call Stack" Tag="CallStack">
                 <DockPanel>
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="24,*,200" Classes="tableHeader">
-                    <TextBlock Grid.Column="1" Text="Name" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="Location" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" v:Loc.Text="Name" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" v:Loc.Text="Location" VerticalAlignment="Center" />
                   </Grid>
                   <ListBox Classes="dense" ItemsSource="{Binding CallStack}" SelectedItem="{Binding SelectedFrame}">
                     <ListBox.ItemTemplate>
@@ -818,36 +818,36 @@
               </TabItem>
 
               <!-- Breakpoints: each on or off, its settings edited below -->
-              <TabItem Header="Breakpoints" Tag="Breakpoints">
+              <TabItem v:Loc.Header="Breakpoints" Tag="Breakpoints">
                 <DockPanel>
                   <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="4,2">
-                    <Button Classes="tb" Command="{Binding EnableAllBreakpointsCommand}" CommandParameter="true" ToolTip.Tip="Enable All Breakpoints"><v:VsIcon Kind="Breakpoint" Width="14" Height="14" /></Button>
-                    <Button Classes="tb" Command="{Binding EnableAllBreakpointsCommand}" CommandParameter="false" ToolTip.Tip="Disable All Breakpoints"><v:VsIcon Kind="Pause" Width="14" Height="14" /></Button>
-                    <Button Classes="tb" Command="{Binding DeleteAllBreakpointsCommand}" ToolTip.Tip="Delete All Breakpoints"><v:VsIcon Kind="Trash" Width="14" Height="14" /></Button>
+                    <Button Classes="tb" Command="{Binding EnableAllBreakpointsCommand}" CommandParameter="true" v:Loc.Tip="Enable All Breakpoints"><v:VsIcon Kind="Breakpoint" Width="14" Height="14" /></Button>
+                    <Button Classes="tb" Command="{Binding EnableAllBreakpointsCommand}" CommandParameter="false" v:Loc.Tip="Disable All Breakpoints"><v:VsIcon Kind="Pause" Width="14" Height="14" /></Button>
+                    <Button Classes="tb" Command="{Binding DeleteAllBreakpointsCommand}" v:Loc.Tip="Delete All Breakpoints"><v:VsIcon Kind="Trash" Width="14" Height="14" /></Button>
                   </StackPanel>
                   <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasSelectedBreakpoint}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,1,0,0" Padding="8,6">
                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
-                      <TextBlock Text="Condition (is true)" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource VsGrayTextBrush}" />
-                      <TextBox Grid.Column="1" Name="BreakpointConditionBox" Text="{Binding BreakpointCondition}" PlaceholderText="total &gt; 100" Margin="0,2"
+                      <TextBlock v:Loc.Text="Condition (is true)" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource VsGrayTextBrush}" />
+                      <TextBox Grid.Column="1" Name="BreakpointConditionBox" Text="{Binding BreakpointCondition}" v:Loc.PlaceholderText="total &gt; 100" Margin="0,2"
                                FontFamily="{StaticResource VsCodeFont}" />
-                      <TextBlock Grid.Row="1" Text="Hit count" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource VsGrayTextBrush}" />
-                      <TextBox Grid.Row="1" Grid.Column="1" Name="BreakpointHitBox" Text="{Binding BreakpointHitCondition}" PlaceholderText="5, &gt;= 5 or % 5, as the debugger takes it" Margin="0,2"
+                      <TextBlock Grid.Row="1" v:Loc.Text="Hit count" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource VsGrayTextBrush}" />
+                      <TextBox Grid.Row="1" Grid.Column="1" Name="BreakpointHitBox" Text="{Binding BreakpointHitCondition}" v:Loc.PlaceholderText="5, &gt;= 5 or % 5, as the debugger takes it" Margin="0,2"
                                FontFamily="{StaticResource VsCodeFont}" />
-                      <TextBlock Grid.Row="2" Text="Log a message (and go on)" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource VsGrayTextBrush}" />
-                      <TextBox Grid.Row="2" Grid.Column="1" Name="BreakpointLogBox" Text="{Binding BreakpointLogMessage}" PlaceholderText="total is {total}" Margin="0,2"
+                      <TextBlock Grid.Row="2" v:Loc.Text="Log a message (and go on)" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource VsGrayTextBrush}" />
+                      <TextBox Grid.Row="2" Grid.Column="1" Name="BreakpointLogBox" Text="{Binding BreakpointLogMessage}" v:Loc.PlaceholderText="total is {total}" Margin="0,2"
                                FontFamily="{StaticResource VsCodeFont}" />
-                      <Button Grid.Column="2" Grid.RowSpan="3" Content="Apply" Command="{Binding ApplyBreakpointSettingsCommand}" Margin="8,0,0,0" VerticalAlignment="Center" Padding="12,3" />
+                      <Button Grid.Column="2" Grid.RowSpan="3" v:Loc.Content="Apply" Command="{Binding ApplyBreakpointSettingsCommand}" Margin="8,0,0,0" VerticalAlignment="Center" Padding="12,3" />
                     </Grid>
                   </Border>
                   <ListBox Name="BreakpointList" Classes="dense" ItemsSource="{Binding BreakpointItems}" SelectedItem="{Binding SelectedBreakpoint}" DoubleTapped="OnBreakpointDoubleTapped">
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:BreakpointItem">
                         <Grid ColumnDefinitions="26,20,220,*,28">
-                          <CheckBox IsChecked="{Binding IsEnabled}" MinWidth="0" Padding="0" VerticalAlignment="Center" ToolTip.Tip="On or off" />
+                          <CheckBox IsChecked="{Binding IsEnabled}" MinWidth="0" Padding="0" VerticalAlignment="Center" v:Loc.Tip="On or off" />
                           <TextBlock Grid.Column="1" Text="{Binding Glyph}" Foreground="{kt:ThemeBrush '#E51400'}" VerticalAlignment="Center" />
                           <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding File}" />
                           <TextBlock Grid.Column="3" Text="{Binding Conditions}" Foreground="{StaticResource VsGrayTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          <Button Grid.Column="4" Classes="tb" Padding="3,0" MinHeight="16" ToolTip.Tip="Delete Breakpoint"
+                          <Button Grid.Column="4" Classes="tb" Padding="3,0" MinHeight="16" v:Loc.Tip="Delete Breakpoint"
                                   Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DeleteBreakpointCommand}"
                                   CommandParameter="{Binding}"><v:VsIcon Kind="Close" Width="12" Height="12" /></Button>
                         </Grid>
@@ -858,11 +858,11 @@
               </TabItem>
 
               <!-- Immediate: an expression evaluated where the program stopped -->
-              <TabItem Header="Immediate Window" Tag="Immediate">
+              <TabItem v:Loc.Header="Immediate Window" Tag="Immediate">
                 <DockPanel>
                   <TextBox Name="ImmediateInput" DockPanel.Dock="Bottom" Classes="search" Margin="4" FontFamily="{StaticResource VsCodeFont}"
-                           PlaceholderText="An expression, evaluated where the program stopped (Enter; Up for the ones before)" KeyDown="OnImmediateKeyDown" />
-                  <Button DockPanel.Dock="Top" Classes="tb" HorizontalAlignment="Left" Margin="4,2" Command="{Binding ClearImmediateCommand}" ToolTip.Tip="Clear All">
+                           v:Loc.PlaceholderText="An expression, evaluated where the program stopped (Enter; Up for the ones before)" KeyDown="OnImmediateKeyDown" />
+                  <Button DockPanel.Dock="Top" Classes="tb" HorizontalAlignment="Left" Margin="4,2" Command="{Binding ClearImmediateCommand}" v:Loc.Tip="Clear All">
                     <v:VsIcon Kind="ClearAll" Width="14" Height="14" />
                   </Button>
                   <ListBox Name="ImmediateList" Classes="dense" ItemsSource="{Binding Immediate}">
@@ -880,12 +880,12 @@
               </TabItem>
 
               <!-- Exception Settings: the exceptions the debugger breaks on -->
-              <TabItem Header="Exception Settings" Tag="ExceptionSettings">
+              <TabItem v:Loc.Header="Exception Settings" Tag="ExceptionSettings">
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Top" Margin="8,6" Foreground="{StaticResource VsGrayTextBrush}" IsVisible="{Binding HasExceptionFilters}"
                              Text="{Binding ExceptionDebugger, StringFormat='Break when these are thrown ({0}):'}" />
                   <TextBlock DockPanel.Dock="Top" Margin="8,6" TextWrapping="Wrap" Foreground="{StaticResource VsGrayTextBrush}" IsVisible="{Binding !HasExceptionFilters}"
-                             Text="Start debugging: the debugger says which exceptions it can break on, and they show here to check (kept for the next time)." />
+                             v:Loc.Text="Start debugging: the debugger says which exceptions it can break on, and they show here to check (kept for the next time)." />
                   <ItemsControl Name="ExceptionFilterList" ItemsSource="{Binding ExceptionFilters}" Margin="8,0">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:ExceptionFilterItem">
@@ -897,16 +897,16 @@
               </TabItem>
 
               <!-- Terminal -->
-              <TabItem Header="Terminal" Tag="Terminal">
+              <TabItem v:Loc.Header="Terminal" Tag="Terminal">
                 <DockPanel>
                   <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" Padding="6,2">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <TextBlock Text="{Binding TerminalTitle}" VerticalAlignment="Center" />
                       <!-- A program's console (a console app run or debugged) beside the shell: one of them shown -->
                       <Button Name="SwitchTerminalButton" Classes="tb" Command="{Binding SwitchTerminalCommand}" IsVisible="{Binding HasProgramConsole}"
-                              ToolTip.Tip="Switch between the program's console and the shell"><v:VsIcon Kind="Sync" Width="14" Height="14" /></Button>
-                      <Button Classes="tb" Command="{Binding NewTerminalCommand}" ToolTip.Tip="New Terminal (starts in the solution folder)"><v:VsIcon Kind="Plus" Width="14" Height="14" /></Button>
-                      <Button Classes="tb" Command="{Binding KillTerminalCommand}" ToolTip.Tip="Kill Terminal"><v:VsIcon Kind="Trash" Width="14" Height="14" /></Button>
+                              v:Loc.Tip="Switch between the program's console and the shell"><v:VsIcon Kind="Sync" Width="14" Height="14" /></Button>
+                      <Button Classes="tb" Command="{Binding NewTerminalCommand}" v:Loc.Tip="New Terminal (starts in the solution folder)"><v:VsIcon Kind="Plus" Width="14" Height="14" /></Button>
+                      <Button Classes="tb" Command="{Binding KillTerminalCommand}" v:Loc.Tip="Kill Terminal"><v:VsIcon Kind="Trash" Width="14" Height="14" /></Button>
                     </StackPanel>
                   </Border>
                   <ContentControl Content="{Binding ShownTerminal.Control}" />
@@ -914,10 +914,10 @@
               </TabItem>
             </TabControl>
             <StackPanel Name="BottomButtons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,5">
-              <Button Name="BottomAutoHideButton" Classes="tbi" Width="20" Height="20" MinHeight="20" Click="OnBottomAutoHide" ToolTip.Tip="Auto Hide">
+              <Button Name="BottomAutoHideButton" Classes="tbi" Width="20" Height="20" MinHeight="20" Click="OnBottomAutoHide" v:Loc.Tip="Auto Hide">
                 <v:VsIcon Name="BottomAutoHideIcon" Kind="Pin" Width="14" Height="14" />
               </Button>
-              <Button Name="BottomMinimizeButton" Classes="tbi" Width="20" Height="20" MinHeight="20" Click="OnBottomMinimize" ToolTip.Tip="Minimize">
+              <Button Name="BottomMinimizeButton" Classes="tbi" Width="20" Height="20" MinHeight="20" Click="OnBottomMinimize" v:Loc.Tip="Minimize">
                 <v:VsIcon Name="BottomMinimizeIcon" Kind="Minus" Width="14" Height="14" />
               </Button>
             </StackPanel>
@@ -935,19 +935,19 @@
               <StackPanel Background="{StaticResource VsEnvironmentBrush}" />
             </ItemsPanelTemplate>
           </TabControl.ItemsPanel>
-          <TabItem Header="Solution Explorer" Tag="SolutionExplorer">
+          <TabItem v:Loc.Header="Solution Explorer" Tag="SolutionExplorer">
             <DockPanel>
               <!-- Its name, and its actions at the right of it (the design's header) -->
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
-                <TextBlock Classes="toolTitle" Text="Solution Explorer" />
+                <TextBlock Classes="toolTitle" v:Loc.Text="Solution Explorer" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
-                  <Button Classes="tbi" Click="OnSyncWithActiveDocument" ToolTip.Tip="Sync with Active Document"><v:VsIcon Kind="Sync" /></Button>
-                  <Button Classes="tbi" Command="{Binding RefreshExplorerCommand}" ToolTip.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
-                  <Button Classes="tbi" Command="{Binding CollapseAllCommand}" ToolTip.Tip="Collapse All"><v:VsIcon Kind="CollapseAll" /></Button>
+                  <Button Classes="tbi" Click="OnSyncWithActiveDocument" v:Loc.Tip="Sync with Active Document"><v:VsIcon Kind="Sync" /></Button>
+                  <Button Classes="tbi" Command="{Binding RefreshExplorerCommand}" v:Loc.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
+                  <Button Classes="tbi" Command="{Binding CollapseAllCommand}" v:Loc.Tip="Collapse All"><v:VsIcon Kind="CollapseAll" /></Button>
                 </StackPanel>
               </Grid>
               <TextBox Name="ExplorerSearch" DockPanel.Dock="Top" Classes="search" Margin="8,0,8,6"
-                       PlaceholderText="Search files" TextChanged="OnExplorerSearchChanged">
+                       v:Loc.PlaceholderText="Search files" TextChanged="OnExplorerSearchChanged">
                 <TextBox.InnerLeftContent>
                   <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{StaticResource VsDimTextBrush}" />
                 </TextBox.InnerLeftContent>
@@ -999,45 +999,45 @@
             </DockPanel>
           </TabItem>
           <!-- Test Explorer -->
-          <TabItem Header="Test Explorer" Tag="TestExplorer">
+          <TabItem v:Loc.Header="Test Explorer" Tag="TestExplorer">
             <Grid RowDefinitions="Auto,Auto,*,4,170">
               <!-- Its name, and its actions at the right of it (the design's header) -->
               <Grid ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
-                <TextBlock Classes="toolTitle" Text="Test Explorer" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="toolTitle" v:Loc.Text="Test Explorer" TextTrimming="CharacterEllipsis" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1" Margin="0,0,8,0" VerticalAlignment="Center">
-                  <Button Classes="tbi" Command="{Binding RunAllTestsCommand}" ToolTip.Tip="Run All Tests (Ctrl+R, A)"><v:VsIcon Kind="RunAll" /></Button>
-                  <Button Classes="tbi" Command="{Binding RunSelectedTestsCommand}" ToolTip.Tip="Run"><v:VsIcon Kind="Start" /></Button>
-                  <Button Classes="tbi" Command="{Binding DebugSelectedTestsCommand}" ToolTip.Tip="Debug"><v:VsIcon Kind="DebugTests" /></Button>
-                  <Button Classes="tbi" Command="{Binding RunFailedTestsCommand}" ToolTip.Tip="Run Failed Tests"><v:VsIcon Kind="RunFailed" /></Button>
-                  <Button Classes="tbi" Command="{Binding RepeatLastTestRunCommand}" ToolTip.Tip="Repeat Last Run (Ctrl+R, L)"><v:VsIcon Kind="Restart" /></Button>
-                  <Button Classes="tbi" Command="{Binding CancelTestRunCommand}" ToolTip.Tip="Cancel"><v:VsIcon Kind="Stop" /></Button>
-                  <Button Classes="tbi" Command="{Binding RefreshTestsCommand}" ToolTip.Tip="Build and discover tests"><v:VsIcon Kind="Refresh" /></Button>
+                  <Button Classes="tbi" Command="{Binding RunAllTestsCommand}" v:Loc.Tip="Run All Tests (Ctrl+R, A)"><v:VsIcon Kind="RunAll" /></Button>
+                  <Button Classes="tbi" Command="{Binding RunSelectedTestsCommand}" v:Loc.Tip="Run"><v:VsIcon Kind="Start" /></Button>
+                  <Button Classes="tbi" Command="{Binding DebugSelectedTestsCommand}" v:Loc.Tip="Debug"><v:VsIcon Kind="DebugTests" /></Button>
+                  <Button Classes="tbi" Command="{Binding RunFailedTestsCommand}" v:Loc.Tip="Run Failed Tests"><v:VsIcon Kind="RunFailed" /></Button>
+                  <Button Classes="tbi" Command="{Binding RepeatLastTestRunCommand}" v:Loc.Tip="Repeat Last Run (Ctrl+R, L)"><v:VsIcon Kind="Restart" /></Button>
+                  <Button Classes="tbi" Command="{Binding CancelTestRunCommand}" v:Loc.Tip="Cancel"><v:VsIcon Kind="Stop" /></Button>
+                  <Button Classes="tbi" Command="{Binding RefreshTestsCommand}" v:Loc.Tip="Build and discover tests"><v:VsIcon Kind="Refresh" /></Button>
                 </StackPanel>
               </Grid>
               <!-- Passed, failed, skipped as the design's chips; the run's summary under them, on one line (all of it in its tip) -->
               <StackPanel Grid.Row="1" Margin="10,0,10,6" Spacing="5">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Border Classes="resultChip" ToolTip.Tip="Passed">
+                  <Border Classes="resultChip" v:Loc.Tip="Passed">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <v:VsIcon Kind="CheckCircle" Width="14" Height="14" Foreground="{kt:ThemeBrush '#4FB97F'}" />
                       <TextBlock Text="{Binding PassedCount}" />
                     </StackPanel>
                   </Border>
-                  <Border Classes="resultChip" ToolTip.Tip="Failed">
+                  <Border Classes="resultChip" v:Loc.Tip="Failed">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <v:VsIcon Kind="ErrorLine" Width="14" Height="14" Foreground="{kt:ThemeBrush '#E5636E'}" />
                       <TextBlock Text="{Binding FailedCount}" />
                     </StackPanel>
                   </Border>
-                  <Border Classes="resultChip" ToolTip.Tip="Skipped">
+                  <Border Classes="resultChip" v:Loc.Tip="Skipped">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <v:VsIcon Kind="Minus" Width="14" Height="14" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
                       <TextBlock Text="{Binding SkippedCount}" />
                     </StackPanel>
                   </Border>
                 </StackPanel>
-                <TextBlock Text="{Binding TestSummary}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{StaticResource VsDimTextBrush}"
-                           ToolTip.Tip="{Binding TestSummary}" IsVisible="{Binding TestSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{v:Tr TestSummary}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{StaticResource VsDimTextBrush}"
+                           ToolTip.Tip="{v:Tr TestSummary}" IsVisible="{Binding TestSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
               <TreeView Grid.Row="2" Name="TestTree" ItemsSource="{Binding TestRoots}" SelectedItem="{Binding SelectedTest}"
                         DoubleTapped="OnTestDoubleTapped" Background="Transparent">
@@ -1063,7 +1063,7 @@
                   <TextBlock Text="{Binding Location}" Foreground="{StaticResource VsGrayTextBrush}" />
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <v:VsIcon Kind="{Binding StateIcon}" Width="14" Height="14" />
-                    <TextBlock Text="{Binding State}" />
+                    <TextBlock Text="{v:Tr State}" />
                     <TextBlock Text="{Binding DurationText}" Foreground="{StaticResource VsGrayTextBrush}" />
                   </StackPanel>
                   <SelectableTextBlock Text="{Binding ErrorMessage}" Foreground="{kt:ThemeBrush '#F14C4C'}" TextWrapping="Wrap" FontFamily="{StaticResource VsCodeFont}" />
@@ -1075,23 +1075,23 @@
           </TabItem>
 
           <!-- Git Changes -->
-          <TabItem Header="Git Changes" Tag="GitChanges" v:ToolWindowTabs.Badge="{Binding GitChangeCount}">
+          <TabItem v:Loc.Header="Git Changes" Tag="GitChanges" v:ToolWindowTabs.Badge="{Binding GitChangeCount}">
             <DockPanel>
               <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
-                <TextBlock Classes="toolTitle" Text="Git Changes" />
+                <TextBlock Classes="toolTitle" v:Loc.Text="Git Changes" />
               </Border>
               <StackPanel DockPanel.Dock="Top" Margin="8,6" Spacing="6" IsVisible="{Binding HasGit}">
                 <!-- Repositories, branch, and fetch / pull / push / sync, as in Visual Studio's Git Changes -->
                 <Grid ColumnDefinitions="*,*,Auto">
                   <Button Name="GitRepositoryButton" Classes="gitbox" Click="OnGitRepositoryButtonClick" Margin="0,0,4,0" IsEnabled="{Binding IsMultiRepository}"
-                          ToolTip.Tip="Repositories">
+                          v:Loc.Tip="Repositories">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                       <v:VsIcon Kind="Repo" Width="14" Height="14" Margin="0,0,6,0" />
                       <TextBlock Grid.Column="1" Text="{Binding GitRepositoryLabel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       <v:VsIcon Grid.Column="2" Kind="Chevron" Width="12" Height="12" Margin="4,0,0,0" />
                     </Grid>
                   </Button>
-                  <Button Name="GitBranchButton" Grid.Column="1" Classes="gitbox" Click="OnGitChangesBranchClick" ToolTip.Tip="Branches">
+                  <Button Name="GitBranchButton" Grid.Column="1" Classes="gitbox" Click="OnGitChangesBranchClick" v:Loc.Tip="Branches">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                       <v:VsIcon Kind="Branch" Width="14" Height="14" Margin="0,0,6,0" />
                       <TextBlock Grid.Column="1" Text="{Binding GitScopeBranch}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
@@ -1100,16 +1100,16 @@
                   </Button>
                   <!-- Fetch, pull and push at hand; sync, the history and refresh in its "..." (the design's) -->
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="6,0,0,0">
-                    <Button Classes="tbi" Command="{Binding FetchCommand}" ToolTip.Tip="Fetch"><v:VsIcon Kind="Fetch" /></Button>
-                    <Button Classes="tbi" Command="{Binding PullCommand}" ToolTip.Tip="Pull"><v:VsIcon Kind="Pull" /></Button>
-                    <Button Classes="tbi" Command="{Binding PushCommand}" ToolTip.Tip="Push"><v:VsIcon Kind="Push" /></Button>
-                    <Button Classes="tbi" ToolTip.Tip="More">
+                    <Button Classes="tbi" Command="{Binding FetchCommand}" v:Loc.Tip="Fetch"><v:VsIcon Kind="Fetch" /></Button>
+                    <Button Classes="tbi" Command="{Binding PullCommand}" v:Loc.Tip="Pull"><v:VsIcon Kind="Pull" /></Button>
+                    <Button Classes="tbi" Command="{Binding PushCommand}" v:Loc.Tip="Push"><v:VsIcon Kind="Push" /></Button>
+                    <Button Classes="tbi" v:Loc.Tip="More">
                       <v:VsIcon Kind="More" />
                       <Button.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedRight">
-                          <MenuItem Header="Sync (Pull then Push)" Command="{Binding SyncCommand}" />
-                          <MenuItem Header="View Branch History" Command="{Binding ShowHistoryCommand}" />
-                          <MenuItem Header="Refresh" Click="OnGitRefreshClick" />
+                          <MenuItem v:Loc.Header="Sync (Pull then Push)" Command="{Binding SyncCommand}" />
+                          <MenuItem v:Loc.Header="View Branch History" Command="{Binding ShowHistoryCommand}" />
+                          <MenuItem v:Loc.Header="Refresh" Click="OnGitRefreshClick" />
                         </MenuFlyout>
                       </Button.Flyout>
                     </Button>
@@ -1117,14 +1117,14 @@
                 </Grid>
                 <!-- Outgoing / incoming, and who the commits are made as: the user's own git identity, never Claude -->
                 <DockPanel>
-                  <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="Outgoing / incoming commits">
+                  <StackPanel Orientation="Horizontal" Spacing="4" v:Loc.Tip="Outgoing / incoming commits">
                     <v:VsIcon Kind="Push" Width="12" Height="12" />
                     <v:VsIcon Kind="Pull" Width="12" Height="12" />
                     <TextBlock Text="{Binding GitScopeSync}" VerticalAlignment="Center" />
                   </StackPanel>
                   <TextBlock HorizontalAlignment="Right" Foreground="{StaticResource VsGrayTextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0,0,0"
                              IsVisible="{Binding GitAuthor, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <Run Text="Commits as" /><Run Text=" " /><Run Text="{Binding GitAuthor}" FontWeight="SemiBold" />
+                    <Run v:Loc.Text="Commits as" /><Run Text=" " /><Run Text="{Binding GitAuthor}" FontWeight="SemiBold" />
                   </TextBlock>
                 </DockPanel>
                 <!-- A merge (a cherry-pick, a revert, a rebase) under way: how it stands, abort it or go on -->
@@ -1132,18 +1132,18 @@
                         IsVisible="{Binding IsGitOperationInProgress}">
                   <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="6,0,0,0">
-                      <Button Content="Continue" Command="{Binding ContinueGitOperationCommand}" IsVisible="{Binding CanContinueGitOperation}" Padding="8,2" />
-                      <Button Content="Abort" Command="{Binding AbortGitOperationCommand}" Padding="8,2" />
+                      <Button v:Loc.Content="Continue" Command="{Binding ContinueGitOperationCommand}" IsVisible="{Binding CanContinueGitOperation}" Padding="8,2" />
+                      <Button v:Loc.Content="Abort" Command="{Binding AbortGitOperationCommand}" Padding="8,2" />
                     </StackPanel>
-                    <TextBlock Text="{Binding GitInProgressText}" TextWrapping="Wrap" Foreground="{kt:ThemeBrush '#E2C08D'}" VerticalAlignment="Center" />
+                    <TextBlock Text="{v:Tr GitInProgressText}" TextWrapping="Wrap" Foreground="{kt:ThemeBrush '#E2C08D'}" VerticalAlignment="Center" />
                   </DockPanel>
                 </Border>
                 <!-- The message, with Claude's pen in its corner -->
                 <Grid>
-                  <TextBox Name="CommitMessageBox" Text="{Binding CommitMessage}" PlaceholderText="Enter a message &lt;Required&gt;" AcceptsReturn="True" TextWrapping="Wrap"
+                  <TextBox Name="CommitMessageBox" Text="{Binding CommitMessage}" v:Loc.PlaceholderText="Enter a message &lt;Required&gt;" AcceptsReturn="True" TextWrapping="Wrap"
                            MinHeight="84" MaxHeight="180" Background="{kt:ThemeBrush '#2B2B2F'}" BorderBrush="{kt:ThemeBrush '#333338'}" CornerRadius="10" Padding="8,8,24,8" />
                   <Button Classes="tbi" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,8" Command="{Binding WriteCommitMessageCommand}"
-                          ToolTip.Tip="Claude writes the message from the changes (you review it before committing)">
+                          v:Loc.Tip="Claude writes the message from the changes (you review it before committing)">
                     <Panel>
                       <v:VsIcon Kind="Sparkle" Foreground="{kt:ThemeBrush '#D97757'}" IsVisible="{Binding !IsWritingCommitMessage}" />
                       <v:VsIcon Kind="Claude" IsVisible="{Binding IsWritingCommitMessage}" />
@@ -1154,27 +1154,27 @@
                   <Button Classes="accent" Command="{Binding CommitCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <v:VsIcon Kind="Check" Width="14" Height="14" Foreground="White" />
-                      <TextBlock Text="{Binding CommitButtonText}" />
+                      <TextBlock Text="{v:Tr CommitButtonText}" />
                     </StackPanel>
                   </Button>
                   <!-- Stash, with the message's text, as Visual Studio's Commit dropdown -->
-                  <Button Name="StashButton" Grid.Column="1" Classes="plain" Margin="8,0,0,0" ToolTip.Tip="Stash">
+                  <Button Name="StashButton" Grid.Column="1" Classes="plain" Margin="8,0,0,0" v:Loc.Tip="Stash">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <v:VsIcon Kind="Chevron" Width="11" Height="11" />
-                      <TextBlock Text="Stash" VerticalAlignment="Center" />
+                      <TextBlock v:Loc.Text="Stash" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button.Flyout>
                       <MenuFlyout>
-                        <MenuItem Header="Stash All" Command="{Binding StashAllCommand}" />
-                        <MenuItem Header="Stash All and Keep Staged" Command="{Binding StashKeepStagedCommand}" />
-                        <MenuItem Header="Stash Staged" Command="{Binding StashStagedCommand}" />
+                        <MenuItem v:Loc.Header="Stash All" Command="{Binding StashAllCommand}" />
+                        <MenuItem v:Loc.Header="Stash All and Keep Staged" Command="{Binding StashKeepStagedCommand}" />
+                        <MenuItem v:Loc.Header="Stash Staged" Command="{Binding StashStagedCommand}" />
                       </MenuFlyout>
                     </Button.Flyout>
                   </Button>
                 </Grid>
               </StackPanel>
               <TextBlock DockPanel.Dock="Top" Margin="8" TextWrapping="Wrap" Foreground="{StaticResource VsGrayTextBrush}"
-                         IsVisible="{Binding !HasGit}" Text="The open solution is not in a Git repository." />
+                         IsVisible="{Binding !HasGit}" v:Loc.Text="The open solution is not in a Git repository." />
               <ScrollViewer IsVisible="{Binding HasGit}">
                 <StackPanel Margin="4,0" Spacing="2">
                   <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,4,4,0" IsVisible="{Binding !!StagedChanges.Count}">
@@ -1182,10 +1182,10 @@
                       <v:VsIcon Kind="Chevron" Width="12" Height="12" Classes.collapsed="{Binding !IsStagedSectionExpanded}" />
                     </Button>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="4,0,0,0">
-                      <TextBlock Text="Staged Changes" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <TextBlock v:Loc.Text="Staged Changes" FontWeight="SemiBold" VerticalAlignment="Center" />
                       <Border Classes="count"><TextBlock Text="{Binding StagedChanges.Count}" /></Border>
                     </StackPanel>
-                    <Button Grid.Column="2" Classes="textLink" Content="Unstage All" Command="{Binding UnstageAllCommand}" ToolTip.Tip="Unstage All" />
+                    <Button Grid.Column="2" Classes="textLink" v:Loc.Content="Unstage All" Command="{Binding UnstageAllCommand}" v:Loc.Tip="Unstage All" />
                   </Grid>
                   <ListBox Name="StagedRowsList" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding StagedRows}" DoubleTapped="OnGitItemDoubleTapped">
                     <ListBox.IsVisible>
@@ -1206,7 +1206,7 @@
                           <TextBlock Grid.Column="3" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="2,0,0,0"
                                      FontWeight="{Binding Kind, Converter={x:Static v:GitRowWeightConverter.Instance}}" />
                           <StackPanel Grid.Column="4" Classes="rowActions" Orientation="Horizontal">
-                            <Button Classes="tb" Padding="4,0" MinHeight="16" ToolTip.Tip="Unstage"
+                            <Button Classes="tb" Padding="4,0" MinHeight="16" v:Loc.Tip="Unstage"
                                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).UnstageRowCommand}" CommandParameter="{Binding}"><v:VsIcon Kind="Minus" Width="13" Height="13" /></Button>
                           </StackPanel>
                           <TextBlock Grid.Column="5" Text="{Binding Letter}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,2,0"
@@ -1220,10 +1220,10 @@
                       <v:VsIcon Kind="Chevron" Width="12" Height="12" Classes.collapsed="{Binding !IsChangesSectionExpanded}" />
                     </Button>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="4,0,0,0">
-                      <TextBlock Text="Changes" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <TextBlock v:Loc.Text="Changes" FontWeight="SemiBold" VerticalAlignment="Center" />
                       <Border Classes="count"><TextBlock Text="{Binding UnstagedChanges.Count}" /></Border>
                     </StackPanel>
-                    <Button Grid.Column="2" Classes="textLink" Content="Stage All" Command="{Binding StageAllCommand}" ToolTip.Tip="Stage All" />
+                    <Button Grid.Column="2" Classes="textLink" v:Loc.Content="Stage All" Command="{Binding StageAllCommand}" v:Loc.Tip="Stage All" />
                   </Grid>
                   <ListBox Name="UnstagedRowsList" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding UnstagedRows}" DoubleTapped="OnGitItemDoubleTapped"
                            IsVisible="{Binding IsChangesSectionExpanded}">
@@ -1239,9 +1239,9 @@
                           <TextBlock Grid.Column="3" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="2,0,0,0"
                                      FontWeight="{Binding Kind, Converter={x:Static v:GitRowWeightConverter.Instance}}" />
                           <StackPanel Grid.Column="4" Classes="rowActions" Orientation="Horizontal">
-                            <Button Classes="tb" Padding="4,0" MinHeight="16" ToolTip.Tip="Undo Changes" IsVisible="{Binding Item, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            <Button Classes="tb" Padding="4,0" MinHeight="16" v:Loc.Tip="Undo Changes" IsVisible="{Binding Item, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DiscardCommand}" CommandParameter="{Binding Item}"><v:VsIcon Kind="Discard" Width="13" Height="13" /></Button>
-                            <Button Classes="tb" Padding="4,0" MinHeight="16" ToolTip.Tip="Stage"
+                            <Button Classes="tb" Padding="4,0" MinHeight="16" v:Loc.Tip="Stage"
                                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).StageRowCommand}" CommandParameter="{Binding}"><v:VsIcon Kind="Plus" Width="13" Height="13" /></Button>
                           </StackPanel>
                           <TextBlock Grid.Column="5" Text="{Binding Letter}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,2,0"
@@ -1250,7 +1250,7 @@
                       </DataTemplate>
                     </ListBox.ItemTemplate>
                   </ListBox>
-                  <TextBlock Margin="8,6" Foreground="{StaticResource VsGrayTextBrush}" IsVisible="{Binding HasNoGitChanges}" Text="No changes: nothing to commit." />
+                  <TextBlock Margin="8,6" Foreground="{StaticResource VsGrayTextBrush}" IsVisible="{Binding HasNoGitChanges}" v:Loc.Text="No changes: nothing to commit." />
                   <!-- Stashes: applied, popped, dropped; opened, their files -->
                   <TextBlock Text="{Binding Stashes.Count, StringFormat=Stashes ({0})}" FontWeight="SemiBold" Margin="6,8,4,2" IsVisible="{Binding HasStashes}" />
                   <ItemsControl Name="StashList" ItemsSource="{Binding Stashes}">
@@ -1260,9 +1260,9 @@
                           <Grid ColumnDefinitions="Auto,*" Background="Transparent" Margin="2,1">
                             <Grid.ContextMenu>
                               <ContextMenu>
-                                <MenuItem Header="Apply" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ApplyStashCommand}" CommandParameter="{Binding}" />
-                                <MenuItem Header="Pop" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PopStashCommand}" CommandParameter="{Binding}" />
-                                <MenuItem Header="Drop" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DropStashCommand}" CommandParameter="{Binding}" />
+                                <MenuItem v:Loc.Header="Apply" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ApplyStashCommand}" CommandParameter="{Binding}" />
+                                <MenuItem v:Loc.Header="Pop" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PopStashCommand}" CommandParameter="{Binding}" />
+                                <MenuItem v:Loc.Header="Drop" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DropStashCommand}" CommandParameter="{Binding}" />
                               </ContextMenu>
                             </Grid.ContextMenu>
                             <Button Classes="tbi gitChevron" Padding="0" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleStashCommand}" CommandParameter="{Binding}">
@@ -1289,24 +1289,24 @@
             </DockPanel>
           </TabItem>
           <!-- Code Coverage Results: each file's lines covered, the least covered first -->
-          <TabItem Header="Code Coverage Results" Tag="CoverageResults">
+          <TabItem v:Loc.Header="Code Coverage Results" Tag="CoverageResults">
             <DockPanel>
               <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
-                <TextBlock Classes="toolTitle" Text="Code Coverage Results" />
+                <TextBlock Classes="toolTitle" v:Loc.Text="Code Coverage Results" />
               </Border>
               <Border DockPanel.Dock="Top" Padding="4,2">
                 <StackPanel Orientation="Horizontal" Spacing="2">
-                  <Button Classes="tb" Command="{Binding AnalyzeCodeCoverageCommand}" ToolTip.Tip="Analyze Code Coverage for All Tests"><v:VsIcon Kind="RunAll" Width="14" Height="14" /></Button>
-                  <Button Classes="tb" Command="{Binding LoadCoverageReportCommand}" ToolTip.Tip="Load a Coverage Report (Cobertura XML, LCOV)"><v:VsIcon Kind="Open" Width="14" Height="14" /></Button>
-                  <ToggleButton Classes="tb" IsChecked="{Binding ShowCoverageColoring}" ToolTip.Tip="Show Code Coverage Coloring"><v:VsIcon Kind="ToolCoverage" Width="14" Height="14" /></ToggleButton>
-                  <Button Classes="tb" Command="{Binding ClearCoverageCommand}" IsEnabled="{Binding HasCoverage}" ToolTip.Tip="Clear the Results"><v:VsIcon Kind="ClearAll" Width="14" Height="14" /></Button>
+                  <Button Classes="tb" Command="{Binding AnalyzeCodeCoverageCommand}" v:Loc.Tip="Analyze Code Coverage for All Tests"><v:VsIcon Kind="RunAll" Width="14" Height="14" /></Button>
+                  <Button Classes="tb" Command="{Binding LoadCoverageReportCommand}" v:Loc.Tip="Load a Coverage Report (Cobertura XML, LCOV)"><v:VsIcon Kind="Open" Width="14" Height="14" /></Button>
+                  <ToggleButton Classes="tb" IsChecked="{Binding ShowCoverageColoring}" v:Loc.Tip="Show Code Coverage Coloring"><v:VsIcon Kind="ToolCoverage" Width="14" Height="14" /></ToggleButton>
+                  <Button Classes="tb" Command="{Binding ClearCoverageCommand}" IsEnabled="{Binding HasCoverage}" v:Loc.Tip="Clear the Results"><v:VsIcon Kind="ClearAll" Width="14" Height="14" /></Button>
                 </StackPanel>
               </Border>
-              <TextBlock DockPanel.Dock="Top" Name="CoverageSummaryText" Text="{Binding CoverageSummary}" Margin="8,2,8,4" Foreground="{StaticResource VsGrayTextBrush}" TextWrapping="Wrap" />
+              <TextBlock DockPanel.Dock="Top" Name="CoverageSummaryText" Text="{v:Tr CoverageSummary}" Margin="8,2,8,4" Foreground="{StaticResource VsGrayTextBrush}" TextWrapping="Wrap" />
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,64,72" Margin="8,2" IsVisible="{Binding HasCoverage}">
-                <TextBlock Text="File" Foreground="{StaticResource VsGrayTextBrush}" />
-                <TextBlock Grid.Column="1" Text="Covered" Foreground="{StaticResource VsGrayTextBrush}" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="2" Text="Lines" Foreground="{StaticResource VsGrayTextBrush}" HorizontalAlignment="Right" />
+                <TextBlock v:Loc.Text="File" Foreground="{StaticResource VsGrayTextBrush}" />
+                <TextBlock Grid.Column="1" v:Loc.Text="Covered" Foreground="{StaticResource VsGrayTextBrush}" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="2" v:Loc.Text="Lines" Foreground="{StaticResource VsGrayTextBrush}" HorizontalAlignment="Right" />
               </Grid>
               <ListBox Name="CoverageList" Classes="dense" ItemsSource="{Binding CoverageRows}" DoubleTapped="OnCoverageDoubleTapped">
                 <ListBox.ItemTemplate>
@@ -1327,29 +1327,29 @@
           </TabItem>
 
           <!-- Diagnostic Tools: the program's CPU and memory as it runs; a memory snapshot, a CPU profile -->
-          <TabItem Header="Diagnostic Tools" Tag="DiagnosticTools">
+          <TabItem v:Loc.Header="Diagnostic Tools" Tag="DiagnosticTools">
             <DockPanel>
               <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
-                <TextBlock Classes="toolTitle" Text="Diagnostic Tools" />
+                <TextBlock Classes="toolTitle" v:Loc.Text="Diagnostic Tools" />
               </Border>
               <StackPanel DockPanel.Dock="Top" Margin="8,4" Spacing="6">
                 <DockPanel>
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
-                    <TextBlock Text="CPU (% of all processors)" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock v:Loc.Text="CPU (% of all processors)" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="1" Name="CpuUsageText" Text="{Binding CpuText}" />
                   </Grid>
                   <v:UsageGraph Name="CpuGraph" Height="70" Margin="0,2" Values="{Binding CpuHistory}" Maximum="100" Color="{kt:ThemeColor '#3794FF'}" />
                 </DockPanel>
                 <DockPanel>
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
-                    <TextBlock Text="Process Memory (MB)" Foreground="{StaticResource VsGrayTextBrush}" />
+                    <TextBlock v:Loc.Text="Process Memory (MB)" Foreground="{StaticResource VsGrayTextBrush}" />
                     <TextBlock Grid.Column="1" Name="MemoryUsageText" Text="{Binding MemoryText}" />
                   </Grid>
                   <v:UsageGraph Name="MemoryGraph" Height="70" Margin="0,2" Values="{Binding MemoryHistory}" Color="{kt:ThemeColor '#E2A355'}" />
                 </DockPanel>
               </StackPanel>
               <WrapPanel DockPanel.Dock="Top" Margin="8,2" Orientation="Horizontal">
-                <TextBlock Text="Process" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource VsGrayTextBrush}" />
+                <TextBlock v:Loc.Text="Process" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource VsGrayTextBrush}" />
                 <ComboBox Name="DiagnosticProcessBox" ItemsSource="{Binding DiagnosticProcesses}" SelectedItem="{Binding SelectedDiagnosticProcess}" MinWidth="180" Margin="0,0,8,4">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="diag:DiagnosedProcess">
@@ -1368,12 +1368,12 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Text="for" VerticalAlignment="Center" Margin="8,0,4,0" Foreground="{StaticResource VsGrayTextBrush}" IsVisible="{Binding HasTimedDiagnostics}" />
-                <ComboBox ItemsSource="{Binding TraceDurations}" SelectedItem="{Binding SelectedTraceDuration}" IsVisible="{Binding HasTimedDiagnostics}" ToolTip.Tip="How long a CPU profile records (seconds)" />
-                <TextBlock Text="s" VerticalAlignment="Center" Margin="4,0,8,0" Foreground="{StaticResource VsGrayTextBrush}" IsVisible="{Binding HasTimedDiagnostics}" />
-                <Button Classes="tb" Command="{Binding CancelDiagnosticCommand}" IsVisible="{Binding IsRunningDiagnostic}" ToolTip.Tip="Cancel"><v:VsIcon Kind="Stop" Width="14" Height="14" /></Button>
+                <TextBlock v:Loc.Text="for" VerticalAlignment="Center" Margin="8,0,4,0" Foreground="{StaticResource VsGrayTextBrush}" IsVisible="{Binding HasTimedDiagnostics}" />
+                <ComboBox ItemsSource="{Binding TraceDurations}" SelectedItem="{Binding SelectedTraceDuration}" IsVisible="{Binding HasTimedDiagnostics}" v:Loc.Tip="How long a CPU profile records (seconds)" />
+                <TextBlock v:Loc.Text="s" VerticalAlignment="Center" Margin="4,0,8,0" Foreground="{StaticResource VsGrayTextBrush}" IsVisible="{Binding HasTimedDiagnostics}" />
+                <Button Classes="tb" Command="{Binding CancelDiagnosticCommand}" IsVisible="{Binding IsRunningDiagnostic}" v:Loc.Tip="Cancel"><v:VsIcon Kind="Stop" Width="14" Height="14" /></Button>
               </WrapPanel>
-              <TextBlock DockPanel.Dock="Top" Name="DiagnosticsMessageText" Text="{Binding DiagnosticsMessage}" Margin="8,4" TextWrapping="Wrap" Foreground="{StaticResource VsGrayTextBrush}" />
+              <TextBlock DockPanel.Dock="Top" Name="DiagnosticsMessageText" Text="{v:Tr DiagnosticsMessage}" Margin="8,4" TextWrapping="Wrap" Foreground="{StaticResource VsGrayTextBrush}" />
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,80,80" Margin="8,2" IsVisible="{Binding HasDiagnosticReport}">
                 <TextBlock Text="{Binding DiagnosticReport.NameHeader}" Foreground="{StaticResource VsGrayTextBrush}" />
                 <TextBlock Grid.Column="1" Text="{Binding DiagnosticReport.FirstHeader}" Foreground="{StaticResource VsGrayTextBrush}" HorizontalAlignment="Right" />
@@ -1405,13 +1405,13 @@
       <!-- Dock guides, shown while a tool window tab is dragged -->
       <Panel Name="DockOverlay" Grid.ColumnSpan="5" IsVisible="False" IsHitTestVisible="False" ZIndex="100">
         <Border Name="DockZoneLeft" Classes="dockzone" HorizontalAlignment="Left" Width="260">
-          <TextBlock Text="Dock Left" />
+          <TextBlock v:Loc.Text="Dock Left" />
         </Border>
         <Border Name="DockZoneRight" Classes="dockzone" HorizontalAlignment="Right" Width="260">
-          <TextBlock Text="Dock Right" />
+          <TextBlock v:Loc.Text="Dock Right" />
         </Border>
         <Border Name="DockZoneBottom" Classes="dockzone" VerticalAlignment="Bottom" Height="200" Margin="270,0">
-          <TextBlock Text="Dock Bottom" />
+          <TextBlock v:Loc.Text="Dock Bottom" />
         </Border>
         <!-- Where a tab dragged over a tab strip (an activity bar, the bottom tabs) goes -->
         <Canvas Name="ToolDropLayer">

@@ -30,23 +30,23 @@
 
   <DockPanel>
     <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
-      <TextBlock Classes="toolTitle" Text="Skills" />
+      <TextBlock Classes="toolTitle" v:Loc.Text="Skills" />
     </Border>
     <Border DockPanel.Dock="Top" Padding="4,2">
       <StackPanel Orientation="Horizontal" Spacing="2">
-        <Button Name="NewSkillButton" Classes="tbi" Command="{Binding NewSkillCommand}" ToolTip.Tip="New Skill…">
+        <Button Name="NewSkillButton" Classes="tbi" Command="{Binding NewSkillCommand}" v:Loc.Tip="New Skill…">
           <v:VsIcon Kind="Plus" />
         </Button>
-        <Button Classes="tbi" Command="{Binding ShowMarketplaceCommand}" ToolTip.Tip="Browse the Skills Marketplace">
+        <Button Classes="tbi" Command="{Binding ShowMarketplaceCommand}" v:Loc.Tip="Browse the Skills Marketplace">
           <v:VsIcon Kind="Package" />
         </Button>
-        <Button Classes="tbi" Command="{Binding GenerateMemoryFilesCommand}" ToolTip.Tip="Generate AGENTS.md and GEMINI.md from CLAUDE.md">
+        <Button Classes="tbi" Command="{Binding GenerateMemoryFilesCommand}" v:Loc.Tip="Generate AGENTS.md and GEMINI.md from CLAUDE.md">
           <v:VsIcon Kind="Sync" />
         </Button>
-        <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Read the skills again">
+        <Button Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Read the skills again">
           <v:VsIcon Kind="Refresh" />
         </Button>
-        <Button Classes="tbi" Command="{Binding CollapseAllCommand}" ToolTip.Tip="Collapse All">
+        <Button Classes="tbi" Command="{Binding CollapseAllCommand}" v:Loc.Tip="Collapse All">
           <v:VsIcon Kind="CollapseAll" />
         </Button>
       </StackPanel>
@@ -55,10 +55,10 @@
     <TreeView Name="Tree" ItemsSource="{Binding Roots}" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
       <TreeView.DataTemplates>
         <DataTemplate DataType="kvm:SkillsMarketplaceNode">
-          <Grid Classes="node" ColumnDefinitions="Auto,Auto,*" ToolTip.Tip="Skills from GitHub repositories and teams' registries">
+          <Grid Classes="node" ColumnDefinitions="Auto,Auto,*" v:Loc.Tip="Skills from GitHub repositories and teams' registries">
             <v:VsIcon Kind="Package" Width="15" Height="15" Foreground="{kt:ThemeBrush '#4DAAFC'}" />
-            <TextBlock Grid.Column="1" Margin="6,0,0,0" Text="Browse the marketplace" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Classes="detail" Margin="8,0,0,0" Text="GitHub, teams' registries" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Margin="6,0,0,0" v:Loc.Text="Browse the marketplace" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Classes="detail" Margin="8,0,0,0" v:Loc.Text="GitHub, teams' registries" TextTrimming="CharacterEllipsis" />
           </Grid>
         </DataTemplate>
 
@@ -66,8 +66,8 @@
           <Grid Classes="node" ColumnDefinitions="Auto,*">
             <Grid.ContextMenu>
               <ContextMenu>
-                <MenuItem Header="New Skill…" Command="{Binding $parent[UserControl].((kvm:SkillsExplorerViewModel)DataContext).NewSkillCommand}" />
-                <MenuItem Header="Generate AGENTS.md and GEMINI.md" Command="{Binding $parent[UserControl].((kvm:SkillsExplorerViewModel)DataContext).GenerateMemoryFilesCommand}" />
+                <MenuItem v:Loc.Header="New Skill…" Command="{Binding $parent[UserControl].((kvm:SkillsExplorerViewModel)DataContext).NewSkillCommand}" />
+                <MenuItem v:Loc.Header="Generate AGENTS.md and GEMINI.md" Command="{Binding $parent[UserControl].((kvm:SkillsExplorerViewModel)DataContext).GenerateMemoryFilesCommand}" />
               </ContextMenu>
             </Grid.ContextMenu>
             <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" />
@@ -81,8 +81,8 @@
           <Grid Classes="node" ColumnDefinitions="Auto,Auto,*" ToolTip.Tip="{Binding ToolTip}">
             <Grid.ContextMenu>
               <ContextMenu>
-                <MenuItem Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
-                <MenuItem Header="Edit SKILL.md" Command="{Binding EditCommand}" />
+                <MenuItem v:Loc.Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
+                <MenuItem v:Loc.Header="Edit SKILL.md" Command="{Binding EditCommand}" />
               </ContextMenu>
             </Grid.ContextMenu>
             <Panel Width="13" Height="13" Margin="0,0,6,0">
@@ -98,8 +98,8 @@
           <Grid Classes="node" ColumnDefinitions="Auto,Auto,*" ToolTip.Tip="{Binding File}">
             <Grid.ContextMenu>
               <ContextMenu>
-                <MenuItem Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
-                <MenuItem Header="Copy Path" Click="OnCopy" Tag="{Binding File}" />
+                <MenuItem v:Loc.Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
+                <MenuItem v:Loc.Header="Copy Path" Click="OnCopy" Tag="{Binding File}" />
               </ContextMenu>
             </Grid.ContextMenu>
             <v:VsIcon Kind="{Binding Icon}" Width="13" Height="13" Margin="0,0,6,0" />

@@ -308,7 +308,7 @@ public sealed partial class PortsViewModel : ObservableObject, IDisposable
         try
         {
             await OpenAsync(forward, await KeyAsync(ask), run.Token);
-            Host.Status($"Ports: localhost:{forward.Port} is at {forward.Address}.");
+            Host.Status(L.F("Ports: localhost:{0} is at {1}.", forward.Port, forward.Address));
         }
         catch (OperationCanceledException)
         {
@@ -392,7 +392,7 @@ public sealed partial class PortsViewModel : ObservableObject, IDisposable
                 forward.Connections = tunnel.Connections;
         });
         tunnel.LimitReached += _ => Dispatcher.UIThread.Post(() =>
-            Host.Status($"Ports: {tunnel.PublicAddress} turned a visitor away: it has as many connections as {ServiceName} allows."));
+            Host.Status(L.F("Ports: {0} turned a visitor away: it has as many connections as {1} allows.", tunnel.PublicAddress, ServiceName)));
         tunnel.Closed += reason => Dispatcher.UIThread.Post(() => _ = LostAsync(forward, tunnel, reason));
     }
 
@@ -413,7 +413,7 @@ public sealed partial class PortsViewModel : ObservableObject, IDisposable
             {
                 await Task.Delay(Retries[Math.Min(attempt, Retries.Length - 1)], run.Token);
                 await OpenAsync(forward, await KeyAsync(ask: false), run.Token);
-                Host.Status($"Ports: localhost:{forward.Port} is at {forward.Address} again.");
+                Host.Status(L.F("Ports: localhost:{0} is at {1} again.", forward.Port, forward.Address));
                 return;
             }
             catch (OperationCanceledException) when (run.IsCancellationRequested)

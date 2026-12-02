@@ -6,7 +6,7 @@
         xmlns:v="using:Karvon.Views"
         x:Class="Karvon.Views.StartWindow"
         x:DataType="vm:StartViewModel"
-        Title="Karvon"
+        v:Loc.Title="Karvon"
         Width="1200" Height="780" MinWidth="860" MinHeight="580"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/karvon.png"
@@ -253,15 +253,15 @@
           <Image Source="/Assets/karvon.png" Stretch="UniformToFill" />
         </Border>
         <StackPanel VerticalAlignment="Center" Spacing="2">
-          <TextBlock Text="Karvon Studio" FontSize="34" FontWeight="SemiBold" />
+          <TextBlock v:Loc.Text="Karvon Studio" FontSize="34" FontWeight="SemiBold" />
           <TextBlock Name="AboutText" Text="{Binding About}" FontSize="13.5" FontWeight="Medium" Classes="gray" Margin="2,0,0,0" />
         </StackPanel>
       </StackPanel>
 
       <DockPanel Grid.Row="1">
-        <TextBlock DockPanel.Dock="Top" Classes="section" Text="Open recent" />
+        <TextBlock DockPanel.Dock="Top" Classes="section" v:Loc.Text="Open recent" />
         <Panel DockPanel.Dock="Top" Margin="0,10,0,6">
-          <TextBox Name="RecentSearchBox" Classes="startSearch" Text="{Binding RecentSearch}" PlaceholderText="Search recent">
+          <TextBox Name="RecentSearchBox" Classes="startSearch" Text="{Binding RecentSearch}" v:Loc.PlaceholderText="Search recent">
             <TextBox.InnerLeftContent>
               <v:VsIcon Kind="Search" Width="15" Height="15" Margin="8,0,2,0" Foreground="{StaticResource VsDimTextBrush}" />
             </TextBox.InnerLeftContent>
@@ -273,7 +273,7 @@
           </TextBox>
         </Panel>
         <TextBlock DockPanel.Dock="Top" IsVisible="{Binding !HasRecent}" Classes="gray" TextWrapping="Wrap" Margin="6,8,0,0" MaxWidth="460" HorizontalAlignment="Left"
-                   Text="As you use Karvon, any solutions or projects that you open will show up here for quick access. You can pin anything that you open frequently so that it's always at the top of the list." />
+                   v:Loc.Text="As you use Karvon, any solutions or projects that you open will show up here for quick access. You can pin anything that you open frequently so that it's always at the top of the list." />
         <ScrollViewer>
           <ItemsControl Name="RecentList" ItemsSource="{Binding RecentGroups}">
             <ItemsControl.ItemTemplate>
@@ -302,11 +302,11 @@
                             </StackPanel>
                             <TextBlock Grid.Column="3" Text="{Binding DateText}" FontSize="12.5" Classes="dim" VerticalAlignment="Center" Margin="8,0,8,0" />
                             <Button Grid.Column="4" Classes="tbi pin" Classes.pinned="{Binding IsPinned}" VerticalAlignment="Center"
-                                    ToolTip.Tip="Pin / unpin this item"
+                                    v:Loc.Tip="Pin / unpin this item"
                                     Command="{Binding $parent[Window].((vm:StartViewModel)DataContext).TogglePinCommand}" CommandParameter="{Binding}">
                               <v:VsIcon Kind="Pin" />
                             </Button>
-                            <Button Grid.Column="5" Classes="tbi more" VerticalAlignment="Center" ToolTip.Tip="More" Click="OnRecentMore">
+                            <Button Grid.Column="5" Classes="tbi more" VerticalAlignment="Center" v:Loc.Tip="More" Click="OnRecentMore">
                               <v:VsIcon Kind="More" Foreground="{StaticResource VsGrayTextBrush}" />
                             </Button>
                           </Grid>
@@ -323,13 +323,13 @@
 
       <ScrollViewer Grid.Row="1" Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="8">
-          <TextBlock Classes="section" Text="Get started" Margin="0,0,0,4" />
+          <TextBlock Classes="section" v:Loc.Text="Get started" Margin="0,0,0,4" />
           <Button Name="CloneCard" Classes="card" Command="{Binding ShowCloneCommand}">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Border Classes="tile"><v:VsIcon Kind="Download" /></Border>
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Classes="cardTitle" Text="Clone a repository" />
-                <TextBlock Classes="cardText" Text="From GitHub, GitLab or any Git address" />
+                <TextBlock Classes="cardTitle" v:Loc.Text="Clone a repository" />
+                <TextBlock Classes="cardText" v:Loc.Text="From GitHub, GitLab or any Git address" />
               </StackPanel>
               <v:VsIcon Grid.Column="2" Classes="go" Kind="ArrowRight" Margin="8,0,6,0" />
             </Grid>
@@ -338,8 +338,8 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Border Classes="tile"><v:VsIcon Kind="FolderOpenLine" /></Border>
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Classes="cardTitle" Text="Open a project or solution" />
-                <TextBlock Classes="cardText" Text=".sln, .slnx, .csproj or a project file" />
+                <TextBlock Classes="cardTitle" v:Loc.Text="Open a project or solution" />
+                <TextBlock Classes="cardText" v:Loc.Text=".sln, .slnx, .csproj or a project file" />
               </StackPanel>
               <v:VsIcon Grid.Column="2" Classes="go" Kind="ArrowRight" Margin="8,0,6,0" />
             </Grid>
@@ -348,8 +348,8 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Border Classes="tile"><v:VsIcon Kind="FolderLine" /></Border>
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Classes="cardTitle" Text="Open a local folder" />
-                <TextBlock Classes="cardText" Text="Any folder: its tasks.json, launch.json and package.json" />
+                <TextBlock Classes="cardTitle" v:Loc.Text="Open a local folder" />
+                <TextBlock Classes="cardText" v:Loc.Text="Any folder: its tasks.json, launch.json and package.json" />
               </StackPanel>
               <v:VsIcon Grid.Column="2" Classes="go" Kind="ArrowRight" Margin="8,0,6,0" />
             </Grid>
@@ -358,8 +358,8 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Border Classes="tile"><v:VsIcon Kind="AddBox" /></Border>
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Classes="cardTitle" Text="Create a new project" />
-                <TextBlock Classes="cardText" Text="dotnet new's templates and the languages' own" />
+                <TextBlock Classes="cardTitle" v:Loc.Text="Create a new project" />
+                <TextBlock Classes="cardText" v:Loc.Text="dotnet new's templates and the languages' own" />
               </StackPanel>
               <v:VsIcon Grid.Column="2" Classes="go" Kind="ArrowRight" Margin="8,0,6,0" />
             </Grid>
@@ -367,13 +367,13 @@
           <Border Name="ClaudeCard" Background="{StaticResource VsToolWindowBrush}" CornerRadius="14" Padding="13,11,13,8" Margin="0,6,0,0">
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
               <v:VsIcon Kind="Claude" Width="22" Height="22" Margin="0,0,10,0" VerticalAlignment="Top" />
-              <TextBlock Grid.Column="1" Classes="cardTitle" Text="Start with Claude Code" />
+              <TextBlock Grid.Column="1" Classes="cardTitle" v:Loc.Text="Start with Claude Code" />
               <TextBlock Grid.Row="1" Grid.Column="1" Classes="cardText" Margin="0,5,0,0"
-                         Text="Describe the app you want; Claude makes the project, builds it and runs its tests here." />
+                         v:Loc.Text="Describe the app you want; Claude makes the project, builds it and runs its tests here." />
               <Button Grid.Row="2" Grid.Column="1" Classes="link" HorizontalAlignment="Right" Margin="0,6,0,0"
                       Command="{Binding ContinueToCommand}" CommandParameter="{x:Static vm:StartThen.Claude}">
                 <StackPanel Orientation="Horizontal" Spacing="5">
-                  <TextBlock Text="Open Claude" FontSize="13" />
+                  <TextBlock v:Loc.Text="Open Claude" FontSize="13" />
                   <v:VsIcon Kind="ArrowRight" Width="13" Height="13" />
                 </StackPanel>
               </Button>
@@ -386,10 +386,10 @@
     <!-- ===== Create a new project ===== -->
     <Grid IsVisible="{Binding IsNewProject}" ColumnDefinitions="300,40,*">
       <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Classes="pageTitle" Text="{Binding NewProjectTitle}" />
-        <TextBlock DockPanel.Dock="Top" Classes="section" FontSize="15" Text="Recent project templates" Margin="0,4,0,0" />
+        <TextBlock DockPanel.Dock="Top" Classes="pageTitle" Text="{v:Tr NewProjectTitle}" />
+        <TextBlock DockPanel.Dock="Top" Classes="section" FontSize="15" v:Loc.Text="Recent project templates" Margin="0,4,0,0" />
         <TextBlock DockPanel.Dock="Top" Classes="gray" TextWrapping="Wrap" Margin="0,10,0,0" IsVisible="{Binding !RecentTemplates.Count}"
-                   Text="A list of your recently accessed templates will be displayed here." />
+                   v:Loc.Text="A list of your recently accessed templates will be displayed here." />
         <ListBox Classes="templates recentTemplates" Margin="-8,8,0,0" ItemsSource="{Binding RecentTemplates}" SelectedItem="{Binding SelectedTemplate}" DoubleTapped="OnTemplateDoubleTapped">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:TemplateItem">
@@ -408,7 +408,7 @@
 
       <DockPanel Grid.Column="2" Margin="0,8,0,0">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
-          <TextBox Name="TemplateSearchBox" Classes="startSearch" Text="{Binding TemplateSearch}" PlaceholderText="Search for templates (Alt+S)">
+          <TextBox Name="TemplateSearchBox" Classes="startSearch" Text="{Binding TemplateSearch}" v:Loc.PlaceholderText="Search for templates (Alt+S)">
             <TextBox.InnerLeftContent>
               <v:VsIcon Kind="Search" Width="15" Height="15" Margin="8,0,2,0" Foreground="{StaticResource VsDimTextBrush}" />
             </TextBox.InnerLeftContent>
@@ -418,12 +418,18 @@
               </Border>
             </TextBox.InnerRightContent>
           </TextBox>
-          <Button Grid.Column="1" Classes="link" Content="Clear all" Margin="11,0,0,0" Command="{Binding ClearTemplateFiltersCommand}" />
+          <Button Grid.Column="1" Classes="link" v:Loc.Content="Clear all" Margin="11,0,0,0" Command="{Binding ClearTemplateFiltersCommand}" />
         </Grid>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,10,*,10,*" Margin="0,8,0,8">
-          <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding LanguageFilter}" HorizontalAlignment="Stretch" />
-          <ComboBox Grid.Column="2" ItemsSource="{Binding Platforms}" SelectedItem="{Binding PlatformFilter}" HorizontalAlignment="Stretch" />
-          <ComboBox Grid.Column="4" ItemsSource="{Binding ProjectTypes}" SelectedItem="{Binding ProjectTypeFilter}" HorizontalAlignment="Stretch" />
+          <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding LanguageFilter}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static v:LocConverters.Translate}}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox Grid.Column="2" ItemsSource="{Binding Platforms}" SelectedItem="{Binding PlatformFilter}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static v:LocConverters.Translate}}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox Grid.Column="4" ItemsSource="{Binding ProjectTypes}" SelectedItem="{Binding ProjectTypeFilter}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static v:LocConverters.Translate}}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
         </Grid>
         <Panel>
           <ListBox Name="TemplateList" Classes="templates" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}"
@@ -459,7 +465,7 @@
           </ListBox>
           <StackPanel IsVisible="{Binding TemplatesLoading}" Orientation="Horizontal" Spacing="10" Margin="10" VerticalAlignment="Top">
             <ProgressBar IsIndeterminate="True" Width="120" />
-            <TextBlock Text="Loading templates..." Classes="gray" />
+            <TextBlock v:Loc.Text="Loading templates..." Classes="gray" />
           </StackPanel>
         </Panel>
       </DockPanel>
@@ -468,7 +474,7 @@
     <!-- ===== Configure your new project ===== -->
     <ScrollViewer IsVisible="{Binding IsConfigure}">
       <StackPanel HorizontalAlignment="Left" Width="600">
-        <TextBlock Classes="pageTitle" Text="Configure your new project" />
+        <TextBlock Classes="pageTitle" v:Loc.Text="Configure your new project" />
         <StackPanel Orientation="Horizontal" Spacing="12">
           <TextBlock Text="{Binding SelectedTemplateName}" FontSize="15" VerticalAlignment="Center" />
           <ItemsControl ItemsSource="{Binding SelectedTemplateTags}" VerticalAlignment="Center">
@@ -486,18 +492,18 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </StackPanel>
-        <TextBlock Classes="label" Text="Project name" Margin="0,22,0,5" />
+        <TextBlock Classes="label" v:Loc.Text="Project name" Margin="0,22,0,5" />
         <TextBox Name="ProjectNameBox" Text="{Binding ProjectName}" />
-        <TextBlock Classes="label" Text="Location" />
+        <TextBlock Classes="label" v:Loc.Text="Location" />
         <Grid ColumnDefinitions="*,Auto">
           <TextBox Text="{Binding Location}" />
-          <Button Grid.Column="1" Classes="secondary" MinWidth="36" Padding="8,4" Margin="6,0,0,0" Content="..." ToolTip.Tip="Browse"
+          <Button Grid.Column="1" Classes="secondary" MinWidth="36" Padding="8,4" Margin="6,0,0,0" Content="..." v:Loc.Tip="Browse"
                   Command="{Binding BrowseLocationCommand}" />
         </Grid>
         <StackPanel IsVisible="{Binding IsCreatingSolution}">
-          <TextBlock Classes="label" Text="Solution name" />
+          <TextBlock Classes="label" v:Loc.Text="Solution name" />
           <TextBox Text="{Binding SolutionName}" IsEnabled="{Binding CanEditSolutionName}" />
-          <CheckBox IsChecked="{Binding SolutionInSameDirectory}" Content="Place solution and project in the same directory" Margin="0,12,0,0" />
+          <CheckBox IsChecked="{Binding SolutionInSameDirectory}" v:Loc.Content="Place solution and project in the same directory" Margin="0,12,0,0" />
         </StackPanel>
         <TextBlock Text="{Binding CreatedInText}" Classes="gray" TextWrapping="Wrap" Margin="0,16,0,0" />
         <TextBlock Text="{Binding ConfigureError}" Foreground="{StaticResource VsErrorBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
@@ -508,7 +514,7 @@
     <!-- ===== Additional information ===== -->
     <ScrollViewer IsVisible="{Binding IsAdditionalInformation}">
       <StackPanel HorizontalAlignment="Left" Width="600">
-        <TextBlock Classes="pageTitle" Text="Additional information" />
+        <TextBlock Classes="pageTitle" v:Loc.Text="Additional information" />
         <StackPanel Orientation="Horizontal" Spacing="12">
           <TextBlock Text="{Binding SelectedTemplateName}" FontSize="15" VerticalAlignment="Center" />
           <ItemsControl ItemsSource="{Binding SelectedTemplateTags}" VerticalAlignment="Center">
@@ -545,20 +551,20 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock Classes="gray" Margin="0,14,0,0" Text="This template has no additional options." IsVisible="{Binding !Options.Count}" />
+        <TextBlock Classes="gray" Margin="0,14,0,0" v:Loc.Text="This template has no additional options." IsVisible="{Binding !Options.Count}" />
       </StackPanel>
     </ScrollViewer>
 
     <!-- ===== Clone a repository ===== -->
     <StackPanel IsVisible="{Binding IsClone}" HorizontalAlignment="Left" Width="600">
-      <TextBlock Classes="pageTitle" Text="Clone a repository" />
-      <TextBlock Text="Enter a Git repository URL" FontSize="15" />
-      <TextBlock Classes="label" Text="Repository location" />
+      <TextBlock Classes="pageTitle" v:Loc.Text="Clone a repository" />
+      <TextBlock v:Loc.Text="Enter a Git repository URL" FontSize="15" />
+      <TextBlock Classes="label" v:Loc.Text="Repository location" />
       <TextBox Name="CloneUrlBox" Text="{Binding CloneUrl}" PlaceholderText="https://github.com/owner/repository.git" />
-      <TextBlock Classes="label" Text="Path" />
+      <TextBlock Classes="label" v:Loc.Text="Path" />
       <Grid ColumnDefinitions="*,Auto">
         <TextBox Text="{Binding ClonePath}" />
-        <Button Grid.Column="1" Classes="secondary" MinWidth="36" Padding="8,4" Margin="6,0,0,0" Content="..." ToolTip.Tip="Browse"
+        <Button Grid.Column="1" Classes="secondary" MinWidth="36" Padding="8,4" Margin="6,0,0,0" Content="..." v:Loc.Tip="Browse"
                 Command="{Binding BrowseClonePathCommand}" />
       </Grid>
       <TextBlock Text="{Binding CloneError}" Classes="gray" TextWrapping="Wrap" Margin="0,10,0,0"
@@ -576,24 +582,24 @@
           <TextBlock Text="{Binding BusyText}" Classes="gray" TextTrimming="CharacterEllipsis" MaxWidth="560" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsHome}">
-        <Button Classes="footer" Content="Tools and Features" Command="{Binding ContinueToCommand}" CommandParameter="{x:Static vm:StartThen.ToolsAndFeatures}" />
+        <Button Classes="footer" v:Loc.Content="Tools and Features" Command="{Binding ContinueToCommand}" CommandParameter="{x:Static vm:StartThen.ToolsAndFeatures}" />
         <TextBlock Text="·" Classes="dim" VerticalAlignment="Center" />
-        <Button Classes="footer" Content="Settings" Command="{Binding ContinueToCommand}" CommandParameter="{x:Static vm:StartThen.Settings}" />
+        <Button Classes="footer" v:Loc.Content="Settings" Command="{Binding ContinueToCommand}" CommandParameter="{x:Static vm:StartThen.Settings}" />
         <TextBlock Text="·" Classes="dim" VerticalAlignment="Center" />
         <Button Classes="footer" Content="{Binding WhatsNewText}" Click="OnWhatsNew" />
         </StackPanel>
       </StackPanel>
       <Button Grid.Column="1" Classes="link" VerticalAlignment="Bottom" Command="{Binding ContinueWithoutCodeCommand}" IsVisible="{Binding IsHome}" FontSize="13.5">
         <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBlock Text="Continue without code" />
+          <TextBlock v:Loc.Text="Continue without code" />
           <v:VsIcon Kind="ArrowRight" Width="13" Height="13" />
         </StackPanel>
       </Button>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsHome}">
-        <Button Classes="secondary" Content="Back" Command="{Binding BackCommand}" />
-        <Button Name="NextButton" Classes="primary" Content="Next" Command="{Binding NextCommand}" IsVisible="{Binding ShowNext}" />
-        <Button Name="CreateButton" Classes="primary" Content="Create" Command="{Binding CreateCommand}" IsVisible="{Binding IsAdditionalInformation}" />
-        <Button Name="CloneButton" Classes="primary" Content="Clone" Command="{Binding CloneCommand}" IsVisible="{Binding IsClone}" />
+        <Button Classes="secondary" v:Loc.Content="Back" Command="{Binding BackCommand}" />
+        <Button Name="NextButton" Classes="primary" v:Loc.Content="Next" Command="{Binding NextCommand}" IsVisible="{Binding ShowNext}" />
+        <Button Name="CreateButton" Classes="primary" v:Loc.Content="Create" Command="{Binding CreateCommand}" IsVisible="{Binding IsAdditionalInformation}" />
+        <Button Name="CloneButton" Classes="primary" v:Loc.Content="Clone" Command="{Binding CloneCommand}" IsVisible="{Binding IsClone}" />
       </StackPanel>
     </Grid>
     <!-- The update's notification, in the corner (above Back and Next) -->

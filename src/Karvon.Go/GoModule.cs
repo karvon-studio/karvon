@@ -65,10 +65,10 @@ public sealed class GoModule : KarvonModule
     {
         var installing = GoTools.FindGopls() is null;
         if (installing)
-            Workbench.Status($"Installing gopls {GoTools.GoplsVersion} (go install)...");
+            Workbench.Status(L.F("Installing gopls {0} (go install)...", GoTools.GoplsVersion));
         var server = await GoplsServer.StartAsync(start);
         if (installing)
-            Workbench.Status($"gopls {GoTools.GoplsVersion} installed.");
+            Workbench.Status(L.F("gopls {0} installed.", GoTools.GoplsVersion));
         return server;
     }
 }

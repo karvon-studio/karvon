@@ -18,30 +18,30 @@
               <TextBlock Text="{Binding Row.Tag}" />
             </Border>
             <Border Classes="pill" Classes.green="{Binding Row.InUse}">
-              <TextBlock Text="{Binding Row.StatusText}" />
+              <TextBlock Text="{v:Tr Row.StatusText}" />
             </Border>
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="18" Margin="32,0,0,0">
             <StackPanel Orientation="Horizontal" Spacing="2">
               <TextBlock Text="{Binding Row.ShortId}" Classes="dkMono dkMuted" VerticalAlignment="Center" />
-              <Button Classes="dkIcon" Width="22" Height="22" Click="OnCopy" Tag="{Binding Row.Image.Id}" ToolTip.Tip="Copy the image ID">
+              <Button Classes="dkIcon" Width="22" Height="22" Click="OnCopy" Tag="{Binding Row.Image.Id}" v:Loc.Tip="Copy the image ID">
                 <v:VsIcon Kind="Copy" Width="12" Height="12" />
               </Button>
             </StackPanel>
             <TextBlock Text="{Binding Row.SizeText}" Classes="dkMuted" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Row.CreatedText, StringFormat='Created {0}'}" Classes="dkMuted" VerticalAlignment="Center" />
+            <TextBlock Classes="dkMuted" VerticalAlignment="Center"><Run v:Loc.Text="Created " /><Run Text="{Binding Row.CreatedText}" /></TextBlock>
             <TextBlock Text="{Binding UsedByText}" Classes="dkMuted" VerticalAlignment="Center" />
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-          <Button Classes="dkOutline" Command="{Binding PullCommand}" IsVisible="{Binding CanPull}" Content="Pull" ToolTip.Tip="Pull its newest version" />
+          <Button Classes="dkOutline" Command="{Binding PullCommand}" IsVisible="{Binding CanPull}" v:Loc.Content="Pull" v:Loc.Tip="Pull its newest version" />
           <Button Name="RunButton" Classes="dkPrimary" Command="{Binding RunCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="DockerPlay" Width="13" Height="13" />
-              <TextBlock Text="Run" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Run" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button Classes="dkIcon" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete">
+          <Button Classes="dkIcon" Command="{Binding DeleteCommand}" v:Loc.Tip="Delete">
             <v:VsIcon Kind="DockerDelete" />
           </Button>
         </StackPanel>
@@ -67,8 +67,8 @@
       </ItemsControl>
       <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
-          <Button Classes="dkTab" Classes.selected="{Binding IsLayers}" Command="{Binding ShowTabCommand}" CommandParameter="layers" Content="Layers" />
-          <Button Classes="dkTab" Classes.selected="{Binding IsInspect}" Command="{Binding ShowTabCommand}" CommandParameter="inspect" Content="Inspect" />
+          <Button Classes="dkTab" Classes.selected="{Binding IsLayers}" Command="{Binding ShowTabCommand}" CommandParameter="layers" v:Loc.Content="Layers" />
+          <Button Classes="dkTab" Classes.selected="{Binding IsInspect}" Command="{Binding ShowTabCommand}" CommandParameter="inspect" v:Loc.Content="Inspect" />
         </StackPanel>
       </Border>
     </StackPanel>
@@ -76,9 +76,9 @@
       <DockPanel IsVisible="{Binding IsLayers}">
         <Border DockPanel.Dock="Top" Classes="dkTableHeader">
           <Grid ColumnDefinitions="*,100,130">
-            <TextBlock Text="Created by" Classes="dkHeader" Margin="8,0,0,0" />
-            <TextBlock Grid.Column="1" Text="Size" Classes="dkHeader" />
-            <TextBlock Grid.Column="2" Text="Created" Classes="dkHeader" />
+            <TextBlock v:Loc.Text="Created by" Classes="dkHeader" Margin="8,0,0,0" />
+            <TextBlock Grid.Column="1" v:Loc.Text="Size" Classes="dkHeader" />
+            <TextBlock Grid.Column="2" v:Loc.Text="Created" Classes="dkHeader" />
           </Grid>
         </Border>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">

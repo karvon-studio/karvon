@@ -74,16 +74,16 @@ public partial class MainViewModel : IWorkbench
     {
         KeepComponent(component);
         var output = ((IWorkbench)this).Output("Modules");
-        output.Append($"Installing {component.Name} {component.Version}...");
+        output.Append(L.F("Installing {0} {1}...", component.Name, component.Version));
         try
         {
             await component.InstallAsync(output.Append, ct);
-            output.Append($"{component.Name} {component.Version} is installed.");
+            output.Append(L.F("{0} {1} is installed.", component.Name, component.Version));
             return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            output.Append($"{component.Name} could not be installed: {ex.Message}");
+            output.Append(L.F("{0} could not be installed: {1}", component.Name, ex.Message));
             return false;
         }
     }
@@ -102,7 +102,7 @@ public partial class MainViewModel : IWorkbench
         foreach (var module in AllModules.Where(m => turnedOn.Contains(m.Id)))
             foreach (var component in module.Components.Where(c => !c.IsInstalled()))
             {
-                ((IWorkbench)this).Status($"Installing {component.Name} {component.Version} ({module.Name})...");
+                ((IWorkbench)this).Status(L.F("Installing {0} {1} ({2})...", component.Name, component.Version, module.Name));
                 installed &= await InstallComponentAsync(component, ct);
             }
         return installed;
@@ -357,7 +357,7 @@ public partial class MainViewModel : IWorkbench
     }
 
     void IWorkbench.ShowDiff(string path, string before, string after, string beforeTitle, string afterTitle, string key) =>
-        ShowDiff(new DiffViewModel(path, before, after, beforeTitle, afterTitle, key));
+        ShowDiff(new DiffViewModel(path, before, after, L.T(beforeTitle), L.T(afterTitle), key));
 
     IEnumerable<IClaudeTool> IWorkbench.ClaudeTools() => IdeClaudeTools.Create(this);
 }

@@ -144,11 +144,11 @@ public partial class StartWindow : Window
         {
             ItemsSource = new object[]
             {
-                Item("Open", () => vm.OpenRecentCommand.Execute(item)),
-                Item(item.IsPinned ? "Unpin" : "Pin", () => vm.TogglePinCommand.Execute(item)),
-                Item("Copy Path", () => _ = Clipboard is { } clipboard ? clipboard.SetTextAsync(item.Path) : Task.CompletedTask),
+                Item(L.T("Open"), () => vm.OpenRecentCommand.Execute(item)),
+                Item(item.IsPinned ? L.T("Unpin") : L.T("Pin"), () => vm.TogglePinCommand.Execute(item)),
+                Item(L.T("Copy Path"), () => _ = Clipboard is { } clipboard ? clipboard.SetTextAsync(item.Path) : Task.CompletedTask),
                 new Separator(),
-                Item("Remove From List", () => vm.RemoveRecentCommand.Execute(item)),
+                Item(L.T("Remove From List"), () => vm.RemoveRecentCommand.Execute(item)),
             },
         }.Open(target);
     }
@@ -175,14 +175,14 @@ public partial class StartWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open Project/Solution",
+            Title = L.T("Open Project/Solution"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("All Project Files") { Patterns = ["*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj"] },
-                new FilePickerFileType("Solution Files") { Patterns = ["*.sln", "*.slnx"] },
-                new FilePickerFileType("Project Files") { Patterns = ["*.csproj", "*.fsproj", "*.vbproj"] },
-                new FilePickerFileType("All files") { Patterns = ["*"] },
+                new FilePickerFileType(L.T("All Project Files")) { Patterns = ["*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj"] },
+                new FilePickerFileType(L.T("Solution Files")) { Patterns = ["*.sln", "*.slnx"] },
+                new FilePickerFileType(L.T("Project Files")) { Patterns = ["*.csproj", "*.fsproj", "*.vbproj"] },
+                new FilePickerFileType(L.T("All files")) { Patterns = ["*"] },
             ],
         });
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
@@ -190,7 +190,7 @@ public partial class StartWindow : Window
 
     async Task<string?> PickFolderAsync(string title)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = L.T(title), AllowMultiple = false });
         return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
     }
 }

@@ -58,16 +58,16 @@ public partial class MainViewModel
                 OpenClaudeFile(Str(input, "path"), Int(input, "startLine", 0, 0, int.MaxValue), Int(input, "endLine", 0, 0, int.MaxValue));
                 break;
             case "find_in_files" when output.Detail is IReadOnlyList<FoundText> found:
-                ShowClaudeFindResults($"Claude: '{Str(input, "query")}'", found);
+                ShowClaudeFindResults(L.F("Claude: '{0}'", Str(input, "query")), found);
                 break;
             case "code_symbols" when output.Detail is IReadOnlyList<FoundText> found:
-                ShowClaudeFindResults($"Claude: symbols '{Str(input, "query")}'", found);
+                ShowClaudeFindResults(L.F("Claude: symbols '{0}'", Str(input, "query")), found);
                 break;
             case "code_references" when output.Detail is IReadOnlyList<FoundText> found:
-                ShowClaudeFindResults($"Claude: references to {Str(input, "symbol")}", found);
+                ShowClaudeFindResults(L.F("Claude: references to {0}", Str(input, "symbol")), found);
                 break;
             case "code_implementations" when output.Detail is IReadOnlyList<FoundText> found:
-                ShowClaudeFindResults($"Claude: implementations of {Str(input, "symbol")}", found);
+                ShowClaudeFindResults(L.F("Claude: implementations of {0}", Str(input, "symbol")), found);
                 break;
             case "code_read_symbol" or "code_definition" when output.Detail is FoundCode code:
                 OpenClaudeFile(code.Path, code.StartLine, code.EndLine);

@@ -88,9 +88,9 @@ public sealed class SkillNode(SkillsExplorerViewModel explorer, Skill skill, int
 
     public bool HasProblems => Problems > 0;
 
-    public string Detail => Skill.Where + (Problems > 0 ? $" · {Problems} problem{(Problems == 1 ? "" : "s")}" : "");
+    public string Detail => Skill.Where + (Problems > 0 ? " · " + (Problems == 1 ? L.F("{0} problem", Problems) : L.F("{0} problems", Problems)) : "");
 
-    public string ToolTip => Skill.Description.Length > 0 ? Skill.Description : "(no description)";
+    public string ToolTip => Skill.Description.Length > 0 ? Skill.Description : L.T("(no description)");
 
     public IRelayCommand OpenCommand { get; } = new RelayCommand(() => explorer.Open(skill));
 
@@ -134,9 +134,9 @@ public sealed class SkillsMarketplaceDocument(SkillsMarketplaceViewModel marketp
 
     public override string Key => "skills:marketplace";
 
-    public override string Title => "Skills Marketplace";
+    public override string Title => L.T("Skills Marketplace");
 
-    public override string ToolTip => "Skills from GitHub repositories and teams' registries";
+    public override string ToolTip => L.T("Skills from GitHub repositories and teams' registries");
 }
 
 /// <summary>
@@ -195,7 +195,7 @@ public sealed partial class SkillsExplorerViewModel : ObservableObject, IDisposa
         var roots = new List<SkillsTreeNode> { Roots.OfType<SkillsMarketplaceNode>().FirstOrDefault() ?? new SkillsMarketplaceNode(this) };
 
         var skills = Library.Skills();
-        var group = new SkillsGroupNode("skills", "Skills");
+        var group = new SkillsGroupNode("skills", L.T("Skills"));
         var problems = 0;
         foreach (var skill in skills)
         {
@@ -203,27 +203,27 @@ public sealed partial class SkillsExplorerViewModel : ObservableObject, IDisposa
             problems += failed > 0 ? 1 : 0;
             group.Items.Add(new SkillNode(this, skill, failed));
         }
-        group.Detail = skills.Count == 0 ? "none yet: New Skill…" : $"{skills.Count}" + (problems > 0 ? $" · {problems} with problems" : "");
+        group.Detail = skills.Count == 0 ? L.T("none yet: New Skill…") : $"{skills.Count}" + (problems > 0 ? " · " + L.F("{0} with problems", problems) : "");
         roots.Add(group);
 
         void Files(string kind, string title, IEnumerable<SkillsFileNode> nodes)
         {
-            var files = new SkillsGroupNode(kind, title);
+            var files = new SkillsGroupNode(kind, L.T(title));
             foreach (var node in nodes)
                 files.Items.Add(node);
             files.Detail = files.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (files.Items.Count > 0)
                 roots.Add(files);
         }
-        static string Owner(SkillScope scope) => scope == SkillScope.Project ? "this folder" : "yours";
+        static string Owner(SkillScope scope) => scope == SkillScope.Project ? L.T("this folder") : L.T("yours");
         Files("subagents", "Subagents", Library.Subagents().Select(a => new SkillsFileNode(this, a.Name, Owner(a.Scope) + (a.Description.Length > 0 ? " · " + a.Description : ""), a.File, "Claude")));
         Files("commands", "Commands", Library.Commands().Select(c => new SkillsFileNode(this, c.Name, Owner(c.Scope) + (c.Description.Length > 0 ? " · " + c.Description : ""), c.File, "CodeBrackets")));
         Files("hooks", "Hooks", Library.Hooks().Select(h => new SkillsFileNode(this, $"{h.Event} · {h.Matcher}", h.Command, h.File, "Bolt")));
 
         if (Memory is { } memory)
         {
-            var files = new SkillsGroupNode("memory", "Memory files") { Detail = "from " + memory.Source };
-            files.Items.Add(new SkillsFileNode(this, memory.Source, memory.HasSource ? "the source" : "missing: the others come from it", memory.PathOf(memory.Source), "md"));
+            var files = new SkillsGroupNode("memory", L.T("Memory files")) { Detail = L.F("from {0}", memory.Source) };
+            files.Items.Add(new SkillsFileNode(this, memory.Source, memory.HasSource ? L.T("the source") : L.T("missing: the others come from it"), memory.PathOf(memory.Source), "md"));
             foreach (var target in memory.Targets)
                 files.Items.Add(new SkillsFileNode(this, target, StateText(memory.StateOf(target)), memory.PathOf(target), "md"));
             roots.Add(files);
@@ -244,10 +244,10 @@ public sealed partial class SkillsExplorerViewModel : ObservableObject, IDisposa
 
     static string StateText(MemoryState state) => state switch
     {
-        MemoryState.Missing => "not generated",
-        MemoryState.UpToDate => "generated, up to date",
-        MemoryState.OutOfDate => "generated, out of date",
-        _ => "written by hand",
+        MemoryState.Missing => L.T("not generated"),
+        MemoryState.UpToDate => L.T("generated, up to date"),
+        MemoryState.OutOfDate => L.T("generated, out of date"),
+        _ => L.T("written by hand"),
     };
 
     [RelayCommand]
@@ -284,18 +284,18 @@ public sealed partial class SkillsExplorerViewModel : ObservableObject, IDisposa
     [RelayCommand]
     async Task NewSkill()
     {
-        var places = Library.Workspace is null ? null : new[] { ForFolder, "Your skills (every project)" };
-        if (await ShowAsync(new InputDialog("New skill", "Its name: lowercase words with hyphens", "release-notes", "Create", places)) is not { } dialog)
+        var places = Library.Workspace is null ? null : new[] { L.T(ForFolder), L.T("Your skills (every project)") };
+        if (await ShowAsync(new InputDialog(L.T("New skill"), L.T("Its name: lowercase words with hyphens"), "release-notes", L.T("Create"), places)) is not { } dialog)
             return;
         var name = SkillLibrary.NameFor(dialog.Text);
         if (name.Length == 0)
         {
-            Error = "A skill's name has letters or digits.";
+            Error = L.T("A skill's name has letters or digits.");
             return;
         }
         try
         {
-            var file = Library.Create(name, forFolder: places is not null && dialog.Choice == ForFolder);
+            var file = Library.Create(name, forFolder: places is not null && dialog.Choice == places[0]);
             Refresh();
             if (Library.Skills().FirstOrDefault(s => s.File == file) is { } skill)
                 Open(skill);
@@ -303,7 +303,7 @@ public sealed partial class SkillsExplorerViewModel : ObservableObject, IDisposa
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Error = $"The skill was not made: {ex.Message}";
+            Error = L.F("The skill was not made: {0}", ex.Message);
         }
     }
 
@@ -313,25 +313,26 @@ public sealed partial class SkillsExplorerViewModel : ObservableObject, IDisposa
     {
         if (Memory is not { } memory)
         {
-            Error = "Open a solution: its folder's memory files are written.";
+            Error = L.T("Open a solution: its folder's memory files are written.");
             return;
         }
         if (!memory.HasSource)
         {
-            Error = $"There is no {memory.Source} to write the others from.";
+            Error = L.F("There is no {0} to write the others from.", memory.Source);
             return;
         }
         try
         {
             var (written, left) = memory.Sync(createMissing: true, replaceHandWritten: false);
-            if (left.Count > 0 && await ConfirmAsync($"{string.Join(" and ", left)} {(left.Count == 1 ? "was" : "were")} written by hand",
-                    $"Replace {(left.Count == 1 ? "it" : "them")} with what Karvon writes from {memory.Source}? What {(left.Count == 1 ? "it says" : "they say")} now is lost.", "Replace", danger: true))
+            if (left.Count > 0 && await ConfirmAsync(left.Count == 1 ? L.F("{0} was written by hand", left[0]) : L.F("{0} were written by hand", string.Join(L.T(" and "), left)),
+                    left.Count == 1 ? L.F("Replace it with what Karvon writes from {0}? What it says now is lost.", memory.Source)
+                        : L.F("Replace them with what Karvon writes from {0}? What they say now is lost.", memory.Source), L.T("Replace"), danger: true))
                 written = [.. written, .. memory.Sync(createMissing: true, replaceHandWritten: true).Written];
-            Host.Status(written.Count == 0 ? "The memory files are up to date." : $"Wrote {string.Join(" and ", written)} from {memory.Source}.");
+            Host.Status(written.Count == 0 ? L.T("The memory files are up to date.") : L.F("Wrote {0} from {1}.", string.Join(L.T(" and "), written), memory.Source));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Error = $"The memory files were not written: {ex.Message}";
+            Error = L.F("The memory files were not written: {0}", ex.Message);
         }
         Refresh();
     }

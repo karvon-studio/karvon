@@ -15,7 +15,7 @@ public partial class MainViewModel
             channel.Append($"{DateTime.Now:HH:mm:ss}  {Karvon.Claude.Tools.Redaction.Text(ex.ToString())}");
             if (SelectedOutput.Document.TextLength == 0)
                 SelectedOutput = channel;
-            SetStatus($"Something went wrong, and Karvon went on: {Karvon.Claude.Tools.Redaction.Text(ex.Message)} (Output: Karvon)");
+            SetStatus(L.F("Something went wrong, and Karvon went on: {0} (Output: Karvon)", Karvon.Claude.Tools.Redaction.Text(ex.Message)));
         }
         if (Dispatcher.UIThread.CheckAccess())
             Show();

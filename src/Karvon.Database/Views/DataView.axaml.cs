@@ -270,13 +270,13 @@ public partial class DataView : UserControl
         var items = new List<Control>();
         MenuItem Item(string header, Action action, string? gesture = null, bool enabled = true)
         {
-            var item = new MenuItem { Header = header, IsEnabled = enabled, InputGesture = gesture is null ? null : KeyGesture.Parse(gesture) };
+            var item = new MenuItem { Header = L.T(header), IsEnabled = enabled, InputGesture = gesture is null ? null : KeyGesture.Parse(gesture) };
             item.Click += (_, _) => action();
             return item;
         }
 
         MenuItem Group(string header, IEnumerable<Control> children, bool enabled = true) =>
-            new() { Header = header, ItemsSource = children.ToList(), IsEnabled = enabled };
+            new() { Header = L.T(header), ItemsSource = children.ToList(), IsEnabled = enabled };
 
         items.Add(Item("Copy", () => _ = CopyAsync("cell"), "Ctrl+C"));
         items.Add(Group("Copy As", new[]
@@ -296,7 +296,7 @@ public partial class DataView : UserControl
         items.Add(Item(vm.DefaultLabel, () => vm.SetDefaultCommand.Execute(null), "Ctrl+Alt+D", vm.CanEdit && index >= 0));
         if (row is not null && index >= 0)
         {
-            items.Add(Group("Filter by Value", new[]
+            items.Add(Group(L.T("Filter by Value"), new[]
             {
                 Item($"= this value", () => _ = vm.FilterByValueAsync(row, index, "=")),
                 Item($"<> this value", () => _ = vm.FilterByValueAsync(row, index, "<>")),
@@ -319,7 +319,7 @@ public partial class DataView : UserControl
         items.Add(new Separator());
         if (_grid.CurrentColumn is { } column)
         {
-            items.Add(Item($"Hide Column \"{column.Tag}\"", () => column.IsVisible = false));
+            items.Add(Item(L.F("Hide Column \"{0}\"", column.Tag), () => column.IsVisible = false));
         }
 
         items.Add(Item("Show All Columns", () =>

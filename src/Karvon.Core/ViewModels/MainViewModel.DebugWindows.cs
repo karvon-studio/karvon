@@ -35,7 +35,7 @@ public sealed partial class BreakpointItem(BreakpointStore store, string file, i
 
     public BreakpointSettings Settings => settings;
 
-    public string Name => $"{Path.GetFileName(file)}, line {line}";
+    public string Name => L.F("{0}, line {1}", Path.GetFileName(file), line);
 
     public string Conditions => settings.Text;
 
@@ -125,7 +125,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) when (ex is DapException or IOException)
         {
-            DebugOutput.Append("Failed to update the exception settings: " + ex.Message);
+            DebugOutput.Append(L.F("Failed to update the exception settings: {0}", ex.Message));
         }
     }
 
@@ -162,7 +162,7 @@ public partial class MainViewModel
         _immediateHistory.Add(expression);
         if (_session is not { } session || Mode != DebugMode.Break)
         {
-            Immediate.Add(new ImmediateEntry(expression, "The expression can be evaluated only while the program is stopped (break mode).", true));
+            Immediate.Add(new ImmediateEntry(expression, L.T("The expression can be evaluated only while the program is stopped (break mode)."), true));
             return;
         }
         try
@@ -227,7 +227,7 @@ public partial class MainViewModel
         if (SelectedBreakpoint is not { } item)
             return;
         Breakpoints.Configure(item.File, item.Line, new BreakpointSettings(Blank(BreakpointCondition), Blank(BreakpointHitCondition), Blank(BreakpointLogMessage), item.Settings.Enabled));
-        SetStatus($"Breakpoint at {item.Name}: {(Breakpoints.SettingsOf(item.File, item.Line).Text is { Length: > 0 } text ? text : "breaks every time")}.");
+        SetStatus(L.F("Breakpoint at {0}: {1}.", item.Name, Breakpoints.SettingsOf(item.File, item.Line).Text is { Length: > 0 } text ? text : L.T("breaks every time")));
     }
 
     static string? Blank(string text) => text.Trim().Length > 0 ? text.Trim() : null;

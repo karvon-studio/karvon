@@ -24,7 +24,7 @@ public sealed record ReviewRow(PullRequestReview Review)
 {
     public string Author => Review.Author;
 
-    public string Text => Review.Verdict.Text();
+    public string Text => L.T(Review.Verdict.Text());
 
     public string Icon => Review.Verdict switch { ReviewVerdict.Approve => "Ok", ReviewVerdict.RequestChanges => "Error", _ => "Comment" };
 }
@@ -35,7 +35,7 @@ public sealed record CheckRow(PullRequestCheck Check)
 
     public string Icon => Check.Status.Icon();
 
-    public string StatusText => Check.Status.Text();
+    public string StatusText => L.T(Check.Status.Text());
 }
 
 public sealed record FileRow(PullRequestFile File)
@@ -156,8 +156,8 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
         _provider = repo.Provider ?? throw new InvalidOperationException("The repository's service is not connected.");
         PullRequest = pr;
         MergeChoices = _provider.CanRebase
-            ? [new(MergeMethod.Merge, "Create a Merge Commit"), new(MergeMethod.Squash, "Squash and Merge"), new(MergeMethod.Rebase, "Rebase and Merge")]
-            : [new(MergeMethod.Merge, "Merge"), new(MergeMethod.Squash, "Squash and Merge")];
+            ? [new(MergeMethod.Merge, L.T("Create a Merge Commit")), new(MergeMethod.Squash, L.T("Squash and Merge")), new(MergeMethod.Rebase, L.T("Rebase and Merge"))]
+            : [new(MergeMethod.Merge, L.T("Merge")), new(MergeMethod.Squash, L.T("Squash and Merge"))];
         Merge = MergeChoices[0];
     }
 
@@ -175,18 +175,18 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
     public string Heading => $"{PullRequest.Title} {Prefix}{PullRequest.Number}";
 
     public string Facts =>
-        $"{PullRequest.Author} wants to merge {PullRequest.SourceBranch} into {PullRequest.TargetBranch} · opened {PipelineStatuses.Ago(PullRequest.Created, DateTimeOffset.Now)}"
-        + (PullRequest.ChangedFiles > 0 ? $" · {PullRequest.ChangedFiles} file{(PullRequest.ChangedFiles == 1 ? "" : "s")}" : "")
+        L.F("{0} wants to merge {1} into {2} · opened {3}", PullRequest.Author, PullRequest.SourceBranch, PullRequest.TargetBranch, PipelineStatuses.Ago(PullRequest.Created, DateTimeOffset.Now))
+        + (PullRequest.ChangedFiles > 0 ? " · " + (PullRequest.ChangedFiles == 1 ? L.F("{0} file", PullRequest.ChangedFiles) : L.F("{0} files", PullRequest.ChangedFiles)) : "")
         + (PullRequest.Additions + PullRequest.Deletions > 0 ? $" (+{PullRequest.Additions} −{PullRequest.Deletions})" : "");
 
     public string Icon => PullRequest.State.Icon();
 
     public string StateText => PullRequest.State switch
     {
-        PullRequestState.Open => "Open",
-        PullRequestState.Draft => "Draft",
-        PullRequestState.Merged => "Merged",
-        _ => "Closed",
+        PullRequestState.Open => L.T("Open"),
+        PullRequestState.Draft => L.T("Draft"),
+        PullRequestState.Merged => L.T("Merged"),
+        _ => L.T("Closed"),
     };
 
     public bool IsOpen => PullRequest.IsOpen;
@@ -197,7 +197,7 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
 
     public bool IsDraft => PullRequest.State == PullRequestState.Draft;
 
-    public string Body => PullRequest.Body.Length > 0 ? PullRequest.Body : "*No description.*";
+    public string Body => PullRequest.Body.Length > 0 ? PullRequest.Body : L.T("*No description.*");
 
     public bool HasBody => true;
 
@@ -205,7 +205,7 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
 
     public bool HasLabels => PullRequest.Labels.Count > 0;
 
-    public string? MergeNote => PullRequest.MergeNote;
+    public string? MergeNote => PullRequest.MergeNote is { } note ? L.T(note) : null;
 
     public bool HasMergeNote => IsOpen && MergeNote is not null;
 
@@ -224,10 +224,10 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
 
     public bool HasChecks => Checks.Count > 0;
 
-    public string FilesHeader => $"Files Changed ({Files.Count})";
+    public string FilesHeader => L.F("Files Changed ({0})", Files.Count);
 
     /// <summary>"4 files changed", over the Files tab's list.</summary>
-    public string FilesSummary => Files.Count == 1 ? "1 file changed" : $"{Files.Count} files changed";
+    public string FilesSummary => Files.Count == 1 ? L.T("1 file changed") : L.F("{0} files changed", Files.Count);
 
     public string AddedText => $"+{Files.Sum(f => f.File.Additions)}";
 
@@ -266,9 +266,9 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
     [RelayCommand]
     Task OpenSelectedFileAsync() => OpenFileAsync(SelectedFile);
 
-    public string ChecksHeader => $"Checks ({Checks.Count})";
+    public string ChecksHeader => L.F("Checks ({0})", Checks.Count);
 
-    public string ReviewersText => PullRequest.Reviewers.Count > 0 ? "Review requested: " + string.Join(", ", PullRequest.Reviewers) : "";
+    public string ReviewersText => PullRequest.Reviewers.Count > 0 ? L.F("Review requested: {0}", string.Join(", ", PullRequest.Reviewers)) : "";
 
     public IReadOnlyList<MergeChoice> MergeChoices { get; }
 
@@ -380,32 +380,32 @@ public sealed partial class PullRequestPageViewModel : ObservableObject, IDispos
     }
 
     [RelayCommand(CanExecute = nameof(HasComment))]
-    Task CommentAsync() => ActAsync(() => _provider.CommentAsync(PullRequest, NewComment.Trim(), default), "Comment added.", clear: true);
+    Task CommentAsync() => ActAsync(() => _provider.CommentAsync(PullRequest, NewComment.Trim(), default), L.T("Comment added."), clear: true);
 
     [RelayCommand]
-    Task ApproveAsync() => ActAsync(() => _provider.ReviewAsync(PullRequest, ReviewVerdict.Approve, NewComment.Trim(), default), "Approved.", clear: true);
+    Task ApproveAsync() => ActAsync(() => _provider.ReviewAsync(PullRequest, ReviewVerdict.Approve, NewComment.Trim(), default), L.T("Approved."), clear: true);
 
     [RelayCommand(CanExecute = nameof(HasComment))]
     Task RequestChangesAsync() =>
-        ActAsync(() => _provider.ReviewAsync(PullRequest, ReviewVerdict.RequestChanges, NewComment.Trim(), default), "Changes requested.", clear: true);
+        ActAsync(() => _provider.ReviewAsync(PullRequest, ReviewVerdict.RequestChanges, NewComment.Trim(), default), L.T("Changes requested."), clear: true);
 
     [RelayCommand]
     async Task MergeAsync()
     {
         var method = Merge;
         if (!await _window.ConfirmAsync($"{method.Text}?",
-                $"Merge {Prefix}{PullRequest.Number} ({PullRequest.SourceBranch}) into {PullRequest.TargetBranch}"
-                + (DeleteBranch && !PullRequest.IsFromFork ? $", and delete {PullRequest.SourceBranch} on the remote?" : "?"), "Merge"))
+                L.F("Merge {0} ({1}) into {2}", $"{Prefix}{PullRequest.Number}", PullRequest.SourceBranch, PullRequest.TargetBranch)
+                + (DeleteBranch && !PullRequest.IsFromFork ? L.F(", and delete {0} on the remote?", PullRequest.SourceBranch) : "?"), L.T("Merge")))
             return;
-        await ActAsync(() => _provider.MergeAsync(PullRequest, method.Method, DeleteBranch, default), $"{Short} {Prefix}{PullRequest.Number} merged.");
+        await ActAsync(() => _provider.MergeAsync(PullRequest, method.Method, DeleteBranch, default), L.F("{0} merged.", $"{Short} {Prefix}{PullRequest.Number}"));
     }
 
     [RelayCommand]
     async Task CloseAsync()
     {
-        if (!await _window.ConfirmAsync($"Close {Prefix}{PullRequest.Number}?", $"Close \"{PullRequest.Title}\" without merging it?", "Close", danger: true))
+        if (!await _window.ConfirmAsync(L.F("Close {0}?", $"{Prefix}{PullRequest.Number}"), L.F("Close \"{0}\" without merging it?", PullRequest.Title), L.T("Close"), danger: true))
             return;
-        await ActAsync(() => _provider.CloseAsync(PullRequest, default), $"{Short} {Prefix}{PullRequest.Number} closed.");
+        await ActAsync(() => _provider.CloseAsync(PullRequest, default), L.F("{0} closed.", $"{Short} {Prefix}{PullRequest.Number}"));
     }
 
     [RelayCommand]

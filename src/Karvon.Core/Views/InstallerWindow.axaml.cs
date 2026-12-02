@@ -7,7 +7,7 @@ namespace Karvon.Views;
 public partial class InstallerWindow : Window
 {
     /// <summary>Modify's second button: Close, or Back once a change needs Karvon Studio to start again (Restart is on the product).</summary>
-    public static readonly IValueConverter CloseText = new FuncValueConverter<bool, string>(restart => restart ? "Back" : "Close");
+    public static readonly IValueConverter CloseText = new FuncValueConverter<bool, string>(restart => restart ? L.T("Back") : L.T("Close"));
 
     /// <summary>"Modifying — Karvon Studio — 0.1.0" as the design's heading under "Modifying": the product and its version.</summary>
     public static readonly IValueConverter ProductTitle = new FuncValueConverter<string?, string>(title =>

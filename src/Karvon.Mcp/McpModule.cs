@@ -236,7 +236,7 @@ public sealed partial class McpModule : KarvonModule, IMcpHost
     {
         if (_claude is { } claude)
             return claude.AuthenticateMcpAsync(name, finished);
-        const string unavailable = "Claude Code is not available.";
+        var unavailable = L.T("Claude Code is not available.");
         finished(unavailable);
         return Task.FromResult(unavailable);
     }

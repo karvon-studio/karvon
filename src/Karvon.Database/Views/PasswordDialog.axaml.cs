@@ -26,7 +26,7 @@ public partial class PasswordDialog : Window
         var prompt = this.FindControl<TextBlock>("Prompt")!;
         prompt.Inlines =
         [
-            new Run("Please enter the password for the user "),
+            new Run(L.T("Please enter the password for the user ")),
             new Run(server.Username ?? "—") { FontWeight = FontWeight.Bold },
             new Run(" to connect the server "),
             new Run(server.Name) { FontWeight = FontWeight.Bold },

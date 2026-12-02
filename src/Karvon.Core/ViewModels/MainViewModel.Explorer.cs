@@ -48,7 +48,7 @@ public partial class MainViewModel
             return null;
         var owner = ProjectContaining(folder)?.Name ?? Solution?.Name ?? "";
         // A module's first (C#'s Class), as Visual Studio suggests in a project.
-        var choice = await Dialogs.ChooseNewItemAsync($"Add New Item - {owner}", folder, template ?? NewItemTemplates[0]);
+        var choice = await Dialogs.ChooseNewItemAsync(L.F("Add New Item - {0}", owner), folder, template ?? NewItemTemplates[0]);
         return choice is null ? null : CreateItem(folder, choice.Template, choice.Name);
     }
 
@@ -115,13 +115,13 @@ public partial class MainViewModel
         if (Dialogs is null || FolderOf(node ?? ExplorerTarget()) is not { } folder)
             return [];
         var added = new List<string>();
-        foreach (var file in await Dialogs.PickFilesAsync("Add Existing Item"))
+        foreach (var file in await Dialogs.PickFilesAsync(L.T("Add Existing Item")))
         {
             var target = Path.Combine(folder, Path.GetFileName(file));
             if (target == file)
                 continue;
-            if (File.Exists(target) && await Dialogs.ConfirmAsync("Destination File Exists",
-                    $"A file with the name '{Path.GetFileName(file)}' already exists. Do you want to replace it?") != true)
+            if (File.Exists(target) && await Dialogs.ConfirmAsync(L.T("Destination File Exists"),
+                    L.F("A file with the name '{0}' already exists. Do you want to replace it?", Path.GetFileName(file))) != true)
                 continue;
             try
             {
@@ -239,7 +239,7 @@ public partial class MainViewModel
     {
         if (Dialogs is null || node is not { Kind: NodeKind.File or NodeKind.Folder, Path: { } path })
             return false;
-        if (await Dialogs.ConfirmAsync("Karvon", $"'{node.Name}' will be deleted.") != true)
+        if (await Dialogs.ConfirmAsync("Karvon", L.F("'{0}' will be deleted.", node.Name)) != true)
             return false;
         var paths = new List<string> { path };
         paths.AddRange(node.Children.Where(c => c.Kind == NodeKind.File && c.Path is not null).Select(c => c.Path!));

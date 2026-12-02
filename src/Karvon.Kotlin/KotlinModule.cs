@@ -108,10 +108,10 @@ public sealed class KotlinModule : KarvonModule
                 return running;
             var installing = KotlinLspLocator.Find() is null;
             if (installing)
-                Workbench.Status($"Installing kotlin-lsp {KotlinLspLocator.Version} (about 350 MB)...");
+                Workbench.Status(L.F("Installing kotlin-lsp {0} (about 350 MB)...", KotlinLspLocator.Version));
             var server = await KotlinServer.StartAsync(start);
             if (installing)
-                Workbench.Status($"kotlin-lsp {KotlinLspLocator.Version} installed.");
+                Workbench.Status(L.F("kotlin-lsp {0} installed.", KotlinLspLocator.Version));
             _servers[start.Workspace] = server;
             return server;
         }

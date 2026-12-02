@@ -38,6 +38,13 @@ public partial class MainViewModel
         [
             new("Appearance",
             [
+                new ChoiceSetting("Language", "Karvon Studio's language: its menus, windows and messages. What is open changes at once; a few texts made before, at its next start.",
+                    [.. ClaudeLanguage.Languages.Select(l => new SettingChoice(l.Code, l.Label))], () => ClaudeLanguage.Instance.Language, language =>
+                    {
+                        ClaudeLanguage.Instance.Language = language;
+                        Settings.UiLanguage = language;
+                        Settings.Save();
+                    }) { Keywords = nameof(Settings.UiLanguage) + " language til язык english russian uzbek" },
                 new ChoiceSetting("Color theme", "Karvon Studio's colors, from its next start.",
                     [new SettingChoice(Views.KarvonTheme.Dark, "Dark"), new SettingChoice(Views.KarvonTheme.Light, "Light"), new SettingChoice(Views.KarvonTheme.System, "The system's")],
                     () => Settings.ColorTheme ?? Views.KarvonTheme.Dark, theme =>
@@ -70,7 +77,7 @@ public partial class MainViewModel
             new("Vault",
             [
                 new ActionSetting("Karvon's vault", "Where Karvon keeps passwords and keys, encrypted.", () =>
-                        IsVaultLocked ? "Locked" : HasVaultPassphrase ? "Opened by its passphrase, asked as a project opens (or Karvon goes on without one)" : "Opened by the system keyring as you sign in to the computer",
+                        IsVaultLocked ? L.T("Locked") : HasVaultPassphrase ? L.T("Opened by its passphrase, asked as a project opens (or Karvon goes on without one)") : L.T("Opened by the system keyring as you sign in to the computer"),
                     new SettingAction("Set Passphrase...", () => SetVaultPassphraseCommand.ExecuteAsync(null)) { ShownWhen = () => CanSetVaultPassphrase },
                     new SettingAction("Change Passphrase...", () => SetVaultPassphraseCommand.ExecuteAsync(null)) { ShownWhen = () => HasVaultPassphrase },
                     new SettingAction("Remove Passphrase...", () => RemoveVaultPassphraseCommand.ExecuteAsync(null)) { ShownWhen = () => HasVaultPassphrase },
@@ -181,15 +188,6 @@ public partial class MainViewModel
             Switch("Show what Claude does in Karvon", "A query's results, a container's logs, the build, a search, where you would have done it.", nameof(Settings.ClaudeShowToolActivity),
                 () => Settings.ClaudeShowToolActivity, on => Settings.ClaudeShowToolActivity = on),
         ]),
-        new("Window",
-        [
-            new ChoiceSetting("Language", "The Claude Code window's language.", [.. ClaudeLanguage.Languages.Select(l => new SettingChoice(l.Code, l.Label))], () => ClaudeLanguage.Instance.Language, language =>
-            {
-                ClaudeLanguage.Instance.Language = language;
-                Settings.UiLanguage = language;
-                Settings.Save();
-            }) { Keywords = nameof(Settings.UiLanguage) },
-        ]),
     ]);
 
     /// <summary>Folders the strict sandbox lets the agents into, one a line, while it is on; those it does not are said.</summary>
@@ -205,7 +203,7 @@ public partial class MainViewModel
             Keywords = name,
             ShownWhen = () => Settings.StrictSandbox,
             Problem = () => Settings.StrictSandbox && get() is { Count: > 0 } folders && sandbox(folders).Refused is { Count: > 0 } refused
-                ? "Not given (the home folder, or a place that holds secrets, or a folder that is not there): " + string.Join(", ", refused)
+                ? L.F("Not given (the home folder, or a place that holds secrets, or a folder that is not there): {0}", string.Join(", ", refused))
                 : null,
         };
 
@@ -213,8 +211,8 @@ public partial class MainViewModel
         new(((IWorkbench)this).Workspace ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), read, write);
 
     string? SettingsSyncState() => Settings.Sync is not { } sync ? "Off"
-        : (SettingsSyncTargets.FirstOrDefault(t => t.Id == sync.Target) is { } target ? $"On: {(sync.Target == "folder" ? sync.Location : target.Name)}" : $"On: {sync.Target}, whose module is off")
-          + (sync.LastSynced is { } last ? $", synced {last.LocalDateTime:g}" : "");
+        : (SettingsSyncTargets.FirstOrDefault(t => t.Id == sync.Target) is { } target ? L.F("On: {0}", sync.Target == "folder" ? sync.Location : L.T(target.Name)) : L.F("On: {0}, whose module is off", sync.Target))
+          + (sync.LastSynced is { } last ? L.F(", synced {0:g}", last.LocalDateTime) : "");
 
     void SetEditorZoom(string percent)
     {

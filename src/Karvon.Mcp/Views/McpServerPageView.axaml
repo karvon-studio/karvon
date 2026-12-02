@@ -80,38 +80,38 @@
             <v:VsIcon Kind="ToolMcp" Width="22" Height="22" Foreground="{kt:ThemeBrush '#4DAAFC'}" />
             <TextBlock Name="McpServerName" Text="{Binding Node.Name}" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" />
             <Border Classes="pill" Classes.green="{Binding Node.IsConnected}" Classes.red="{Binding Node.HasFailed}" CornerRadius="8" Padding="8,3">
-              <TextBlock Name="McpStatusText" Text="{Binding Node.StatusText}" MaxWidth="520" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Node.StatusText}" />
+              <TextBlock Name="McpStatusText" Text="{Binding Node.ShownStatusText}" MaxWidth="520" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Node.ShownStatusText}" />
             </Border>
           </StackPanel>
           <TextBlock Margin="32,0,0,0" Classes="dkMuted dkMono" Text="{Binding TransportLine}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TransportLine}" />
           <TextBlock Margin="32,0,0,0" Classes="dkMuted" FontSize="12" Text="{Binding Node.DefinedIn}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Node.DefinedIn}" />
           <TextBlock Name="McpClaudeSignIn" Margin="22,2,0,0" Foreground="{kt:ThemeBrush '#E2C08D'}" TextWrapping="Wrap" Text="{Binding Node.ClaudeSignInMessage}"
                      IsVisible="{Binding Node.ClaudeSignInMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <CheckBox Margin="32,2,0,0" Content="The Claude Code sessions Karvon starts get it" IsChecked="{Binding ForClaude}"
+          <CheckBox Margin="32,2,0,0" v:Loc.Content="The Claude Code sessions Karvon starts get it" IsChecked="{Binding ForClaude}"
                     IsEnabled="{Binding CanSwitchForClaude}" ToolTip.Tip="{Binding ForClaudeTip}" />
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
           <Button Name="McpSignIn" Classes="dkPrimary" Command="{Binding SignInCommand}" IsVisible="{Binding Node.NeedsSignIn}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Globe" Width="13" Height="13" />
-              <TextBlock Text="Sign in" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Sign in" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button Classes="dkOutline" Command="{Binding Node.SignInWithClaudeCommand}" IsVisible="{Binding Node.CanSignInWithClaude}"
-                  ToolTip.Tip="Claude Code signs in to it with its own client (some servers let in only the apps they know)">
+                  v:Loc.Tip="Claude Code signs in to it with its own client (some servers let in only the apps they know)">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Claude" Width="13" Height="13" />
-              <TextBlock Text="Sign in with Claude Code" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Sign in with Claude Code" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" IsVisible="{Binding Node.HasFailed}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Claude" Width="13" Height="13" />
-              <TextBlock Text="Ask Claude" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Ask Claude" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button Name="McpConnectAgain" Classes="dkOutline" Command="{Binding ConnectAgainCommand}" Content="Connect again" />
-          <Button Classes="dkIcon" Command="{Binding EditCommand}" ToolTip.Tip="Edit…">
+          <Button Name="McpConnectAgain" Classes="dkOutline" Command="{Binding ConnectAgainCommand}" v:Loc.Content="Connect again" />
+          <Button Classes="dkIcon" Command="{Binding EditCommand}" v:Loc.Tip="Edit…">
             <v:VsIcon Kind="Pencil" />
           </Button>
         </StackPanel>
@@ -119,10 +119,10 @@
 
       <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
-          <Button Name="McpToolsTab" Classes="dkTab" Classes.selected="{Binding IsTools}" Command="{Binding ShowTabCommand}" CommandParameter="tools" Content="Tools" />
-          <Button Name="McpResourcesTab" Classes="dkTab" Classes.selected="{Binding IsResources}" Command="{Binding ShowTabCommand}" CommandParameter="resources" Content="Resources" />
-          <Button Name="McpPromptsTab" Classes="dkTab" Classes.selected="{Binding IsPrompts}" Command="{Binding ShowTabCommand}" CommandParameter="prompts" Content="Prompts" />
-          <Button Name="McpLogTab" Classes="dkTab" Classes.selected="{Binding IsLog}" Command="{Binding ShowTabCommand}" CommandParameter="log" Content="Log" />
+          <Button Name="McpToolsTab" Classes="dkTab" Classes.selected="{Binding IsTools}" Command="{Binding ShowTabCommand}" CommandParameter="tools" v:Loc.Content="Tools" />
+          <Button Name="McpResourcesTab" Classes="dkTab" Classes.selected="{Binding IsResources}" Command="{Binding ShowTabCommand}" CommandParameter="resources" v:Loc.Content="Resources" />
+          <Button Name="McpPromptsTab" Classes="dkTab" Classes.selected="{Binding IsPrompts}" Command="{Binding ShowTabCommand}" CommandParameter="prompts" v:Loc.Content="Prompts" />
+          <Button Name="McpLogTab" Classes="dkTab" Classes.selected="{Binding IsLog}" Command="{Binding ShowTabCommand}" CommandParameter="log" v:Loc.Content="Log" />
         </StackPanel>
       </Border>
     </StackPanel>
@@ -131,9 +131,9 @@
       <!-- Not connected: what it is, where the lists would be -->
       <StackPanel IsVisible="{Binding ShowsWaiting}" Spacing="8" Margin="2,4" ZIndex="1" Background="{kt:ThemeBrush '#222225'}">
         <SelectableTextBlock Text="{Binding Waiting}" TextWrapping="Wrap" Classes="dkMuted" />
-        <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap" Text="The Log says what the server said (its stderr too)." />
+        <TextBlock Classes="dkMuted" FontSize="12" TextWrapping="Wrap" v:Loc.Text="The Log says what the server said (its stderr too)." />
       </StackPanel>
-      <TextBlock IsVisible="{Binding ShowsNothing}" Classes="dkMuted" Text="It offers no tools, resources or prompts." Margin="2,4" ZIndex="1" />
+      <TextBlock IsVisible="{Binding ShowsNothing}" Classes="dkMuted" v:Loc.Text="It offers no tools, resources or prompts." Margin="2,4" ZIndex="1" />
 
       <!-- ===== Tools ===== -->
       <Grid ColumnDefinitions="260,*" IsVisible="{Binding IsTools}">
@@ -159,17 +159,17 @@
                   <TextBlock Classes="itemName" Text="{Binding Name}" />
                   <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="14" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding Hints}" Classes="dkMuted" FontSize="11.5" FontStyle="Italic" IsVisible="{Binding Hints, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  <TextBlock Classes="section" Text="ARGUMENTS" />
-                  <TextBlock Classes="dkMuted" Text="It takes no arguments." IsVisible="{Binding Form.IsEmpty}" />
+                  <TextBlock Classes="section" v:Loc.Text="ARGUMENTS" />
+                  <TextBlock Classes="dkMuted" v:Loc.Text="It takes no arguments." IsVisible="{Binding Form.IsEmpty}" />
                   <ItemsControl Name="McpArguments" ItemsSource="{Binding Form.Fields}" />
                   <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
                     <Button Name="McpRun" Classes="dkPrimary" Command="{Binding RunCommand}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <v:VsIcon Kind="DockerPlay" Width="12" Height="12" />
-                        <TextBlock Text="Run" VerticalAlignment="Center" />
+                        <TextBlock v:Loc.Text="Run" VerticalAlignment="Center" />
                       </StackPanel>
                     </Button>
-                    <Button Classes="dkOutline" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" Content="Cancel" />
+                    <Button Classes="dkOutline" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" v:Loc.Content="Cancel" />
                   </StackPanel>
                   <TextBox Name="McpResult" Classes="reply" Classes.error="{Binding IsError}" Text="{Binding Result}" IsVisible="{Binding HasResult}" />
                 </StackPanel>
@@ -204,7 +204,7 @@
                   <TextBlock Classes="itemName" Text="{Binding Name}" />
                   <SelectableTextBlock Text="{Binding Uri}" Classes="dkMuted dkMono" />
                   <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="14" TextWrapping="Wrap" />
-                  <Button Name="McpRead" Classes="dkPrimary" Command="{Binding ReadCommand}" Content="Read" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                  <Button Name="McpRead" Classes="dkPrimary" Command="{Binding ReadCommand}" v:Loc.Content="Read" HorizontalAlignment="Left" Margin="0,10,0,0" />
                   <TextBox Name="McpContent" Classes="reply" Classes.error="{Binding IsError}" Text="{Binding Content}" IsVisible="{Binding HasContent}" />
                 </StackPanel>
                 </Grid>
@@ -237,10 +237,10 @@
                 <StackPanel Spacing="4">
                   <TextBlock Classes="itemName" Text="{Binding Name}" />
                   <SelectableTextBlock Text="{Binding Description}" Classes="dkMuted" FontSize="14" TextWrapping="Wrap" />
-                  <TextBlock Classes="section" Text="ARGUMENTS" />
-                  <TextBlock Classes="dkMuted" Text="It takes no arguments." IsVisible="{Binding Form.IsEmpty}" />
+                  <TextBlock Classes="section" v:Loc.Text="ARGUMENTS" />
+                  <TextBlock Classes="dkMuted" v:Loc.Text="It takes no arguments." IsVisible="{Binding Form.IsEmpty}" />
                   <ItemsControl ItemsSource="{Binding Form.Fields}" />
-                  <Button Name="McpGet" Classes="dkPrimary" Command="{Binding GetCommand}" Content="Get" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                  <Button Name="McpGet" Classes="dkPrimary" Command="{Binding GetCommand}" v:Loc.Content="Get" HorizontalAlignment="Left" Margin="0,4,0,0" />
                   <TextBox Name="McpMessages" Classes="reply" Classes.error="{Binding IsError}" Text="{Binding Messages}" IsVisible="{Binding HasMessages}" />
                 </StackPanel>
                 </Grid>

@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:Karvon.Views"
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
@@ -12,13 +12,13 @@
       <DockPanel>
         <TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding Summary}" VerticalAlignment="Center" />
         <StackPanel Orientation="Horizontal" Spacing="6">
-          <Button Classes="tool" Content="⟳" ToolTip.Tip="Refresh" Command="{Binding RefreshCommand}" />
-          <CheckBox Content="Auto-refresh (2 s)" IsChecked="{Binding AutoRefresh}" />
-          <CheckBox Content="Hide idle" IsChecked="{Binding HideIdle}" />
+          <Button Classes="tool" Content="⟳" l:Loc.Tip="Refresh" Command="{Binding RefreshCommand}" />
+          <CheckBox l:Loc.Content="Auto-refresh (2 s)" IsChecked="{Binding AutoRefresh}" />
+          <CheckBox l:Loc.Content="Hide idle" IsChecked="{Binding HideIdle}" />
           <Border Classes="sep" />
-          <Button Classes="ghost" Content="Cancel Query" Command="{Binding CancelQueryCommand}" ToolTip.Tip="Stop the selected session's running statement" />
-          <Button Classes="ghost danger" Content="End Session…" Command="{Binding TerminateCommand}" />
-          <Button Classes="ghost" Content="Open Statement" Command="{Binding OpenQueryCommand}" />
+          <Button Classes="ghost" l:Loc.Content="Cancel Query" Command="{Binding CancelQueryCommand}" l:Loc.Tip="Stop the selected session's running statement" />
+          <Button Classes="ghost danger" l:Loc.Content="End Session…" Command="{Binding TerminateCommand}" />
+          <Button Classes="ghost" l:Loc.Content="Open Statement" Command="{Binding OpenQueryCommand}" />
           <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{Binding IsError, Converter={x:Static c:Converters.StatusBrush}}" />
         </StackPanel>
       </DockPanel>
@@ -26,26 +26,26 @@
     <Grid RowDefinitions="3*,4,2*">
       <DataGrid ItemsSource="{Binding Sessions}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
         <DataGrid.Columns>
-          <DataGridTextColumn Header="Session" Binding="{Binding Id}" x:DataType="a:ActivitySession" Width="80" />
-          <DataGridTextColumn Header="User" Binding="{Binding User}" x:DataType="a:ActivitySession" Width="110" />
-          <DataGridTextColumn Header="Database" Binding="{Binding Database}" x:DataType="a:ActivitySession" Width="120" />
-          <DataGridTextColumn Header="Client" Binding="{Binding Client}" x:DataType="a:ActivitySession" Width="120" />
-          <DataGridTextColumn Header="State" Binding="{Binding State}" x:DataType="a:ActivitySession" Width="130" />
-          <DataGridTextColumn Header="Seconds" Binding="{Binding Seconds, StringFormat='{}{0:0.#}'}" x:DataType="a:ActivitySession" Width="80" />
-          <DataGridTextColumn Header="Waiting on" Binding="{Binding Wait}" x:DataType="a:ActivitySession" Width="150" />
-          <DataGridTextColumn Header="Blocked by" Binding="{Binding BlockedBy}" x:DataType="a:ActivitySession" Width="90" Foreground="{kt:ThemeBrush '#ff8f8f'}" />
-          <DataGridTextColumn Header="Statement" Binding="{Binding Query}" x:DataType="a:ActivitySession" Width="*" FontFamily="{StaticResource Mono}" />
+          <DataGridTextColumn l:Loc.Header="Session" Binding="{Binding Id}" x:DataType="a:ActivitySession" Width="80" />
+          <DataGridTextColumn l:Loc.Header="User" Binding="{Binding User}" x:DataType="a:ActivitySession" Width="110" />
+          <DataGridTextColumn l:Loc.Header="Database" Binding="{Binding Database}" x:DataType="a:ActivitySession" Width="120" />
+          <DataGridTextColumn l:Loc.Header="Client" Binding="{Binding Client}" x:DataType="a:ActivitySession" Width="120" />
+          <DataGridTextColumn l:Loc.Header="State" Binding="{Binding State}" x:DataType="a:ActivitySession" Width="130" />
+          <DataGridTextColumn l:Loc.Header="Seconds" Binding="{Binding Seconds, StringFormat='{}{0:0.#}'}" x:DataType="a:ActivitySession" Width="80" />
+          <DataGridTextColumn l:Loc.Header="Waiting on" Binding="{Binding Wait}" x:DataType="a:ActivitySession" Width="150" />
+          <DataGridTextColumn l:Loc.Header="Blocked by" Binding="{Binding BlockedBy}" x:DataType="a:ActivitySession" Width="90" Foreground="{kt:ThemeBrush '#ff8f8f'}" />
+          <DataGridTextColumn l:Loc.Header="Statement" Binding="{Binding Query}" x:DataType="a:ActivitySession" Width="*" FontFamily="{StaticResource Mono}" />
         </DataGrid.Columns>
       </DataGrid>
       <GridSplitter Grid.Row="1" Background="{StaticResource LineSoft}" ResizeDirection="Rows" />
       <DockPanel Grid.Row="2">
-        <TextBlock DockPanel.Dock="Top" Text="Locks (awaited first)" Classes="dim" Margin="10,4" />
+        <TextBlock DockPanel.Dock="Top" l:Loc.Text="Locks (awaited first)" Classes="dim" Margin="10,4" />
         <DataGrid ItemsSource="{Binding Locks}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="Session" Binding="{Binding Session}" x:DataType="a:ActivityLock" Width="90" />
-            <DataGridTextColumn Header="Object" Binding="{Binding Object}" x:DataType="a:ActivityLock" Width="*" />
-            <DataGridTextColumn Header="Mode" Binding="{Binding Mode}" x:DataType="a:ActivityLock" Width="200" />
-            <DataGridCheckBoxColumn Header="Granted" Binding="{Binding Granted}" x:DataType="a:ActivityLock" Width="90" />
+            <DataGridTextColumn l:Loc.Header="Session" Binding="{Binding Session}" x:DataType="a:ActivityLock" Width="90" />
+            <DataGridTextColumn l:Loc.Header="Object" Binding="{Binding Object}" x:DataType="a:ActivityLock" Width="*" />
+            <DataGridTextColumn l:Loc.Header="Mode" Binding="{Binding Mode}" x:DataType="a:ActivityLock" Width="200" />
+            <DataGridCheckBoxColumn l:Loc.Header="Granted" Binding="{Binding Granted}" x:DataType="a:ActivityLock" Width="90" />
           </DataGrid.Columns>
         </DataGrid>
       </DockPanel>

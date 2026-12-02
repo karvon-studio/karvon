@@ -65,20 +65,20 @@
   <DockPanel>
     <!-- Its name, and its actions at the right of it (the design's header) -->
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
-      <TextBlock Classes="toolTitle" Text="Servers" />
+      <TextBlock Classes="toolTitle" v:Loc.Text="Servers" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
-        <Button Name="AddServerButton" Classes="tbi" Command="{Binding AddServerCommand}" ToolTip.Tip="Add Server…">
+        <Button Name="AddServerButton" Classes="tbi" Command="{Binding AddServerCommand}" v:Loc.Tip="Add Server…">
           <v:VsIcon Kind="Plus" />
         </Button>
-        <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Read ~/.ssh/config again">
+        <Button Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Read ~/.ssh/config again">
           <v:VsIcon Kind="Refresh" />
         </Button>
-        <Button Classes="tbi" Command="{Binding CollapseAllCommand}" ToolTip.Tip="Collapse All">
+        <Button Classes="tbi" Command="{Binding CollapseAllCommand}" v:Loc.Tip="Collapse All">
           <v:VsIcon Kind="CollapseAll" />
         </Button>
       </StackPanel>
     </Grid>
-    <TextBox DockPanel.Dock="Top" Classes="search" Margin="8,2,8,8" Text="{Binding Filter}" PlaceholderText="Search Servers">
+    <TextBox DockPanel.Dock="Top" Classes="search" Margin="8,2,8,8" Text="{Binding Filter}" v:Loc.PlaceholderText="Search Servers">
       <TextBox.InnerLeftContent>
         <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
       </TextBox.InnerLeftContent>
@@ -94,10 +94,10 @@
 
     <Panel>
       <StackPanel IsVisible="{Binding IsEmpty}" Margin="12,10" Spacing="8">
-        <TextBlock Text="No servers yet" FontWeight="SemiBold" />
+        <TextBlock v:Loc.Text="No servers yet" FontWeight="SemiBold" />
         <TextBlock Classes="dkMuted" TextWrapping="Wrap"
-                   Text="The Host entries of ~/.ssh/config show here, with the servers you add (user@host, a key or a password)." />
-        <Button Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding AddServerCommand}" Content="Add Server…" />
+                   v:Loc.Text="The Host entries of ~/.ssh/config show here, with the servers you add (user@host, a key or a password)." />
+        <Button Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding AddServerCommand}" v:Loc.Content="Add Server…" />
       </StackPanel>
 
       <TreeView Name="Tree" ItemsSource="{Binding Groups}" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -106,7 +106,7 @@
           <TreeDataTemplate DataType="svm:ServerGroupNode" ItemsSource="{Binding Servers}">
             <Grid Classes="node" ColumnDefinitions="Auto,Auto,*">
               <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
-              <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" Margin="8,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold" Margin="8,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
               <Border Grid.Column="2" Classes="count" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Count}" />
               </Border>
@@ -117,27 +117,27 @@
             <Grid Classes="node server" ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding ToolTip}">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
-                  <MenuItem Header="Open Terminal" Command="{Binding OpenTabCommand}" CommandParameter="terminal" />
-                  <MenuItem Header="Files" Command="{Binding OpenTabCommand}" CommandParameter="files" />
-                  <MenuItem Header="Services" Command="{Binding OpenTabCommand}" CommandParameter="services" />
-                  <MenuItem Header="Logs" Command="{Binding OpenTabCommand}" CommandParameter="logs" />
-                  <MenuItem Header="Open Remote Folder…" Command="{Binding OpenRemoteFolderCommand}" />
+                  <MenuItem v:Loc.Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
+                  <MenuItem v:Loc.Header="Open Terminal" Command="{Binding OpenTabCommand}" CommandParameter="terminal" />
+                  <MenuItem v:Loc.Header="Files" Command="{Binding OpenTabCommand}" CommandParameter="files" />
+                  <MenuItem v:Loc.Header="Services" Command="{Binding OpenTabCommand}" CommandParameter="services" />
+                  <MenuItem v:Loc.Header="Logs" Command="{Binding OpenTabCommand}" CommandParameter="logs" />
+                  <MenuItem v:Loc.Header="Open Remote Folder…" Command="{Binding OpenRemoteFolderCommand}" />
                   <Separator />
-                  <MenuItem Header="Connect" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}" />
-                  <MenuItem Header="Connect Again" Command="{Binding ConnectAgainCommand}" IsVisible="{Binding IsConnected}" />
-                  <MenuItem Header="Disconnect" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" />
+                  <MenuItem v:Loc.Header="Connect" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}" />
+                  <MenuItem v:Loc.Header="Connect Again" Command="{Binding ConnectAgainCommand}" IsVisible="{Binding IsConnected}" />
+                  <MenuItem v:Loc.Header="Disconnect" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" />
                   <Separator />
-                  <MenuItem Header="Mark as Production" Command="{Binding ToggleProductionCommand}" IsVisible="{Binding !IsProduction}" />
-                  <MenuItem Header="Not Production" Command="{Binding ToggleProductionCommand}" IsVisible="{Binding IsProduction}" />
-                  <MenuItem Header="Let Claude Reach It Here" Command="{Binding ToggleClaudeCommand}" IsVisible="{Binding !IsForClaude}" />
-                  <MenuItem Header="Keep Claude Away From It Here" Command="{Binding ToggleClaudeCommand}" IsVisible="{Binding IsForClaude}" />
-                  <MenuItem Header="Edit…" Command="{Binding EditCommand}" />
-                  <MenuItem Header="Remove…" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
+                  <MenuItem v:Loc.Header="Mark as Production" Command="{Binding ToggleProductionCommand}" IsVisible="{Binding !IsProduction}" />
+                  <MenuItem v:Loc.Header="Not Production" Command="{Binding ToggleProductionCommand}" IsVisible="{Binding IsProduction}" />
+                  <MenuItem v:Loc.Header="Let Claude Reach It Here" Command="{Binding ToggleClaudeCommand}" IsVisible="{Binding !IsForClaude}" />
+                  <MenuItem v:Loc.Header="Keep Claude Away From It Here" Command="{Binding ToggleClaudeCommand}" IsVisible="{Binding IsForClaude}" />
+                  <MenuItem v:Loc.Header="Edit…" Command="{Binding EditCommand}" />
+                  <MenuItem v:Loc.Header="Remove…" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
                   <Separator />
-                  <MenuItem Header="Forget Passwords" Command="{Binding ForgetPasswordsCommand}" />
-                  <MenuItem Header="Forget Host Key…" Command="{Binding ForgetHostKeyCommand}" />
-                  <MenuItem Header="Copy Address" Click="OnCopy" Tag="{Binding Target}" />
+                  <MenuItem v:Loc.Header="Forget Passwords" Command="{Binding ForgetPasswordsCommand}" />
+                  <MenuItem v:Loc.Header="Forget Host Key…" Command="{Binding ForgetHostKeyCommand}" />
+                  <MenuItem v:Loc.Header="Copy Address" Click="OnCopy" Tag="{Binding Target}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <Panel Width="16" Height="16" VerticalAlignment="Top" Margin="0,3,0,0">
@@ -151,23 +151,23 @@
               <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="1" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="7">
                   <TextBlock Text="{Binding Name}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <Border Classes="count" IsVisible="{Binding IsProduction}" VerticalAlignment="Center" ToolTip.Tip="Production: every change on it asks">
-                    <TextBlock Text="prod" />
+                  <Border Classes="count" IsVisible="{Binding IsProduction}" VerticalAlignment="Center" v:Loc.Tip="Production: every change on it asks">
+                    <TextBlock v:Loc.Text="prod" />
                   </Border>
                   <v:VsIcon Kind="Claude" Width="12" Height="12" IsVisible="{Binding IsForClaude}" VerticalAlignment="Center"
-                            ToolTip.Tip="Claude may reach it in this folder" />
+                            v:Loc.Tip="Claude may reach it in this folder" />
                 </StackPanel>
                 <TextBlock Text="{Binding Target}" Foreground="{kt:ThemeBrush '#75757D'}" FontFamily="{StaticResource VsCodeFont}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
               </StackPanel>
               <!-- At its right: the latency or what went wrong; its Terminal and Files in its place under the mouse. -->
               <Panel Grid.Column="2" Margin="8,0,8,0">
-                <TextBlock Classes="rightText" Text="{Binding RightText}" FontSize="12" Foreground="{kt:ThemeBrush '#A7A7AE'}" VerticalAlignment="Top" Margin="0,3,0,0"
+                <TextBlock Classes="rightText" Text="{v:Tr RightText}" FontSize="12" Foreground="{kt:ThemeBrush '#A7A7AE'}" VerticalAlignment="Top" Margin="0,3,0,0"
                            MaxWidth="110" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" ToolTip.Tip="{Binding StatusText}" />
                 <StackPanel Classes="rowActions" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                  <Button Classes="tbi" Command="{Binding OpenTabCommand}" CommandParameter="terminal" ToolTip.Tip="Terminal">
+                  <Button Classes="tbi" Command="{Binding OpenTabCommand}" CommandParameter="terminal" v:Loc.Tip="Terminal">
                     <v:VsIcon Kind="ToolTerminal" />
                   </Button>
-                  <Button Classes="tbi" Command="{Binding OpenTabCommand}" CommandParameter="files" ToolTip.Tip="Files">
+                  <Button Classes="tbi" Command="{Binding OpenTabCommand}" CommandParameter="files" v:Loc.Tip="Files">
                     <v:VsIcon Kind="FolderLine" />
                   </Button>
                 </StackPanel>

@@ -217,7 +217,7 @@ public sealed partial class PipelinePageViewModel : ObservableObject, IDisposabl
             var log = PipelineLog.Clean(await provider.LogAsync(job.Job, default), Repo.Remote!.Provider);
             if (SelectedJob != job)
                 return;
-            LogNote = log.Trim().Length == 0 ? "The job has written no log yet." : null;
+            LogNote = log.Trim().Length == 0 ? L.T("The job has written no log yet.") : null;
             if (fresh || _logJob != job.Id || log.Length < _logLength)
             {
                 Log.Clear();

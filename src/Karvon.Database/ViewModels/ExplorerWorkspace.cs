@@ -122,7 +122,7 @@ public sealed partial class ExplorerViewModel
                 await query.EndOpenTransactionAsync();
             }
             else if (tab is DataDocumentViewModel { HasPending: true } data && Dialogs is not null
-                     && !await Dialogs.ConfirmAsync("Pending Changes", $"Close {data.Table.Name} and discard {data.PendingCount} pending change(s)?"))
+                     && !await Dialogs.ConfirmAsync(L.T("Pending Changes"), L.F("Close {0} and discard {1} pending change(s)?", data.Table.Name, data.PendingCount)))
             {
                 ActiveTab = data;
                 return false;

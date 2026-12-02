@@ -50,7 +50,7 @@ public partial class MainViewModel
         if (RepositoryOf(path)?.Repository is not { } repository)
             return;
         if (!await OpenHistory(repository, null).RevealAsync(hash))
-            SetStatus($"Commit {hash[..Math.Min(8, hash.Length)]} is not in the history.");
+            SetStatus(L.F("Commit {0} is not in the history.", hash[..Math.Min(8, hash.Length)]));
     }
 
     /// <summary>Git > Blame (Annotate) for the active editor: on, or off again.</summary>

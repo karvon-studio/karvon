@@ -166,7 +166,7 @@ public sealed class DiagramCanvas : Control
 
         if (_relations.Count == 0)
         {
-            var text = Text("No tables to draw.", Regular, 14, DimBrush);
+            var text = Text(L.T("No tables to draw."), Regular, 14, DimBrush);
             context.DrawText(text, new Point((Bounds.Width - text.Width) / 2, (Bounds.Height - text.Height) / 2));
         }
     }
@@ -346,7 +346,7 @@ public sealed class DiagramCanvas : Control
 
         if (columns.Count > MaxRows)
         {
-            context.DrawText(Text($"… {columns.Count - MaxRows} more", Regular, 11, DimBrush), new Point(box.X + 24, y + 2));
+            context.DrawText(Text(L.F("… {0} more", columns.Count - MaxRows), Regular, 11, DimBrush), new Point(box.X + 24, y + 2));
         }
     }
 

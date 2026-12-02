@@ -40,7 +40,7 @@ public sealed class MiniPlayerWindow : Window
         _picture = new Image { Name = "Picture", Stretch = Stretch.Uniform };
         _picture.Bind(Image.SourceProperty, new Binding(nameof(MediaPage.Frame)) { Source = page });
 
-        var play = Button("PlayButton", "Start", "Play or Pause (Space)", () => page.PlayPauseCommand.Execute(null));
+        var play = Button("PlayButton", "Start", L.T("Play or Pause (Space)"), () => page.PlayPauseCommand.Execute(null));
         ((VsIcon)play.Content!).Bind(VsIcon.KindProperty, new Binding(nameof(MediaPage.PlayIcon)) { Source = page });
         var timeline = new Slider { Name = "Timeline", Minimum = 0, MinWidth = 0, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
         timeline.Bind(Avalonia.Controls.Primitives.RangeBase.MaximumProperty, new Binding(nameof(MediaPage.Duration)) { Source = page });
@@ -71,8 +71,8 @@ public sealed class MiniPlayerWindow : Window
             Spacing = 2,
             Children =
             {
-                Button("BackButton", "Expand", "Back to Its Page", Back),
-                Button("CloseButton", "Close", "Close the Mini Player", Close),
+                Button("BackButton", "Expand", L.T("Back to Its Page"), Back),
+                Button("CloseButton", "Close", L.T("Close the Mini Player"), Close),
             },
         };
         var grip = new Border
@@ -180,7 +180,7 @@ public sealed class MiniPlayerWindow : Window
             Padding = new Thickness(6),
             CornerRadius = new CornerRadius(4),
         };
-        ToolTip.SetTip(button, tip);
+        Loc.SetTip(button, tip);
         button.Click += (_, _) => click();
         return button;
     }

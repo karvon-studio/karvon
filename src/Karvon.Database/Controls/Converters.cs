@@ -72,6 +72,17 @@ public static class Converters
     /// <summary>Gets a converter that is <c>true</c> for a non-null, non-empty string.</summary>
     public static IValueConverter HasText { get; } = new FuncValueConverter<string?, bool>(value => !string.IsNullOrEmpty(value));
 
+    /// <summary>
+    /// Gets a converter from a tree row's label, whether it is a fixed text (a folder, "Loading…"), and the language, to the
+    /// text it shows: a fixed text in Karvon's language, a name as it is.
+    /// </summary>
+    public static IMultiValueConverter TreeLabel { get; } = new FuncMultiValueConverter<object?, string>(values =>
+    {
+        var list = values.ToList();
+        var label = list.Count > 0 ? list[0] as string ?? string.Empty : string.Empty;
+        return list.Count > 1 && list[1] is true ? L.T(label) : label;
+    });
+
     /// <summary>Gets the brush of a server color, or <c>null</c>.</summary>
     /// <param name="value">The <c>#rrggbb</c> color.</param>
     /// <returns>The brush.</returns>

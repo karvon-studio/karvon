@@ -46,11 +46,11 @@
       <StackPanel Spacing="6">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-            <Button Name="ZoomOut" Classes="tbi" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Smaller (Ctrl+wheel)"><v:VsIcon Kind="Minus" /></Button>
-            <Button Name="ZoomReset" Classes="tbi" Command="{Binding ResetZoomCommand}" ToolTip.Tip="As they are (Ctrl+0)" MinWidth="46">
+            <Button Name="ZoomOut" Classes="tbi" Command="{Binding ZoomOutCommand}" v:Loc.Tip="Smaller (Ctrl+wheel)"><v:VsIcon Kind="Minus" /></Button>
+            <Button Name="ZoomReset" Classes="tbi" Command="{Binding ResetZoomCommand}" v:Loc.Tip="As they are (Ctrl+0)" MinWidth="46">
               <TextBlock Text="{Binding ZoomText}" FontSize="12" HorizontalAlignment="Center" />
             </Button>
-            <Button Name="ZoomIn" Classes="tbi" Command="{Binding ZoomInCommand}" ToolTip.Tip="Larger (Ctrl+= or Ctrl+wheel)"><v:VsIcon Kind="Plus" /></Button>
+            <Button Name="ZoomIn" Classes="tbi" Command="{Binding ZoomInCommand}" v:Loc.Tip="Larger (Ctrl+= or Ctrl+wheel)"><v:VsIcon Kind="Plus" /></Button>
           </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <TextBlock Text="{Binding Board.Name}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -61,7 +61,7 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
+          <Button Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Height="3" MinWidth="0" VerticalAlignment="Center" />
         </StackPanel>
         </DockPanel>
@@ -94,7 +94,7 @@
                         <Border Classes="card" Tag="{Binding}">
                           <Border.ContextMenu>
                             <ContextMenu>
-                              <MenuItem Header="Open" Command="{Binding $parent[UserControl].((jvm:JiraBoardPageViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" />
+                              <MenuItem v:Loc.Header="Open" Command="{Binding $parent[UserControl].((jvm:JiraBoardPageViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" />
                             </ContextMenu>
                           </Border.ContextMenu>
                           <StackPanel Spacing="10">

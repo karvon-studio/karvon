@@ -15,8 +15,8 @@
     <Border DockPanel.Dock="Top" Padding="16,12" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1">
       <StackPanel Spacing="6">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBox Name="JqlBox" Classes="dkField" Text="{Binding Jql}" PlaceholderText="JQL: project = SHOP AND statusCategory != Done ORDER BY updated DESC" />
-          <Button Grid.Column="1" Classes="dkPrimary" Content="Search" Command="{Binding SearchCommand}" Margin="8,0,0,0" IsDefault="True" />
+          <TextBox Name="JqlBox" Classes="dkField" Text="{Binding Jql}" v:Loc.PlaceholderText="JQL: project = SHOP AND statusCategory != Done ORDER BY updated DESC" />
+          <Button Grid.Column="1" Classes="dkPrimary" v:Loc.Content="Search" Command="{Binding SearchCommand}" Margin="8,0,0,0" IsDefault="True" />
         </Grid>
         <TextBlock Name="SearchMessage" Text="{Binding Message}" Classes="dkMuted" TextWrapping="Wrap" />
       </StackPanel>
@@ -31,7 +31,7 @@
                     Background="{Binding StatusCategory, Converter={x:Static jv:JiraConverters.StatusBrush}}">
               <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" />
             </Border>
-            <TextBlock Grid.Column="3" Text="{Binding Assignee, FallbackValue='Unassigned', TargetNullValue='Unassigned'}" Classes="dkMuted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="3" Text="{Binding Assignee, FallbackValue={x:Static jv:JiraConverters.Unassigned}, TargetNullValue={x:Static jv:JiraConverters.Unassigned}}" Classes="dkMuted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             <TextBlock Grid.Column="4" Text="{Binding Type}" Classes="dkMuted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
           </Grid>
         </DataTemplate>

@@ -373,11 +373,11 @@ public sealed partial class NuGetViewModel : DocumentTab
                 var (ok, output) = await _nuget.InstallAsync(u.ProjectPath, u.Id, u.LatestVersion!, ct);
                 if (!ok)
                 {
-                    Status = $"Updating {u.Id} failed: {LastLine(output)}";
+                    Status = L.F("Updating {0} failed: {1}", u.Id, LastLine(output));
                     return;
                 }
             }
-            Status = $"Updated {updates.Count} package(s).";
+            Status = L.F("Updated {0} package(s).", updates.Count);
         });
         await AfterChangeAsync();
     }
@@ -386,7 +386,7 @@ public sealed partial class NuGetViewModel : DocumentTab
     {
         if (targets.Count == 0)
         {
-            Status = "Select at least one project.";
+            Status = L.T("Select at least one project.");
             return;
         }
         var failed = false;
@@ -404,7 +404,7 @@ public sealed partial class NuGetViewModel : DocumentTab
             }
         });
         if (!failed)
-            Status = "Done.";
+            Status = L.T("Done.");
         await AfterChangeAsync();
     }
 

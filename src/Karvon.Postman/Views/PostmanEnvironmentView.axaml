@@ -27,40 +27,40 @@
         <Border Name="AgentsToggle" Background="Transparent" Padding="2,0" ToolTip.Tip="{Binding AgentsTip}" ToolTip.ShowOnDisabled="True">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <v:VsIcon Kind="Claude" Width="14" Height="14" />
-            <TextBlock Text="Agents may send" VerticalAlignment="Center" />
+            <TextBlock v:Loc.Text="Agents may send" VerticalAlignment="Center" />
             <ToggleSwitch Name="AgentsSwitch" Classes="dkSwitch" IsChecked="{Binding AgentsMaySend}" IsEnabled="{Binding CanLetAgents}" />
           </StackPanel>
         </Border>
         <Border Width="1" Height="18" Background="{kt:ThemeBrush '#333338'}" VerticalAlignment="Center" Margin="4,0" />
-        <Border Classes="pill green" IsVisible="{Binding IsActive}"><TextBlock Text="in use" /></Border>
-        <Button Classes="dkOutline" Command="{Binding UseCommand}" IsVisible="{Binding CanBeActive}" Content="Use This Environment" />
-        <Button Name="SaveButton" Classes="dkPrimary" Command="{Binding SaveEnvironmentCommand}" IsEnabled="{Binding IsDirty}" Content="Save" ToolTip.Tip="Save (Ctrl+S)" />
+        <Border Classes="pill green" IsVisible="{Binding IsActive}"><TextBlock v:Loc.Text="in use" /></Border>
+        <Button Classes="dkOutline" Command="{Binding UseCommand}" IsVisible="{Binding CanBeActive}" v:Loc.Content="Use This Environment" />
+        <Button Name="SaveButton" Classes="dkPrimary" Command="{Binding SaveEnvironmentCommand}" IsEnabled="{Binding IsDirty}" v:Loc.Content="Save" v:Loc.Tip="Save (Ctrl+S)" />
       </StackPanel>
       <TextBox Name="NameBox" Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" BorderThickness="0" Background="Transparent" MaxWidth="460" HorizontalAlignment="Left" MinWidth="240" />
     </DockPanel>
     <TextBlock DockPanel.Dock="Top" Classes="dkMuted" TextWrapping="Wrap" Margin="0,0,0,10" MaxWidth="820" HorizontalAlignment="Left"
-               Text="The file keeps the names; the values stay in Karvon's vault. Claude and other agents get them from no tool, script or file, whatever the settings." />
+               v:Loc.Text="The file keeps the names; the values stay in Karvon's vault. Claude and other agents get them from no tool, script or file, whatever the settings." />
 
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
       <Border Classes="dkCard" Padding="8,8" Background="{kt:ThemeBrush '#3A2A1E'}" IsVisible="{Binding HasFileValues}" HorizontalAlignment="Left" MaxWidth="820">
         <DockPanel>
-          <Button Name="MoveButton" DockPanel.Dock="Right" Classes="dkPrimary" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding MoveToVaultCommand}" Content="Move to the Vault" />
-          <TextBlock TextWrapping="Wrap" Text="This file came with values in it, where any program on this machine reads them, an agent's too. Move them to the vault: the file keeps the names (what git has of it before stays there)." />
+          <Button Name="MoveButton" DockPanel.Dock="Right" Classes="dkPrimary" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding MoveToVaultCommand}" v:Loc.Content="Move to the Vault" />
+          <TextBlock TextWrapping="Wrap" v:Loc.Text="This file came with values in it, where any program on this machine reads them, an agent's too. Move them to the vault: the file keeps the names (what git has of it before stays there)." />
         </DockPanel>
       </Border>
       <Border Classes="dkCard" Padding="12,8" IsVisible="{Binding IsForSession}" HorizontalAlignment="Left" MaxWidth="820">
         <DockPanel>
-          <Button Name="PassphraseButton" DockPanel.Dock="Right" Classes="dkOutline" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding OpenVaultCommand}" Content="Set a Passphrase…" />
-          <TextBlock TextWrapping="Wrap" Classes="dkMuted" Text="Values are kept until Karvon closes. With a passphrase the vault keeps them: without one its key is in the system keyring, which any program you run can ask." />
+          <Button Name="PassphraseButton" DockPanel.Dock="Right" Classes="dkOutline" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding OpenVaultCommand}" v:Loc.Content="Set a Passphrase…" />
+          <TextBlock TextWrapping="Wrap" Classes="dkMuted" v:Loc.Text="Values are kept until Karvon closes. With a passphrase the vault keeps them: without one its key is in the system keyring, which any program you run can ask." />
         </DockPanel>
       </Border>
       <Border Classes="dkCard" Padding="8,8" Background="{kt:ThemeBrush '#3A2A1E'}" IsVisible="{Binding WarnsOfThisMachine}" HorizontalAlignment="Left" MaxWidth="820">
-        <TextBlock TextWrapping="Wrap" Text="Agents may send with it, and one of its hosts is this machine: a program an agent starts or changes may answer there, and gets what a request takes." />
+        <TextBlock TextWrapping="Wrap" v:Loc.Text="Agents may send with it, and one of its hosts is this machine: a program an agent starts or changes may answer there, and gets what a request takes." />
       </Border>
       <Border Classes="dkCard" Padding="12,8" IsVisible="{Binding IsLocked}" HorizontalAlignment="Left" MaxWidth="820">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Classes="dkOutline" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding OpenVaultCommand}" Content="Unlock…" />
-          <TextBlock TextWrapping="Wrap" Classes="dkMuted" Text="The vault is locked: this environment's values are not here until it is opened." />
+          <Button DockPanel.Dock="Right" Classes="dkOutline" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding OpenVaultCommand}" v:Loc.Content="Unlock…" />
+          <TextBlock TextWrapping="Wrap" Classes="dkMuted" v:Loc.Text="The vault is locked: this environment's values are not here until it is opened." />
         </DockPanel>
       </Border>
     </StackPanel>
@@ -68,15 +68,15 @@
     <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,12,0,0" MaxWidth="820" HorizontalAlignment="Left">
       <TextBlock Text="{Binding HostsText}" Classes="dkMuted" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="Other hosts its values may go to" Classes="dkMuted" VerticalAlignment="Center" />
-        <TextBox Name="HostsBox" Classes="dkField" Width="360" Text="{Binding AddedHosts, UpdateSourceTrigger=LostFocus}" PlaceholderText="api.example.com, id.example.com" />
+        <TextBlock v:Loc.Text="Other hosts its values may go to" Classes="dkMuted" VerticalAlignment="Center" />
+        <TextBox Name="HostsBox" Classes="dkField" Width="360" Text="{Binding AddedHosts, UpdateSourceTrigger=LostFocus}" v:Loc.PlaceholderText="api.example.com, id.example.com" />
       </StackPanel>
     </StackPanel>
 
     <Grid DockPanel.Dock="Top" ColumnDefinitions="30,2*,4*,28,70,28" Margin="1,0,1,2">
-      <TextBlock Grid.Column="1" Text="Variable" Classes="dkHeader" Margin="8,0" />
-      <TextBlock Grid.Column="2" Text="Value" Classes="dkHeader" Margin="8,0" />
-      <TextBlock Grid.Column="4" Text="Secret" Classes="dkHeader" HorizontalAlignment="Center" />
+      <TextBlock Grid.Column="1" v:Loc.Text="Variable" Classes="dkHeader" Margin="8,0" />
+      <TextBlock Grid.Column="2" v:Loc.Text="Value" Classes="dkHeader" Margin="8,0" />
+      <TextBlock Grid.Column="4" v:Loc.Text="Secret" Classes="dkHeader" HorizontalAlignment="Center" />
     </Grid>
     <ScrollViewer>
       <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1" VerticalAlignment="Top">
@@ -86,13 +86,13 @@
               <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="0,0,0,1">
                 <Grid ColumnDefinitions="30,2*,4*,28,70,28">
                   <CheckBox IsChecked="{Binding Enabled}" MinWidth="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsEmpty}" />
-                  <TextBox Grid.Column="1" Classes="cell" Text="{Binding Key}" PlaceholderText="Variable" />
+                  <TextBox Grid.Column="1" Classes="cell" Text="{Binding Key}" v:Loc.PlaceholderText="Variable" />
                   <TextBox Grid.Column="2" Classes="cell" Text="{Binding Current}" PasswordChar="{Binding Mask}" PlaceholderText="{Binding Hint}" />
-                  <Button Grid.Column="3" Classes="tbi" Command="{Binding ShowCommand}" IsVisible="{Binding !IsEmpty}" ToolTip.Tip="Show the value">
+                  <Button Grid.Column="3" Classes="tbi" Command="{Binding ShowCommand}" IsVisible="{Binding !IsEmpty}" v:Loc.Tip="Show the value">
                     <v:VsIcon Kind="{Binding Eye}" Width="13" Height="13" />
                   </Button>
-                  <CheckBox Grid.Column="4" IsChecked="{Binding IsSecret}" MinWidth="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsEmpty}" ToolTip.Tip="A secret, as Postman marks it" />
-                  <Button Grid.Column="5" Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PostmanEnvironmentDocument)DataContext).RemoveCommand}" CommandParameter="{Binding}" IsVisible="{Binding !IsEmpty}" ToolTip.Tip="Remove">
+                  <CheckBox Grid.Column="4" IsChecked="{Binding IsSecret}" MinWidth="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsEmpty}" v:Loc.Tip="A secret, as Postman marks it" />
+                  <Button Grid.Column="5" Classes="tbi" Command="{Binding $parent[UserControl].((pvm:PostmanEnvironmentDocument)DataContext).RemoveCommand}" CommandParameter="{Binding}" IsVisible="{Binding !IsEmpty}" v:Loc.Tip="Remove">
                     <v:VsIcon Kind="Close" Width="11" Height="11" />
                   </Button>
                 </Grid>

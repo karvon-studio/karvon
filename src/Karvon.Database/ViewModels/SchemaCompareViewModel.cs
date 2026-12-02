@@ -255,7 +255,7 @@ public sealed partial class SchemaCompareViewModel : DocumentViewModel
 
     /// <summary>Gets a one-line summary of the differences.</summary>
     public string Summary => Changes.Count == 0
-        ? "No differences."
+        ? L.T("No differences.")
         : $"{Changes.Count} difference(s): {Changes.Count(c => c.Marker == "+")} added, {Changes.Count(c => c.Marker == "−")} removed, {Changes.Count(c => c.Marker == "~")} changed" +
           (Changes.Any(c => c.IsDestructive) ? $" · {Changes.Count(c => c.IsDestructive)} can lose data" : string.Empty);
 
@@ -264,7 +264,7 @@ public sealed partial class SchemaCompareViewModel : DocumentViewModel
     {
         IsBusy = true;
         IsError = false;
-        Status = "Reading schemas…";
+        Status = L.T("Reading schemas…");
         try
         {
             _sourceSchema = await Source.LoadAsync();
@@ -342,7 +342,7 @@ public sealed partial class SchemaCompareViewModel : DocumentViewModel
         if (_explorer.Dialogs is { } dialogs)
         {
             await dialogs.SetClipboardAsync(Script);
-            Status = "Script copied.";
+            Status = L.T("Script copied.");
         }
     }
 
@@ -352,7 +352,7 @@ public sealed partial class SchemaCompareViewModel : DocumentViewModel
         if (_explorer.Dialogs is { } dialogs && await dialogs.SaveFileAsync("migration.sql") is { } path)
         {
             await File.WriteAllTextAsync(path, Script);
-            Status = $"Saved {path}.";
+            Status = L.F("Saved {0}.", path);
         }
     }
 
@@ -370,7 +370,7 @@ public sealed partial class SchemaCompareViewModel : DocumentViewModel
     {
         if (Target.UseFile || Target.Server is not { } server || _explorer.Dialogs is not { } dialogs)
         {
-            Status = "Choose a live database as the target to apply the script.";
+            Status = L.T("Choose a live database as the target to apply the script.");
             IsError = true;
             return;
         }
@@ -394,7 +394,7 @@ public sealed partial class SchemaCompareViewModel : DocumentViewModel
             await using var session = await Target.OpenAsync();
             var statements = await SchemaApplier.RenderAsync(session, included, _targetSchema, _sourceSchema);
             await SchemaApplier.ApplyAsync(session, statements);
-            Status = $"Applied {included.Count} change(s) to {Target.Label}.";
+            Status = L.F("Applied {0} change(s) to {1}.", included.Count, Target.Label);
             IsError = false;
             _ = _explorer.GetCatalogAsync(server, Target.Database, refresh: true);
         }

@@ -44,7 +44,7 @@ public sealed partial class EnvironmentVariable : ObservableObject
 /// </summary>
 public sealed partial class RunDialog : OverlayDialog
 {
-    public RunDialog(string image, IEnumerable<string> exposedPorts) : base($"Run a new container", "Run")
+    public RunDialog(string image, IEnumerable<string> exposedPorts) : base(L.T("Run a new container"), L.T("Run"))
     {
         Image = image;
         foreach (var port in exposedPorts)

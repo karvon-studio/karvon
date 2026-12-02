@@ -274,7 +274,7 @@ public sealed class RemoteFolder
             }
         }
         if (!complete)
-            left.Add($"files past the first {MostFiles:N0}");
+            left.Add(L.F("files past the first {0:N0}", MostFiles));
         return (found, left, complete);
     }
 

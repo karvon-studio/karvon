@@ -45,10 +45,10 @@ public partial class ClaudeViewModel : IRemoteHost
                             ? [.. opts.EnumerateArray().Select(o => new RemoteOption(ClaudeJson.Str(o, "label") ?? "", ClaudeJson.Str(o, "description")))]
                             : []))]
                     : [];
-                ask = new RemoteAsk(request.RequestId, $"{AgentName} asks you", null, null, false, false, Answerable: questions.Count > 0, Questions: questions);
+                ask = new RemoteAsk(request.RequestId, L.F("{0} asks you", AgentName), null, null, false, false, Answerable: questions.Count > 0, Questions: questions);
                 break;
             case "ExitPlanMode":
-                ask = new RemoteAsk(request.RequestId, $"{AgentName} has a plan for you to approve", ClaudeJson.Str(request.Input, "plan"), null, false, false, Answerable: false);
+                ask = new RemoteAsk(request.RequestId, L.F("{0} has a plan for you to approve", AgentName), ClaudeJson.Str(request.Input, "plan"), null, false, false, Answerable: false);
                 break;
             default:
                 var card = BuildPermission(request);

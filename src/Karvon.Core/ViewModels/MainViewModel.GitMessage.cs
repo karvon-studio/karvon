@@ -52,7 +52,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException)
         {
-            SetStatus("Claude could not write the message: " + ex.Message, StatusKind.Ready);
+            SetStatus(L.F("Claude could not write the message: {0}", ex.Message), StatusKind.Ready);
         }
         finally
         {

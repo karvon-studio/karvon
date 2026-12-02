@@ -50,7 +50,7 @@ public sealed partial class PullRequestRepo(GitRepository repository, RepoRemote
 
     public string Name => remote?.Name ?? Path.GetFileName(repository.Root.TrimEnd('/'));
 
-    public string ServiceName => remote is null ? "No service" : remote.Provider == CiProvider.GitHub ? "GitHub" : "GitLab";
+    public string ServiceName => remote is null ? L.T("No service") : remote.Provider == CiProvider.GitHub ? "GitHub" : "GitLab";
 
     [ObservableProperty]
     public partial string? Branch { get; set; }
@@ -88,7 +88,7 @@ public sealed partial class PullRequestRow(PullRequest pullRequest, string prefi
     public string Detail => string.Join(" · ", new[]
     {
         prefix + PullRequest.Number, PullRequest.Author, $"{PullRequest.SourceBranch} → {PullRequest.TargetBranch}",
-        PullRequest.IsOpen ? PipelineStatuses.Ago(PullRequest.Updated, Now) : $"{PullRequest.State.Text()} {PipelineStatuses.Ago(PullRequest.Updated, Now)}",
+        PullRequest.IsOpen ? PipelineStatuses.Ago(PullRequest.Updated, Now) : $"{L.T(PullRequest.State.Text())} {PipelineStatuses.Ago(PullRequest.Updated, Now)}",
     }.Where(s => s.Length > 0));
 
     public bool HasComments => PullRequest.Comments > 0;
@@ -99,7 +99,7 @@ public sealed partial class PullRequestRow(PullRequest pullRequest, string prefi
 /// <summary>A choice of the window's filter.</summary>
 public sealed record PullRequestFilterChoice(PullRequestFilter Filter, string Text)
 {
-    public override string ToString() => Text;
+    public override string ToString() => L.T(Text);
 }
 
 /// <summary>
@@ -152,11 +152,11 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
     public string Heading => Repository is { Remote: { } remote } ? $"{Repository.ServiceName} · {remote.Authority}/{remote.Path}" : "";
 
     /// <summary>"New Pull Request" or "New Merge Request".</summary>
-    public string NewText => Repository?.Remote?.Provider == CiProvider.GitLab ? "New Merge Request" : "New Pull Request";
+    public string NewText => Repository?.Remote?.Provider == CiProvider.GitLab ? L.T("New Merge Request") : L.T("New Pull Request");
 
     public IReadOnlyList<PullRequestFilterChoice> Filters { get; } =
     [
-        new(PullRequestFilter.Open, "Open"), new(PullRequestFilter.Mine, "Created by Me"), new(PullRequestFilter.ReviewRequested, "Review Requested"),
+        new(PullRequestFilter.Open, L.T("Open")), new(PullRequestFilter.Mine, L.T("Created by Me")), new(PullRequestFilter.ReviewRequested, L.T("Review Requested")),
         new(PullRequestFilter.Closed, "Closed"), new(PullRequestFilter.All, "All"),
     ];
 
@@ -225,7 +225,7 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
         Repository = Repositories.FirstOrDefault(r => r.Repository.Root == keep) ?? Repositories.FirstOrDefault(r => r.Remote is not null) ?? Repositories.FirstOrDefault();
         if (Repository is null)
         {
-            Message = "No Git repository is open.";
+            Message = L.T("No Git repository is open.");
             StatusItem.IsVisible = false;
         }
     }
@@ -296,7 +296,7 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
         {
             Message = repo.State switch
             {
-                RepoState.NoService => "This repository's remote is not a GitHub or GitLab repository.",
+                RepoState.NoService => L.T("This repository's remote is not a GitHub or GitLab repository."),
                 RepoState.Failed => repo.Error,
                 _ => null,
             };
@@ -319,7 +319,7 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
             if (Repository != repo || Filter.Filter != filter)
                 return;
             Show(list, provider.Prefix);
-            Message = list.Count == 0 ? $"No {Filter.Text.ToLowerInvariant()} {provider.Noun}s." : null;
+            Message = list.Count == 0 ? provider.Noun == "merge request" ? L.F("No {0} merge requests.", L.T(Filter.Text).ToLowerInvariant()) : L.F("No {0} pull requests.", L.T(Filter.Text).ToLowerInvariant()) : null;
         }
         catch (Exception ex) when (ex is PipelineException or IOException or HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
@@ -365,7 +365,7 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
         var pr = current.PullRequest;
         StatusItem.Icon = pr.State.Icon();
         StatusItem.Text = $"{provider.Short} {provider.Prefix}{pr.Number}";
-        StatusItem.ToolTip = $"{pr.SourceBranch}'s {provider.Noun}: {pr.Title} ({pr.State.Text()}, into {pr.TargetBranch})";
+        StatusItem.ToolTip = L.F("{0}'s {1}: {2} ({3}, into {4})", pr.SourceBranch, L.T(provider.Noun), pr.Title, L.T(pr.State.Text()), pr.TargetBranch);
         StatusItem.Click = () => Open(current);
     }
 
@@ -375,9 +375,9 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
         if (Repository is not { Remote: { } remote } repo)
             return;
         var explanation = remote.Provider == CiProvider.GitHub
-            ? "Karvon reads the pull requests through your gh CLI when it is signed in (gh auth login). Without it, give a token with the repo scope."
-            : $"A personal access token of {remote.Authority} with the api scope, to read the merge requests, comment, approve and merge. "
-              + "It is the Pipelines window's token too.";
+            ? L.T("Karvon reads the pull requests through your gh CLI when it is signed in (gh auth login). Without it, give a token with the repo scope.")
+            : L.F("A personal access token of {0} with the api scope, to read the merge requests, comment, approve and merge. "
+              + "It is the Pipelines window's token too.", remote.Authority);
         var dialog = new PipelineTokenDialog(remote, Connector.Secrets.HasKeyring, Connector.Secrets.Get(remote) is not null, explanation);
         dialog.OpenPage += Host.OpenUrl;
         if (await ShowAsync(dialog) is not { } form)
@@ -442,13 +442,13 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
             var repo = Repository!;
             if (repo.Branch is not { } branch)
             {
-                Message = "HEAD is detached: check out the branch to propose first.";
+                Message = L.T("HEAD is detached: check out the branch to propose first.");
                 return;
             }
             var target = await provider.DefaultBranchAsync(default);
             if (branch == target)
             {
-                Message = $"{branch} is the default branch: make a branch of the changes to propose first.";
+                Message = L.F("{0} is the default branch: make a branch of the changes to propose first.", branch);
                 return;
             }
             if (CurrentRow is { } open)
@@ -480,7 +480,7 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
         if (!await Host.PushAsync(repo.Repository))
             throw new InvalidOperationException($"{branch} could not be pushed (see Output, Git): the {provider.Noun} needs it on the remote.");
         var made = await provider.CreateAsync(branch, target, title, body, draft, ct);
-        Host.Status($"{provider.Short} {provider.Prefix}{made.Number} made: {made.Title}");
+        Host.Status(L.F("{0} made: {1}", $"{provider.Short} {provider.Prefix}{made.Number}", made.Title));
         Open(made);
         _ = RefreshAsync();
         return made;
@@ -494,10 +494,10 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
         var local = pr.IsFromFork ? $"{provider.Short.ToLowerInvariant()}/{pr.Number}" : pr.SourceBranch;
         if (Repository.Branch == local)
         {
-            Host.Status($"{local} is checked out already.");
+            Host.Status(L.F("{0} is checked out already.", local));
             return true;
         }
-        return await Host.RunGitAsync($"Checkout {provider.Prefix}{pr.Number} ({local})", async () =>
+        return await Host.RunGitAsync(L.F("Checkout {0} ({1})", $"{provider.Prefix}{pr.Number}", local), async () =>
         {
             var fetch = await repo.FetchRefAsync("origin", pr.IsFromFork ? $"{provider.HeadRef(pr)}:{local}" : pr.SourceBranch);
             return fetch.Success ? await repo.SwitchAsync(local) : fetch;

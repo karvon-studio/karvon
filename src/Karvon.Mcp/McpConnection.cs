@@ -82,6 +82,24 @@ public sealed partial class McpConnection(McpServerDefinition server, string? wo
         _ => "not connected",
     };
 
+    /// <summary><see cref="StatusText"/> in Karvon's language, for the window (the log and Claude get it in English).</summary>
+    public string ShownStatusText => Status switch
+    {
+        McpStatus.Connected => L.F("connected · {0}", ShownCounts),
+        McpStatus.Connecting when IsSigningIn => L.T("signing in: finish in your browser…"),
+        McpStatus.Connecting => L.T("connecting…"),
+        McpStatus.NeedsSignIn => L.T("needs sign-in"),
+        McpStatus.Failed => L.F("failed: {0}", Error is { } error ? L.T(error) : ""),
+        _ => L.T("not connected"),
+    };
+
+    string ShownCounts => string.Join(", ", new[]
+    {
+        Tools.Count == 1 ? L.F("{0} tool", 1) : L.F("{0} tools", Tools.Count),
+        Resources.Count == 0 ? null : Resources.Count == 1 ? L.F("{0} resource", 1) : L.F("{0} resources", Resources.Count),
+        Prompts.Count == 0 ? null : Prompts.Count == 1 ? L.F("{0} prompt", 1) : L.F("{0} prompts", Prompts.Count),
+    }.OfType<string>());
+
     string Counts => string.Join(", ", new[]
     {
         Count(Tools.Count, "tool"),
@@ -265,18 +283,18 @@ public sealed partial class McpConnection(McpServerDefinition server, string? wo
     }
 
     public Task<McpReply> CallToolAsync(string name, IReadOnlyDictionary<string, object?> arguments, CancellationToken cancellationToken = default) =>
-        RequestAsync($"tools/call {name} {JsonSerializer.Serialize(arguments)}", "The call failed", async client =>
+        RequestAsync($"tools/call {name} {JsonSerializer.Serialize(arguments)}", L.T("The call failed"), async client =>
         {
             var result = await client.CallToolAsync(name, arguments, cancellationToken: cancellationToken);
             Write("←", JsonSerializer.Serialize(result, Pretty));
             var text = result.Content.Count > 0 || result.StructuredContent is null
                 ? TextOf(result.Content)
                 : JsonSerializer.Serialize(result.StructuredContent, Pretty);
-            return result.IsError == true ? new McpReply("The tool reported an error:\n" + text, true) : new McpReply(text);
+            return result.IsError == true ? new McpReply(L.T("The tool reported an error:") + "\n" + text, true) : new McpReply(text);
         });
 
     public Task<McpReply> ReadResourceAsync(string uri, CancellationToken cancellationToken = default) =>
-        RequestAsync($"resources/read {uri}", "The read failed", async client =>
+        RequestAsync($"resources/read {uri}", L.T("The read failed"), async client =>
         {
             var result = await client.ReadResourceAsync(uri, cancellationToken: cancellationToken);
             Write("←", JsonSerializer.Serialize(result, Pretty));
@@ -284,7 +302,7 @@ public sealed partial class McpConnection(McpServerDefinition server, string? wo
         });
 
     public Task<McpReply> GetPromptAsync(string name, IReadOnlyDictionary<string, object?> arguments, CancellationToken cancellationToken = default) =>
-        RequestAsync($"prompts/get {name} {JsonSerializer.Serialize(arguments)}", "The request failed", async client =>
+        RequestAsync($"prompts/get {name} {JsonSerializer.Serialize(arguments)}", L.T("The request failed"), async client =>
         {
             var result = await client.GetPromptAsync(name, arguments, cancellationToken: cancellationToken);
             Write("←", JsonSerializer.Serialize(result, Pretty));
@@ -294,7 +312,7 @@ public sealed partial class McpConnection(McpServerDefinition server, string? wo
     async Task<McpReply> RequestAsync(string request, string failure, Func<McpClient, Task<McpReply>> send)
     {
         if (_client is not { } client)
-            return new McpReply($"{Server.Name} is {StatusText}.", true);
+            return new McpReply(L.F("{0} is {1}.", Server.Name, ShownStatusText), true);
         Write("→", request);
         try
         {

@@ -48,7 +48,7 @@
               <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="0,0,10,0"
                           IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                 <Ellipse Width="8" Height="8" Classes="dot" Classes.running="{Binding IsGood}" Classes.failing="{Binding IsProblem}" />
-                <TextBlock Name="StatusPill" Text="{Binding Status}" Classes="dkMuted" />
+                <TextBlock Name="StatusPill" Text="{v:Tr Status}" Classes="dkMuted" />
               </StackPanel>
               <TextBlock Text="{Binding Ready}" VerticalAlignment="Center" FontWeight="SemiBold" IsVisible="{Binding HasReady}" />
             </WrapPanel>
@@ -56,38 +56,38 @@
           </StackPanel>
         </Grid>
         <WrapPanel Orientation="Horizontal" Margin="43,4,0,0">
-          <Button Classes="dkOutline" Content="Restart" Command="{Binding RestartCommand}" IsVisible="{Binding CanRestart}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Scale…" Command="{Binding ScaleCommand}" IsVisible="{Binding CanScale}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Roll Back" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Port Forward…" Command="{Binding ForwardCommand}" IsVisible="{Binding CanForward}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Run Now" Command="{Binding TriggerCommand}" IsVisible="{Binding IsCronJob}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Suspend / Resume" Command="{Binding SuspendCommand}" IsVisible="{Binding IsCronJob}" Margin="0,0,6,6" />
-          <Button Classes="dkPrimary" Content="Sync" Command="{Binding SyncCommand}" IsVisible="{Binding CanSync}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Refresh from Git" Command="{Binding RefreshAppCommand}" IsVisible="{Binding IsArgo}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" Margin="0,0,6,6" />
-          <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" Margin="0,0,6,6" ToolTip.Tip="Claude Code looks into it with its Kubernetes tools">
+          <Button Classes="dkOutline" v:Loc.Content="Restart" Command="{Binding RestartCommand}" IsVisible="{Binding CanRestart}" Margin="0,0,6,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Scale…" Command="{Binding ScaleCommand}" IsVisible="{Binding CanScale}" Margin="0,0,6,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Roll Back" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}" Margin="0,0,6,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Port Forward…" Command="{Binding ForwardCommand}" IsVisible="{Binding CanForward}" Margin="0,0,6,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Run Now" Command="{Binding TriggerCommand}" IsVisible="{Binding IsCronJob}" Margin="0,0,6,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Suspend / Resume" Command="{Binding SuspendCommand}" IsVisible="{Binding IsCronJob}" Margin="0,0,6,6" />
+          <Button Classes="dkPrimary" v:Loc.Content="Sync" Command="{Binding SyncCommand}" IsVisible="{Binding CanSync}" Margin="0,0,6,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Refresh from Git" Command="{Binding RefreshAppCommand}" IsVisible="{Binding IsArgo}" Margin="0,0,6,6" />
+          <Button Classes="dkOutline" v:Loc.Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" Margin="0,0,6,6" />
+          <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" Margin="0,0,6,6" v:Loc.Tip="Claude Code looks into it with its Kubernetes tools">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Claude" Width="14" Height="14" />
-              <TextBlock Text="Ask Claude" />
+              <TextBlock v:Loc.Text="Ask Claude" />
             </StackPanel>
           </Button>
-          <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
+          <Button Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Height="3" MinWidth="0" VerticalAlignment="Center" Margin="0,0,0,6" />
         </WrapPanel>
         <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#E5636E'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <StackPanel Orientation="Horizontal">
           <Button Name="OverviewTab" Classes="dkTab" Classes.selected="{Binding IsOverview}" Command="{Binding ShowTabCommand}" CommandParameter="overview">
-            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="Dependencies" Width="14" Height="14" /><TextBlock Text="Overview" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="Dependencies" Width="14" Height="14" /><TextBlock v:Loc.Text="Overview" /></StackPanel>
           </Button>
           <Button Name="LogsTab" Classes="dkTab" Classes.selected="{Binding IsLogs}" Command="{Binding ShowTabCommand}" CommandParameter="logs" IsVisible="{Binding HasLogs}">
-            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerLogs" Width="14" Height="14" /><TextBlock Text="Logs" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerLogs" Width="14" Height="14" /><TextBlock v:Loc.Text="Logs" /></StackPanel>
           </Button>
           <Button Name="YamlTab" Classes="dkTab" Classes.selected="{Binding IsYaml}" Command="{Binding ShowTabCommand}" CommandParameter="yaml">
             <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="CodeBrackets" Width="14" Height="14" /><TextBlock Text="YAML" /></StackPanel>
           </Button>
           <Button Name="TerminalTab" Classes="dkTab" Classes.selected="{Binding IsTerminal}" Command="{Binding ShowTabCommand}" CommandParameter="terminal"
                   IsVisible="{Binding HasTerminal}">
-            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerTerminal" Width="14" Height="14" /><TextBlock Text="Terminal" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerTerminal" Width="14" Height="14" /><TextBlock v:Loc.Text="Terminal" /></StackPanel>
           </Button>
         </StackPanel>
       </StackPanel>
@@ -101,12 +101,12 @@
           <StackPanel Spacing="11">
             <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasPods}">
               <StackPanel>
-                <StackPanel Classes="cardTitle"><v:VsIcon Kind="DockerStack" /><TextBlock Classes="section" Text="Pods" /></StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="DockerStack" /><TextBlock Classes="section" v:Loc.Text="Pods" /></StackPanel>
                 <Grid ColumnDefinitions="*,170,70,60" Margin="8,0,8,6">
-                  <TextBlock Text="NAME" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
-                  <TextBlock Grid.Column="1" Text="STATUS" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
-                  <TextBlock Grid.Column="2" Text="READY" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
-                  <TextBlock Grid.Column="3" Text="AGE" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
+                  <TextBlock v:Loc.Text="NAME" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" v:Loc.Text="STATUS" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="2" v:Loc.Text="READY" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="3" v:Loc.Text="AGE" Classes="dkMuted" FontSize="11.5" FontWeight="SemiBold" />
                 </Grid>
                 <ListBox Name="PodList" ItemsSource="{Binding Pods}" Background="Transparent" DoubleTapped="OnPodDoubleTapped">
                   <ListBox.ItemTemplate>
@@ -115,7 +115,7 @@
                         <TextBlock Text="{Binding Name}" Classes="dkMono" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                           <Ellipse Width="7" Height="7" Classes="dot running" Classes.failing="{Binding IsProblem}" />
-                          <TextBlock Text="{Binding Status}" Foreground="{Binding IsProblem, Converter={x:Static kvm:KubeConverters.ProblemBrush}}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{v:Tr Status}" Foreground="{Binding IsProblem, Converter={x:Static kvm:KubeConverters.ProblemBrush}}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <TextBlock Grid.Column="2" Text="{Binding Ready}" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="3" Text="{Binding Age}" Classes="dkMuted" VerticalAlignment="Center" />
@@ -127,7 +127,7 @@
             </Border>
             <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasEvents}">
               <StackPanel>
-                <StackPanel Classes="cardTitle"><v:VsIcon Kind="History" /><TextBlock Classes="section" Text="Events" /></StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="History" /><TextBlock Classes="section" v:Loc.Text="Events" /></StackPanel>
                 <ItemsControl Name="Events" ItemsSource="{Binding Events}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="kvm:KubeEventRow">
@@ -150,7 +150,7 @@
           <StackPanel Grid.Column="2" Spacing="11">
             <Border Classes="dkCard" Padding="14,11">
               <StackPanel>
-                <StackPanel Classes="cardTitle"><v:VsIcon Kind="Info" /><TextBlock Classes="section" Text="Facts" /></StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="Info" /><TextBlock Classes="section" v:Loc.Text="Facts" /></StackPanel>
                 <ItemsControl Name="Info" ItemsSource="{Binding Info}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="kvm:KubeFact">
@@ -165,7 +165,7 @@
             </Border>
             <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasContainers}">
               <StackPanel>
-                <StackPanel Classes="cardTitle"><v:VsIcon Kind="DockerContainer" /><TextBlock Classes="section" Text="Containers" /></StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="DockerContainer" /><TextBlock Classes="section" v:Loc.Text="Containers" /></StackPanel>
                 <ItemsControl ItemsSource="{Binding ContainerRows}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="kvm:KubeContainerRow">
@@ -180,7 +180,7 @@
             </Border>
             <Border Classes="dkCard" Padding="14,11" IsVisible="{Binding HasConditions}">
               <StackPanel>
-                <StackPanel Classes="cardTitle"><v:VsIcon Kind="Check" /><TextBlock Classes="section" Text="Conditions" /></StackPanel>
+                <StackPanel Classes="cardTitle"><v:VsIcon Kind="Check" /><TextBlock Classes="section" v:Loc.Text="Conditions" /></StackPanel>
                 <ItemsControl ItemsSource="{Binding Conditions}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="kvm:KubeConditionRow">
@@ -204,8 +204,8 @@
       <DockPanel IsVisible="{Binding IsLogs}" Margin="16,10">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,8">
           <ComboBox Name="ContainerBox" ItemsSource="{Binding Containers}" SelectedItem="{Binding Container}" MinWidth="160" IsVisible="{Binding HasManyContainers}" />
-          <CheckBox Content="The run before (a crash's)" IsChecked="{Binding Previous}" VerticalAlignment="Center" />
-          <Button Classes="dkLink" Content="Clear" Command="{Binding ClearLogsCommand}" VerticalAlignment="Center" />
+          <CheckBox v:Loc.Content="The run before (a crash's)" IsChecked="{Binding Previous}" VerticalAlignment="Center" />
+          <Button Classes="dkLink" v:Loc.Content="Clear" Command="{Binding ClearLogsCommand}" VerticalAlignment="Center" />
         </StackPanel>
         <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
           <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"

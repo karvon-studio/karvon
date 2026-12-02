@@ -32,7 +32,7 @@ public sealed partial class DiskCard(DisksPage page, string key) : ObservableObj
     /// <summary>Under its name: where it is mounted, or its device.</summary>
     public string Where => Mount ?? Device ?? "";
 
-    public string Tip => IsMounted ? $"Browse {Mount}" : $"Mount {Device} and browse it";
+    public string Tip => IsMounted ? L.F("Browse {0}", Mount) : L.F("Mount {0} and browse it", Device);
 
     [ObservableProperty]
     public partial bool IsMounting { get; set; }
@@ -79,11 +79,11 @@ public sealed partial class FileRow(FileEntry entry) : ObservableObject
 
     public string KindText => Entry.Kind switch
     {
-        FileKind.Folder => Entry.IsLink ? "Folder (link)" : "Folder",
-        FileKind.Image => "Picture",
-        FileKind.Video => "Video",
-        FileKind.Audio => "Sound",
-        _ => System.IO.Path.GetExtension(Entry.Name) is { Length: > 1 } e ? e[1..].ToUpperInvariant() + " file" : "File",
+        FileKind.Folder => Entry.IsLink ? L.T("Folder (link)") : L.T("Folder"),
+        FileKind.Image => L.T("Picture"),
+        FileKind.Video => L.T("Video"),
+        FileKind.Audio => L.T("Sound"),
+        _ => System.IO.Path.GetExtension(Entry.Name) is { Length: > 1 } e ? L.F("{0} file", e[1..].ToUpperInvariant()) : L.T("File"),
     };
 
     public string ModifiedText => Entry.Modified.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
@@ -174,9 +174,9 @@ public sealed partial class DisksPage : ObservableObject
     [NotifyPropertyChangedFor(nameof(MeasureText))]
     public partial bool IsMeasuring { get; set; }
 
-    public string MeasureText => IsMeasuring ? "Measuring…" : "Measure Folders";
+    public string MeasureText => IsMeasuring ? L.T("Measuring…") : L.T("Measure Folders");
 
-    public string CountText => Rows.Count == _all.Count ? $"{_all.Count} items" : $"Showing {Rows.Count} of {_all.Count}";
+    public string CountText => Rows.Count == _all.Count ? L.F("{0} items", _all.Count) : L.F("Showing {0} of {1}", Rows.Count, _all.Count);
 
     public bool CanGoUp => Directory.GetParent(Folder) is not null;
 
@@ -202,8 +202,8 @@ public sealed partial class DisksPage : ObservableObject
             card.Name = Volumes.NameOf(disk, volumes);
             card.Mount = disk.Mount;
             card.Share = disk.Share;
-            card.Text = $"{ResourceSampler.Bytes(disk.Free)} free of {ResourceSampler.Bytes(disk.Total)}";
-            card.Detail = $"{disk.Format} · {disk.Share:0}% used";
+            card.Text = L.F("{0} free of {1}", ResourceSampler.Bytes(disk.Free), ResourceSampler.Bytes(disk.Total));
+            card.Detail = L.F("{0} · {1:0}% used", disk.Format, disk.Share);
         }
         foreach (var volume in unmounted)
         {
@@ -212,7 +212,7 @@ public sealed partial class DisksPage : ObservableObject
             card.Device = volume.Device;
             card.Share = 0;
             if (!card.IsMounting)
-                card.Text = "Not mounted";
+                card.Text = L.T("Not mounted");
             card.Detail = $"{volume.Format} · {ResourceSampler.Bytes(volume.Size)}";
         }
         MarkCurrent();
@@ -243,14 +243,14 @@ public sealed partial class DisksPage : ObservableObject
         if (card.IsMounting || card.Device is not { } device)
             return;
         card.IsMounting = true;
-        card.Text = "Mounting…";
+        card.Text = L.T("Mounting…");
         Problem = null;
         try
         {
             if (await _explorer.MountVolume(device, CancellationToken.None) is { } why)
             {
-                card.Text = "Not mounted";
-                Problem = $"{card.Name} could not be mounted: {why}";
+                card.Text = L.T("Not mounted");
+                Problem = L.F("{0} could not be mounted: {1}", card.Name, why);
                 return;
             }
             var volumes = await Task.Run(() => _explorer.ListVolumes());
@@ -279,7 +279,7 @@ public sealed partial class DisksPage : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Problem = $"{folder} could not be read: {ex.Message}";
+            Problem = L.F("{0} could not be read: {1}", folder, ex.Message);
             return;
         }
         Crumbs.Clear();

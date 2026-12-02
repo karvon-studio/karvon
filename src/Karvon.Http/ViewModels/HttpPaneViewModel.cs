@@ -9,7 +9,7 @@ namespace Karvon.Http.ViewModels;
 /// <summary>An environment of the file's choice: one of http-client.env.json's, or none.</summary>
 public sealed record HttpEnvironmentChoice(string? Name)
 {
-    public override string ToString() => Name ?? "No Environment";
+    public override string ToString() => Name ?? L.T("No Environment");
 }
 
 /// <summary>
@@ -110,7 +110,7 @@ public sealed partial class HttpPaneViewModel : ObservableObject
     public ObservableCollection<HttpExchange> History { get; } = [];
 
     [ObservableProperty]
-    public partial string? Hint { get; private set; } = "Put the caret in a request and Send it (or click ▶ beside it).";
+    public partial string? Hint { get; private set; } = L.T("Put the caret in a request and Send it (or click ▶ beside it).");
 
     void ScheduleParse()
     {
@@ -157,7 +157,7 @@ public sealed partial class HttpPaneViewModel : ObservableObject
         Reparse();
         if (HttpFile.At(Requests, line) is not { } block)
         {
-            Hint = "There is no request at the caret: write one (GET https://...), then send it.";
+            Hint = L.T("There is no request at the caret: write one (GET https://...), then send it.");
             return null;
         }
         return await SendAsync(block);

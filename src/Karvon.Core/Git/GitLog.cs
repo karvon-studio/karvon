@@ -29,12 +29,12 @@ public sealed record GitCommitFile(string Letter, string Path, string? OldPath)
 {
     public string Kind => Letter switch
     {
-        "A" => "Added",
-        "D" => "Deleted",
-        "R" => "Renamed",
-        "C" => "Copied",
-        "T" => "Type changed",
-        _ => "Modified",
+        "A" => L.T("Added"),
+        "D" => L.T("Deleted"),
+        "R" => L.T("Renamed"),
+        "C" => L.T("Copied"),
+        "T" => L.T("Type changed"),
+        _ => L.T("Modified"),
     };
 }
 

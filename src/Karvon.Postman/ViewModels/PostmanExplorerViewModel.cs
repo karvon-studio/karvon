@@ -170,7 +170,7 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
         }
         if (Library.Environments.Count > 0 || Library.Globals is not null)
         {
-            var heading = new PostmanNode(PostmanNodeKind.Environments, "Environments", "environments");
+            var heading = new PostmanNode(PostmanNodeKind.Environments, L.T("Environments"), "environments");
             foreach (var environment in Library.Environments.Concat(Library.Globals is { } globals ? [globals] : []))
                 heading.Children.Add(new PostmanNode(PostmanNodeKind.Environment, environment.Name, "environment:" + environment.File)
                 {
@@ -191,7 +191,7 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
 
         _choosing = true;
         Environments.Clear();
-        Environments.Add(new PostmanEnvironmentChoice(null, "No environment"));
+        Environments.Add(new PostmanEnvironmentChoice(null, L.T("No environment")));
         foreach (var environment in Library.Environments)
             Environments.Add(new PostmanEnvironmentChoice(environment.Id, environment.Name));
         Environment = Environments.FirstOrDefault(e => e.Id == Library.ActiveId) ?? Environments[0];
@@ -404,8 +404,10 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
         {
             case { IsItem: true, Item: { } item }:
                 var requests = item.Requests.Count();
-                if (await ShowAsync(new ConfirmDialog(item.IsFolder ? "Delete Folder" : "Delete Request",
-                        item.IsFolder && requests > 0 ? $"Delete {item.Name} and its {(requests == 1 ? "request" : $"{requests} requests")} from {item.Collection.Name}?" : $"Delete {item.Name} from {item.Collection.Name}?", "Delete", isDanger: true)) is null)
+                var question = !item.IsFolder || requests == 0 ? L.F("Delete {0} from {1}?", item.Name, item.Collection.Name)
+                    : requests == 1 ? L.F("Delete {0} and its request from {1}?", item.Name, item.Collection.Name)
+                    : L.F("Delete {0} and its {1} requests from {2}?", item.Name, requests, item.Collection.Name);
+                if (await ShowAsync(new ConfirmDialog(item.IsFolder ? L.T("Delete Folder") : L.T("Delete Request"), question, L.T("Delete"), isDanger: true)) is null)
                     return;
                 Change(item.Collection, () =>
                 {
@@ -419,7 +421,7 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
                 await DoAsync(() => Library.ForgetAsync(opened));
                 break;
             case { HasFile: true, File: { } file }:
-                if (await ShowAsync(new ConfirmDialog("Delete File", $"Delete {Path.GetFileName(file)}?\n\n{file}", "Delete", isDanger: true)) is null)
+                if (await ShowAsync(new ConfirmDialog("Delete File", L.F("Delete {0}?\n\n{1}", Path.GetFileName(file), file), "Delete", isDanger: true)) is null)
                     return;
                 await DoAsync(() =>
                 {
@@ -447,7 +449,7 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
         {
             if (collection.IsStale || (on is not null && collection.Of(on.Node) is null))
             {
-                _host.Status($"{collection.Name} was changed meanwhile: it was read again, do it again.");
+                _host.Status(L.F("{0} was changed meanwhile: it was read again, do it again.", collection.Name));
                 _ = Library.RefreshAsync();
                 return;
             }
@@ -457,7 +459,7 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PostmanException)
         {
-            _host.Status($"{collection.Name} was not saved: {ex.Message}");
+            _host.Status(L.F("{0} was not saved: {1}", collection.Name, ex.Message));
         }
     }
 

@@ -34,7 +34,7 @@ public sealed class PlanView : UserControl
         };
         grid.Columns.Add(new DataGridTemplateColumn
         {
-            Header = "Operation",
+            Header = L.T("Operation"),
             Width = new DataGridLength(2, DataGridLengthUnitType.Star),
             MinWidth = 220,
             CellTemplate = new FuncDataTemplate<PlanRow>((_, _) => new StackPanel
@@ -54,10 +54,10 @@ public sealed class PlanView : UserControl
         grid.Columns.Add(Text("Est. rows", nameof(PlanRow.Estimated), new DataGridLength(90), right: true));
         grid.Columns.Add(Text("Rows", nameof(PlanRow.Actual), new DataGridLength(84), right: true));
         grid.Columns.Add(Text("Loops", nameof(PlanRow.Loops), new DataGridLength(66), right: true));
-        grid.Columns.Add(Text("Time ms", nameof(PlanRow.Time), new DataGridLength(84), right: true));
+        grid.Columns.Add(Text(L.T("Time ms"), nameof(PlanRow.Time), new DataGridLength(84), right: true));
         grid.Columns.Add(new DataGridTemplateColumn
         {
-            Header = "Share",
+            Header = L.T("Share"),
             Width = new DataGridLength(150),
             CellTemplate = new FuncDataTemplate<PlanRow>((_, _) => new StackPanel
             {
@@ -90,7 +90,7 @@ public sealed class PlanView : UserControl
         };
 
         var raw = new SqlEditor { IsReadOnly = true, HighlightStatement = false };
-        var rawToggle = new ToggleButton { Content = "Raw", Classes = { "tool" }, [!ToggleButton.IsCheckedProperty] = new Binding(nameof(PlanResultViewModel.ShowRaw)) { Mode = BindingMode.TwoWay } };
+        var rawToggle = new ToggleButton { [Karvon.Views.Loc.ContentProperty] = "Raw", Classes = { "tool" }, [!ToggleButton.IsCheckedProperty] = new Binding(nameof(PlanResultViewModel.ShowRaw)) { Mode = BindingMode.TwoWay } };
         var summary = new TextBlock { Classes = { "dim" }, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0), [!TextBlock.TextProperty] = new Binding(nameof(PlanResultViewModel.Summary)) };
         var header = new Border
         {
@@ -123,7 +123,7 @@ public sealed class PlanView : UserControl
 
     private static DataGridTemplateColumn Text(string header, string path, DataGridLength width, bool right = false) => new()
     {
-        Header = header,
+        Header = L.T(header),
         Width = width,
         CellTemplate = new FuncDataTemplate<PlanRow>((_, _) => new TextBlock
         {

@@ -36,18 +36,18 @@
   <DockPanel>
     <!-- Its name, and its actions at the right of it (the design's header) -->
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Background="{StaticResource VsToolWindowBrush}">
-      <TextBlock Classes="toolTitle" Text="Jira" />
+      <TextBlock Classes="toolTitle" v:Loc.Text="Jira" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
-        <Button Name="AddSiteButton" Classes="tbi" Command="{Binding AddSiteCommand}" ToolTip.Tip="Add Jira Site…">
+        <Button Name="AddSiteButton" Classes="tbi" Command="{Binding AddSiteCommand}" v:Loc.Tip="Add Jira Site…">
           <v:VsIcon Kind="Plus" />
         </Button>
-        <Button Classes="tbi" Command="{Binding CreateIssueCommand}" CommandParameter="{Binding Selected}" ToolTip.Tip="New Issue…" IsEnabled="{Binding !IsEmpty}">
+        <Button Classes="tbi" Command="{Binding CreateIssueCommand}" CommandParameter="{Binding Selected}" v:Loc.Tip="New Issue…" IsEnabled="{Binding !IsEmpty}">
           <v:VsIcon Kind="Pencil" />
         </Button>
-        <Button Classes="tbi" Command="{Binding SearchCommand}" CommandParameter="{Binding Selected}" ToolTip.Tip="Search with JQL" IsEnabled="{Binding !IsEmpty}">
+        <Button Classes="tbi" Command="{Binding SearchCommand}" CommandParameter="{Binding Selected}" v:Loc.Tip="Search with JQL" IsEnabled="{Binding !IsEmpty}">
           <v:VsIcon Kind="ToolFind" />
         </Button>
-        <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh">
+        <Button Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh">
           <v:VsIcon Kind="Refresh" />
         </Button>
       </StackPanel>
@@ -55,10 +55,10 @@
 
     <Panel>
       <StackPanel IsVisible="{Binding IsEmpty}" Margin="12,10" Spacing="8">
-        <TextBlock Text="No Jira sites yet" FontWeight="SemiBold" />
+        <TextBlock v:Loc.Text="No Jira sites yet" FontWeight="SemiBold" />
         <TextBlock Classes="dkMuted" TextWrapping="Wrap"
-                   Text="Add a Jira Cloud site (an email and an API token) or a Server or Data Center site (a personal access token, or a name and password). The token stays in the system keyring: Claude Code works with Jira through Karvon and never sees it." />
-        <Button Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding AddSiteCommand}" Content="Add Jira Site…" />
+                   v:Loc.Text="Add a Jira Cloud site (an email and an API token) or a Server or Data Center site (a personal access token, or a name and password). The token stays in the system keyring: Claude Code works with Jira through Karvon and never sees it." />
+        <Button Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding AddSiteCommand}" v:Loc.Content="Add Jira Site…" />
       </StackPanel>
 
       <TreeView Name="Tree" ItemsSource="{Binding Sites}" SelectedItem="{Binding Selected}" Background="Transparent"
@@ -68,12 +68,12 @@
             <Grid Classes="node" ColumnDefinitions="Auto,*" ToolTip.Tip="{Binding Detail}">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Open" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" IsVisible="{Binding !IsSite}" />
-                  <MenuItem Header="New Issue…" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).CreateIssueCommand}" CommandParameter="{Binding}" />
-                  <MenuItem Header="Search with JQL" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).SearchCommand}" CommandParameter="{Binding}" />
+                  <MenuItem v:Loc.Header="Open" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" IsVisible="{Binding !IsSite}" />
+                  <MenuItem v:Loc.Header="New Issue…" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).CreateIssueCommand}" CommandParameter="{Binding}" />
+                  <MenuItem v:Loc.Header="Search with JQL" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).SearchCommand}" CommandParameter="{Binding}" />
                   <Separator IsVisible="{Binding IsSite}" />
-                  <MenuItem Header="Edit Site…" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).EditSiteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsSite}" />
-                  <MenuItem Header="Remove Site…" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).RemoveSiteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsSite}" />
+                  <MenuItem v:Loc.Header="Edit Site…" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).EditSiteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsSite}" />
+                  <MenuItem v:Loc.Header="Remove Site…" Command="{Binding $parent[TreeView].((jvm:JiraExplorerViewModel)DataContext).RemoveSiteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsSite}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <Panel Width="16" Height="16" VerticalAlignment="Center">

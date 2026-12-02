@@ -24,9 +24,9 @@ public sealed record Skill(string Name, string Description, SkillScope Scope, st
 
     public string Where => Scope switch
     {
-        SkillScope.Project => "this folder",
-        SkillScope.User => "your skills",
-        _ => "plugin " + Plugin,
+        SkillScope.Project => L.T("this folder"),
+        SkillScope.User => L.T("your skills"),
+        _ => L.F("plugin {0}", Plugin),
     };
 
     /// <summary>A plugin's skill is the plugin's: it is changed (and removed) with the plugin.</summary>
@@ -39,8 +39,15 @@ public sealed record AgentFile(string Name, string Description, SkillScope Scope
 /// <summary>A hook from a Claude Code settings file: an event, what it matches, and the command it runs.</summary>
 public sealed record AgentHook(string Event, string Matcher, string Command, string File);
 
-/// <summary>One check of a skill, and whether it passed.</summary>
-public sealed record SkillCheck(string Text, bool Passed);
+/// <summary>One check of a skill, and whether it passed; <see cref="Shown"/> is its text in Karvon's language (Text stays English for the agents).</summary>
+public sealed record SkillCheck(string Text, bool Passed)
+{
+    public string Shown { get; init; } = Text;
+
+    /// <summary>A check whose text is <paramref name="format"/> with <paramref name="args"/>: English, and shown in Karvon's language.</summary>
+    public static SkillCheck Of(bool passed, string format, params object?[] args) =>
+        new(args.Length == 0 ? format : string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args), passed) { Shown = L.F(format, args) };
+}
 
 /// <summary>
 /// The skills, subagents, commands and hooks Claude Code reads: the folder's (<c>.claude</c>), the user's (Claude
@@ -180,29 +187,29 @@ public sealed partial class SkillLibrary(string? workspace, string claudeDirecto
         var checks = new List<SkillCheck>();
         var folder = Path.GetFileName(skill.Folder);
         checks.Add(skill.Name == folder
-            ? new SkillCheck("The name matches the folder", true)
-            : new SkillCheck($"The name \"{skill.Name}\" is not the folder's, \"{folder}\"", false));
+            ? SkillCheck.Of(true, "The name matches the folder")
+            : SkillCheck.Of(false, "The name \"{0}\" is not the folder's, \"{1}\"", skill.Name, folder));
         checks.Add(NameRule().IsMatch(skill.Name) && skill.Name.Length <= 64
-            ? new SkillCheck("The name is lowercase words with hyphens", true)
-            : new SkillCheck("The name should be lowercase letters, digits and hyphens, at most 64", false));
-        checks.Add(skill.Description.Length == 0 ? new SkillCheck("There is no description: agents choose skills by it", false)
-            : skill.Description.Length > 1024 ? new SkillCheck($"The description is {skill.Description.Length} characters; at most 1024 are read", false)
-            : SaysWhen().IsMatch(skill.Description) ? new SkillCheck("The description says when to use it", true)
-            : new SkillCheck("The description does not say when to use it (\"Use when…\")", false));
+            ? SkillCheck.Of(true, "The name is lowercase words with hyphens")
+            : SkillCheck.Of(false, "The name should be lowercase letters, digits and hyphens, at most 64"));
+        checks.Add(skill.Description.Length == 0 ? SkillCheck.Of(false, "There is no description: agents choose skills by it")
+            : skill.Description.Length > 1024 ? SkillCheck.Of(false, "The description is {0} characters; at most 1024 are read", skill.Description.Length)
+            : SaysWhen().IsMatch(skill.Description) ? SkillCheck.Of(true, "The description says when to use it")
+            : SkillCheck.Of(false, "The description does not say when to use it (\"Use when…\")"));
 
         var body = File.Exists(skill.File) ? ReadText(skill.File) : "";
         var missing = Link().Matches(body).Select(m => m.Groups[1].Value)
             .Where(l => !l.Contains("://", StringComparison.Ordinal) && !l.StartsWith("mailto:", StringComparison.Ordinal))
             .Where(l => !File.Exists(Path.Combine(skill.Folder, l)) && !Directory.Exists(Path.Combine(skill.Folder, l)))
             .Distinct().ToList();
-        checks.Add(missing.Count == 0 ? new SkillCheck("Linked files exist", true) : new SkillCheck("Missing linked files: " + string.Join(", ", missing), false));
+        checks.Add(missing.Count == 0 ? SkillCheck.Of(true, "Linked files exist") : SkillCheck.Of(false, "Missing linked files: {0}", string.Join(", ", missing)));
 
         if (!OperatingSystem.IsWindows() && Directory.Exists(skill.Folder))
         {
             var scripts = Directory.EnumerateFiles(skill.Folder, "*", SearchOption.AllDirectories).Where(IsScript).ToList();
             var stuck = scripts.Where(s => !File.GetUnixFileMode(s).HasFlag(UnixFileMode.UserExecute)).Select(s => Path.GetRelativePath(skill.Folder, s)).ToList();
             if (scripts.Count > 0)
-                checks.Add(stuck.Count == 0 ? new SkillCheck("Scripts are executable", true) : new SkillCheck("Scripts that cannot run (chmod +x): " + string.Join(", ", stuck), false));
+                checks.Add(stuck.Count == 0 ? SkillCheck.Of(true, "Scripts are executable") : SkillCheck.Of(false, "Scripts that cannot run (chmod +x): {0}", string.Join(", ", stuck)));
         }
         return checks;
     }
@@ -258,7 +265,7 @@ public sealed partial class SkillLibrary(string? workspace, string claudeDirecto
     /// <summary>A new skill from a template, in the folder's skills or the user's; its SKILL.md.</summary>
     public string Create(string name, bool forFolder)
     {
-        var root = forFolder ? ProjectSkills ?? throw new InvalidOperationException("Open a solution to add a skill to its folder.") : UserSkills;
+        var root = forFolder ? ProjectSkills ?? throw new InvalidOperationException(L.T("Open a solution to add a skill to its folder.")) : UserSkills;
         var file = Path.Combine(root, name, "SKILL.md");
         if (!File.Exists(file))
         {

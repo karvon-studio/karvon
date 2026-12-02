@@ -133,16 +133,16 @@ public sealed partial class ServerFormViewModel : ObservableObject
     /// <summary>Gets where saved passwords are kept.</summary>
     public string PasswordStorage => _store.Credentials switch
     {
-        Karvon.Services.VaultOrSession { CanKeep: false } => "Karvon's vault is locked (or there is no keyring): a saved password is kept until Karvon closes.",
-        { } keyring => $"Saved passwords go to the {keyring.Name}.",
-        null => "Saved passwords go to the server list file (owner-only).",
+        Karvon.Services.VaultOrSession { CanKeep: false } => L.T("Karvon's vault is locked (or there is no keyring): a saved password is kept until Karvon closes."),
+        { } keyring => L.F("Saved passwords go to the {0}.", keyring.Name),
+        null => L.T("Saved passwords go to the server list file (owner-only)."),
     };
 
     /// <summary>Gets the SSH password watermark.</summary>
     public string SshPasswordHint => _existing?.SshPassword is { Length: > 0 } ? "(saved — leave blank to keep)" : "password, or the key's passphrase";
 
     /// <summary>Gets the dialog title.</summary>
-    public string Title => _existing is null ? "Register — Server" : $"{_existing.Name} — Properties";
+    public string Title => _existing is null ? L.T("Register — Server") : L.F("{0} — Properties", _existing.Name);
 
     /// <summary>Gets the password watermark (hints that a saved password is kept).</summary>
     public string PasswordHint => _existing?.Password is { Length: > 0 } ? "(saved — leave blank to keep)" : string.Empty;
@@ -156,9 +156,9 @@ public sealed partial class ServerFormViewModel : ObservableObject
     /// <summary>Gets the caption of the database field: Oracle connects to a service (a pluggable database).</summary>
     public string DatabaseLabel => SelectedProvider.Provider switch
     {
-        DatabaseProvider.Oracle => "Service name",
-        DatabaseProvider.MongoDb => "Authentication database",
-        _ => "Maintenance database",
+        DatabaseProvider.Oracle => L.T("Service name"),
+        DatabaseProvider.MongoDb => L.T("Authentication database"),
+        _ => L.T("Maintenance database"),
     };
 
     /// <summary>Gets the host field's watermark: MongoDB also takes a whole connection URL (Atlas).</summary>
@@ -166,8 +166,8 @@ public sealed partial class ServerFormViewModel : ObservableObject
 
     /// <summary>Gets the Advanced tab's explanation of the connection parameters.</summary>
     public string OptionsLabel => SelectedProvider.Provider == DatabaseProvider.MongoDb
-        ? "Connection URL options, one per line (the Connection tab overrides them)"
-        : "Connection parameters (connection-string form; the Connection tab overrides them)";
+        ? L.T("Connection URL options, one per line (the Connection tab overrides them)")
+        : L.T("Connection parameters (connection-string form; the Connection tab overrides them)");
 
     /// <summary>Gets the Advanced tab's example parameters.</summary>
     public string OptionsHint => SelectedProvider.Provider == DatabaseProvider.MongoDb
@@ -214,12 +214,12 @@ public sealed partial class ServerFormViewModel : ObservableObject
         }
 
         IsBusy = true;
-        Show("Connecting…", error: false);
+        Show(L.T("Connecting…"), error: false);
         try
         {
             var profile = Build();
             await ObjectExplorer.TestAsync(profile, profile.Password);
-            Show("Connection successful.", error: false);
+            Show(L.T("Connection successful."), error: false);
         }
         catch (IntrospectionException ex)
         {
@@ -284,9 +284,9 @@ public sealed partial class ServerFormViewModel : ObservableObject
     };
 
     private string? Validate() =>
-        string.IsNullOrWhiteSpace(Name) ? "Name is required (General tab)."
-        : IsSqlite && string.IsNullOrWhiteSpace(FilePath) ? "Database file is required."
-        : !IsSqlite && string.IsNullOrWhiteSpace(Host) ? "Host is required."
+        string.IsNullOrWhiteSpace(Name) ? L.T("Name is required (General tab).")
+        : IsSqlite && string.IsNullOrWhiteSpace(FilePath) ? L.T("Database file is required.")
+        : !IsSqlite && string.IsNullOrWhiteSpace(Host) ? L.T("Host is required.")
         : null;
 
     private void Show(string message, bool error)

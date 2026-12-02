@@ -285,7 +285,7 @@ public sealed partial class GitHistoryViewModel : DocumentTab
     async Task CheckoutAsync(GitHistoryRow? row)
     {
         if ((row ?? Selected) is not { } r || !await ConfirmAsync("Checkout",
-                $"Check out {r.ShortHash} by itself (a detached HEAD)? New commits there belong to no branch until one is made."))
+                L.F("Check out {0} by itself (a detached HEAD)? New commits there belong to no branch until one is made.", r.ShortHash)))
             return;
         await _vm.HistoryOperationAsync($"Checkout {r.ShortHash}", () => Repository.CheckoutDetachedAsync(r.Commit.Hash), workingTree: true);
     }
@@ -293,7 +293,7 @@ public sealed partial class GitHistoryViewModel : DocumentTab
     [RelayCommand]
     async Task CherryPickAsync(GitHistoryRow? row)
     {
-        if ((row ?? Selected) is not { } r || !await ConfirmAsync("Cherry-Pick", $"Apply {r.ShortHash} ({r.Subject}) on the current branch as a new commit?"))
+        if ((row ?? Selected) is not { } r || !await ConfirmAsync("Cherry-Pick", L.F("Apply {0} ({1}) on the current branch as a new commit?", r.ShortHash, r.Subject)))
             return;
         await _vm.HistoryOperationAsync($"Cherry-pick {r.ShortHash}", () => Repository.CherryPickAsync(r.Commit.Hash), workingTree: true);
     }
@@ -301,7 +301,7 @@ public sealed partial class GitHistoryViewModel : DocumentTab
     [RelayCommand]
     async Task RevertAsync(GitHistoryRow? row)
     {
-        if ((row ?? Selected) is not { } r || !await ConfirmAsync("Revert", $"Undo {r.ShortHash} ({r.Subject}) with a new commit on the current branch?"))
+        if ((row ?? Selected) is not { } r || !await ConfirmAsync("Revert", L.F("Undo {0} ({1}) with a new commit on the current branch?", r.ShortHash, r.Subject)))
             return;
         await _vm.HistoryOperationAsync($"Revert {r.ShortHash}", () => Repository.RevertAsync(r.Commit), workingTree: true);
     }
@@ -314,7 +314,7 @@ public sealed partial class GitHistoryViewModel : DocumentTab
             return;
         if (!await Repository.IsAncestorOfHeadAsync(r.Commit.Hash))
         {
-            _vm.SetStatus($"{r.ShortHash} is not one of the checked-out branch's commits: rebase from one of them.");
+            _vm.SetStatus(L.F("{0} is not one of the checked-out branch's commits: rebase from one of them.", r.ShortHash));
             return;
         }
         await _vm.OpenRebaseAsync(Repository, r.Commit);
@@ -328,11 +328,11 @@ public sealed partial class GitHistoryViewModel : DocumentTab
             return;
         var what = mode switch
         {
-            "soft" => "the commits after it stay as staged changes",
-            "mixed" => "the commits after it stay as changes, unstaged",
-            _ => "the commits after it and every uncommitted change are lost",
+            "soft" => L.T("the commits after it stay as staged changes"),
+            "mixed" => L.T("the commits after it stay as changes, unstaged"),
+            _ => L.T("the commits after it and every uncommitted change are lost"),
         };
-        if (!await ConfirmAsync($"Reset ({mode})", $"Reset the current branch to {r.ShortHash} ({r.Subject})? {char.ToUpper(what[0])}{what[1..]}."))
+        if (!await ConfirmAsync(L.F("Reset ({0})", mode), L.F("Reset the current branch to {0} ({1})? {2}.", r.ShortHash, r.Subject, char.ToUpper(what[0]) + what[1..])))
             return;
         await _vm.HistoryOperationAsync($"Reset --{mode} {r.ShortHash}", () => Repository.ResetAsync(r.Commit.Hash, mode), workingTree: true);
     }

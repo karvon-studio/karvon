@@ -110,9 +110,9 @@ public sealed class TypeScriptModule : KarvonModule
     /// <summary>The question, its answer kept (the dialog closed: none, and it is asked again the next time).</summary>
     async Task<bool?> AskEslintAsync(string workspace, string library)
     {
-        var answer = await Workbench.ConfirmAsync("ESLint", "Let ESLint check this folder's JavaScript and TypeScript as you type?\n\n"
-            + $"It runs the folder's own ESLint ({Path.GetRelativePath(workspace, library)}) with its configuration and plugins: code of the "
-            + "folder's. Let it only in a folder you trust; Tools > ESLint in This Folder changes your answer.");
+        var answer = await Workbench.ConfirmAsync("ESLint", L.F("Let ESLint check this folder's JavaScript and TypeScript as you type?\n\n"
+            + "It runs the folder's own ESLint ({0}) with its configuration and plugins: code of the "
+            + "folder's. Let it only in a folder you trust; Tools > ESLint in This Folder changes your answer.", Path.GetRelativePath(workspace, library)));
         if (answer is { } yes)
         {
             Workbench.Settings.EslintFolders[FolderKey(workspace)] = yes;
@@ -142,10 +142,10 @@ public sealed class TypeScriptModule : KarvonModule
     {
         var installing = EslintLocator.Find() is null;
         if (installing)
-            Workbench.Status($"Installing ESLint's language server {EslintLocator.Version}...");
+            Workbench.Status(L.F("Installing ESLint's language server {0}...", EslintLocator.Version));
         var server = await EslintServer.StartAsync(start, url => Avalonia.Threading.Dispatcher.UIThread.Post(() => Workbench.OpenUrl(url)));
         if (installing)
-            Workbench.Status($"ESLint's language server {EslintLocator.Version} installed.");
+            Workbench.Status(L.F("ESLint's language server {0} installed.", EslintLocator.Version));
         return server;
     }
 
@@ -155,10 +155,10 @@ public sealed class TypeScriptModule : KarvonModule
         {
             var installing = !WebLanguagesLocator.IsInstalled();
             if (installing)
-                Workbench.Status($"Installing the HTML, CSS and JSON language servers {WebLanguagesLocator.Version}...");
+                Workbench.Status(L.F("Installing the HTML, CSS and JSON language servers {0}...", WebLanguagesLocator.Version));
             var server = await WebLanguageServer.StartAsync(language, start);
             if (installing)
-                Workbench.Status($"The HTML, CSS and JSON language servers {WebLanguagesLocator.Version} installed.");
+                Workbench.Status(L.F("The HTML, CSS and JSON language servers {0} installed.", WebLanguagesLocator.Version));
             return server;
         });
 
@@ -215,10 +215,10 @@ public sealed class TypeScriptModule : KarvonModule
     {
         var installing = JsDebugLocator.Find() is null;
         if (installing)
-            Workbench.Status($"Installing the JavaScript debugger (js-debug {JsDebugLocator.Version})...");
+            Workbench.Status(L.F("Installing the JavaScript debugger (js-debug {0})...", JsDebugLocator.Version));
         var adapter = await JsDebugger.StartAsync(start, Workbench.Settings.HotReload);
         if (installing)
-            Workbench.Status($"js-debug {JsDebugLocator.Version} installed.");
+            Workbench.Status(L.F("js-debug {0} installed.", JsDebugLocator.Version));
         return adapter;
     }
 
@@ -226,10 +226,10 @@ public sealed class TypeScriptModule : KarvonModule
     {
         var installing = TypeScriptServerLocator.Find() is null;
         if (installing)
-            Workbench.Status($"Installing TypeScript {TypeScriptServerLocator.Version}...");
+            Workbench.Status(L.F("Installing TypeScript {0}...", TypeScriptServerLocator.Version));
         var server = await TypeScriptServer.StartAsync(start);
         if (installing)
-            Workbench.Status($"TypeScript {TypeScriptServerLocator.Version} installed.");
+            Workbench.Status(L.F("TypeScript {0} installed.", TypeScriptServerLocator.Version));
         return server;
     }
 }

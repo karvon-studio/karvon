@@ -349,7 +349,7 @@ public sealed partial class DotNetModule : KarvonModule
         Workbench.ShowOutput(Output);
         Workbench.Status("Restoring NuGet packages...");
         var (ok, output) = await new NuGetService(solution.Directory, Output.Append).RestoreAsync(solution.FilePath, CancellationToken.None);
-        Workbench.Status(ok ? "Restore succeeded" : LastLine(output) ?? "Restore failed");
+        Workbench.Status(ok ? L.T("Restore succeeded") : LastLine(output) ?? L.T("Restore failed"));
         return ok;
     }
 

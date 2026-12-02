@@ -6,7 +6,7 @@ namespace Karvon.Mcp.ViewModels;
 /// <summary>A file a new server can go in: its origin, a label, and the file.</summary>
 public sealed record McpWhere(McpOrigin Origin, string Label, string File)
 {
-    public override string ToString() => Label;
+    public override string ToString() => L.T(Label);
 }
 
 /// <summary>
@@ -18,7 +18,7 @@ public sealed partial class McpServerFormDialog : OverlayDialog
     readonly Func<string, McpOrigin, bool> _isFree;
 
     public McpServerFormDialog(McpServerDefinition? existing, IReadOnlyList<McpWhere> places, McpWhere? where, Func<string, McpOrigin, bool> isFree)
-        : base(existing is null ? "Add an MCP server" : $"Edit {existing.Name}", existing is null ? "Add" : "Save")
+        : base(existing is null ? L.T("Add an MCP server") : L.F("Edit {0}", existing.Name), existing is null ? L.T("Add") : L.T("Save"))
     {
         _isFree = isFree;
         Places = places;
@@ -40,8 +40,8 @@ public sealed partial class McpServerFormDialog : OverlayDialog
     public IReadOnlyList<McpWhere> Places { get; }
 
     public string Subtitle => IsNew
-        ? "Karvon writes it in the chosen file, in that agent's own format; the agents that read the file have it."
-        : $"In {McpConfigs.Describe(Where.Origin)}: {Where.File}";
+        ? L.T("Karvon writes it in the chosen file, in that agent's own format; the agents that read the file have it.")
+        : L.F("In {0}: {1}", L.T(McpConfigs.Describe(Where.Origin)), Where.File);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Problem), nameof(Subtitle))]
@@ -91,18 +91,18 @@ public sealed partial class McpServerFormDialog : OverlayDialog
         {
             var name = Name.Trim();
             if (name.Length == 0 || name.Any(c => char.IsWhiteSpace(c) || c is '.' or '"'))
-                return "Give it a name without spaces, dots or quotes.";
+                return L.T("Give it a name without spaces, dots or quotes.");
             if (!_isFree(name, Where.Origin))
-                return $"There is a server named {name} in {Where.File} already.";
+                return L.F("There is a server named {0} in {1} already.", name, Where.File);
             if (IsHttp)
             {
                 if (!Uri.TryCreate(Url.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
-                    return "The URL must start with http:// or https://.";
-                return Lines(Headers, ':') is null ? "Each header line is Name: value." : null;
+                    return L.T("The URL must start with http:// or https://.");
+                return Lines(Headers, ':') is null ? L.T("Each header line is Name: value.") : null;
             }
             if (McpConfigs.SplitCommandLine(CommandLine).Count == 0)
-                return "Write the command that starts the server.";
-            return Lines(Environment, '=') is null ? "Each environment line is NAME=value." : null;
+                return L.T("Write the command that starts the server.");
+            return Lines(Environment, '=') is null ? L.T("Each environment line is NAME=value.") : null;
         }
     }
 

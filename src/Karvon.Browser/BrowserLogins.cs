@@ -59,12 +59,12 @@ public sealed class BrowserLogins(string file, ICredentialStore? store)
     /// <summary>A sign-in kept (its password replaced when it is there already).</summary>
     public BrowserLogin Save(string site, string username, string password)
     {
-        var origin = OriginOf(site) ?? throw new InvalidOperationException($"{site} is not a site's address (https://example.com).");
+        var origin = OriginOf(site) ?? throw new InvalidOperationException(L.F("{0} is not a site's address (https://example.com).", site));
         if (store is null)
-            throw new InvalidOperationException("Karvon has no vault or keyring to keep a password in.");
+            throw new InvalidOperationException(L.T("Karvon has no vault or keyring to keep a password in."));
         var login = new BrowserLogin(origin, username.Trim());
         if (!store.Set(Key(login), $"Karvon browser: {login.Host} ({login.Username})", password))
-            throw new InvalidOperationException("The vault did not keep the password (it may be locked: Tools > Vault > Unlock).");
+            throw new InvalidOperationException(L.T("The vault did not keep the password (it may be locked: Tools > Vault > Unlock)."));
         _all = [.. All.Where(l => l != login), login];
         Write();
         return login;

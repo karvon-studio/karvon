@@ -48,7 +48,7 @@ public abstract class Setting(string title, string? description) : ObservableObj
     /// <summary>What is wrong with it now, in red under it; null for nothing.</summary>
     public Func<string?>? Problem { get; init; }
 
-    public string? ProblemText => Problem?.Invoke();
+    public string? ProblemText => Problem?.Invoke() is { } problem ? L.T(problem) : null;
 
     /// <summary>It was changed here: the others read theirs again (some apply only with it).</summary>
     public event Action? Changed;
@@ -65,7 +65,8 @@ public abstract class Setting(string title, string? description) : ObservableObj
     /// <summary>Whether every word of a search is in it (or in <paramref name="context"/>, its page's and group's titles).</summary>
     public bool Matches(IReadOnlyList<string> words, string context)
     {
-        var text = $"{context} {Title} {Description} {Keywords}";
+        // In English and in Karvon's language: a setting is found by either.
+        var text = $"{context} {Title} {Description} {Keywords} {L.T(Title)} {L.T(Description ?? "")}";
         return words.All(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
     }
 }
@@ -96,7 +97,7 @@ public sealed class SwitchSetting(string title, string? description, Func<bool> 
 /// <summary>One of a setting's choices: its value, and its name as shown.</summary>
 public sealed record SettingChoice(string Value, string Name)
 {
-    public override string ToString() => Name;
+    public override string ToString() => L.T(Name);
 }
 
 /// <summary>A setting that is one of a few choices; a value that is none of them is a choice as it is.</summary>
@@ -148,7 +149,7 @@ public sealed class TextSetting(string title, string? description, Func<string> 
         set
         {
             var text = value.Trim();
-            Refused = Check?.Invoke(text);
+            Refused = Check?.Invoke(text) is { } refused ? L.T(refused) : null;
             OnPropertyChanged(nameof(Refused));
             if (Refused is not null || text == get())
                 return;

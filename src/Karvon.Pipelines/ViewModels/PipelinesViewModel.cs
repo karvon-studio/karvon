@@ -60,7 +60,7 @@ public sealed partial class PipelineRepo(GitRepository repository, RepoRemote? r
 
     public string Name => remote?.Name ?? Path.GetFileName(repository.Root.TrimEnd('/'));
 
-    public string ProviderName => remote?.ProviderName ?? "No CI service";
+    public string ProviderName => remote?.ProviderName ?? L.T("No CI service");
 
     [ObservableProperty]
     public partial string? Branch { get; set; }
@@ -224,7 +224,7 @@ public sealed partial class PipelinesViewModel : ObservableObject, IDisposable
         Repository = Repositories.FirstOrDefault(r => r.Repository.Root == keep) ?? Repositories.FirstOrDefault(r => r.Remote is not null) ?? Repositories.FirstOrDefault();
         if (Repository is null)
         {
-            Message = "No Git repository is open.";
+            Message = L.T("No Git repository is open.");
             StatusItem.IsVisible = false;
         }
     }
@@ -300,7 +300,7 @@ public sealed partial class PipelinesViewModel : ObservableObject, IDisposable
         {
             Message = repo.State switch
             {
-                RepoState.NoService => "This repository's remote is not a GitHub or GitLab repository.",
+                RepoState.NoService => L.T("This repository's remote is not a GitHub or GitLab repository."),
                 RepoState.NeedsToken => null,
                 RepoState.Failed => repo.Error,
                 _ => null,
@@ -317,7 +317,7 @@ public sealed partial class PipelinesViewModel : ObservableObject, IDisposable
             if (Repository != repo)
                 return;
             Show(runs);
-            Message = runs.Count == 0 ? AllBranches || repo.Branch is null ? "No runs yet." : $"No runs on {repo.Branch} yet." : null;
+            Message = runs.Count == 0 ? AllBranches || repo.Branch is null ? L.T("No runs yet.") : L.F("No runs on {0} yet.", repo.Branch) : null;
             Notify(repo, runs);
         }
         catch (Exception ex) when (ex is PipelineException or IOException or HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
@@ -367,7 +367,7 @@ public sealed partial class PipelinesViewModel : ObservableObject, IDisposable
         foreach (var run in runs)
         {
             if (_seen.TryGetValue(run.Id, out var was) && was.IsActive() && !run.Status.IsActive() && run.Branch == repo.Branch)
-                Host.Status($"{repo.Remote!.ProviderName}: {run.Name} #{run.Number} {run.Status.Text()} on {run.Branch}.");
+                Host.Status(L.F("{0}: {1} #{2} {3} on {4}.", repo.Remote!.ProviderName, run.Name, run.Number, run.Status.Text(), run.Branch));
             _seen[run.Id] = run.Status;
         }
     }

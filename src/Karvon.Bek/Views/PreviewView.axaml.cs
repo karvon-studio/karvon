@@ -110,7 +110,7 @@ public partial class PreviewView : UserControl
             return;
         var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
         {
-            Title = "Save the Log",
+            Title = L.T("Save the Log"),
             SuggestedFileName = "bek-preview.log",
             DefaultExtension = "log",
         });

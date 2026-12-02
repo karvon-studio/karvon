@@ -52,14 +52,14 @@ public partial class MainViewModel
         if (Dialogs is null)
             return;
         var targets = SettingsSyncTargets;
-        var choice = targets.Count == 1 ? targets[0].Name
-            : await Dialogs.PickAsync("Turn On Settings Sync", "Keep the settings in", [.. targets.Select(t => t.Name)], targets[^1].Name);
-        if (targets.FirstOrDefault(t => t.Name == choice) is not { } target)
+        var choice = targets.Count == 1 ? L.T(targets[0].Name)
+            : await Dialogs.PickAsync(L.T("Turn On Settings Sync"), L.T("Keep the settings in"), [.. targets.Select(t => L.T(t.Name))], L.T(targets[^1].Name));
+        if (targets.FirstOrDefault(t => L.T(t.Name) == choice) is not { } target)
             return;
         var state = new SettingsSyncState { Target = target.Id };
         if (target.Id == "folder")
         {
-            if (await Dialogs.PickFolderAsync("A folder to keep the settings in (Dropbox, Syncthing, a share)") is not { } folder)
+            if (await Dialogs.PickFolderAsync(L.T("A folder to keep the settings in (Dropbox, Syncthing, a share)")) is not { } folder)
                 return;
             state.Location = folder;
         }
@@ -93,7 +93,7 @@ public partial class MainViewModel
             return false;
         if (SettingsSyncTargets.FirstOrDefault(t => t.Id == state.Target) is not { } target)
         {
-            SetStatus($"Settings Sync keeps the settings in {state.Target}, which no module here offers (its module is off).");
+            SetStatus(L.F("Settings Sync keeps the settings in {0}, which no module here offers (its module is off).", state.Target));
             return false;
         }
         _syncingSettings = true;
@@ -107,9 +107,9 @@ public partial class MainViewModel
                 merged = mine;
             else if (firstTime && !SettingsSync.Same(mine, theirs.Settings))
             {
-                var take = Dialogs is null ? true : await Dialogs.ConfirmAsync("Turn On Settings Sync",
-                    $"{store.Name} has the settings of {(theirs.Machine.Length > 0 ? theirs.Machine : "another machine")} ({theirs.Written.LocalDateTime:g}), not this machine's. "
-                    + "Use them here? No puts this machine's there in their place.");
+                var take = Dialogs is null ? true : await Dialogs.ConfirmAsync(L.T("Turn On Settings Sync"),
+                    L.F("{0} has the settings of {1} ({2:g}), not this machine's. Use them here? No puts this machine's there in their place.",
+                        store.Name, theirs.Machine.Length > 0 ? theirs.Machine : L.T("another machine"), theirs.Written.LocalDateTime));
                 if (take is null)
                     return false;
                 merged = take == true ? theirs.Settings : mine;
@@ -126,12 +126,12 @@ public partial class MainViewModel
             state.Last = merged.ToJsonString();
             state.LastSynced = DateTimeOffset.Now;
             Settings.Save();
-            SetStatus($"Settings synced with {store.Name}.");
+            SetStatus(L.F("Settings synced with {0}.", store.Name));
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
         {
-            SetStatus("Settings Sync failed: " + ex.Message);
+            SetStatus(L.F("Settings Sync failed: {0}", ex.Message));
             return false;
         }
         finally
@@ -148,7 +148,7 @@ public partial class MainViewModel
         Editor.EditorHost.DefaultZoom = Math.Clamp(Settings.EditorZoom, Editor.EditorHost.MinZoom, Editor.EditorHost.MaxZoom);
         foreach (var editor in Editors)
             ApplyEditorView(editor.Host);
-        if (Settings.UiLanguage is "en" or "uz")
+        if (Karvon.Claude.ClaudeLanguage.Has(Settings.UiLanguage))
             Karvon.Claude.ClaudeLanguage.Instance.Language = Settings.UiLanguage;
     }
 }

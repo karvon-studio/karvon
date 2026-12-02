@@ -7,7 +7,7 @@ namespace Karvon.Machine;
 public sealed record Volume(string Device, string? Label, string Format, long Size, IReadOnlyList<string> Mounts, string? PartitionType)
 {
     /// <summary>Its label, or its size ("1.0 TB Volume"), as the system's file manager names it.</summary>
-    public string Name => string.IsNullOrWhiteSpace(Label) ? ResourceSampler.Bytes(Size) + " Volume" : Label;
+    public string Name => string.IsNullOrWhiteSpace(Label) ? L.F("{0} Volume", ResourceSampler.Bytes(Size)) : Label;
 
     public bool IsMounted => Mounts.Count > 0;
 }
@@ -125,7 +125,7 @@ public static class Volumes
         // macOS mounts a disk at /Volumes/its name.
         if (OperatingSystem.IsMacOS() && disk.Mount.StartsWith("/Volumes/", StringComparison.Ordinal))
             return disk.Mount["/Volumes/".Length..];
-        return ResourceSampler.Bytes(disk.Total) + " Volume";
+        return L.F("{0} Volume", ResourceSampler.Bytes(disk.Total));
     }
 
     /// <summary>
@@ -140,7 +140,7 @@ public static class Volumes
             using var process = Process.Start(new ProcessStartInfo("udisksctl", ["mount", "-b", device])
             { RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, UseShellExecute = false, CreateNoWindow = true });
             if (process is null)
-                return "udisksctl could not be started.";
+                return L.T("udisksctl could not be started.");
             process.StandardInput.Close();
             var output = process.StandardOutput.ReadToEndAsync(ct);
             var error = process.StandardError.ReadToEndAsync(ct);
@@ -149,7 +149,7 @@ public static class Volumes
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            return "Mounting needs udisksctl (the udisks2 package), which is not installed.";
+            return L.T("Mounting needs udisksctl (the udisks2 package), which is not installed.");
         }
     }
 
@@ -160,6 +160,6 @@ public static class Volumes
         var dbus = text.IndexOf("GDBus.Error:", StringComparison.Ordinal);
         if (dbus >= 0 && text.IndexOf(": ", dbus, StringComparison.Ordinal) is var colon and > 0)
             text = text[..dbus] + text[(colon + 2)..];
-        return text.Length > 0 ? text : "It could not be mounted.";
+        return text.Length > 0 ? text : L.T("It could not be mounted.");
     }
 }

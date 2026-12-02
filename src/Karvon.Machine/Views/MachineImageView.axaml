@@ -11,12 +11,12 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
           <TextBlock Text="{Binding Place}" Classes="dkMuted" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <Button Name="PreviousButton" Classes="tbi" Command="{Binding PreviousCommand}" ToolTip.Tip="Previous Picture (←)"><v:VsIcon Kind="DockerBack" /></Button>
-          <Button Name="NextButton" Classes="tbi" Command="{Binding NextCommand}" ToolTip.Tip="Next Picture (→)"><v:VsIcon Kind="DockerBack" RenderTransform="rotate(180deg)" /></Button>
-          <ToggleButton Name="FitButton" Classes="tbi" IsChecked="{Binding Fit}" ToolTip.Tip="Fit to the Page, or at Its Own Size" Margin="6,0,0,0">
-            <TextBlock Text="Fit" FontSize="12" />
+          <Button Name="PreviousButton" Classes="tbi" Command="{Binding PreviousCommand}" v:Loc.Tip="Previous Picture (←)"><v:VsIcon Kind="DockerBack" /></Button>
+          <Button Name="NextButton" Classes="tbi" Command="{Binding NextCommand}" v:Loc.Tip="Next Picture (→)"><v:VsIcon Kind="DockerBack" RenderTransform="rotate(180deg)" /></Button>
+          <ToggleButton Name="FitButton" Classes="tbi" IsChecked="{Binding Fit}" v:Loc.Tip="Fit to the Page, or at Its Own Size" Margin="6,0,0,0">
+            <TextBlock v:Loc.Text="Fit" FontSize="12" />
           </ToggleButton>
-          <Button Classes="tbi" Command="{Binding OpenWithSystemCommand}" ToolTip.Tip="Open with the System's Viewer"><v:VsIcon Kind="DockerLink" /></Button>
+          <Button Classes="tbi" Command="{Binding OpenWithSystemCommand}" v:Loc.Tip="Open with the System's Viewer"><v:VsIcon Kind="DockerLink" /></Button>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <v:VsIcon Kind="FileImage" Width="16" Height="16" />

@@ -5,7 +5,22 @@ using YamlDotNet.RepresentationModel;
 namespace Karvon.Docker.ViewModels;
 
 /// <summary>A problem in a compose file, for one of its services.</summary>
-public sealed record ComposeProblem(string File, string Service, string Text);
+public sealed record ComposeProblem(string File, string Service, string Text)
+{
+    /// <summary>The variable that uses localhost.</summary>
+    public string Variable { get; init; } = "";
+
+    /// <summary>The service it most likely means, or null.</summary>
+    public string? Guess { get; init; }
+
+    /// <summary>The other services, when there is no guess.</summary>
+    public string Others { get; init; } = "";
+
+    /// <summary><see cref="Text"/> in Karvon's language, for the user (Text, in English, is what Claude reads).</summary>
+    public string Shown => Variable.Length == 0 ? Text
+        : L.F("{0}: {1} uses localhost, which inside a container is {0} itself. {2}", Service, Variable,
+            Guess is null ? L.F("Use another service's name ({0}).", Others) : L.F("Use the service name: {0}.", Guess));
+}
 
 /// <summary>
 /// The open solution's compose file, which containers compose started there, and the file's inspections: inside a
@@ -88,7 +103,12 @@ public static partial class Compose
                 var guess = Guess(text, others, services);
                 problems.Add(new ComposeProblem(file, service,
                     $"{service}: {variable} uses localhost, which inside a container is {service} itself. "
-                    + (guess is null ? $"Use another service's name ({string.Join(", ", others)})." : $"Use the service name: {guess}.")));
+                    + (guess is null ? $"Use another service's name ({string.Join(", ", others)})." : $"Use the service name: {guess}."))
+                {
+                    Variable = variable,
+                    Guess = guess,
+                    Others = string.Join(", ", others),
+                });
             }
         }
         return problems;

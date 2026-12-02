@@ -99,7 +99,7 @@ public partial class SearchPalette : UserControl
         {
             var count = kind == "All" ? _hits.Count : _hits.Count(h => h.Category == kind);
             var label = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 7 };
-            label.Children.Add(new TextBlock { Text = kind });
+            label.Children.Add(new TextBlock { Text = L.T(kind) });
             if (kind != "All" && count > 0)
                 label.Children.Add(new TextBlock { Text = count.ToString(System.Globalization.CultureInfo.InvariantCulture), Foreground = new Avalonia.Media.SolidColorBrush(Karvon.Views.KarvonTheme.Color("#75757D")) });
             var button = new ToggleButton { Classes = { "filter" }, Content = label, IsChecked = kind == _filter, Tag = kind, Focusable = false };
@@ -121,12 +121,12 @@ public partial class SearchPalette : UserControl
             var hits = _hits.Where(h => h.Category == kind).Take(_filter == "All" ? 6 : 40).ToList();
             if (hits.Count == 0)
                 continue;
-            items.Add(new SearchGroupHeader(kind.ToUpperInvariant()));
+            items.Add(new SearchGroupHeader(L.T(kind.ToUpperInvariant())));
             items.AddRange(hits);
         }
         Results.ItemsSource = items;
         Results.SelectedItem = items.OfType<SearchHit>().FirstOrDefault();
-        Summary.Text = Text.Length == 0 ? "" : _hits.Count == 0 ? "Nothing found" : $"{_hits.Count} found";
+        Summary.Text = Text.Length == 0 ? "" : _hits.Count == 0 ? L.T("Nothing found") : L.F("{0} found", _hits.Count);
         Dispatcher.UIThread.Post(() =>
         {
             foreach (var header in items.OfType<SearchGroupHeader>())
@@ -187,8 +187,8 @@ public partial class SearchPalette : UserControl
     {
         var hit = Results.SelectedItem as SearchHit;
         PreviewIcon.Content = hit?.Icon is { } icon ? IconConverter.Instance.Convert(icon, typeof(object), null, System.Globalization.CultureInfo.InvariantCulture) : null;
-        PreviewTitle.Text = hit?.Title ?? (Text.Length == 0 ? "Type to search" : "");
-        PreviewDetail.Text = hit?.Detail ?? (Text.Length == 0 ? "Files, code, commands and settings" : "");
+        PreviewTitle.Text = hit?.Title ?? (Text.Length == 0 ? L.T("Type to search") : "");
+        PreviewDetail.Text = hit?.Detail ?? (Text.Length == 0 ? L.T("Files, code, commands and settings") : "");
         PreviewCode.Text = hit is null ? "" : hit.PreviewFile is { } file ? Excerpt(file, hit.PreviewLine) : hit.PreviewText ?? "";
     }
 

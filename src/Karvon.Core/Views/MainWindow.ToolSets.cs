@@ -54,7 +54,8 @@ public partial class MainWindow
                 _setOf[(string)member.Tag!] = setId;
             }
             tabs.SelectedIndex = 0;
-            var item = new TabItem { Header = title, Tag = setId, Content = tabs };
+            var item = new TabItem { Tag = setId, Content = tabs };
+            Loc.SetHeader(item, title);
             group.Items.Insert(Math.Min(index, group.Items.Count), item);
             AttachToolTab(item);
             _toolSets[setId] = (item, tabs);

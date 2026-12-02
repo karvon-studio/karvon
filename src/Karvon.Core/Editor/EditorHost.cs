@@ -363,7 +363,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
                 Item("Conditions...", () => BreakpointEditRequested?.Invoke(line, false)),
                 Item("Actions...", () => BreakpointEditRequested?.Invoke(line, true)),
                 new Separator(),
-                Item(settings.Enabled ? "Disable Breakpoint" : "Enable Breakpoint", () => store.SetEnabled(FilePath, line, !settings.Enabled)),
+                Item(settings.Enabled ? L.T("Disable Breakpoint") : L.T("Enable Breakpoint"), () => store.SetEnabled(FilePath, line, !settings.Enabled)),
                 Item("Delete Breakpoint", () => store.Remove(FilePath, line)),
             },
         };
@@ -864,7 +864,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
             _chordCtrlM = false;
             e.Handled = true;
             if (!ctrl || !HandleOutliningChord(e.Key))
-                StatusMessage?.Invoke("The key combination (Ctrl+M, " + e.Key + ") is not a command.");
+                StatusMessage?.Invoke(L.F("The key combination (Ctrl+M, {0}) is not a command.", e.Key));
             return;
         }
         if (_chordCtrlK)
@@ -877,7 +877,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
                 case Key.C when ctrl: ToggleLineComment(comment: true); break;
                 case Key.U when ctrl: ToggleLineComment(comment: false); break;
                 case Key.OemQuestion or Key.Divide when ctrl: ToggleLineComment(comment: null); break;
-                default: StatusMessage?.Invoke("The key combination (Ctrl+K, " + e.Key + ") is not a command."); break;
+                default: StatusMessage?.Invoke(L.F("The key combination (Ctrl+K, {0}) is not a command.", e.Key)); break;
             }
             return;
         }
@@ -1060,7 +1060,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
         var actions = await GetQuickActionsAsync();
         if (actions.Count == 0 && own.Count == 0)
         {
-            StatusMessage?.Invoke("No quick actions available here.");
+            StatusMessage?.Invoke(L.T("No quick actions available here."));
             return null;
         }
         var menu = new ContextMenu { ItemsSource = own.Select(ModuleActionItem).Concat(actions.Select(QuickActionItem)).ToList() };
@@ -1104,7 +1104,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
             // Visual Studio's Fix all occurrences in: Document, Project, Solution.
             item.ItemsSource = action.FixAllScopes.Select(scope =>
             {
-                var choice = new MenuItem { Header = $"Fix all occurrences in {scope}" };
+                var choice = new MenuItem { Header = L.F("Fix all occurrences in {0}", scope) };
                 choice.Click += (_, _) => _ = ApplyFixAllAsync(action, scope);
                 return choice;
             }).ToList();
@@ -1198,7 +1198,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
             item.Click += (_, _) => action();
             return item;
         }
-        var compare = Item("Compare with Unmodified", "", () => CompareRequested?.Invoke());
+        var compare = Item(L.T("Compare with Unmodified"), "", () => CompareRequested?.Invoke());
         var blame = Item("Blame (Annotate)", "", () => _ = ToggleBlameAsync());
         blame.ToggleType = MenuItemToggleType.CheckBox;
         var menu = new ContextMenu
@@ -1207,7 +1207,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
             {
                 Item("Ask Claude", "Ctrl+Esc", () => AskClaudeRequested?.Invoke()),
                 new Separator(),
-                Item("Quick Actions and Refactorings...", "Ctrl+.", ShowQuickActions),
+                Item(L.T("Quick Actions and Refactorings..."), "Ctrl+.", ShowQuickActions),
                 Item("Rename...", "F2", () => _ = RenameAsync()),
                 new Separator(),
                 Item("Go To Definition", "F12", () => _ = GoToAsync(Editor.CaretOffset, implementation: false)),
@@ -1218,7 +1218,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
                 Item("Toggle Breakpoint", "F9", () => ToggleBreakpoint(Editor.TextArea.Caret.Line)),
                 new MenuItem
                 {
-                    Header = "Breakpoint",
+                    Header = L.T("Breakpoint"),
                     ItemsSource = new object[]
                     {
                         Item("Insert Conditional Breakpoint...", "", () => BreakpointEditRequested?.Invoke(Editor.TextArea.Caret.Line, false)),
@@ -1227,7 +1227,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
                 },
                 new MenuItem
                 {
-                    Header = "Outlining",
+                    Header = L.T("Outlining"),
                     ItemsSource = new object[]
                     {
                         Item("Toggle Outlining Expansion", "Ctrl+M, Ctrl+M", ToggleOutliningExpansion),
@@ -1266,7 +1266,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
                 ? await lsp.ImplementationAsync(FilePath, pos, CancellationToken.None)
                 : await lsp.DefinitionAsync(FilePath, pos, CancellationToken.None);
             if (locations.Count == 0)
-                StatusMessage?.Invoke("Cannot navigate to the symbol under the caret.");
+                StatusMessage?.Invoke(L.T("Cannot navigate to the symbol under the caret."));
             else
                 DefinitionsFound?.Invoke(locations);
         }
@@ -1333,7 +1333,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
         {
             var edits = await lsp.RenameAsync(FilePath, TextPositions.ToPosition(Document, offset), newName, CancellationToken.None);
             if (edits is null || edits.Count == 0)
-                StatusMessage?.Invoke("This symbol cannot be renamed.");
+                StatusMessage?.Invoke(L.T("This symbol cannot be renamed."));
             else if (WorkspaceEditRequested is not null)
                 await WorkspaceEditRequested.Invoke(edits);
         }
@@ -1565,7 +1565,7 @@ public static class QuickInfo
             });
         }
         if (diagnostics.Count > 0)
-            panel.Children.Add(new TextBlock { Text = "Show potential fixes (Ctrl+.)", Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3794FF")) });
+            panel.Children.Add(new TextBlock { Text = L.T("Show potential fixes (Ctrl+.)"), Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#3794FF")) });
         return panel;
     }
 

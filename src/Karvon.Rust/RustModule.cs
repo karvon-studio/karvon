@@ -64,10 +64,10 @@ public sealed class RustModule : KarvonModule
     {
         var installing = RustTools.FindRustAnalyzer() is null;
         if (installing)
-            Workbench.Status($"Installing rust-analyzer {RustTools.RustAnalyzerVersion}...");
+            Workbench.Status(L.F("Installing rust-analyzer {0}...", RustTools.RustAnalyzerVersion));
         var server = await RustAnalyzerServer.StartAsync(start);
         if (installing)
-            Workbench.Status($"rust-analyzer {RustTools.RustAnalyzerVersion} installed.");
+            Workbench.Status(L.F("rust-analyzer {0} installed.", RustTools.RustAnalyzerVersion));
         return server;
     }
 }

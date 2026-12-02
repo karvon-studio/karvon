@@ -16,6 +16,13 @@ public static class PostmanConverters
 
     /// <summary>A result's mark in a run.</summary>
     public static readonly IValueConverter ResultIcon = new FuncValueConverter<PostmanResult?, string>(result => result is null ? "" : result.IsSkipped ? "Pending" : result.Succeeded ? "Ok" : "Error");
+
+    /// <summary>A result's tests in a run, as <see cref="PostmanResult.TestsText"/> says them, in Karvon's language.</summary>
+    public static readonly IValueConverter TestsText = new FuncValueConverter<PostmanResult?, string>(result =>
+        result is null || result.Tests.Count == 0 ? "" : L.F("{0}/{1} tests passed", result.Passed, result.Tests.Count(t => !t.IsSkipped)));
+
+    /// <summary>The data file's row a result was sent with.</summary>
+    public static readonly IValueConverter RowText = new FuncValueConverter<int, string>(row => L.F("row {0}", row));
 }
 
 /// <summary>How a row of a form shows whether it is a file.</summary>
@@ -24,7 +31,7 @@ public static class PostmanRowConverters
     /// <summary>Text or File, as the choice's place, both ways.</summary>
     public static readonly IValueConverter FileIndex = new FileIndexConverter();
 
-    public static readonly IValueConverter ValueHint = new FuncValueConverter<bool, string>(file => file ? "A file's path" : "Value");
+    public static readonly IValueConverter ValueHint = new FuncValueConverter<bool, string>(file => file ? L.T("A file's path") : L.T("Value"));
 
     sealed class FileIndexConverter : IValueConverter
     {

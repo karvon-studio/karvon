@@ -21,31 +21,31 @@
               </Style>
             </v:VsIcon.Styles>
           </v:VsIcon>
-          <TextBlock Text="Optional settings" />
+          <TextBlock v:Loc.Text="Optional settings" />
         </StackPanel>
       </Button>
       <ScrollViewer IsVisible="{Binding ShowOptions}" MaxHeight="420" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="14">
           <StackPanel Spacing="5">
-            <TextBlock Text="Container name" Classes="dkMuted" />
-            <TextBox Name="ContainerNameBox" Classes="dkField" Text="{Binding ContainerName}" PlaceholderText="A random name is assigned when empty" />
+            <TextBlock v:Loc.Text="Container name" Classes="dkMuted" />
+            <TextBox Name="ContainerNameBox" Classes="dkField" Text="{Binding ContainerName}" v:Loc.PlaceholderText="A random name is assigned when empty" />
           </StackPanel>
 
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Ports" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="dkIcon" Width="24" Height="24" Command="{Binding AddPortCommand}" ToolTip.Tip="Add a port">
+              <TextBlock v:Loc.Text="Ports" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="dkIcon" Width="24" Height="24" Command="{Binding AddPortCommand}" v:Loc.Tip="Add a port">
                 <v:VsIcon Kind="Plus" Width="12" Height="12" />
               </Button>
             </Grid>
-            <TextBlock Text="An empty host port leaves the container's port unpublished; 0 picks a free one." Classes="dkMuted" FontSize="11" TextWrapping="Wrap" />
+            <TextBlock v:Loc.Text="An empty host port leaves the container's port unpublished; 0 picks a free one." Classes="dkMuted" FontSize="11" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding Ports}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="dvm:PortMapping">
                   <Grid ColumnDefinitions="*,8,*,Auto" Margin="0,0,0,6">
-                    <TextBox Classes="dkField" Text="{Binding Host}" PlaceholderText="Host port" />
-                    <TextBox Grid.Column="2" Classes="dkField" Text="{Binding Container}" PlaceholderText="Container port (80/tcp)" IsReadOnly="{Binding IsExposed}" />
-                    <Button Grid.Column="3" Classes="dkIcon" Width="26" Height="26" Margin="4,0,0,0" ToolTip.Tip="Remove"
+                    <TextBox Classes="dkField" Text="{Binding Host}" v:Loc.PlaceholderText="Host port" />
+                    <TextBox Grid.Column="2" Classes="dkField" Text="{Binding Container}" v:Loc.PlaceholderText="Container port (80/tcp)" IsReadOnly="{Binding IsExposed}" />
+                    <Button Grid.Column="3" Classes="dkIcon" Width="26" Height="26" Margin="4,0,0,0" v:Loc.Tip="Remove"
                             Command="{Binding $parent[UserControl].((dvm:RunDialog)DataContext).RemovePortCommand}" CommandParameter="{Binding}">
                       <v:VsIcon Kind="Close" Width="11" Height="11" />
                     </Button>
@@ -57,8 +57,8 @@
 
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Volumes" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="dkIcon" Width="24" Height="24" Command="{Binding AddVolumeCommand}" ToolTip.Tip="Add a volume">
+              <TextBlock v:Loc.Text="Volumes" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="dkIcon" Width="24" Height="24" Command="{Binding AddVolumeCommand}" v:Loc.Tip="Add a volume">
                 <v:VsIcon Kind="Plus" Width="12" Height="12" />
               </Button>
             </Grid>
@@ -66,9 +66,9 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="dvm:VolumeMapping">
                   <Grid ColumnDefinitions="*,8,*,Auto" Margin="0,0,0,6">
-                    <TextBox Classes="dkField" Text="{Binding Host}" PlaceholderText="Host path or volume name" />
-                    <TextBox Grid.Column="2" Classes="dkField" Text="{Binding Container}" PlaceholderText="Container path" />
-                    <Button Grid.Column="3" Classes="dkIcon" Width="26" Height="26" Margin="4,0,0,0" ToolTip.Tip="Remove"
+                    <TextBox Classes="dkField" Text="{Binding Host}" v:Loc.PlaceholderText="Host path or volume name" />
+                    <TextBox Grid.Column="2" Classes="dkField" Text="{Binding Container}" v:Loc.PlaceholderText="Container path" />
+                    <Button Grid.Column="3" Classes="dkIcon" Width="26" Height="26" Margin="4,0,0,0" v:Loc.Tip="Remove"
                             Command="{Binding $parent[UserControl].((dvm:RunDialog)DataContext).RemoveVolumeCommand}" CommandParameter="{Binding}">
                       <v:VsIcon Kind="Close" Width="11" Height="11" />
                     </Button>
@@ -80,8 +80,8 @@
 
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Environment variables" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="dkIcon" Width="24" Height="24" Command="{Binding AddVariableCommand}" ToolTip.Tip="Add a variable">
+              <TextBlock v:Loc.Text="Environment variables" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="dkIcon" Width="24" Height="24" Command="{Binding AddVariableCommand}" v:Loc.Tip="Add a variable">
                 <v:VsIcon Kind="Plus" Width="12" Height="12" />
               </Button>
             </Grid>
@@ -89,9 +89,9 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="dvm:EnvironmentVariable">
                   <Grid ColumnDefinitions="*,8,*,Auto" Margin="0,0,0,6">
-                    <TextBox Classes="dkField" Text="{Binding Name}" PlaceholderText="Variable" />
-                    <TextBox Grid.Column="2" Classes="dkField" Text="{Binding Value}" PlaceholderText="Value" />
-                    <Button Grid.Column="3" Classes="dkIcon" Width="26" Height="26" Margin="4,0,0,0" ToolTip.Tip="Remove"
+                    <TextBox Classes="dkField" Text="{Binding Name}" v:Loc.PlaceholderText="Variable" />
+                    <TextBox Grid.Column="2" Classes="dkField" Text="{Binding Value}" v:Loc.PlaceholderText="Value" />
+                    <Button Grid.Column="3" Classes="dkIcon" Width="26" Height="26" Margin="4,0,0,0" v:Loc.Tip="Remove"
                             Command="{Binding $parent[UserControl].((dvm:RunDialog)DataContext).RemoveVariableCommand}" CommandParameter="{Binding}">
                       <v:VsIcon Kind="Close" Width="11" Height="11" />
                     </Button>
@@ -103,8 +103,8 @@
         </StackPanel>
       </ScrollViewer>
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-        <Button Classes="dkOutline" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="True" />
-        <Button Name="RunConfirmButton" Classes="dkPrimary" Command="{Binding ConfirmCommand}" Content="Run" IsDefault="True" />
+        <Button Classes="dkOutline" Command="{Binding CancelCommand}" v:Loc.Content="Cancel" IsCancel="True" />
+        <Button Name="RunConfirmButton" Classes="dkPrimary" Command="{Binding ConfirmCommand}" v:Loc.Content="Run" IsDefault="True" />
       </StackPanel>
     </StackPanel>
   </Border>

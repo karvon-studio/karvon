@@ -131,7 +131,7 @@ public sealed partial class InstallerViewModel : ObservableObject
 
     public string ModifyTitle => $"Modifying — Karvon Studio — {Install.Version}";
 
-    public string InstallerVersion => $"Installer version {Install.Version}";
+    public string InstallerVersion => L.F("Installer version {0}", Install.Version);
 
     [ObservableProperty]
     public partial InstallerPage Page { get; set; }
@@ -253,18 +253,18 @@ public sealed partial class InstallerViewModel : ObservableObject
             Changes.Add(new($"{workload.Name}: turned off when Karvon Studio starts again", []));
         var others = installs.Where(i => !AllWorkloads.Any(w => w.IsSelected && !w.WasOn && w.Module.Components.Any(c => c.InstallRoot == i.Component.InstallRoot))).ToList();
         if (others.Count > 0)
-            Changes.Add(new("Individual components to install", [.. others.Select(i => i.Name)]));
+            Changes.Add(new(L.T("Individual components to install"), [.. others.Select(i => i.Name)]));
         if (AllComponents.Where(i => i.IsSelected && i.IsInstalled && !i.WasInstalled).ToList() is { Count: > 0 } kept)
-            Changes.Add(new("Individual components to keep", [.. kept.Select(i => i.Name)]));
+            Changes.Add(new(L.T("Individual components to keep"), [.. kept.Select(i => i.Name)]));
         if (removals.Count > 0)
-            Changes.Add(new("Individual components to remove when Karvon Studio starts again", [.. removals.Select(i => i.Name)]));
+            Changes.Add(new(L.T("Individual components to remove when Karvon Studio starts again"), [.. removals.Select(i => i.Name)]));
         HasChanges = Changes.Count > 0;
         var space = installs.Sum(i => i.Component.ApproximateSize) - removals.Sum(i => i.Component.Size());
         SpaceText = space switch
         {
-            > 0 => $"Total space required: about {SizeText(space)}",
-            < 0 => $"Space freed: {SizeText(-space)}",
-            _ => "Total space required: 0 KB",
+            > 0 => L.F("Total space required: about {0}", SizeText(space)),
+            < 0 => L.F("Space freed: {0}", SizeText(-space)),
+            _ => L.T("Total space required: 0 KB"),
         };
     }
 
@@ -353,15 +353,15 @@ public sealed partial class InstallerViewModel : ObservableObject
 
     public bool CanUpdate => Updater.State is UpdateState.Available or UpdateState.Ready;
 
-    public string UpdateButtonText => Updater.State == UpdateState.Ready ? "Restart and update" : "Update";
+    public string UpdateButtonText => Updater.State == UpdateState.Ready ? L.T("Restart and update") : L.T("Update");
 
     public bool HasFailed => Updater.State == UpdateState.Failed;
 
     public bool IsUpToDate => Updater.State == UpdateState.UpToDate;
 
     public string ReleaseNotes => Updater.Latest is { } latest
-        ? $"# {latest.Name}\n\n{(latest.Notes.Length > 0 ? latest.Notes : "No notes.")}"
-        : "No release has been checked for yet.";
+        ? $"# {latest.Name}\n\n{(latest.Notes.Length > 0 ? latest.Notes : L.T("No notes."))}"
+        : L.T("No release has been checked for yet.");
 
     void OnUpdaterChanged(object? sender, PropertyChangedEventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
     {

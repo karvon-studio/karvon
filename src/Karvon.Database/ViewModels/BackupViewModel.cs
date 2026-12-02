@@ -132,8 +132,8 @@ public sealed partial class BackupViewModel : ObservableObject
 
     /// <summary>Gets a hint about the path.</summary>
     public string PathHint => Method.Method == BackupMethod.ServerBackup
-        ? "A path on the database server's disk (the server reads and writes it, not this computer)."
-        : IsRestore ? "The dump file (or directory archive) to restore." : "Where the dump is written.";
+        ? L.T("A path on the database server's disk (the server reads and writes it, not this computer).")
+        : IsRestore ? L.T("The dump file (or directory archive) to restore.") : L.T("Where the dump is written.");
 
     /// <summary>Gets a value indicating whether the path can be browsed for (it is on this computer).</summary>
     public bool CanBrowse => Method.Method != BackupMethod.ServerBackup;
@@ -208,7 +208,7 @@ public sealed partial class BackupViewModel : ObservableObject
                 return;
             }
 
-            if (_dialogs is not null && !await _dialogs.ConfirmAsync("Restore", $"Restore into {Database} on {Server.Name}? Existing objects and rows may be replaced."))
+            if (_dialogs is not null && !await _dialogs.ConfirmAsync("Restore", L.F("Restore into {0} on {1}? Existing objects and rows may be replaced.", Database, Server.Name)))
             {
                 return;
             }
@@ -495,11 +495,11 @@ public sealed partial class BackupViewModel : ObservableObject
                 methods.Add(new(BackupMethod.ServerBackup, restore ? "RESTORE DATABASE (on the server)" : "BACKUP DATABASE (on the server)"));
                 break;
             case DatabaseProvider.Sqlite:
-                methods.Add(new(BackupMethod.FileCopy, restore ? "Copy from a database file" : "Copy to a database file (VACUUM INTO)"));
+                methods.Add(new(BackupMethod.FileCopy, restore ? L.T("Copy from a database file") : L.T("Copy to a database file (VACUUM INTO)")));
                 break;
         }
 
-        methods.Add(new(BackupMethod.SqlScript, restore ? "Run a SQL script" : "Bengine SQL script (portable)"));
+        methods.Add(new(BackupMethod.SqlScript, restore ? L.T("Run a SQL script") : L.T("Bengine SQL script (portable)")));
         return methods;
     }
 }

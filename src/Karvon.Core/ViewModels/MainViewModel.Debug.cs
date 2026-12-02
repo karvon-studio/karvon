@@ -63,7 +63,7 @@ public partial class MainViewModel
 
     public bool IsInBreakMode => Mode == DebugMode.Break;
 
-    public string StartButtonText => Mode == DebugMode.Design ? LaunchProfile ?? "Start" : "Continue";
+    public string StartButtonText => Mode == DebugMode.Design ? LaunchProfile ?? L.T("Start") : L.T("Continue");
 
     void InitializeDebugging()
     {
@@ -92,7 +92,7 @@ public partial class MainViewModel
             }
             catch (Exception ex) when (ex is DapException or IOException)
             {
-                DebugOutput.Append("Failed to update breakpoints: " + ex.Message);
+                DebugOutput.Append(L.F("Failed to update breakpoints: {0}", ex.Message));
             }
         }
     }
@@ -152,7 +152,7 @@ public partial class MainViewModel
                 case { Task: { } task }:
                     // No debugger: a run like Ctrl+F5's, which a save restarts.
                     StartedRun(StartWithoutDebugging);
-                    await RunProgramTaskAsync(task, $"{task.Name} has no debugger, so it runs without one: a launch configuration (.vscode/launch.json) debugs it.");
+                    await RunProgramTaskAsync(task, L.F("{0} has no debugger, so it runs without one: a launch configuration (.vscode/launch.json) debugs it.", task.Name));
                     break;
             }
             return;
@@ -174,7 +174,7 @@ public partial class MainViewModel
     {
         if (Modules.Select(m => m.StartupLaunch(project, LaunchProfile, Configuration)).FirstOrDefault(l => l is not null) is { } launch)
             return launch;
-        SetStatus($"No module starts {project.Name}: its module is off (Tools > Get Tools and Features).");
+        SetStatus(L.F("No module starts {0}: its module is off (Tools > Get Tools and Features).", project.Name));
         return null;
     }
 
@@ -223,8 +223,8 @@ public partial class MainViewModel
         ShowToolWindow(ToolWindows.Output);
         if (Debuggers.FirstOrDefault(d => d.Types.Contains(launch.Type)) is not { } debugger)
         {
-            DebugOutput.Append($"No debugger debugs '{launch.Type}' ({launch.Name}): its module brings one (Tools > Get Tools and Features).");
-            SetStatus($"No debugger for '{launch.Type}'");
+            DebugOutput.Append(L.F("No debugger debugs '{0}' ({1}): its module brings one (Tools > Get Tools and Features).", launch.Type, launch.Name));
+            SetStatus(L.F("No debugger for '{0}'", launch.Type));
             return;
         }
         if (debugger.PrepareAsync is { } prepare && !await prepare(launch))
@@ -242,8 +242,8 @@ public partial class MainViewModel
             }
             catch (Exception ex) when (ex is InvalidOperationException or IOException)
             {
-                DebugOutput.Append($"{launch.Name} could not run: {ex.Message}");
-                SetStatus($"{launch.Name} could not run: {ex.Message}");
+                DebugOutput.Append(L.F("{0} could not run: {1}", launch.Name, ex.Message));
+                SetStatus(L.F("{0} could not run: {1}", launch.Name, ex.Message));
                 return;
             }
             if (program is not null)
@@ -268,7 +268,7 @@ public partial class MainViewModel
         }
         catch (Exception ex)
         {
-            DebugOutput.Append($"{debugger.Name} could not start: {ex.Message}");
+            DebugOutput.Append(L.F("{0} could not start: {1}", debugger.Name, ex.Message));
             if (_sessions.Count == 0)
             {
                 Mode = DebugMode.Design;
@@ -276,7 +276,7 @@ public partial class MainViewModel
             }
             return;
         }
-        DebugOutput.Append(noDebug ? $"Running {launch.Name} (without debugging) with {debugger.Name}" : $"Debugging {launch.Name} with {debugger.Name}");
+        DebugOutput.Append(noDebug ? L.F("Running {0} (without debugging) with {1}", launch.Name, debugger.Name) : L.F("Debugging {0} with {1}", launch.Name, debugger.Name));
         // After the debugger completed the configuration (a "dotnet" one gets its launch profile's browser).
         _serverReady = ServerReadyAction.Of(configuration, DebugOutput.Append);
         if (withSolution)
@@ -292,7 +292,7 @@ public partial class MainViewModel
         }
         catch (Exception ex)
         {
-            DebugOutput.Append("Failed to start debugging: " + StartFailure(ex));
+            DebugOutput.Append(L.F("Failed to start debugging: {0}", StartFailure(ex)));
             // A program waiting in its console for this debugger does not run on without it.
             if (configuration["processId"] is not null && configuration["request"]?.GetValue<string>() == "attach" && launch.Request == "launch")
                 KillProgramConsole();
@@ -319,7 +319,7 @@ public partial class MainViewModel
         {
             if (RunTaskOf(project) is not { Debug: { } launch })
                 continue;
-            DebugOutput.Append($"{project.Name} starts with the solution, under the debugger: {launch.Name}.");
+            DebugOutput.Append(L.F("{0} starts with the solution, under the debugger: {1}.", project.Name, launch.Name));
             var before = _session;
             await LaunchConfigurationAsync(launch, noDebug: false, beside: true);
             if (_session is { } companion && companion != before && companion != main)
@@ -547,7 +547,7 @@ public partial class MainViewModel
         _stoppedSessions[session] = (threadId, reason, text);
         var stop = ++_stops;
         if (reason == "exception")
-            DebugOutput.Append($"Exception thrown: {text}");
+            DebugOutput.Append(L.F("Exception thrown: {0}", text));
 
         IReadOnlyList<StackFrameInfo> frames;
         try
@@ -556,7 +556,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) when (ex is DapException or IOException)
         {
-            DebugOutput.Append("Could not read the call stack: " + ex.Message);
+            DebugOutput.Append(L.F("Could not read the call stack: {0}", ex.Message));
             frames = [];
         }
         // A later stop (another session's) is the one shown, this one waits its turn; one that went on is not shown.
@@ -567,7 +567,7 @@ public partial class MainViewModel
         _stoppedThread = threadId;
         (_stopReason, _stopText) = (reason, text);
         Mode = DebugMode.Break;
-        SetStatus(reason == "exception" ? $"Exception thrown: {text}" : "Break mode", StatusKind.Running);
+        SetStatus(reason == "exception" ? L.F("Exception thrown: {0}", text) : "Break mode", StatusKind.Running);
         CallStack.Clear();
         foreach (var f in frames)
             CallStack.Add(new StackFrameItem(f.Id, f.Name, f.SourcePath, f.Line, f.Column));
@@ -702,7 +702,7 @@ public partial class MainViewModel
         if (_sessions.Count > 0)
         {
             // Others run on: this program's end, and the windows show another.
-            DebugOutput.Append(exitCode is { } exited ? $"The program '{name}' has exited with code {exited} (0x{exited:x})." : $"The program '{name}' has exited.");
+            DebugOutput.Append(exitCode is { } exited ? L.F("The program '{0}' has exited with code {1} (0x{1:x}).", name, exited) : L.F("The program '{0}' has exited.", name));
             _ = session.DisposeAsync().AsTask();
             if (post is not null)
                 _ = RunTask(WorkspaceTasks.FirstOrDefault(t => t.Name == post));
@@ -733,11 +733,11 @@ public partial class MainViewModel
         DebugEnded?.Invoke();
         // js-debug does not say how a program exited.
         DebugOutput.Append(exitCode is { } code
-            ? $"The program '{_debuggedProject}' has exited with code {code} (0x{code:x})."
-            : $"The program '{_debuggedProject}' has exited.");
+            ? L.F("The program '{0}' has exited with code {1} (0x{1:x}).", _debuggedProject, code)
+            : L.F("The program '{0}' has exited.", _debuggedProject));
         Mode = DebugMode.Design;
         SetStatus("Ready", Solution is null ? StatusKind.NoSolution : StatusKind.Ready);
-        RunEnded(_debuggedProject ?? "The program", exitCode);
+        RunEnded(_debuggedProject ?? L.T("The program"), exitCode);
         _ = session.DisposeAsync().AsTask();
         if (_postDebugTask is { } after)
         {

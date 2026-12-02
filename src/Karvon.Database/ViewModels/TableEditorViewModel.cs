@@ -94,7 +94,7 @@ public sealed partial class TableEditorViewModel : ObservableObject
     public TableDesign Design { get; }
 
     /// <summary>Gets the window title.</summary>
-    public string Title => Design.IsNew ? "New Table" : $"Modify Table — {Design.Original!.Name}";
+    public string Title => Design.IsNew ? L.T("New Table") : L.F("Modify Table — {0}", Design.Original!.Name);
 
     /// <summary>Gets a value indicating whether changes cannot be applied.</summary>
     public bool IsReadOnly { get; }
@@ -270,7 +270,7 @@ public sealed partial class TableEditorViewModel : ObservableObject
         if (_dialogs is not null)
         {
             await _dialogs.SetClipboardAsync(Preview);
-            Status = "Script copied.";
+            Status = L.T("Script copied.");
         }
     }
 
@@ -283,7 +283,7 @@ public sealed partial class TableEditorViewModel : ObservableObject
         Refresh();
         if (IsReadOnly || Problems.Length > 0)
         {
-            Status = IsReadOnly ? "The server is read-only." : Problems;
+            Status = IsReadOnly ? L.T("The server is read-only.") : Problems;
             IsError = true;
             return;
         }
@@ -303,8 +303,8 @@ public sealed partial class TableEditorViewModel : ObservableObject
             var target = new Bengine.Models.DatabaseSchema { Name = "target", Tables = [Design.ToTable()] };
             var statements = await SchemaApplier.RenderAsync(session, changes, source, target);
             if (changes.Any(c => c.IsDestructive) && _dialogs is not null
-                && !await _dialogs.ConfirmAsync("Destructive Change", "The script drops or narrows columns and can lose data:\n\n" +
-                    string.Join("\n", changes.Where(c => c.IsDestructive).Select(c => "• " + c.Description)) + "\n\nApply it?"))
+                && !await _dialogs.ConfirmAsync("Destructive Change", L.T("The script drops or narrows columns and can lose data:") + "\n\n" +
+                    string.Join("\n", changes.Where(c => c.IsDestructive).Select(c => "• " + c.Description)) + "\n\n" + L.T("Apply it?")))
             {
                 return;
             }

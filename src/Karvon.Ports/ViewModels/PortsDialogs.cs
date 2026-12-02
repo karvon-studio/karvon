@@ -54,9 +54,9 @@ public sealed partial class ForwardPortDialog : OverlayDialog
     public string Preview => IsTcp ? $"{Domain}:<port>" : $"https://{(Subdomain.Trim() is { Length: > 0 } name ? name.ToLowerInvariant() : "<your key's name>")}.{Domain}";
 
     public string? Problem =>
-        Port is < 1 or > 65535 ? "The local port: a number from 1 to 65535."
-        : IsHttp && Subdomain.Trim() is { Length: > 0 } name && !ValidName(name) ? "The name: 3 to 38 letters, digits and hyphens."
-        : IsTcp && PublicPortText.Trim().Length > 0 && PublicPort == 0 ? "The public port: a number (the service says which it allows)."
+        Port is < 1 or > 65535 ? L.T("The local port: a number from 1 to 65535.")
+        : IsHttp && Subdomain.Trim() is { Length: > 0 } name && !ValidName(name) ? L.T("The name: 3 to 38 letters, digits and hyphens.")
+        : IsTcp && PublicPortText.Trim().Length > 0 && PublicPort == 0 ? L.T("The public port: a number (the service says which it allows).")
         : null;
 
     static bool ValidName(string name) => name.Length is >= 3 and <= 38 && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
@@ -93,10 +93,10 @@ public sealed partial class PortsServiceDialog(string service, bool hasKey, bool
 
     public bool HasSite => Site is not null;
 
-    public string KeyPlaceholder => HasKey ? "Saved; type a new one to change it" : "The service's API key";
+    public string KeyPlaceholder => HasKey ? L.T("Saved; type a new one to change it") : L.T("The service's API key");
 
     public string? Problem =>
-        Service.Trim().Length == 0 ? "The service: its config page (https://tulki.uz/config.json) or its event port (host:4321)." : null;
+        Service.Trim().Length == 0 ? L.T("The service: its config page (https://tulki.uz/config.json) or its event port (host:4321).") : null;
 
     /// <summary>A key is given, or one is kept already.</summary>
     public override bool CanConfirm => Problem is null && (HasKey || Key.Trim().Length > 0);

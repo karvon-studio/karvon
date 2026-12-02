@@ -83,7 +83,7 @@ public sealed partial class ProcessesPage(MachineExplorerViewModel explorer) : O
 
     public string CpuUsageText => $"{_resources.Cpu.Total:0.0}%";
 
-    public string CpuLimitText => $"/ 100% ({Environment.ProcessorCount} CPUs)";
+    public string CpuLimitText => L.F("/ 100% ({0} CPUs)", Environment.ProcessorCount);
 
     public string MemoryUsageText => ResourceSampler.Bytes(_resources.Memory.Used);
 
@@ -91,7 +91,7 @@ public sealed partial class ProcessesPage(MachineExplorerViewModel explorer) : O
 
     public string ProcessCountText => _all.Count.ToString(CultureInfo.InvariantCulture);
 
-    public string CountText => Rows.Count == _all.Count ? $"{_all.Count} processes" : $"Showing {Rows.Count} of {_all.Count}";
+    public string CountText => Rows.Count == _all.Count ? L.F("{0} processes", _all.Count) : L.F("Showing {0} of {1}", Rows.Count, _all.Count);
 
     partial void OnSearchChanged(string value) => Show();
 
@@ -168,10 +168,10 @@ public sealed partial class ProcessesPage(MachineExplorerViewModel explorer) : O
     {
         if (row is not { CanStop: true })
             return;
-        var ports = row.PortsText.Length > 0 ? $" It listens on {row.PortsText}." : "";
-        if (await Explorer.Host.ConfirmAsync("Stop the Process", $"Stop {row.Name} (process {row.Pid})?{ports} What it has not saved is lost.") != true)
+        var ports = row.PortsText.Length > 0 ? L.F(" It listens on {0}.", row.PortsText) : "";
+        if (await Explorer.Host.ConfirmAsync("Stop the Process", L.F("Stop {0} (process {1})?{2} What it has not saved is lost.", row.Name, row.Pid, ports)) != true)
             return;
-        Problem = await Task.Run(() => MachineExplorerViewModel.StopProcess(row.Pid));
+        Problem = await Task.Run(() => MachineExplorerViewModel.StopProcess(row.Pid, forUser: true));
         await Explorer.RefreshAsync();
     }
 }

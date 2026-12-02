@@ -142,7 +142,7 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
     // ---- Overview -------------------------------------------------------------------------------------------------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMetrics), nameof(UptimeText), nameof(LoadText), nameof(CpuText), nameof(MemoryText), nameof(MemoryRatio), nameof(SwapText))]
+    [NotifyPropertyChangedFor(nameof(HasMetrics), nameof(UptimeText), nameof(LoadText), nameof(LoadLabel), nameof(CpuText), nameof(MemoryText), nameof(MemoryRatio), nameof(SwapText))]
     public partial ServerMetrics? Metrics { get; set; }
 
     public bool HasMetrics => Metrics is not null;
@@ -151,13 +151,18 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
 
     public string LoadText => Metrics is { Load.Length: 3 } m ? string.Join("  ", m.Load.Select(l => l.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))) : "—";
 
-    public string CpuText => Metrics?.CpuPercent is { } cpu ? $"{cpu:0}%" + (Metrics.Cpus > 0 ? $" of {Metrics.Cpus} CPU{(Metrics.Cpus == 1 ? "" : "s")}" : "") : "—";
+    /// <summary>"load 0.12  0.08  0.05" under the CPU.</summary>
+    public string LoadLabel => L.F("load {0}", LoadText);
+
+    public string CpuText => Metrics?.CpuPercent is { } cpu
+        ? Metrics.Cpus > 0 ? Metrics.Cpus == 1 ? L.F("{0:0}% of {1} CPU", cpu, Metrics.Cpus) : L.F("{0:0}% of {1} CPUs", cpu, Metrics.Cpus) : $"{cpu:0}%"
+        : "—";
 
     public string MemoryText => Metrics is { MemoryTotal: > 0 } m ? $"{RemoteCommands.Size(m.MemoryUsed)} / {RemoteCommands.Size(m.MemoryTotal)}" : "—";
 
     public double MemoryRatio => Metrics is { MemoryTotal: > 0 } m ? (double)m.MemoryUsed / m.MemoryTotal : 0;
 
-    public string SwapText => Metrics is { SwapTotal: > 0 } m ? $"{RemoteCommands.Size(m.SwapTotal - m.SwapFree)} / {RemoteCommands.Size(m.SwapTotal)} swap" : "no swap";
+    public string SwapText => Metrics is { SwapTotal: > 0 } m ? L.F("{0} / {1} swap", RemoteCommands.Size(m.SwapTotal - m.SwapFree), RemoteCommands.Size(m.SwapTotal)) : L.T("no swap");
 
     [ObservableProperty]
     public partial bool IsLoadingOverview { get; set; }
@@ -191,7 +196,7 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
     /// <summary>ssh's arguments: the alias for a ~/.ssh/config host (its config applies), else user@host with its port and key.</summary>
     public IReadOnlyList<string> SshArguments => SshCommand.Arguments(Host);
 
-    void OpenTerminal() => Terminal ??= new TerminalSession("ssh", SshArguments) { RestartHint = "Press Enter to connect again." };
+    void OpenTerminal() => Terminal ??= new TerminalSession("ssh", SshArguments) { RestartHint = L.T("Press Enter to connect again.") };
 
     // ---- Files ----------------------------------------------------------------------------------------------------
 
@@ -284,10 +289,10 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
         }
         if (entry.Size > 10_000_000)
         {
-            Problem = $"{entry.Name} is {RemoteCommands.Size(entry.Size)}: too large for the editor; download it instead.";
+            Problem = L.F("{0} is {1}: too large for the editor; download it instead.", entry.Name, RemoteCommands.Size(entry.Size));
             return;
         }
-        entry.BusyText = "Opening…";
+        entry.BusyText = L.T("Opening…");
         try
         {
             var sftp = await _explorer.Connections.SftpAsync(Host);
@@ -301,7 +306,7 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is ServerException or SshException or IOException)
         {
-            Problem = $"{entry.Name} could not be opened: {ex.Message}";
+            Problem = L.F("{0} could not be opened: {1}", entry.Name, ex.Message);
         }
         finally
         {
@@ -315,7 +320,7 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
     {
         if (entry is not { IsFolder: false })
             return;
-        entry.BusyText = "Downloading…";
+        entry.BusyText = L.T("Downloading…");
         try
         {
             var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
@@ -326,11 +331,11 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
             var sftp = await _explorer.Connections.SftpAsync(Host);
             await using (var stream = File.Create(target))
                 await sftp.DownloadFileAsync(entry.Path, stream);
-            _explorer.Host.Status($"Downloaded {entry.Name} to {target}.");
+            _explorer.Host.Status(L.F("Downloaded {0} to {1}.", entry.Name, target));
         }
         catch (Exception ex) when (ex is ServerException or SshException or IOException)
         {
-            Problem = $"{entry.Name} could not be downloaded: {ex.Message}";
+            Problem = L.F("{0} could not be downloaded: {1}", entry.Name, ex.Message);
         }
         finally
         {
@@ -341,7 +346,7 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
     [RelayCommand]
     async Task Upload()
     {
-        var files = await _explorer.Host.PickFilesAsync($"Upload to {Host.Name}:{CurrentPath}");
+        var files = await _explorer.Host.PickFilesAsync(L.F("Upload to {0}:{1}", Host.Name, CurrentPath));
         await UploadAsync(files);
     }
 
@@ -351,23 +356,23 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
         if (files.Count == 0)
             return;
         folder ??= CurrentPath;
-        if (Host.Production && !await _explorer.ConfirmAsync($"Upload to {Host.Name}?",
-                $"{Host.Name} is production. {files.Count} file(s) go to {folder}, replacing those with the same names.", "Upload", danger: true))
+        if (Host.Production && !await _explorer.ConfirmAsync(L.F("Upload to {0}?", Host.Name),
+                L.F("{0} is production. {1} file(s) go to {2}, replacing those with the same names.", Host.Name, files.Count, folder), L.T("Upload"), danger: true))
             return;
         try
         {
             var sftp = await _explorer.Connections.SftpAsync(Host);
             foreach (var file in files.Where(File.Exists))
             {
-                _explorer.Host.Status($"Uploading {Path.GetFileName(file)} to {Host.Name}…");
+                _explorer.Host.Status(L.F("Uploading {0} to {1}…", Path.GetFileName(file), Host.Name));
                 await using var stream = File.OpenRead(file);
                 await sftp.UploadFileAsync(stream, Join(folder, Path.GetFileName(file)));
             }
-            _explorer.Host.Status($"Uploaded {files.Count} file(s) to {Host.Name}:{folder}.");
+            _explorer.Host.Status(L.F("Uploaded {0} file(s) to {1}:{2}.", files.Count, Host.Name, folder));
         }
         catch (Exception ex) when (ex is ServerException or SshException or IOException)
         {
-            Problem = "The upload failed: " + ex.Message;
+            Problem = L.F("The upload failed: {0}", ex.Message);
         }
         await RefreshFiles();
     }
@@ -375,36 +380,42 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
     [RelayCommand]
     async Task NewFolder()
     {
-        if (await _explorer.ShowAsync(new InputDialog("New folder", $"In {CurrentPath}", "folder", "Create")) is not { } dialog)
+        if (await _explorer.ShowAsync(new InputDialog(L.T("New folder"), L.F("In {0}", CurrentPath), L.T("folder"), L.T("Create"))) is not { } dialog)
             return;
-        await Change(sftp => sftp.CreateDirectoryAsync(Join(CurrentPath, dialog.Text.Trim())), "The folder could not be created");
+        await Change(sftp => sftp.CreateDirectoryAsync(Join(CurrentPath, dialog.Text.Trim())), L.T("The folder could not be created"));
     }
 
     [RelayCommand]
     async Task Rename(RemoteEntry? entry)
     {
-        if (entry is null || await _explorer.ShowAsync(new InputDialog($"Rename {entry.Name}", "New name", entry.Name, "Rename") { Text = entry.Name }) is not { } dialog
+        if (entry is null || await _explorer.ShowAsync(new InputDialog(L.F("Rename {0}", entry.Name), L.T("New name"), entry.Name, L.T("Rename")) { Text = entry.Name }) is not { } dialog
             || dialog.Text.Trim() == entry.Name)
             return;
-        await Change(sftp => sftp.RenameFileAsync(entry.Path, Join(Parent(entry.Path), dialog.Text.Trim()), CancellationToken.None), $"{entry.Name} could not be renamed");
+        await Change(sftp => sftp.RenameFileAsync(entry.Path, Join(Parent(entry.Path), dialog.Text.Trim()), CancellationToken.None), L.F("{0} could not be renamed", entry.Name));
     }
 
     /// <summary>A file, or a folder with what is in it; always asked first.</summary>
     [RelayCommand]
     async Task Delete(RemoteEntry? entry)
     {
-        if (entry is null || !await _explorer.ConfirmAsync($"Delete {entry.Name}?",
-                (entry.IsFolder ? $"{entry.Path} and everything in it are" : $"{entry.Path} is") + $" deleted on {Host.Name}{(Host.Production ? " (production)" : "")}. It cannot be undone.",
-                "Delete", danger: true))
+        if (entry is null || !await _explorer.ConfirmAsync(L.F("Delete {0}?", entry.Name),
+                (entry.IsFolder, Host.Production) switch
+                {
+                    (true, true) => L.F("{0} and everything in it are deleted on {1} (production). It cannot be undone.", entry.Path, Host.Name),
+                    (true, false) => L.F("{0} and everything in it are deleted on {1}. It cannot be undone.", entry.Path, Host.Name),
+                    (false, true) => L.F("{0} is deleted on {1} (production). It cannot be undone.", entry.Path, Host.Name),
+                    _ => L.F("{0} is deleted on {1}. It cannot be undone.", entry.Path, Host.Name),
+                },
+                L.T("Delete"), danger: true))
             return;
-        entry.BusyText = "Deleting…";
+        entry.BusyText = L.T("Deleting…");
         await Change(async sftp =>
         {
             if (entry.IsFolder)
                 await DeleteFolderAsync(sftp, entry.Path);
             else
                 await sftp.DeleteFileAsync(entry.Path, CancellationToken.None);
-        }, $"{entry.Name} could not be deleted");
+        }, L.F("{0} could not be deleted", entry.Name));
     }
 
     static async Task DeleteFolderAsync(Renci.SshNet.SftpClient sftp, string folder)
@@ -472,7 +483,7 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
             var result = await _explorer.Connections.RunAsync(Host, RemoteCommands.Services, TimeSpan.FromSeconds(30));
             if (!result.Succeeded)
             {
-                ServicesProblem = "No systemd here: " + result.Combined.Split('\n')[0];
+                ServicesProblem = L.F("No systemd here: {0}", result.Combined.Split('\n')[0]);
                 return;
             }
             ServicesProblem = null;
@@ -512,17 +523,27 @@ public sealed partial class ServerPageViewModel : ObservableObject, IDisposable
         if (row is null)
             return;
         if ((Host.Production || action == "stop") && !await _explorer.ConfirmAsync(
-                $"{char.ToUpperInvariant(action[0])}{action[1..]} {row.Service.Name} on {Host.Name}?",
-                $"sudo systemctl {action} {row.Service.Unit}{(Host.Production ? $": {Host.Name} is production." : ".")}",
-                char.ToUpperInvariant(action[0]) + action[1..], danger: true))
+                action switch
+                {
+                    "start" => L.F("Start {0} on {1}?", row.Service.Name, Host.Name),
+                    "stop" => L.F("Stop {0} on {1}?", row.Service.Name, Host.Name),
+                    _ => L.F("Restart {0} on {1}?", row.Service.Name, Host.Name),
+                },
+                $"sudo systemctl {action} {row.Service.Unit}" + (Host.Production ? L.F(": {0} is production.", Host.Name) : "."),
+                action switch { "start" => L.T("Start"), "stop" => L.T("Stop"), _ => L.T("Restart") }, danger: true))
             return;
-        row.BusyText = action switch { "start" => "Starting…", "stop" => "Stopping…", _ => "Restarting…" };
+        row.BusyText = action switch { "start" => L.T("Starting…"), "stop" => L.T("Stopping…"), _ => L.T("Restarting…") };
         try
         {
             var result = await _explorer.Connections.RunAsync(Host, RemoteCommands.ServiceAction(action, row.Service.Unit), TimeSpan.FromSeconds(90));
             if (!result.Succeeded)
                 ServicesProblem = result.Error.Contains("a password is required", StringComparison.OrdinalIgnoreCase) || result.Error.Contains("sudo:", StringComparison.Ordinal)
-                    ? $"sudo needs a password on {Host.Name}: {action} it in the Terminal (sudo systemctl {action} {row.Service.Unit})."
+                    ? action switch
+                    {
+                        "start" => L.F("sudo needs a password on {0}: start it in the Terminal (sudo systemctl start {1}).", Host.Name, row.Service.Unit),
+                        "stop" => L.F("sudo needs a password on {0}: stop it in the Terminal (sudo systemctl stop {1}).", Host.Name, row.Service.Unit),
+                        _ => L.F("sudo needs a password on {0}: restart it in the Terminal (sudo systemctl restart {1}).", Host.Name, row.Service.Unit),
+                    }
                     : $"{action} {row.Service.Unit}: {result.Combined}";
         }
         catch (ServerException ex)

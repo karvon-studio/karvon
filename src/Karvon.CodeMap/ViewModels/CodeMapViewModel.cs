@@ -322,21 +322,21 @@ public sealed partial class CodeMapViewModel : ObservableObject, IDisposable
     {
         if (_map is not { } map)
         {
-            Status = "Open a solution or a folder: its map is made here.";
+            Status = L.T("Open a solution or a folder: its map is made here.");
             return;
         }
         var (done, total) = map.Indexer.Progress;
         IsReady = total == 0;
         Status = total > 0
-            ? $"Reading the workspace: {done:N0} of {total:N0} files…"
-            : $"{Files(_files.Count)} · {map.Store.SymbolCount():N0} declarations";
-        ReadText = total == 0 && map.Indexer.ScannedAt is { } at ? "read " + Ago(DateTime.UtcNow - at) : "";
+            ? L.F("Reading the workspace: {0:N0} of {1:N0} files…", done, total)
+            : L.F("{0} · {1:N0} declarations", Files(_files.Count), map.Store.SymbolCount());
+        ReadText = total == 0 && map.Indexer.ScannedAt is { } at ? L.T("read ") + Ago(DateTime.UtcNow - at) : "";
         var searches = map.SearchesToday;
         ClaudeText = searches switch
         {
             0 => "",
-            1 => "Claude's code_search read this map once today",
-            _ => $"Claude's code_search read this map {searches} times today",
+            1 => L.T("Claude's code_search read this map once today"),
+            _ => L.F("Claude's code_search read this map {0} times today", searches),
         };
     }
 

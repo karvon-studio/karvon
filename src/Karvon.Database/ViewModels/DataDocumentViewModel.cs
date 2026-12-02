@@ -134,10 +134,10 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
     public string UpdateLabel => IsMongo ? "updateOne" : "SQL UPDATE";
 
     /// <summary>Gets the label of the "rows as a condition" format.</summary>
-    public string ConditionLabel => IsMongo ? "Filter document" : "WHERE condition";
+    public string ConditionLabel => IsMongo ? L.T("Filter document") : L.T("WHERE condition");
 
     /// <summary>Gets the label of the DEFAULT action (MongoDB removes the field).</summary>
-    public string DefaultLabel => IsMongo ? "Unset Field" : "Set DEFAULT";
+    public string DefaultLabel => IsMongo ? L.T("Unset Field") : L.T("Set DEFAULT");
 
     /// <inheritdoc />
     public override string Title => Table.Name + (PendingCount > 0 ? " *" : string.Empty);
@@ -146,7 +146,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
     public override string IconKind => Table.Kind == TableKind.View ? "View" : "Table";
 
     /// <inheritdoc />
-    public override string ToolTip => $"View/Edit Data — {Location} / {Table.QualifiedName}";
+    public override string ToolTip => L.F("View/Edit Data — {0} / {1}", Location, Table.QualifiedName);
 
     /// <inheritdoc />
     public override string? AccentColor => Server.Color;
@@ -186,6 +186,9 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
     /// <summary>Gets whether there are pending changes.</summary>
     public bool HasPending => PendingCount > 0;
 
+    /// <summary>Gets the pending-changes badge ("3 pending").</summary>
+    public string PendingText => L.F("{0} pending", PendingCount);
+
     /// <summary>Loads the relation's metadata and its first page.</summary>
     /// <returns>A task that completes when the page is shown.</returns>
     public async Task InitializeAsync()
@@ -202,7 +205,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         }
         catch (IntrospectionException ex)
         {
-            Status = $"Metadata unavailable ({ex.Message}); edits use every column as the row key.";
+            Status = L.F("Metadata unavailable ({0}); edits use every column as the row key.", ex.Message);
         }
 
         if (IsMongo)
@@ -354,8 +357,8 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         Rows.Insert(0, row);
         SelectedRow = row;
         Status = IsMongo
-            ? "New document added — fill it in, then Submit (Ctrl+Enter). Untouched fields are left out; an empty _id is generated."
-            : "New row added — fill it in, then Submit (Ctrl+Enter). Untouched cells take their DEFAULT.";
+            ? L.T("New document added — fill it in, then Submit (Ctrl+Enter). Untouched fields are left out; an empty _id is generated.")
+            : L.T("New row added — fill it in, then Submit (Ctrl+Enter). Untouched cells take their DEFAULT.");
         IsError = false;
     }
 
@@ -373,7 +376,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         Watch(row);
         Rows.Insert(Rows.IndexOf(source) + 1, row);
         SelectedRow = row;
-        Status = "Row cloned — adjust it, then Submit.";
+        Status = L.T("Row cloned — adjust it, then Submit.");
     }
 
     [RelayCommand]
@@ -439,7 +442,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         }
 
         UpdatePending();
-        Status = "Pending changes reverted.";
+        Status = L.T("Pending changes reverted.");
         IsError = false;
     }
 
@@ -449,12 +452,12 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         var changes = BuildChanges();
         if (changes.Count == 0)
         {
-            Status = "No pending changes.";
+            Status = L.T("No pending changes.");
             return;
         }
 
         var sql = string.Join(Environment.NewLine, IsMongo ? MongoDataWriter.Preview(Table, changes) : RelationalDataWriter.Preview(Provider, Table, changes));
-        if (_context.Dialogs is not null && await _context.Dialogs.ReviewSqlAsync($"Pending Changes — {Table.QualifiedName}", sql, "Submit"))
+        if (_context.Dialogs is not null && await _context.Dialogs.ReviewSqlAsync(L.F("Pending Changes — {0}", Table.QualifiedName), sql, L.T("Submit")))
         {
             await SubmitAsync();
         }
@@ -466,7 +469,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         var changes = BuildChanges();
         if (changes.Count == 0)
         {
-            Status = "No pending changes.";
+            Status = L.T("No pending changes.");
             return Task.CompletedTask;
         }
 
@@ -474,10 +477,13 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         {
             var counts = await session.Writer.ApplyAsync(Table, changes);
             await LoadPageAsync(session);
-            Status = $"Submitted {changes.Count} change(s): " +
-                     $"{changes.Count(c => c.Kind == RowChangeKind.Insert)} inserted, " +
-                     $"{changes.Count(c => c.Kind == RowChangeKind.Update)} updated, " +
-                     $"{changes.Count(c => c.Kind == RowChangeKind.Delete)} deleted ({counts.Sum():N0} rows).";
+            Status = L.F(
+                "Submitted {0} change(s): {1} inserted, {2} updated, {3} deleted ({4:N0} rows).",
+                changes.Count,
+                changes.Count(c => c.Kind == RowChangeKind.Insert),
+                changes.Count(c => c.Kind == RowChangeKind.Update),
+                changes.Count(c => c.Kind == RowChangeKind.Delete),
+                counts.Sum());
         });
     }
 
@@ -525,7 +531,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         }
 
         UpdatePending();
-        Status = $"Pasted {lines.Count} row(s) — Submit to save.";
+        Status = L.F("Pasted {0} row(s) — Submit to save.", lines.Count);
     }
 
     /// <summary>Formats rows for the clipboard or a file.</summary>
@@ -592,7 +598,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
                 await File.WriteAllTextAsync(path, text);
             }
 
-            Status = $"Exported {page.Rows.Count:N0} row(s) to {path}" + (page.HasMore ? $" (first {DataQuery.MaxPageSize:N0})" : string.Empty);
+            Status = L.F("Exported {0:N0} row(s) to {1}", page.Rows.Count, path) + (page.HasMore ? L.F(" (first {0:N0})", DataQuery.MaxPageSize) : string.Empty);
         });
     }
 
@@ -659,6 +665,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
     {
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(HasPending));
+        OnPropertyChanged(nameof(PendingText));
     }
 
     partial void OnSelectedRowChanged(RowItem? value)
@@ -720,7 +727,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         var from = result.Rows.Count == 0 ? 0 : query.Offset + 1;
         var to = query.Offset + result.Rows.Count;
         var pages = TotalCount is { } total ? Math.Max(1, (int)Math.Ceiling(total / (double)PageSize)) : (int?)null;
-        PageInfo = $"{from:N0}–{to:N0}" + (TotalCount is { } t ? $" of {t:N0}" : string.Empty) + $"  ·  page {Page}" + (pages is { } p ? $" / {p}" : string.Empty);
+        PageInfo = $"{from:N0}–{to:N0}" + (TotalCount is { } t ? L.F(" of {0:N0}", t) : string.Empty) + L.F("  ·  page {0}", Page) + (pages is { } p ? $" / {p}" : string.Empty);
         UpdatePending();
     }
 
@@ -868,12 +875,12 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
         var links = new List<ForeignKeyLink>();
         foreach (var key in _outgoing.Where(k => k.Columns.Contains(column, StringComparer.OrdinalIgnoreCase)))
         {
-            links.Add(new ForeignKeyLink($"Go to {key.ReferencedTable} ({string.Join(", ", key.ReferencedColumns)})", key, Outgoing: true));
+            links.Add(new ForeignKeyLink(L.F("Go to {0} ({1})", key.ReferencedTable, string.Join(", ", key.ReferencedColumns)), key, Outgoing: true));
         }
 
         foreach (var key in _incoming.Where(k => k.ReferencedColumns.Contains(column, StringComparer.OrdinalIgnoreCase)))
         {
-            links.Add(new ForeignKeyLink($"Rows of {key.Table} referencing this ({string.Join(", ", key.Columns)})", key, Outgoing: false));
+            links.Add(new ForeignKeyLink(L.F("Rows of {0} referencing this ({1})", key.Table, string.Join(", ", key.Columns)), key, Outgoing: false));
         }
 
         return links;
@@ -904,7 +911,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
             return true;
         }
 
-        Status = Server.ReadOnly ? $"\"{Server.Name}\" is read-only." : "Views are read-only here; edit the underlying table.";
+        Status = Server.ReadOnly ? L.F("\"{0}\" is read-only.", Server.Name) : L.T("Views are read-only here; edit the underlying table.");
         IsError = true;
         return false;
     }
@@ -928,7 +935,7 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
             return true;
         }
 
-        return await _context.Dialogs.ConfirmAsync("Pending Changes", $"Discard {PendingCount} pending change(s) and reload?");
+        return await _context.Dialogs.ConfirmAsync(L.T("Pending Changes"), L.F("Discard {0} pending change(s) and reload?", PendingCount));
     }
 
     private static string Summarize(IReadOnlyList<RowItem> rows, int column)
@@ -940,14 +947,14 @@ public sealed partial class DataDocumentViewModel : DocumentViewModel
 
         var values = rows.Select(r => r.CurrentValue(column)).ToList();
         var nonNull = values.Where(v => v is not null).ToList();
-        var text = $"Count: {values.Count:N0}  Non-null: {nonNull.Count:N0}  Distinct: {values.Select(RowItem.Format).Distinct().Count():N0}";
+        var text = L.F("Count: {0:N0}  Non-null: {1:N0}  Distinct: {2:N0}", values.Count, nonNull.Count, values.Select(RowItem.Format).Distinct().Count());
         var numbers = nonNull
             .Select(v => decimal.TryParse(RowItem.Format(v), NumberStyles.Any, CultureInfo.InvariantCulture, out var d) ? d : (decimal?)null)
             .ToList();
         if (numbers.Count > 0 && numbers.All(n => n is not null))
         {
             var present = numbers.Select(n => n!.Value).ToList();
-            text += $"  Sum: {present.Sum():G}  Avg: {present.Average():0.####}  Min: {present.Min():G}  Max: {present.Max():G}";
+            text += L.F("  Sum: {0:G}  Avg: {1:0.####}  Min: {2:G}  Max: {3:G}", present.Sum(), present.Average(), present.Min(), present.Max());
         }
 
         return text;

@@ -125,7 +125,7 @@ public sealed partial class EditorHost
             if (lines is null || line < 1 || line > lines.Count)
                 return null;
             var c = lines[line - 1];
-            return c.IsUncommitted ? "Not committed yet" : $"{c.Author}, {Ago(c.Date)} · {c.Summary}";
+            return c.IsUncommitted ? L.T("Not committed yet") : $"{c.Author}, {Ago(c.Date)} · {c.Summary}";
         }
     }
 

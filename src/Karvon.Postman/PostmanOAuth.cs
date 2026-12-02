@@ -258,7 +258,7 @@ public sealed class PostmanOAuth(SealedStore store, Action<Uri> openBrowser, Fun
         if (back.Scheme != "http" || !back.IsLoopback)
         {
             openBrowser(open);
-            var pasted = await ask("Sign In", $"Sign in in the browser. It goes back to {back.Host}: paste the address it ends at here.");
+            var pasted = await ask("Sign In", L.F("Sign in in the browser. It goes back to {0}: paste the address it ends at here.", back.Host));
             if (pasted is not { Length: > 0 } || !Uri.TryCreate(pasted.Trim(), UriKind.Absolute, out var end))
                 throw new PostmanException("The sign-in was not finished.");
             return Parsed(end.Query.Length > 1 ? end.Query : end.Fragment);

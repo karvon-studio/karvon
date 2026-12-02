@@ -28,14 +28,19 @@ public sealed record CoverageRow(FileCoverage File, string Root)
 public partial class MainViewModel
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasCoverage), nameof(CoverageSummary))]
+    [NotifyPropertyChangedFor(nameof(HasCoverage), nameof(CoverageSummary), nameof(CoverageSummaryText))]
     public partial CoverageReport? Coverage { get; private set; }
 
     public bool HasCoverage => Coverage is not null;
 
     public string CoverageSummary => Coverage is { } c
-        ? $"Covered {c.Percent:0.#}% ({c.Covered} of {c.Total} lines, {c.Files.Count} files)"
-        : "Analyze the code coverage of the tests (Test menu), or load a coverage report (Cobertura's XML, LCOV).";
+        ? L.F("Covered {0:0.#}% ({1} of {2} lines, {3} files)", c.Percent, c.Covered, c.Total, c.Files.Count)
+        : L.T("Analyze the code coverage of the tests (Test menu), or load a coverage report (Cobertura's XML, LCOV).");
+
+    /// <summary><see cref="CoverageSummary"/> (Claude's, in English) in Karvon's language, as Test Explorer and the status bar show it.</summary>
+    public string CoverageSummaryText => Coverage is { } c
+        ? L.F("Covered {0:0.#}% ({1} of {2} lines, {3} files)", c.Percent, c.Covered, c.Total, c.Files.Count)
+        : L.T("Analyze the code coverage of the tests (Test menu), or load a coverage report (Cobertura's XML, LCOV).");
 
     public ObservableCollection<CoverageRow> CoverageRows { get; } = [];
 
@@ -61,7 +66,7 @@ public partial class MainViewModel
             var frameworks = TestFrameworks.Where(f => f.CanCollectCoverage).ToList();
             if (frameworks.Count == 0)
             {
-                TestSummary = "None of the workspace's test frameworks measures coverage in Karvon: load a report of its own (Test > Load Coverage Report).";
+                SummarizeTests("None of the workspace's test frameworks measures coverage in Karvon: load a report of its own (Test > Load Coverage Report).");
                 return;
             }
             _lastRun = [.. _discovered.Keys.Where(k => frameworks.Contains(_discovered[k].Framework))];
@@ -87,14 +92,18 @@ public partial class MainViewModel
             UpdateTestCounts();
             if (merged.Total > 0)
                 ShowCoverage(merged);
-            TestSummary = cts.IsCancellationRequested ? "Code coverage canceled."
-                : merged.Total > 0 ? $"{CoverageSummary}: {PassedCount} Passed, {FailedCount} Failed, {SkippedCount} Skipped."
-                : string.Join(" ", problems.DefaultIfEmpty("No coverage was collected."));
-            SetStatus(merged.Total > 0 ? CoverageSummary : "No coverage was collected", StatusKind.Ready);
+            if (cts.IsCancellationRequested)
+                SummarizeTests("Code coverage canceled.");
+            else if (merged.Total > 0)
+                ShowTestSummary($"{CoverageSummary}: {PassedCount} Passed, {FailedCount} Failed, {SkippedCount} Skipped.",
+                    L.F("{0}: {1} Passed, {2} Failed, {3} Skipped.", CoverageSummaryText, PassedCount, FailedCount, SkippedCount));
+            else
+                SummarizeTests(problems.Count == 0 ? L.T("No coverage was collected.") : string.Join(" ", problems));
+            SetStatus(merged.Total > 0 ? CoverageSummaryText : L.T("No coverage was collected"), StatusKind.Ready);
         }
         catch (Exception ex)
         {
-            TestSummary = "Code coverage failed: " + ex.Message;
+            SummarizeTests("Code coverage failed: {0}", ex.Message);
             SetStatus("Ready", StatusKind.Ready);
         }
         finally
@@ -107,7 +116,7 @@ public partial class MainViewModel
     [RelayCommand]
     async Task LoadCoverageReport()
     {
-        if (Dialogs is null || await Dialogs.PickFilesAsync("Coverage report (Cobertura XML, LCOV)") is not [var file, ..])
+        if (Dialogs is null || await Dialogs.PickFilesAsync(L.T("Coverage report (Cobertura XML, LCOV)")) is not [var file, ..])
             return;
         try
         {
@@ -115,7 +124,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) when (ex is IOException or System.Xml.XmlException)
         {
-            SetStatus("The coverage report could not be read: " + ex.Message);
+            SetStatus(L.F("The coverage report could not be read: {0}", ex.Message));
         }
     }
 

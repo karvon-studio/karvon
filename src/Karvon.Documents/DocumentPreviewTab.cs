@@ -190,7 +190,7 @@ public sealed partial class DocumentPreviewTab : DocumentTab
         var cts = _loading = new CancellationTokenSource();
         var ct = cts.Token;
         IsLoading = true;
-        Status = $"Opening {Title}...";
+        Status = L.F("Opening {0}...", Title);
         string? temporary = null;
         OpenDocument? pdf = null;
         try
@@ -237,14 +237,14 @@ public sealed partial class DocumentPreviewTab : DocumentTab
             foreach (var page in pages)
                 Pages.Add(page);
             Fit();
-            Status = sizes.Count > MaxPages ? $"{sizes.Count} pages (the first {MaxPages} shown)" : sizes.Count == 1 ? "1 page" : $"{sizes.Count} pages";
+            Status = sizes.Count > MaxPages ? L.F("{0} pages (the first {1} shown)", sizes.Count, MaxPages) : sizes.Count == 1 ? L.T("1 page") : L.F("{0} pages", sizes.Count);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or JsonException or FormatException or UnauthorizedAccessException)
         {
-            Status = $"{Title} could not be shown: {ex.Message}";
+            Status = L.F("{0} could not be shown: {1}", Title, ex.Message);
         }
         finally
         {
@@ -288,7 +288,7 @@ public sealed partial class DocumentPreviewTab : DocumentTab
                 var drawn = await _sessions.CallAsync(pdf, "page_render", new JsonObject { ["page"] = page.Number, ["dpi"] = Dpi }, _loading?.Token ?? default);
                 if (drawn.IsError || drawn.Images is not [var png, ..])
                 {
-                    Status = $"Page {page.Number} could not be drawn: {drawn.Text}";
+                    Status = L.F("Page {0} could not be drawn: {1}", page.Number, drawn.Text);
                     continue;
                 }
                 using var stream = new MemoryStream(Convert.FromBase64String(png));

@@ -14,7 +14,7 @@ public sealed partial class JiraSiteDialog : OverlayDialog
     readonly Func<JiraSite, string, Task<string>> _test;
 
     public JiraSiteDialog(JiraSite? site, bool canKeep, bool hasSecret, Func<JiraSite, string, Task<string>> test)
-        : base(site is null ? "Add Jira Site" : $"Edit {site.Name}", site is null ? "Add" : "Save")
+        : base(site is null ? L.T("Add Jira Site") : L.F("Edit {0}", site.Name), site is null ? L.T("Add") : L.T("Save"))
     {
         _test = test;
         Id = site?.Id ?? Guid.NewGuid().ToString("N")[..12];
@@ -34,8 +34,8 @@ public sealed partial class JiraSiteDialog : OverlayDialog
     public string Id { get; }
 
     /// <summary>How it signs in, as the form's choice names them.</summary>
-    public static IReadOnlyList<string> AuthChoices { get; } =
-        ["Jira Cloud: email and API token", "Server or Data Center: personal access token", "Server or Data Center: name and password"];
+    public static IReadOnlyList<string> AuthChoices =>
+        [L.T("Jira Cloud: email and API token"), L.T("Server or Data Center: personal access token"), L.T("Server or Data Center: name and password")];
 
     public bool CanKeep { get; }
 
@@ -84,28 +84,28 @@ public sealed partial class JiraSiteDialog : OverlayDialog
 
     public bool NeedsUser => Auth != JiraAuth.PersonalAccessToken;
 
-    public string UserLabel => Auth == JiraAuth.CloudToken ? "Email" : "User name";
+    public string UserLabel => Auth == JiraAuth.CloudToken ? L.T("Email") : L.T("User name");
 
     public string SecretLabel => Auth switch
     {
-        JiraAuth.CloudToken => "API token",
-        JiraAuth.PersonalAccessToken => "Personal access token",
-        _ => "Password",
+        JiraAuth.CloudToken => L.T("API token"),
+        JiraAuth.PersonalAccessToken => L.T("Personal access token"),
+        _ => L.T("Password"),
     };
 
     public string SecretHint => Auth switch
     {
-        JiraAuth.CloudToken => "Made at id.atlassian.com: Security, API tokens.",
-        JiraAuth.PersonalAccessToken => "Made in Jira: your profile, Personal Access Tokens.",
-        _ => "Where the site lets its REST API sign in with a password.",
+        JiraAuth.CloudToken => L.T("Made at id.atlassian.com: Security, API tokens."),
+        JiraAuth.PersonalAccessToken => L.T("Made in Jira: your profile, Personal Access Tokens."),
+        _ => L.T("Where the site lets its REST API sign in with a password."),
     };
 
     /// <summary>What is missing, or null.</summary>
     public string? Problem =>
-        Name.Trim().Length == 0 ? "A name." :
-        !Uri.TryCreate(Url.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http") ? "The site's address (https://...)." :
-        NeedsUser && User.Trim().Length == 0 ? $"The {UserLabel.ToLowerInvariant()}." :
-        Secret.Length == 0 && !HasSecret ? $"The {SecretLabel.ToLowerInvariant()}." :
+        Name.Trim().Length == 0 ? L.T("A name.") :
+        !Uri.TryCreate(Url.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http") ? L.T("The site's address (https://...).") :
+        NeedsUser && User.Trim().Length == 0 ? L.F("The {0}.", UserLabel.ToLowerInvariant()) :
+        Secret.Length == 0 && !HasSecret ? L.F("The {0}.", SecretLabel.ToLowerInvariant()) :
         null;
 
     public override bool CanConfirm => Problem is null;
@@ -126,7 +126,7 @@ public sealed partial class JiraSiteDialog : OverlayDialog
             return;
         }
         IsTesting = true;
-        TestMessage = "Signing in...";
+        TestMessage = L.T("Signing in...");
         try
         {
             TestMessage = await _test(Site, Secret.Length > 0 ? Secret : KnownSecret?.Invoke() ?? "");
@@ -144,13 +144,13 @@ public sealed partial class JiraSiteDialog : OverlayDialog
 }
 
 /// <summary>A site's token or password, asked when Karvon has none for it (it was not kept, or the keyring has none).</summary>
-public sealed partial class JiraSecretDialog(JiraSite site, bool canKeep) : OverlayDialog($"Sign in to {site.Name}", "Sign In")
+public sealed partial class JiraSecretDialog(JiraSite site, bool canKeep) : OverlayDialog(L.F("Sign in to {0}", site.Name), L.T("Sign In"))
 {
     public string Question { get; } = site.Auth switch
     {
-        JiraAuth.CloudToken => $"The API token of {site.User} at {site.Url}.",
-        JiraAuth.PersonalAccessToken => $"Your personal access token at {site.Url}.",
-        _ => $"The password of {site.User} at {site.Url}.",
+        JiraAuth.CloudToken => L.F("The API token of {0} at {1}.", site.User, site.Url),
+        JiraAuth.PersonalAccessToken => L.F("Your personal access token at {0}.", site.Url),
+        _ => L.F("The password of {0} at {1}.", site.User, site.Url),
     };
 
     public bool CanKeep { get; } = canKeep;
@@ -173,7 +173,7 @@ public sealed partial class JiraCreateDialog : OverlayDialog
     readonly Func<string, Task<IReadOnlyList<JiraIssueType>>> _types;
 
     public JiraCreateDialog(JiraSite site, IReadOnlyList<JiraProject> projects, Func<string, Task<IReadOnlyList<JiraIssueType>>> types)
-        : base($"New Issue in {site.Name}", "Create")
+        : base(L.F("New Issue in {0}", site.Name), L.T("Create"))
     {
         _types = types;
         Projects = projects;
@@ -233,10 +233,10 @@ public sealed partial class JiraCreateDialog : OverlayDialog
     public static DateOnly? DateOf(string text) => DateOnly.TryParseExact(text.Trim(), "yyyy-MM-dd", out var d) ? d : null;
 
     public string? Problem =>
-        Project is null ? "A project." :
-        Type is null ? "Its type." :
-        Summary.Trim().Length == 0 ? "A summary." :
-        Start.Trim().Length > 0 && DateOf(Start) is null || End.Trim().Length > 0 && DateOf(End) is null ? "Dates as 2026-10-24." :
+        Project is null ? L.T("A project.") :
+        Type is null ? L.T("Its type.") :
+        Summary.Trim().Length == 0 ? L.T("A summary.") :
+        Start.Trim().Length > 0 && DateOf(Start) is null || End.Trim().Length > 0 && DateOf(End) is null ? L.T("Dates as 2026-10-24.") :
         null;
 
     public override bool CanConfirm => Problem is null;

@@ -107,7 +107,7 @@ public partial class MainViewModel
         if (!_restartedOnSave || _restartPending || exitCode is 0 or null || _rerun is null || !Settings.HotReload)
             return;
         _restartFailed = true;
-        SetStatus($"Restart on Save: {name} exited with code {exitCode}; it starts again when a file is saved", StatusKind.Ready);
+        SetStatus(L.F("Restart on Save: {0} exited with code {1}; it starts again when a file is saved", name, exitCode), StatusKind.Ready);
         ApplyHotReloadCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
     }
@@ -133,8 +133,8 @@ public partial class MainViewModel
         try
         {
             await Task.Delay(300);
-            var name = _debuggedProject ?? StartupItem?.Name ?? StartupProject?.Name ?? "the program";
-            SetStatus(saved is null ? $"Restart on Save: restarting {name}..." : $"Restart on Save: {Path.GetFileName(saved)} saved, restarting {name}...", StatusKind.Busy);
+            var name = _debuggedProject ?? StartupItem?.Name ?? StartupProject?.Name ?? L.T("the program");
+            SetStatus(saved is null ? L.F("Restart on Save: restarting {0}...", name) : L.F("Restart on Save: {0} saved, restarting {1}...", Path.GetFileName(saved), name), StatusKind.Busy);
             await StopRunAsync();
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             void OnStarted(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -160,15 +160,15 @@ public partial class MainViewModel
             if (started.Task.IsCompleted && !IsRunning && Mode == DebugMode.Design && _rerun is not null && _lastExitCode is not 0)
             {
                 _restartFailed = true;
-                SetStatus($"Restart on Save: {name} exited with code {_lastExitCode}; it starts again when a file is saved", StatusKind.Ready);
+                SetStatus(L.F("Restart on Save: {0} exited with code {1}; it starts again when a file is saved", name, _lastExitCode), StatusKind.Ready);
             }
             else if (started.Task.IsCompleted)
-                SetStatus(saved is null ? $"Restart on Save: {name} restarted" : $"Restart on Save: {name} restarted with {Path.GetFileName(saved)}", StatusKind.Running);
+                SetStatus(saved is null ? L.F("Restart on Save: {0} restarted", name) : L.F("Restart on Save: {0} restarted with {1}", name, Path.GetFileName(saved)), StatusKind.Running);
             // Its build failed: the run is still on (Stop ends it), the next save (of the fix) starts it.
             else if (_rerun is not null)
             {
                 _restartFailed = true;
-                SetStatus($"Restart on Save: {name} did not start (see the Error List and Output); it starts again when a file is saved", StatusKind.Ready);
+                SetStatus(L.F("Restart on Save: {0} did not start (see the Error List and Output); it starts again when a file is saved", name), StatusKind.Ready);
             }
             ApplyHotReloadCommand.NotifyCanExecuteChanged();
             StopCommand.NotifyCanExecuteChanged();

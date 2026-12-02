@@ -148,8 +148,8 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
     public bool IsOtherAuth => AuthIndex >= AuthChoices.Length;
 
     /// <summary>Whose sign-in it is, when it has none of its own.</summary>
-    public string InheritedText => Item?.Parent?.EffectiveAuth() is { } folder ? $"Its folder's or collection's: {folder.Type}."
-        : PostmanAuth.Read(_collection.Root["auth"]) is { } own ? $"The collection's: {own.Type}." : "The collection has none: it is sent without.";
+    public string InheritedText => Item?.Parent?.EffectiveAuth() is { } folder ? L.F("Its folder's or collection's: {0}.", folder.Type)
+        : PostmanAuth.Read(_collection.Root["auth"]) is { } own ? L.F("The collection's: {0}.", own.Type) : L.T("The collection has none: it is sent without.");
 
     [ObservableProperty]
     public partial string Token { get; set; } = "";
@@ -167,6 +167,9 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
     public partial string ApiKeyValue { get; set; } = "";
 
     public static IReadOnlyList<string> ApiKeyPlaces { get; } = ["Header", "Query Params"];
+
+    /// <summary><see cref="ApiKeyPlaces"/> as the choice shows them, in Karvon's language.</summary>
+    public IReadOnlyList<string> ApiKeyPlaceNames => [.. ApiKeyPlaces.Select(L.T)];
 
     [ObservableProperty]
     public partial int ApiKeyPlace { get; set; }
@@ -186,11 +189,11 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
 
     public string TokenText => KeptToken switch
     {
-        null => "No access token yet.",
-        { IsExpired: true, RefreshToken: not null } => "The access token ended: it is refreshed when the request is sent.",
-        { IsExpired: true } => "The access token ended.",
-        { Expires: { } at } => $"There is an access token, until {at.ToLocalTime():t}.",
-        _ => "There is an access token.",
+        null => L.T("No access token yet."),
+        { IsExpired: true, RefreshToken: not null } => L.T("The access token ended: it is refreshed when the request is sent."),
+        { IsExpired: true } => L.T("The access token ended."),
+        { Expires: { } at } => L.F("There is an access token, until {0:t}.", at.ToLocalTime()),
+        _ => L.T("There is an access token."),
     };
 
     Func<string, string> Resolving()
@@ -410,9 +413,9 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
         _otherAuth = index < 0 ? auth : null;
         AuthNames.Clear();
         foreach (var (_, name) in AuthChoices)
-            AuthNames.Add(name);
+            AuthNames.Add(L.T(name));
         if (_otherAuth is not null)
-            AuthNames.Add($"{_otherAuth.Type} (not sent by Karvon)");
+            AuthNames.Add(L.F("{0} (not sent by Karvon)", _otherAuth.Type));
         AuthIndex = index < 0 ? AuthChoices.Length : index;
         Token = auth?.Type == PostmanAuth.Bearer ? auth["token"] : "";
         Username = auth?.Type == PostmanAuth.Basic ? auth["username"] : "";
@@ -501,7 +504,7 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PostmanException)
         {
-            Host.Status($"{Name} was not saved: {ex.Message}");
+            Host.Status(L.F("{0} was not saved: {1}", Name, ex.Message));
             return false;
         }
     }
@@ -514,7 +517,7 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
 
     // ---- Sent -------------------------------------------------------------------------------------------------
 
-    public string EnvironmentText => Host.Library.Active?.Name ?? "No environment";
+    public string EnvironmentText => Host.Library.Active?.Name ?? L.T("No environment");
 
     [ObservableProperty]
     public partial bool IsSending { get; private set; }
@@ -608,24 +611,24 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
     /// <summary>The cookies its server set, sent with the next request to it.</summary>
     public string CookiesText => Exchange is { } e && Uri.TryCreate(e.Url, UriKind.Absolute, out var uri) && Host.Cookies.For(uri) is { Count: > 0 } cookies
         ? string.Join('\n', cookies.Select(c => $"{c.Name}={c.Value}; domain={c.Domain}; path={c.Path}{(c.Expires is { } at ? $"; expires={at.ToLocalTime():g}" : "")}{(c.Secure ? "; secure" : "")}{(c.HttpOnly ? "; httpOnly" : "")}"))
-        : "No cookies.";
+        : L.T("No cookies.");
 
     void OnCookiesChanged() => Avalonia.Threading.Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(CookiesText)));
 
     [RelayCommand]
     void ShowCookies() => Host.ShowCookies();
 
-    public string ConsoleText => Result is { Console.Count: > 0 } result ? string.Join('\n', result.Console) : "Nothing was printed.";
+    public string ConsoleText => Result is { Console.Count: > 0 } result ? string.Join('\n', result.Console) : L.T("Nothing was printed.");
 
     public IReadOnlyList<PostmanTest> TestRows => Result?.Tests ?? [];
 
-    public string TestsTitle => Result is { Tests.Count: > 0 } r ? $"Tests ({r.Passed}/{r.Tests.Count(t => !t.IsSkipped)})" : "Tests";
+    public string TestsTitle => Result is { Tests.Count: > 0 } r ? L.F("Tests ({0}/{1})", r.Passed, r.Tests.Count(t => !t.IsSkipped)) : L.T("Tests");
 
     public bool HasFailedTests => Result is { Failed: > 0 };
 
-    public string? ScriptError => Result?.ScriptError is { } error ? $"A script stopped: {error}" : null;
+    public string? ScriptError => Result?.ScriptError is { } error ? L.F("A script stopped: {0}", error) : null;
 
-    public string? MissingText => Result is { Missing.Count: > 0 } r && Exchange?.Error is null ? "Without a value, sent as written: " + string.Join(", ", r.Missing.Select(m => $"{{{{{m}}}}}")) : null;
+    public string? MissingText => Result is { Missing.Count: > 0 } r && Exchange?.Error is null ? L.F("Without a value, sent as written: {0}", string.Join(", ", r.Missing.Select(m => $"{{{{{m}}}}}"))) : null;
 
     // ---- Tabs -------------------------------------------------------------------------------------------------
 

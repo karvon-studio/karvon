@@ -44,11 +44,11 @@ public sealed partial class GitRebaseViewModel(MainViewModel vm, GitRepository r
 
     public override string Key => "git-rebase:" + repository.Root;
 
-    public override string Title => "Interactive Rebase";
+    public override string Title => L.T("Interactive Rebase");
 
-    public override string ToolTip => onto is null ? "From the first commit" : $"Onto {onto.ShortHash} ({onto.Subject})";
+    public override string ToolTip => onto is null ? L.T("From the first commit") : L.F("Onto {0} ({1})", onto.ShortHash, onto.Subject);
 
-    public string Heading => onto is null ? "The branch's commits, from the first, oldest first" : $"The commits after {onto.ShortHash} ({onto.Subject}), oldest first";
+    public string Heading => onto is null ? L.T("The branch's commits, from the first, oldest first") : L.F("The commits after {0} ({1}), oldest first", onto.ShortHash, onto.Subject);
 
     public ObservableCollection<RebaseStep> Steps { get; } = [];
 
@@ -122,7 +122,7 @@ public sealed partial class GitRebaseViewModel(MainViewModel vm, GitRepository r
         var first = Steps.FirstOrDefault(s => !s.IsDropped);
         if (first is { Action: "squash" or "fixup" })
         {
-            Error = $"{first.ShortHash} is the first commit kept: there is none before it to {first.Action} it into.";
+            Error = L.F("{0} is the first commit kept: there is none before it to {1} it into.", first.ShortHash, first.Action);
             return;
         }
         if (Steps.All(s => s.IsDropped) && vm.Dialogs is { } dialogs
@@ -145,6 +145,6 @@ public sealed partial class GitRebaseViewModel(MainViewModel vm, GitRepository r
         if (done || repository.InProgress() == GitOperation.Rebase)
             vm.CloseDocumentCommand.Execute(this);
         else
-            Error = "The rebase did not start: see Output (Git).";
+            Error = L.T("The rebase did not start: see Output (Git).");
     }
 }

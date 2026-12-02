@@ -239,9 +239,9 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
             if (session.HiddenVariables.Count > 0)
                 VariablesHidden?.Invoke(session.HiddenVariables);
             if (_settings.ClaudeSandbox && !_settings.StrictSandbox && ClaudeSandbox.Problem() is { } problem)
-                Items.Add(new NoticeChatItem("Claude's shell is not in a sandbox here: " + problem, isError: true));
+                Items.Add(new NoticeChatItem(L.T("Claude's shell is not in a sandbox here: ") + problem, isError: true));
             if (session.GatewayProblem is { } gateway)
-                Items.Add(new NoticeChatItem("Karvon's gateway could not start, so Claude Code talks to the API directly this time: " + gateway, isError: true));
+                Items.Add(new NoticeChatItem(L.T("Karvon's gateway could not start, so Claude Code talks to the API directly this time: ") + gateway, isError: true));
             ApplyInitialization(session.Initialization);
             await ApplySessionSettingsAsync(session);
             _ = RefreshLimitsAsync(session);

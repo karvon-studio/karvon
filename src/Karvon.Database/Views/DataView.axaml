@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:Karvon.Views"
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
@@ -28,61 +28,61 @@
     <Border DockPanel.Dock="Top" Classes="toolbar" BorderThickness="0,0,0,1"
             BorderBrush="{Binding AccentColor, Converter={x:Static c:Converters.AccentBrush}}">
       <WrapPanel>
-        <Button Classes="tool" ToolTip.Tip="Reload (F5)" Command="{Binding RefreshCommand}"><kv:VsIcon Kind="Refresh" /></Button>
+        <Button Classes="tool" l:Loc.Tip="Reload (F5)" Command="{Binding RefreshCommand}"><kv:VsIcon Kind="Refresh" /></Button>
         <Border Classes="sep" />
-        <Button Classes="tool" ToolTip.Tip="First page" Command="{Binding FirstPageCommand}"><kv:VsIcon Kind="PageFirst" /></Button>
-        <Button Classes="tool" ToolTip.Tip="Previous page" Command="{Binding PreviousPageCommand}"><kv:VsIcon Kind="PagePrevious" /></Button>
-        <Button Classes="tool" ToolTip.Tip="Next page" Command="{Binding NextPageCommand}"><kv:VsIcon Kind="PageNext" /></Button>
-        <Button Classes="tool" ToolTip.Tip="Last page" Command="{Binding LastPageCommand}"><kv:VsIcon Kind="PageLast" /></Button>
+        <Button Classes="tool" l:Loc.Tip="First page" Command="{Binding FirstPageCommand}"><kv:VsIcon Kind="PageFirst" /></Button>
+        <Button Classes="tool" l:Loc.Tip="Previous page" Command="{Binding PreviousPageCommand}"><kv:VsIcon Kind="PagePrevious" /></Button>
+        <Button Classes="tool" l:Loc.Tip="Next page" Command="{Binding NextPageCommand}"><kv:VsIcon Kind="PageNext" /></Button>
+        <Button Classes="tool" l:Loc.Tip="Last page" Command="{Binding LastPageCommand}"><kv:VsIcon Kind="PageLast" /></Button>
         <Border Classes="sep" />
-        <Button Classes="tool" ToolTip.Tip="Add row (Alt+Insert)" Command="{Binding AddRowCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Plus" /></Button>
-        <Button Classes="tool" ToolTip.Tip="Clone row (Ctrl+D)" Command="{Binding CloneRowCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Copy" /></Button>
-        <Button Classes="tool" ToolTip.Tip="Delete rows (Ctrl+Delete)" Command="{Binding DeleteRowsCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Minus" /></Button>
+        <Button Classes="tool" l:Loc.Tip="Add row (Alt+Insert)" Command="{Binding AddRowCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Plus" /></Button>
+        <Button Classes="tool" l:Loc.Tip="Clone row (Ctrl+D)" Command="{Binding CloneRowCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Copy" /></Button>
+        <Button Classes="tool" l:Loc.Tip="Delete rows (Ctrl+Delete)" Command="{Binding DeleteRowsCommand}" IsEnabled="{Binding CanEdit}"><kv:VsIcon Kind="Minus" /></Button>
         <Border Classes="sep" />
-        <Button Classes="primary" ToolTip.Tip="Submit pending changes (Ctrl+Enter)" Command="{Binding SubmitCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0">
+        <Button Classes="primary" l:Loc.Tip="Submit pending changes (Ctrl+Enter)" Command="{Binding SubmitCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <kv:VsIcon Kind="Check" Width="13" Height="13" Foreground="White" />
-            <TextBlock Text="Submit" VerticalAlignment="Center" />
+            <TextBlock l:Loc.Text="Submit" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <Button Classes="ghost" Content="Preview…" ToolTip.Tip="Show the SQL of the pending changes" Command="{Binding PreviewChangesCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0" />
-        <Button Classes="ghost" ToolTip.Tip="Discard all pending changes (Ctrl+Alt+Z)" Command="{Binding RevertAllCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0">
+        <Button Classes="ghost" l:Loc.Content="Preview…" l:Loc.Tip="Show the SQL of the pending changes" Command="{Binding PreviewChangesCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0" />
+        <Button Classes="ghost" l:Loc.Tip="Discard all pending changes (Ctrl+Alt+Z)" Command="{Binding RevertAllCommand}" IsEnabled="{Binding HasPending}" Margin="0,0,6,0">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <kv:VsIcon Kind="Undo" Width="13" Height="13" />
-            <TextBlock Text="Revert" VerticalAlignment="Center" />
+            <TextBlock l:Loc.Text="Revert" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
         <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPending}" VerticalAlignment="Center" Margin="4,0,0,0">
           <Ellipse Width="7" Height="7" Fill="{kt:ThemeBrush '#E0B341'}" VerticalAlignment="Center" />
-          <TextBlock Foreground="{kt:ThemeBrush '#A7A7AE'}" Text="{Binding PendingCount, StringFormat='{}{0} pending'}" VerticalAlignment="Center" />
+          <TextBlock Foreground="{kt:ThemeBrush '#A7A7AE'}" Text="{Binding PendingText}" VerticalAlignment="Center" />
         </StackPanel>
-        <CheckBox Content="Auto-submit" IsChecked="{Binding AutoSubmit}" Margin="8,0,0,0" ToolTip.Tip="Submit each edit as soon as the cell is left" IsEnabled="{Binding CanEdit}" />
+        <CheckBox l:Loc.Content="Auto-submit" IsChecked="{Binding AutoSubmit}" Margin="8,0,0,0" l:Loc.Tip="Submit each edit as soon as the cell is left" IsEnabled="{Binding CanEdit}" />
         <Border Classes="sep" />
-        <ToggleButton Classes="tool" IsChecked="{Binding IsRecordView}" ToolTip.Tip="Show the selected row as a vertical record">
+        <ToggleButton Classes="tool" IsChecked="{Binding IsRecordView}" l:Loc.Tip="Show the selected row as a vertical record">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <kv:VsIcon Kind="Sync" />
-            <TextBlock Text="Record" VerticalAlignment="Center" />
+            <TextBlock l:Loc.Text="Record" VerticalAlignment="Center" />
           </StackPanel>
         </ToggleButton>
-        <Button Classes="tool" ToolTip.Tip="Open this query in a console" Command="{Binding OpenInConsoleCommand}"><kv:VsIcon Kind="DockerTerminal" /></Button>
+        <Button Classes="tool" l:Loc.Tip="Open this query in a console" Command="{Binding OpenInConsoleCommand}"><kv:VsIcon Kind="DockerTerminal" /></Button>
         <Button Classes="ghost" Margin="4,0,0,0">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <kv:VsIcon Kind="Push" Width="13" Height="13" />
-            <TextBlock Text="Export" VerticalAlignment="Center" />
+            <TextBlock l:Loc.Text="Export" VerticalAlignment="Center" />
             <kv:VsIcon Kind="Chevron" Width="10" Height="10" />
           </StackPanel>
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedLeft">
-              <MenuItem Header="CSV…" Command="{Binding ExportCommand}" CommandParameter="csv" />
-              <MenuItem Header="TSV…" Command="{Binding ExportCommand}" CommandParameter="tsv" />
-              <MenuItem Header="JSON…" Command="{Binding ExportCommand}" CommandParameter="json" />
-              <MenuItem Header="Markdown…" Command="{Binding ExportCommand}" CommandParameter="markdown" />
+              <MenuItem l:Loc.Header="CSV…" Command="{Binding ExportCommand}" CommandParameter="csv" />
+              <MenuItem l:Loc.Header="TSV…" Command="{Binding ExportCommand}" CommandParameter="tsv" />
+              <MenuItem l:Loc.Header="JSON…" Command="{Binding ExportCommand}" CommandParameter="json" />
+              <MenuItem l:Loc.Header="Markdown…" Command="{Binding ExportCommand}" CommandParameter="markdown" />
               <MenuItem Header="{Binding InsertLabel, StringFormat='{}{0}…'}" Command="{Binding ExportCommand}" CommandParameter="sql-insert" />
-              <MenuItem Header="Excel (.xlsx)…" Command="{Binding ExportCommand}" CommandParameter="xlsx" />
+              <MenuItem l:Loc.Header="Excel (.xlsx)…" Command="{Binding ExportCommand}" CommandParameter="xlsx" />
             </MenuFlyout>
           </Button.Flyout>
         </Button>
-        <TextBox Width="200" Margin="8,0,0,0" Watermark="Find in page…" Text="{Binding FindText}" Classes="search">
+        <TextBox Width="200" Margin="8,0,0,0" l:Loc.Watermark="Find in page…" Text="{Binding FindText}" Classes="search">
           <TextBox.InnerLeftContent>
             <kv:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
           </TextBox.InnerLeftContent>
@@ -93,17 +93,17 @@
     <!-- WHERE / ORDER BY -->
     <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="10,8">
       <Grid ColumnDefinitions="Auto,3*,Auto,2*,Auto">
-        <TextBlock Grid.Column="0" Text="{Binding WhereLabel}" Foreground="{kt:ThemeBrush '#569CD6'}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <TextBox Grid.Column="1" Classes="clause" x:Name="Where" Text="{Binding WhereText}" Watermark="{Binding WhereHint}">
+        <TextBlock Grid.Column="0" Text="{l:Tr WhereLabel}" Foreground="{kt:ThemeBrush '#569CD6'}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBox Grid.Column="1" Classes="clause" x:Name="Where" Text="{Binding WhereText}" Watermark="{l:Tr WhereHint}">
           <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ApplyFilterCommand}" /></TextBox.KeyBindings>
         </TextBox>
-        <TextBlock Grid.Column="2" Text="{Binding OrderByLabel}" Foreground="{kt:ThemeBrush '#569CD6'}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="11,0,8,0" />
-        <TextBox Grid.Column="3" Classes="clause" Text="{Binding OrderByText}" Watermark="{Binding OrderByHint}">
+        <TextBlock Grid.Column="2" Text="{l:Tr OrderByLabel}" Foreground="{kt:ThemeBrush '#569CD6'}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="11,0,8,0" />
+        <TextBox Grid.Column="3" Classes="clause" Text="{Binding OrderByText}" Watermark="{l:Tr OrderByHint}">
           <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ApplyFilterCommand}" /></TextBox.KeyBindings>
         </TextBox>
         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0">
-          <Button Classes="ghost" Content="Apply" Command="{Binding ApplyFilterCommand}" />
-          <Button Classes="tool" ToolTip.Tip="Clear filter and ordering" Command="{Binding ClearFilterCommand}"><kv:VsIcon Kind="Close" /></Button>
+          <Button Classes="ghost" l:Loc.Content="Apply" Command="{Binding ApplyFilterCommand}" />
+          <Button Classes="tool" l:Loc.Tip="Clear filter and ordering" Command="{Binding ClearFilterCommand}"><kv:VsIcon Kind="Close" /></Button>
         </StackPanel>
       </Grid>
     </Border>
@@ -112,7 +112,7 @@
     <Border DockPanel.Dock="Bottom" Background="{StaticResource Panel}" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Padding="10,4">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-          <TextBlock Classes="dim" Text="Rows/page" VerticalAlignment="Center" />
+          <TextBlock Classes="dim" l:Loc.Text="Rows/page" VerticalAlignment="Center" />
           <ComboBox ItemsSource="{Binding PageSizes}" SelectedItem="{Binding PageSize}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="14">
@@ -131,12 +131,12 @@
       <GridSplitter Grid.Column="1" Width="4" Background="{StaticResource LineSoft}" IsVisible="{Binding IsRecordView}" />
       <Border Grid.Column="2" Width="380" Background="{StaticResource Panel}" IsVisible="{Binding IsRecordView}">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="Record" FontWeight="SemiBold" Margin="10,8" />
+          <TextBlock DockPanel.Dock="Top" l:Loc.Text="Record" FontWeight="SemiBold" Margin="10,8" />
           <DataGrid ItemsSource="{Binding Record}" AutoGenerateColumns="False" HeadersVisibility="Column" IsReadOnly="{Binding !CanEdit}">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="Column" Binding="{Binding Name}" IsReadOnly="True" Width="130" />
-              <DataGridTextColumn Header="Value" Binding="{Binding Value, Mode=TwoWay}" Width="*" />
-              <DataGridTextColumn Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="90" Foreground="{kt:ThemeBrush '#5d6a7d'}" />
+              <DataGridTextColumn l:Loc.Header="Column" Binding="{Binding Name}" IsReadOnly="True" Width="130" />
+              <DataGridTextColumn l:Loc.Header="Value" Binding="{Binding Value, Mode=TwoWay}" Width="*" />
+              <DataGridTextColumn l:Loc.Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="90" Foreground="{kt:ThemeBrush '#5d6a7d'}" />
             </DataGrid.Columns>
           </DataGrid>
         </DockPanel>

@@ -24,11 +24,11 @@
                   <TextBox Name="SkillNameBox" Classes="dkField" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" />
                 </StackPanel>
                 <StackPanel Spacing="5" IsVisible="{Binding HasChoices}">
-                  <TextBlock Text="Where" Classes="dkMuted" />
+                  <TextBlock v:Loc.Text="Where" Classes="dkMuted" />
                   <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" HorizontalAlignment="Stretch" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Classes="dkOutline" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="True" />
+                  <Button Classes="dkOutline" Command="{Binding CancelCommand}" v:Loc.Content="Cancel" IsCancel="True" />
                   <Button Classes="dkPrimary" Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
@@ -40,7 +40,7 @@
                 <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Classes="dkMuted" />
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Classes="dkOutline" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="True" />
+                  <Button Classes="dkOutline" Command="{Binding CancelCommand}" v:Loc.Content="Cancel" IsCancel="True" />
                   <Button Classes="dkPrimary" Classes.dkDanger="{Binding IsDanger}" Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
@@ -55,10 +55,10 @@
       <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,10,6,10">
         <v:VsIcon Kind="Error" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,10,0" />
         <StackPanel Grid.Column="1" Spacing="3">
-          <TextBlock Text="Skills" FontWeight="SemiBold" Foreground="{kt:ThemeBrush '#FFB4AE'}" />
+          <TextBlock v:Loc.Text="Skills" FontWeight="SemiBold" Foreground="{kt:ThemeBrush '#FFB4AE'}" />
           <SelectableTextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{kt:ThemeBrush '#FFB4AE'}" />
         </StackPanel>
-        <Button Grid.Column="2" Classes="dkIcon" Width="24" Height="24" VerticalAlignment="Top" Command="{Binding DismissErrorCommand}" ToolTip.Tip="Dismiss">
+        <Button Grid.Column="2" Classes="dkIcon" Width="24" Height="24" VerticalAlignment="Top" Command="{Binding DismissErrorCommand}" v:Loc.Tip="Dismiss">
           <v:VsIcon Kind="Close" Width="12" Height="12" />
         </Button>
       </Grid>

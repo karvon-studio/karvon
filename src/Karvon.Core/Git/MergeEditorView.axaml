@@ -22,15 +22,15 @@
     <Border DockPanel.Dock="Top" Padding="12,8" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="0,0,0,1">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-          <Button Classes="dkOutline" Content="Take All Incoming" Command="{Binding TakeAllIncomingCommand}" />
-          <Button Classes="dkOutline" Content="Take All Current" Command="{Binding TakeAllCurrentCommand}" />
-          <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" ToolTip.Tip="Claude Code resolves it in the file; its edit shows here to review">
+          <Button Classes="dkOutline" v:Loc.Content="Take All Incoming" Command="{Binding TakeAllIncomingCommand}" />
+          <Button Classes="dkOutline" v:Loc.Content="Take All Current" Command="{Binding TakeAllCurrentCommand}" />
+          <Button Classes="dkOutline" Command="{Binding AskClaudeCommand}" v:Loc.Tip="Claude Code resolves it in the file; its edit shows here to review">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Claude" Width="14" Height="14" />
-              <TextBlock Text="Ask Claude to Resolve" />
+              <TextBlock v:Loc.Text="Ask Claude to Resolve" />
             </StackPanel>
           </Button>
-          <Button Name="AcceptButton" Classes="dkPrimary" Content="Accept Merge" Command="{Binding AcceptMergeCommand}" />
+          <Button Name="AcceptButton" Classes="dkPrimary" v:Loc.Content="Accept Merge" Command="{Binding AcceptMergeCommand}" />
         </StackPanel>
         <StackPanel VerticalAlignment="Center">
           <TextBlock Text="{Binding FileName, StringFormat=Merging {0}}" FontWeight="SemiBold" />
@@ -46,15 +46,15 @@
           <DataTemplate x:DataType="git:MergeConflictRow">
             <StackPanel Spacing="4">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock><Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  line " Foreground="{kt:ThemeBrush '#A7A7AE'}" /><Run Text="{Binding Line}" Foreground="{kt:ThemeBrush '#A7A7AE'}" /></TextBlock>
+                <TextBlock><Run Text="{Binding Title}" FontWeight="SemiBold" /><Run v:Loc.Text="  line " Foreground="{kt:ThemeBrush '#A7A7AE'}" /><Run Text="{Binding Line}" Foreground="{kt:ThemeBrush '#A7A7AE'}" /></TextBlock>
                 <Border Grid.Column="1" Classes="pill" Classes.green="{Binding IsResolved}" Classes.red="{Binding !IsResolved}">
                   <TextBlock Text="{Binding State}" />
                 </Border>
               </Grid>
               <StackPanel Orientation="Horizontal" Spacing="4">
-                <Button Classes="dkLink" Content="Incoming" Command="{Binding $parent[UserControl].((git:MergeEditorViewModel)DataContext).TakeIncomingCommand}" CommandParameter="{Binding}" />
-                <Button Classes="dkLink" Content="Current" Command="{Binding $parent[UserControl].((git:MergeEditorViewModel)DataContext).TakeCurrentCommand}" CommandParameter="{Binding}" />
-                <Button Classes="dkLink" Content="Both" Command="{Binding $parent[UserControl].((git:MergeEditorViewModel)DataContext).TakeBothCommand}" CommandParameter="{Binding}" />
+                <Button Classes="dkLink" v:Loc.Content="Incoming" Command="{Binding $parent[UserControl].((git:MergeEditorViewModel)DataContext).TakeIncomingCommand}" CommandParameter="{Binding}" />
+                <Button Classes="dkLink" v:Loc.Content="Current" Command="{Binding $parent[UserControl].((git:MergeEditorViewModel)DataContext).TakeCurrentCommand}" CommandParameter="{Binding}" />
+                <Button Classes="dkLink" v:Loc.Content="Both" Command="{Binding $parent[UserControl].((git:MergeEditorViewModel)DataContext).TakeBothCommand}" CommandParameter="{Binding}" />
               </StackPanel>
             </StackPanel>
           </DataTemplate>
@@ -78,7 +78,7 @@
       </Grid>
       <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="{StaticResource VsBorderBrush}" />
       <DockPanel Grid.Row="2">
-        <TextBlock DockPanel.Dock="Top" Classes="paneTitle" Text="Result" />
+        <TextBlock DockPanel.Dock="Top" Classes="paneTitle" v:Loc.Text="Result" />
         <ae:TextEditor Name="ResultEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#E6E6E8'}"
                        ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
       </DockPanel>

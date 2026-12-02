@@ -487,7 +487,7 @@
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
           <!-- English / O'zbekcha -->
-          <Button Name="LanguageButton" Classes="tbi" Width="NaN" Padding="5,0" Click="OnLanguageClick" ToolTip.Tip="{v:L 'Language: English / O‘zbekcha'}">
+          <Button Name="LanguageButton" Classes="tbi" Width="NaN" Padding="5,0" Click="OnLanguageClick" ToolTip.Tip="{v:L 'Language: English / Русский / O‘zbekcha'}">
             <StackPanel Orientation="Horizontal" Spacing="3">
               <v:VsIcon Kind="Globe" Width="13" Height="13" />
               <TextBlock Text="{Binding Code, Source={x:Static c:ClaudeLanguage.Instance}}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -880,7 +880,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <StackPanel IsVisible="{Binding IsExpanded}" Margin="17,6,0,0" Spacing="5">
-                  <Button Classes="pill" Content="Open file" IsVisible="{Binding FilePath, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  <Button Classes="pill" v:Loc.Content="Open file" IsVisible="{Binding FilePath, Converter={x:Static ObjectConverters.IsNotNull}}"
                           Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).OpenFileCommand}" CommandParameter="{Binding}" />
                   <Border Classes="box" IsVisible="{Binding HasCode}">
                     <SelectableTextBlock Text="{Binding Code}" Classes="mono" TextWrapping="Wrap" Margin="8,6" />
@@ -923,7 +923,7 @@
                     </ScrollViewer>
                   </Border>
                   <StackPanel IsVisible="{Binding IsPending}" Spacing="5">
-                    <Button Classes="pill link" HorizontalAlignment="Left" Content="Open side-by-side diff" IsVisible="{Binding CanOpenDiff}"
+                    <Button Classes="pill link" HorizontalAlignment="Left" v:Loc.Content="Open side-by-side diff" IsVisible="{Binding CanOpenDiff}"
                             Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).OpenDiffCommand}" CommandParameter="{Binding}" />
                     <Button Classes="choice first" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).AllowCommand}" CommandParameter="{Binding}">
                       <TextBlock Text="{v:L 'Yes'}" />
@@ -934,7 +934,7 @@
                     </Button>
                     <Grid ColumnDefinitions="*,Auto">
                       <TextBox Classes="feedback" Text="{Binding Feedback}" PlaceholderText="{v:Tr DenyPlaceholder}" />
-                      <Button Grid.Column="1" Classes="choice" Content="No" Margin="6,0,0,0" HorizontalAlignment="Right"
+                      <Button Grid.Column="1" Classes="choice" v:Loc.Content="No" Margin="6,0,0,0" HorizontalAlignment="Right"
                               Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).DenyCommand}" CommandParameter="{Binding}" />
                     </Grid>
                   </StackPanel>
@@ -975,7 +975,7 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                   <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsPending}">
-                    <Button Classes="choice first" Content="Submit answers" HorizontalAlignment="Left"
+                    <Button Classes="choice first" v:Loc.Content="Submit answers" HorizontalAlignment="Left"
                             Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).SubmitAnswersCommand}" CommandParameter="{Binding}" />
                     <TextBlock Text="{v:Tr Outcome}" Classes="muted" VerticalAlignment="Center" FontSize="12" />
                   </StackPanel>
@@ -997,13 +997,13 @@
                   </Border>
                   <StackPanel IsVisible="{Binding IsPending}" Spacing="5">
                     <TextBlock Text="{v:L 'Would you like to proceed?'}" />
-                    <Button Classes="choice first" Content="Yes, and auto-accept edits"
+                    <Button Classes="choice first" v:Loc.Content="Yes, and auto-accept edits"
                             Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ApprovePlanCommand}" CommandParameter="{Binding}" />
-                    <Button Classes="choice" Content="Yes, and manually approve edits"
+                    <Button Classes="choice" v:Loc.Content="Yes, and manually approve edits"
                             Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ApprovePlanManuallyCommand}" CommandParameter="{Binding}" />
                     <Grid ColumnDefinitions="*,Auto">
                       <TextBox Classes="feedback" Text="{Binding Feedback}" PlaceholderText="{v:Tr PlanPlaceholder}" />
-                      <Button Grid.Column="1" Classes="choice" Content="Keep planning" Margin="6,0,0,0"
+                      <Button Grid.Column="1" Classes="choice" v:Loc.Content="Keep planning" Margin="6,0,0,0"
                               Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).KeepPlanningCommand}" CommandParameter="{Binding}" />
                     </Grid>
                   </StackPanel>
@@ -1094,7 +1094,7 @@
           <!-- Another agent, or this one's key: in Choose Agent and Model (the prompt's chip is hidden while none is found). -->
           <Button Classes="choice" Content="{v:L 'Choose Agent and Model…'}" HorizontalAlignment="Center" Command="{Binding PickAgentCommand}"
                   IsVisible="{Binding !IsClaude}" />
-          <Button Classes="choice first" Content="Retry" HorizontalAlignment="Center" Command="{Binding CheckCliCommand}" />
+          <Button Classes="choice first" v:Loc.Content="Retry" HorizontalAlignment="Center" Command="{Binding CheckCliCommand}" />
         </StackPanel>
       </Border>
 
@@ -1297,13 +1297,13 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Button Classes="link" Content="Manage usage on claude.ai" Command="{Binding OpenUrlCommand}" CommandParameter="https://claude.ai/settings/usage" />
+                <Button Classes="link" v:Loc.Content="Manage usage on claude.ai" Command="{Binding OpenUrlCommand}" CommandParameter="https://claude.ai/settings/usage" />
                 <StackPanel Spacing="8" IsVisible="{Binding Usage.HasBehaviors}" Margin="0,8,0,0">
                   <TextBlock Text="{v:L 'WHAT’S CONTRIBUTING TO YOUR LIMITS USAGE?'}" Classes="section" />
                   <Border Background="{kt:ThemeBrush '#262628'}" CornerRadius="5" Padding="2" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
-                      <Button Classes="segment" Classes.on="{Binding !ShowUsageWeek}" Content="Day" Command="{Binding ShowUsagePeriodCommand}" CommandParameter="day" />
-                      <Button Classes="segment" Classes.on="{Binding ShowUsageWeek}" Content="Week" Command="{Binding ShowUsagePeriodCommand}" CommandParameter="week" />
+                      <Button Classes="segment" Classes.on="{Binding !ShowUsageWeek}" v:Loc.Content="Day" Command="{Binding ShowUsagePeriodCommand}" CommandParameter="day" />
+                      <Button Classes="segment" Classes.on="{Binding ShowUsageWeek}" v:Loc.Content="Week" Command="{Binding ShowUsagePeriodCommand}" CommandParameter="week" />
                     </StackPanel>
                   </Border>
                   <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap"
@@ -1352,7 +1352,7 @@
             <TextBlock Text="{v:L 'MCP servers'}" FontSize="16" FontWeight="SemiBold" />
             <Button Grid.Column="1" Classes="tbi" Command="{Binding CloseDialogsCommand}" ToolTip.Tip="{v:L 'Close'}"><v:VsIcon Kind="Close" /></Button>
           </Grid>
-          <Button DockPanel.Dock="Bottom" Classes="link" Content="Learn more about MCP" Margin="18,8,18,14"
+          <Button DockPanel.Dock="Bottom" Classes="link" v:Loc.Content="Learn more about MCP" Margin="18,8,18,14"
                   Command="{Binding OpenUrlCommand}" CommandParameter="https://code.claude.com/docs/en/mcp" />
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="18,0,18,8" Spacing="8">
@@ -1397,7 +1397,7 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <Button Classes="addServer" Content="Add server" Command="{Binding StartAddMcpServerCommand}" IsVisible="{Binding !IsAddingMcpServer}" />
+              <Button Classes="addServer" v:Loc.Content="Add server" Command="{Binding StartAddMcpServerCommand}" IsVisible="{Binding !IsAddingMcpServer}" />
               <Border Classes="serverRow" IsVisible="{Binding IsAddingMcpServer}" Padding="12">
                 <StackPanel Spacing="8" DataContext="{Binding McpDraft}" x:DataType="vm:McpServerDraft">
                   <TextBlock Text="{v:L 'Add an MCP server'}" FontWeight="SemiBold" />
@@ -1413,8 +1413,8 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                   <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button Classes="choice" Content="Cancel" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).CancelAddMcpServerCommand}" />
-                    <Button Classes="choice first" Content="Add" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).AddMcpServerCommand}" />
+                    <Button Classes="choice" v:Loc.Content="Cancel" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).CancelAddMcpServerCommand}" />
+                    <Button Classes="choice first" v:Loc.Content="Add" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).AddMcpServerCommand}" />
                   </StackPanel>
                 </StackPanel>
               </Border>

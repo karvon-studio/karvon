@@ -14,23 +14,23 @@
             <v:VsIcon Kind="DockerVolume" Width="22" Height="22" Classes="state" Classes.running="{Binding Row.InUse}" />
             <TextBlock Name="VolumeName" Text="{Binding Row.Name}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             <Border Classes="pill green" IsVisible="{Binding Row.InUse}">
-              <TextBlock Text="In use" />
+              <TextBlock v:Loc.Text="In use" />
             </Border>
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="18" Margin="32,0,0,0">
             <TextBlock Text="{Binding Row.SizeText}" Classes="dkMuted" />
-            <TextBlock Text="{Binding Row.Driver, StringFormat='Driver {0}'}" Classes="dkMuted" />
-            <TextBlock Text="{Binding Row.CreatedText, StringFormat='Created {0}'}" Classes="dkMuted" />
+            <TextBlock Classes="dkMuted"><Run v:Loc.Text="Driver " /><Run Text="{Binding Row.Driver}" /></TextBlock>
+            <TextBlock Classes="dkMuted"><Run v:Loc.Text="Created " /><Run Text="{Binding Row.CreatedText}" /></TextBlock>
           </StackPanel>
         </StackPanel>
-        <Button Grid.Column="1" Classes="dkIcon" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete" VerticalAlignment="Top">
+        <Button Grid.Column="1" Classes="dkIcon" Command="{Binding DeleteCommand}" v:Loc.Tip="Delete" VerticalAlignment="Top">
           <v:VsIcon Kind="DockerDelete" />
         </Button>
       </Grid>
       <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
-          <Button Classes="dkTab" Classes.selected="{Binding IsContainers}" Command="{Binding ShowTabCommand}" CommandParameter="containers" Content="Container in-use" />
-          <Button Classes="dkTab" Classes.selected="{Binding IsInspect}" Command="{Binding ShowTabCommand}" CommandParameter="inspect" Content="Inspect" />
+          <Button Classes="dkTab" Classes.selected="{Binding IsContainers}" Command="{Binding ShowTabCommand}" CommandParameter="containers" v:Loc.Content="Container in-use" />
+          <Button Classes="dkTab" Classes.selected="{Binding IsInspect}" Command="{Binding ShowTabCommand}" CommandParameter="inspect" v:Loc.Content="Inspect" />
         </StackPanel>
       </Border>
     </StackPanel>
@@ -46,13 +46,13 @@
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                   </Button>
                   <TextBlock Text="{Binding Image}" Classes="dkMuted" VerticalAlignment="Center" />
-                  <TextBlock Text="{Binding StateText}" Classes="dkMuted" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding StateLabel}" Classes="dkMuted" VerticalAlignment="Center" />
                 </StackPanel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock Text="No container mounts this volume." Classes="dkMuted" Margin="8,14" IsVisible="{Binding IsUnused}" />
+        <TextBlock v:Loc.Text="No container mounts this volume." Classes="dkMuted" Margin="8,14" IsVisible="{Binding IsUnused}" />
       </StackPanel>
       <Border IsVisible="{Binding IsInspect}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
         <ae:TextEditor Name="InspectEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Padding="8,6"

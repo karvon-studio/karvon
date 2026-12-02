@@ -69,7 +69,7 @@ public sealed partial class EndpointsViewModel(IHttpHost host) : ObservableObjec
         {
             _all = [];
             Show();
-            Message = "Open a solution or a folder to see its endpoints.";
+            Message = L.T("Open a solution or a folder to see its endpoints.");
             return;
         }
         IsBusy = true;
@@ -77,7 +77,7 @@ public sealed partial class EndpointsViewModel(IHttpHost host) : ObservableObjec
         {
             _all = await Task.Run(() => EndpointScanner.Scan(root));
             Show();
-            Message = _all.Count == 0 ? "No ASP.NET Core endpoints in the solution: controllers' actions, MapGet and the like, and @page are listed." : null;
+            Message = _all.Count == 0 ? L.T("No ASP.NET Core endpoints in the solution: controllers' actions, MapGet and the like, and @page are listed.") : null;
         }
         finally
         {
@@ -141,7 +141,7 @@ public sealed partial class EndpointsViewModel(IHttpHost host) : ObservableObjec
             text.Append("Content-Type: application/json\n\n{\n}\n");
         File.AppendAllText(file, text.ToString());
         host.OpenFile(file, line);
-        host.Status($"{e.Method} {e.Path} added to {Path.GetFileName(file)}.");
+        host.Status(L.F("{0} {1} added to {2}.", e.Method, e.Path, Path.GetFileName(file)));
         return file;
     }
 }

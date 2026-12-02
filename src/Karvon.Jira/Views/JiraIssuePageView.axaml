@@ -74,7 +74,7 @@
           </Border>
           <Button Name="TransitionButton" Classes="dkPrimary" Margin="0,0,8,6" IsEnabled="{Binding HasTransitions}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="Move to…" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Move to…" VerticalAlignment="Center" />
               <v:VsIcon Kind="Chevron" Width="11" Height="11" />
             </StackPanel>
             <Button.Flyout>
@@ -92,22 +92,22 @@
           <Button Classes="dkOutline" Command="{Binding AssignToMeCommand}" Margin="0,0,8,6">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <v:VsIcon Kind="User" Width="14" Height="14" />
-              <TextBlock Text="Assign to me" />
+              <TextBlock v:Loc.Text="Assign to me" />
             </StackPanel>
           </Button>
           <Button Classes="dkOutline" Command="{Binding OpenInBrowserCommand}" Margin="0,0,8,6">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <v:VsIcon Kind="DockerLink" Width="14" Height="14" />
-              <TextBlock Text="Open in Jira" />
+              <TextBlock v:Loc.Text="Open in Jira" />
             </StackPanel>
           </Button>
-          <Button Classes="dkOutline claude" Command="{Binding AskClaudeCommand}" Margin="0,0,8,6" ToolTip.Tip="The issue as Claude Code's task: it reads it with its Jira tools">
+          <Button Classes="dkOutline claude" Command="{Binding AskClaudeCommand}" Margin="0,0,8,6" v:Loc.Tip="The issue as Claude Code's task: it reads it with its Jira tools">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <v:VsIcon Kind="Claude" Width="14" Height="14" />
-              <TextBlock Text="Ask Claude" />
+              <TextBlock v:Loc.Text="Ask Claude" />
             </StackPanel>
           </Button>
-          <Button Classes="dkIcon" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
+          <Button Classes="dkIcon" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh" Margin="0,0,6,6"><v:VsIcon Kind="Refresh" /></Button>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Height="3" MinWidth="0" VerticalAlignment="Center" Margin="0,0,0,6" />
         </WrapPanel>
         <TextBlock Name="Error" Text="{Binding Error}" Foreground="{kt:ThemeBrush '#E5636E'}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -118,7 +118,7 @@
     <Border DockPanel.Dock="Right" Width="340" BorderBrush="{StaticResource VsBorderBrush}" BorderThickness="1,0,0,0" Padding="15,13">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="8">
-          <TextBlock Text="Details" FontSize="15" FontWeight="SemiBold" />
+          <TextBlock v:Loc.Text="Details" FontSize="15" FontWeight="SemiBold" />
           <ItemsControl Name="Fields" ItemsSource="{Binding Fields}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="jvm:JiraField">
@@ -135,14 +135,14 @@
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="20,14" Spacing="8">
-        <TextBlock Text="Description" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock v:Loc.Text="Description" FontSize="16" FontWeight="SemiBold" />
         <v:MarkdownView Name="Description" Markdown="{Binding Issue.Description, FallbackValue=''}" />
         <Grid ColumnDefinitions="Auto,*" Margin="0,10,0,0">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Comments" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock v:Loc.Text="Comments" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
             <Border Classes="count" IsVisible="{Binding HasComments}"><TextBlock Text="{Binding CommentCount}" /></Border>
           </StackPanel>
-          <TextBlock Grid.Column="1" Text="Newest last" Classes="dkMuted" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasComments}" />
+          <TextBlock Grid.Column="1" v:Loc.Text="Newest last" Classes="dkMuted" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasComments}" />
         </Grid>
         <ItemsControl Name="Comments" ItemsSource="{Binding Issue.Comments, FallbackValue={x:Null}}">
           <ItemsControl.ItemTemplate>
@@ -163,10 +163,10 @@
         <Border Classes="comment composer">
           <StackPanel Spacing="8">
             <TextBox Name="NewComment" Classes="composer" Text="{Binding NewComment}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56"
-                     PlaceholderText="Add a comment…" KeyDown="OnCommentKeyDown" />
+                     v:Loc.PlaceholderText="Add a comment…" KeyDown="OnCommentKeyDown" />
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Markdown · Ctrl Enter to send" Classes="dkMuted" FontSize="12" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="dkOutline" Content="Comment" Command="{Binding CommentCommand}" />
+              <TextBlock v:Loc.Text="Markdown · Ctrl Enter to send" Classes="dkMuted" FontSize="12" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="dkOutline" v:Loc.Content="Comment" Command="{Binding CommentCommand}" />
             </Grid>
           </StackPanel>
         </Border>

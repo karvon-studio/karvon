@@ -156,7 +156,7 @@ public sealed partial class ImportDataViewModel : ObservableObject
     {
         if (!File.Exists(FilePath))
         {
-            Show("Choose a file to import.", error: true);
+            Show(L.T("Choose a file to import."), error: true);
             return;
         }
 
@@ -192,7 +192,7 @@ public sealed partial class ImportDataViewModel : ObservableObject
             {
                 if (ExistingTable is not { } target)
                 {
-                    Show("Choose the table to import into.", error: true);
+                    Show(L.T("Choose the table to import into."), error: true);
                     return;
                 }
 
@@ -209,7 +209,7 @@ public sealed partial class ImportDataViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            Show("Import cancelled; nothing was imported.", error: true);
+            Show(L.T("Import cancelled; nothing was imported."), error: true);
         }
         catch (IntrospectionException ex)
         {

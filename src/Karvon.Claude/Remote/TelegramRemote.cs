@@ -221,13 +221,13 @@ public sealed partial class TelegramRemote : IAsyncDisposable
 
     /// <summary>What it is now, for Settings.</summary>
     public string State =>
-        Token is null ? _store.IsLocked ? "Off: the vault is locked" : "Not set up"
+        Token is null ? _store.IsLocked ? L.T("Off: the vault is locked") : L.T("Not set up")
         : _problem is { } problem ? problem
-        : !IsOn() ? "Off"
-        : Pairing is { } pairing ? $"On: {pairing.BotName} in “{pairing.ChatTitle}”, for {pairing.UserName}"
-            + (IsPolling ? "" : IsLinked ? ", through another Karvon window" : ", waiting for the Karvon window that uses it")
-        : PairingCode is { } code ? $"Waiting for “/pair {code}” in your group"
-        : "Not paired with a group yet";
+        : !IsOn() ? L.T("Off")
+        : Pairing is { } pairing ? L.F("On: {0} in “{1}”, for {2}", pairing.BotName, pairing.ChatTitle, pairing.UserName)
+            + (IsPolling ? "" : IsLinked ? L.T(", through another Karvon window") : L.T(", waiting for the Karvon window that uses it"))
+        : PairingCode is { } code ? L.F("Waiting for “/pair {0}” in your group", code)
+        : L.T("Not paired with a group yet");
 
     /// <summary>Kept until Karvon closes: the vault has no passphrase.</summary>
     public bool IsForSession => !_store.CanKeep;
@@ -249,12 +249,12 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     {
         token = token.Trim();
         if (!System.Text.RegularExpressions.Regex.IsMatch(token, @"^\d{5,}:[A-Za-z0-9_-]{30,}$"))
-            return "That is not a bot's token: @BotFather gives one as 123456789:AA…";
+            return L.T("That is not a bot's token: @BotFather gives one as 123456789:AA…");
         try
         {
             var me = await new TelegramBot(token, _http, _api).GetMeAsync();
             if (!me.IsBot)
-                return "That token is not a bot's.";
+                return L.T("That token is not a bot's.");
             await StopAsync();
             KnownSecrets.Seal(TokenKey, token);
             _store.Set(TokenKey, "Telegram bot", token);
@@ -267,11 +267,11 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         }
         catch (TelegramException ex)
         {
-            return ex.Code == 401 ? "Telegram does not know that token." : ex.Message;
+            return ex.Code == 401 ? L.T("Telegram does not know that token.") : ex.Message;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            return "Telegram could not be reached: " + ex.Message;
+            return L.F("Telegram could not be reached: {0}", ex.Message);
         }
     }
 
@@ -443,19 +443,19 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             if (DateTime.UtcNow - _toldOff > TimeSpan.FromMinutes(1))
             {
                 _toldOff = DateTime.UtcNow;
-                await bot.SendMessageAsync(pairing.ChatId, where, "Karvon's remote control is off: turn it on with the Telegram button in Karvon (by Settings).", silent: true);
+                await bot.SendMessageAsync(pairing.ChatId, where, L.T("Karvon's remote control is off: turn it on with the Telegram button in Karvon (by Settings)."), silent: true);
             }
             return;
         }
         // Sent while no Karvon window was there to take it: not done now, unasked, hours later.
         if (message.Date > 0 && DateTimeOffset.UtcNow.ToUnixTimeSeconds() - message.Date > StaleAfter.TotalSeconds)
         {
-            await bot.SendMessageAsync(pairing.ChatId, where, "Karvon was not running when this was sent, so it was not done. Send it again if it still stands.", silent: true);
+            await bot.SendMessageAsync(pairing.ChatId, where, L.T("Karvon was not running when this was sent, so it was not done. Send it again if it still stands."), silent: true);
             return;
         }
         if (message.IsOther)
         {
-            await bot.SendMessageAsync(pairing.ChatId, where, "Karvon takes text, photos and files here; that one was not sent.", silent: true);
+            await bot.SendMessageAsync(pairing.ChatId, where, L.T("Karvon takes text, photos and files here; that one was not sent."), silent: true);
             return;
         }
         // Several photos or files sent at once: one prompt, once they have all come.
@@ -474,7 +474,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         var (text, images, problem) = await GatherAsync(bot, messages);
         if (problem is not null)
         {
-            await bot.SendMessageAsync(pairing.ChatId, where, problem + " Nothing was sent.", silent: true);
+            await bot.SendMessageAsync(pairing.ChatId, where, problem + L.T(" Nothing was sent."), silent: true);
             return;
         }
         if (text.Length == 0 && images.Count == 0)
@@ -483,7 +483,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         {
             if (!hasFiles && text.StartsWith('/') && !text.StartsWith("/new", StringComparison.Ordinal))
             {
-                await bot.SendMessageAsync(pairing.ChatId, null, "A message here begins a new conversation; one in a conversation's topic goes to it, and /stop there stops it.", silent: true);
+                await bot.SendMessageAsync(pairing.ChatId, null, L.T("A message here begins a new conversation; one in a conversation's topic goes to it, and /stop there stops it."), silent: true);
                 return;
             }
             text = !hasFiles && text.StartsWith("/new", StringComparison.Ordinal) ? text[4..].Trim() : text;
@@ -505,7 +505,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             if (chat is { Running: true })
                 await chat.Host.InterruptAsync(chat.Session);
             else
-                await bot.SendMessageAsync(pairing.ChatId, thread, "It is not working on anything.", silent: true);
+                await bot.SendMessageAsync(pairing.ChatId, thread, L.T("It is not working on anything."), silent: true);
             return;
         }
         if (chat is not null && await chat.Host.PromptAsync(chat.Session, text, images))
@@ -514,7 +514,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         if (Topics().FirstOrDefault(t => t.Value.Thread == thread) is { Key: { } sessionId, Value: var topic }
             && HostOf(topic.Kind) is { } owner && await owner.ResumeAsync(sessionId, text, images))
             return;
-        await bot.SendMessageAsync(pairing.ChatId, thread, "This conversation is not in Karvon any more. A message in General begins a new one.", silent: true);
+        await bot.SendMessageAsync(pairing.ChatId, thread, L.T("This conversation is not in Karvon any more. A message in General begins a new one."), silent: true);
     }
 
     async Task TryPairAsync(TelegramBot bot, TelegramMessage message)
@@ -527,25 +527,25 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             return;
         if (!message.Chat.IsGroup)
         {
-            await bot.SendMessageAsync(message.Chat.Id, null, "Send it in a group of yours with Topics on, where I am an administrator who may manage topics.");
+            await bot.SendMessageAsync(message.Chat.Id, null, L.T("Send it in a group of yours with Topics on, where I am an administrator who may manage topics."));
             return;
         }
         if (!message.Chat.IsForum)
         {
-            await bot.SendMessageAsync(message.Chat.Id, null, "Turn Topics on in this group's settings first, then send the code again.");
+            await bot.SendMessageAsync(message.Chat.Id, null, L.T("Turn Topics on in this group's settings first, then send the code again."));
             return;
         }
         _me ??= await bot.GetMeAsync();
         if (!await bot.CanManageTopicsAsync(message.Chat.Id, _me.Id))
         {
-            await bot.SendMessageAsync(message.Chat.Id, null, "Make me an administrator of this group who may manage topics, then send the code again.");
+            await bot.SendMessageAsync(message.Chat.Id, null, L.T("Make me an administrator of this group who may manage topics, then send the code again."));
             return;
         }
         var pairing = new RemotePairing(message.Chat.Id, message.Chat.Title ?? "the group", from.Id, from.Display, _me.Display);
         _store.Set(PairingKey, "Telegram group", JsonSerializer.Serialize(pairing));
         _store.Delete(CodeKey);
         await bot.SendMessageAsync(message.Chat.Id, message.IsTopicMessage ? message.ThreadId : null,
-            $"Karvon Studio is paired with this group, and hears {Html(from.Display)} alone here. Each conversation gets a topic of its own; a message in General begins a new one.");
+            L.F("Karvon Studio is paired with this group, and hears {0} alone here. Each conversation gets a topic of its own; a message in General begins a new one.", Html(from.Display)));
         Changed?.Invoke();
     }
 
@@ -553,7 +553,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     {
         if (Pairing is not { } pairing || callback.From.Id != pairing.UserId || callback.Message?.Chat.Id != pairing.ChatId)
         {
-            await bot.AnswerCallbackAsync(callback.Id, "Not yours to answer.");
+            await bot.AnswerCallbackAsync(callback.Id, L.T("Not yours to answer."));
             return;
         }
         if (callback.Data?.StartsWith("q:", StringComparison.Ordinal) == true)
@@ -563,18 +563,18 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         }
         if (callback.Data is not { Length: > 2 } data || data[1] != ':' || !_asks.TryGetValue(data[2..], out var ask) || ask.Done)
         {
-            await bot.AnswerCallbackAsync(callback.Id, "It does not wait any more.");
+            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."));
             return;
         }
         if (!Approves() || !IsOn())
         {
-            await bot.AnswerCallbackAsync(callback.Id, "This one is answered in Karvon.");
+            await bot.AnswerCallbackAsync(callback.Id, L.T("This one is answered in Karvon."));
             return;
         }
         // Karvon warns about it: allowed once, never for the session.
         if (data[0] == 's' && (ask.Request.Warned || !ask.Request.CanAllowForSession))
         {
-            await bot.AnswerCallbackAsync(callback.Id, "Allow it once, or deny it.");
+            await bot.AnswerCallbackAsync(callback.Id, L.T("Allow it once, or deny it."));
             return;
         }
         var answer = data[0] switch { 'a' => RemoteAnswer.Allow, 's' => RemoteAnswer.AllowForSession, _ => RemoteAnswer.Deny };
@@ -586,13 +586,13 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         };
         if (await ask.Chat.Host.AnswerAsync(ask.Request.RequestId, answer))
         {
-            await bot.AnswerCallbackAsync(callback.Id, ask.Outcome.Replace(" from Telegram", "", StringComparison.Ordinal));
+            await bot.AnswerCallbackAsync(callback.Id, L.T(ask.Outcome.Replace(" from Telegram", "", StringComparison.Ordinal)));
             Answered(ask.Request.RequestId, ask.Outcome);
         }
         else
         {
             ask.Outcome = null;
-            await bot.AnswerCallbackAsync(callback.Id, "It does not wait any more.");
+            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."));
         }
     }
 
@@ -729,7 +729,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
                     return;
                 case ClaudeExited exited:
                     if (chat.Running)
-                        EndTurn(chat, true, exited.Stderr.Length > 0 ? exited.Stderr : "The agent stopped.", (long)(DateTime.Now - chat.Started).TotalMilliseconds);
+                        EndTurn(chat, true, exited.Stderr.Length > 0 ? exited.Stderr : L.T("The agent stopped."), (long)(DateTime.Now - chat.Started).TotalMilliseconds);
                     lock (_lock)
                         _chats.Remove(chat);
                     return;
@@ -782,17 +782,17 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             SendQuestion(ask);
             return;
         }
-        var html = $"🔐 <b>{Html(Clip(request.Question, 300))}</b>"
+        var html = $"🔐 <b>{Html(Clip(L.T(request.Question), 300))}</b>"
             + (request.Code is { Length: > 0 } code ? $"\n<pre>{Html(Clip(code, 2500))}</pre>" : "")
-            + (request.Description is { Length: > 0 } description ? "\n" + Html(Clip(description, 600)) : "");
+            + (request.Description is { Length: > 0 } description ? "\n" + Html(Clip(L.T(description), 600)) : "");
         ask.Html = html;
         IReadOnlyList<IReadOnlyList<TelegramButton>>? buttons = null;
         if (request.Warned)
-            html += "\n\n⚠️ <i>Karvon warns about this one: read it before you allow it.</i>";
+            html += "\n\n⚠️ <i>" + L.T("Karvon warns about this one: read it before you allow it.") + "</i>";
         if (!request.Answerable || !Approves())
-            html += "\n\n<i>Answer it in Karvon.</i>";
+            html += "\n\n<i>" + L.T("Answer it in Karvon.") + "</i>";
         else
-            buttons = [[new("✅ Allow", "a:" + key), .. request.CanAllowForSession && !request.Warned ? [new TelegramButton("Allow for the session", "s:" + key)] : Array.Empty<TelegramButton>(), new("❌ Deny", "d:" + key)]];
+            buttons = [[new(L.T("✅ Allow"), "a:" + key), .. request.CanAllowForSession && !request.Warned ? [new TelegramButton(L.T("Allow for the session"), "s:" + key)] : Array.Empty<TelegramButton>(), new(L.T("❌ Deny"), "d:" + key)]];
         Enqueue(chat, async (bot, pairing) =>
         {
             await EnsureTopicAsync(bot, pairing, chat);
@@ -824,7 +824,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
                     ask.Chat.History.Add("❓ " + Html(Clip(question.Question, 120)) + " — <b>"
                         + Html(Clip(reply.Other ?? string.Join(", ", reply.Picked.Where(i => i < question.Options.Count).Select(i => question.Options[i].Label)), 120)) + "</b>");
             else
-                ask.Chat.History.Add((ask.Request.Questions is { Count: > 0 } ? "❓ " : "🔐 ") + Html(Clip(ask.Request.Question, 150)) + " — <i>" + Html(ask.Outcome) + "</i>");
+                ask.Chat.History.Add((ask.Request.Questions is { Count: > 0 } ? "❓ " : "🔐 ") + Html(Clip(L.T(ask.Request.Question), 150)) + " — <i>" + Html(L.T(ask.Outcome)) + "</i>");
         }
         Enqueue(ask.Chat, async (bot, pairing) =>
         {
@@ -876,7 +876,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         chat.Dirty = false;
         var took = Took(TimeSpan.FromMilliseconds(durationMs));
         var files = chat.Files.Count;
-        var status = (isError ? "❌ <b>Stopped</b>" : "✅ <b>Done</b>") + $" · {took}" + (files > 0 ? $" · {files} {(files == 1 ? "file" : "files")} changed" : "");
+        var status = (isError ? L.T("❌ <b>Stopped</b>") : L.T("✅ <b>Done</b>")) + $" · {took}" + (files > 0 ? files == 1 ? L.F(" · {0} file changed", files) : L.F(" · {0} files changed", files) : "");
         var answer = Redaction.Text(text ?? "").Trim();
         var statusId = chat.StatusId;
         chat.StatusId = null;
@@ -898,9 +898,9 @@ public sealed partial class TelegramRemote : IAsyncDisposable
                 var head = status + Folded(history, 300);
                 await SendFormattedAsync(
                     () => bot.SendDocumentAsync(pairing.ChatId, chat.ThreadId, "answer.md", Encoding.UTF8.GetBytes(answer),
-                        head + "\n\n" + TelegramMarkdown.ToHtml(Clip(answer, 400)) + "\n\n<i>All of it is in the file.</i>"),
+                        head + "\n\n" + TelegramMarkdown.ToHtml(Clip(answer, 400)) + "\n\n<i>" + L.T("All of it is in the file.") + "</i>"),
                     () => bot.SendDocumentAsync(pairing.ChatId, chat.ThreadId, "answer.md", Encoding.UTF8.GetBytes(answer),
-                        head + "\n\n" + Html(Clip(answer, 400)) + "\n\n<i>All of it is in the file.</i>"));
+                        head + "\n\n" + Html(Clip(answer, 400)) + "\n\n<i>" + L.T("All of it is in the file.") + "</i>"));
             }
             if (statusId is { } id)
                 await bot.DeleteMessageAsync(pairing.ChatId, id);
@@ -921,7 +921,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         {
             if (length + line.Length > max && lines.Count > 0)
             {
-                lines.Insert(0, $"… {history.Count - lines.Count} before");
+                lines.Insert(0, L.F("… {0} before", history.Count - lines.Count));
                 break;
             }
             lines.Insert(0, line);
@@ -976,12 +976,12 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     /// <summary>"Waiting for you · 1m 20s · 12.3k tokens", what it does now, and how many files it changed.</summary>
     static string StatusHtml(Chat chat)
     {
-        var verb = chat.Waiting > 0 ? "✋ <b>Waiting for you</b>" : chat.Thinking ? "💭 <b>Thinking</b>" : "⏳ <b>Working</b>";
-        var line = verb + " · " + Took(DateTime.Now - chat.Started) + (chat.Tokens > 0 ? $" · {(chat.Tokens >= 1000 ? $"{chat.Tokens / 1000.0:0.0}k" : chat.Tokens)} tokens" : "");
+        var verb = chat.Waiting > 0 ? L.T("✋ <b>Waiting for you</b>") : chat.Thinking ? L.T("💭 <b>Thinking</b>") : L.T("⏳ <b>Working</b>");
+        var line = verb + " · " + Took(DateTime.Now - chat.Started) + (chat.Tokens > 0 ? " · " + L.F("{0} tokens", chat.Tokens >= 1000 ? $"{chat.Tokens / 1000.0:0.0}k" : $"{chat.Tokens}") : "");
         if (chat.Step is { } step)
             line += "\n" + Html(step);
         if (chat.Files.Count > 0)
-            line += $"\n{chat.Files.Count} {(chat.Files.Count == 1 ? "file" : "files")} changed: " + Html(string.Join(", ", chat.Files.Take(5).Select(Path.GetFileName)) + (chat.Files.Count > 5 ? "…" : ""));
+            line += "\n" + (chat.Files.Count == 1 ? L.F("{0} file changed: ", chat.Files.Count) : L.F("{0} files changed: ", chat.Files.Count)) + Html(string.Join(", ", chat.Files.Take(5).Select(Path.GetFileName)) + (chat.Files.Count > 5 ? "…" : ""));
         return line;
     }
 
@@ -990,7 +990,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     {
         string? Str(string name) => ClaudeProtocol.Str(use.Input, name);
         if (use.Name is "AskUserQuestion" or "ExitPlanMode")
-            return use.Name == "AskUserQuestion" ? "Asking you" : "Proposing a plan";
+            return use.Name == "AskUserQuestion" ? L.T("Asking you") : L.T("Proposing a plan");
         var name = use.Name.StartsWith("mcp__", StringComparison.Ordinal) ? use.Name.Split("__").Last() : use.Name;
         var detail = Str("file_path") is { } file ? Path.GetFileName(file)
             : Str("command") is { } command ? FirstLine(command, 80)

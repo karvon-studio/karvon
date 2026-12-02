@@ -151,7 +151,7 @@ public partial class ClaudeView : UserControl
             return;
         var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Attach to the prompt",
+            Title = L.T("Attach to the prompt"),
             AllowMultiple = true,
             FileTypeFilter =
             [
@@ -173,10 +173,10 @@ public partial class ClaudeView : UserControl
         answer.IsCopied = false;
     }
 
-    /// <summary>English / O'zbekcha: the panel's language, remembered in the settings.</summary>
+    /// <summary>English / Русский / O‘zbekcha: Karvon's language (the panel's with it), remembered in the settings.</summary>
     void OnLanguageClick(object? sender, RoutedEventArgs e)
     {
-        var language = ClaudeLanguage.Instance.Language == "uz" ? "en" : "uz";
+        var language = ClaudeLanguage.Instance.Next;
         ClaudeLanguage.Instance.Language = language;
         if (TopLevel.GetTopLevel(this)?.DataContext is MainViewModel main)
         {

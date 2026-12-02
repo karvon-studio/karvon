@@ -54,7 +54,7 @@ public static class SolutionReader
 
         var root = new ExplorerNode(NodeKind.Solution, $"Solution '{Path.GetFileNameWithoutExtension(solutionPath)}'", solutionPath)
         {
-            Detail = $"({projects.Count} of {projects.Count} projects)",
+            Detail = L.F("({0} of {1} projects)", projects.Count, projects.Count),
         };
         foreach (var child in ChildrenOf(null))
             root.Children.Add(child);
@@ -69,7 +69,7 @@ public static class SolutionReader
         if (!File.Exists(projectPath))
             throw new FileNotFoundException("The project file was not found.", projectPath);
         var project = ProjectReader.Load(Path.GetFileNameWithoutExtension(projectPath), Path.GetFullPath(projectPath));
-        var root = new ExplorerNode(NodeKind.Solution, $"Solution '{project.Name}'", projectPath) { Detail = "(1 of 1 project)" };
+        var root = new ExplorerNode(NodeKind.Solution, $"Solution '{project.Name}'", projectPath) { Detail = L.T("(1 of 1 project)") };
         root.Children.Add(ProjectNode(project));
         root.IsExpanded = true;
         return new SolutionInfo { FilePath = projectPath, Projects = [project], Root = root };

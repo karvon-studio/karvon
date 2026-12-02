@@ -49,7 +49,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
 
     [ObservableProperty] private TreeItemViewModel? _selectedItem;
     [ObservableProperty] private DocumentViewModel? _activeTab;
-    [ObservableProperty] private string _status = "Ready";
+    [ObservableProperty] private string _status = L.T("Ready");
     [ObservableProperty] private string _breadcrumb = string.Empty;
     [ObservableProperty] private string _filterText = string.Empty;
 
@@ -145,7 +145,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
 
     /// <summary>Records that a server accepted our credentials.</summary>
     /// <param name="server">The server.</param>
-    public void MarkConnected(ServerProfile server) => Status = $"Connected to {server.Name} ({server.Endpoint}).";
+    public void MarkConnected(ServerProfile server) => Status = L.F("Connected to {0} ({1}).", server.Name, server.Endpoint);
 
     /// <summary>
     /// Loads a node's children, asking for a password whenever the server refuses
@@ -204,7 +204,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
             }
             catch (IntrospectionException ex)
             {
-                error = ObjectExplorer.IsAuthenticationError(ex) ? "Password authentication failed." : ex.Message;
+                error = ObjectExplorer.IsAuthenticationError(ex) ? L.T("Password authentication failed.") : ex.Message;
             }
         }
     }
@@ -226,7 +226,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
             {
                 if (!await SignInAsync(server))
                 {
-                    throw new IntrospectionException($"Not connected to {server.Name}: sign-in was cancelled.");
+                    throw new IntrospectionException(L.F("Not connected to {0}: sign-in was cancelled.", server.Name));
                 }
             }
         }
@@ -352,7 +352,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         var server = (target is not null ? _store.Get(target.ServerId) : null) ?? SelectedItem?.Server ?? _store.List().FirstOrDefault();
         if (server is null)
         {
-            Status = "Register a server to run SQL files.";
+            Status = L.T("Register a server to run SQL files.");
             return null;
         }
 
@@ -365,7 +365,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Status = $"Could not open {Path.GetFileName(path)}: {ex.Message}";
+            Status = L.F("Could not open {0}: {1}", Path.GetFileName(path), ex.Message);
             return null;
         }
 
@@ -485,7 +485,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
     /// <param name="cascade">Whether to drop dependents (PostgreSQL).</param>
     /// <returns>A task that completes when done.</returns>
     public Task DropAsync(TreeItemViewModel item, bool cascade = false) =>
-        RunObjectSqlAsync(item, $"Drop {item.Kind}", ObjectSql.Drop(item.Server!.Provider, item.Node!.Ref, cascade), "Drop", refreshParent: true);
+        RunObjectSqlAsync(item, L.F("Drop {0}", L.T(item.Kind)), ObjectSql.Drop(item.Server!.Provider, item.Node!.Ref, cascade), L.T("Drop"), refreshParent: true);
 
     /// <summary>Empties a table after confirmation.</summary>
     /// <param name="item">The row.</param>
@@ -493,9 +493,9 @@ public sealed partial class ExplorerViewModel : ObservableObject
     public Task TruncateAsync(TreeItemViewModel item) =>
         RunObjectSqlAsync(
             item,
-            item.Server!.Provider == Bengine.Enums.DatabaseProvider.MongoDb ? "Delete All Documents" : "Truncate Table",
+            item.Server!.Provider == Bengine.Enums.DatabaseProvider.MongoDb ? L.T("Delete All Documents") : L.T("Truncate Table"),
             ObjectSql.Truncate(item.Server.Provider, item.Node!.Ref),
-            item.Server.Provider == Bengine.Enums.DatabaseProvider.MongoDb ? "Delete" : "Truncate",
+            item.Server.Provider == Bengine.Enums.DatabaseProvider.MongoDb ? L.T("Delete") : L.T("Truncate"),
             refreshParent: false);
 
     /// <summary>Renames an object.</summary>
@@ -504,7 +504,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
     public async Task RenameAsync(TreeItemViewModel item)
     {
         if (Dialogs is null || item.Node?.Ref.Name is not { } name
-            || await Dialogs.PromptAsync($"Rename {item.Kind}", $"New name for {name}:", name) is not { Length: > 0 } newName || newName == name)
+            || await Dialogs.PromptAsync(L.F("Rename {0}", L.T(item.Kind)), L.F("New name for {0}:", name), name) is not { Length: > 0 } newName || newName == name)
         {
             return;
         }
@@ -532,18 +532,18 @@ public sealed partial class ExplorerViewModel : ObservableObject
                 + string.Join('\n', inDatabase.Select(u => $"--   {u.Kind} {u.Name}")) + "\n\n" + sql;
         }
 
-        if (!await RunObjectSqlAsync(item, $"Rename {item.Kind}", sql, "Rename", refreshParent: true))
+        if (!await RunObjectSqlAsync(item, L.F("Rename {0}", L.T(item.Kind)), sql, L.T("Rename"), refreshParent: true))
         {
             return;
         }
 
         var inText = usages.Where(u => u.Kind is "File" or "Console").ToList();
         if (inText.Count > 0 && await Dialogs.ConfirmAsync(
-                "Update References",
-                $"Also rename {name} to {newName} in {inText.Select(u => u.Name).Distinct().Count()} open console(s) and SQL file(s)?"))
+                L.T("Update References"),
+                L.F("Also rename {0} to {1} in {2} open console(s) and SQL file(s)?", name, newName, inText.Select(u => u.Name).Distinct().Count())))
         {
             var count = RenameInText(server, name, newName);
-            Status = $"Renamed {name} to {newName}; updated {count} reference(s) in SQL text.";
+            Status = L.F("Renamed {0} to {1}; updated {2} reference(s) in SQL text.", name, newName, count);
         }
     }
 
@@ -611,7 +611,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         }
         catch (IntrospectionException ex)
         {
-            Status = $"Could not search the database: {ex.Message}";
+            Status = L.F("Could not search the database: {0}", ex.Message);
         }
 
         var open = Tabs.OfType<QueryDocumentViewModel>().Where(q => q.Server.Id == server.Id).ToList();
@@ -642,10 +642,10 @@ public sealed partial class ExplorerViewModel : ObservableObject
             return;
         }
 
-        Status = $"Searching usages of {name}…";
+        Status = L.F("Searching usages of {0}…", name);
         var usages = await FindUsagesAsync(item);
-        Status = $"{usages.Count} usage(s) of {name}.";
-        if (await Dialogs.ShowUsagesAsync($"Usages of {name}", usages) is { } usage)
+        Status = L.F("{0} usage(s) of {1}.", usages.Count, name);
+        if (await Dialogs.ShowUsagesAsync(L.F("Usages of {0}", name), usages) is { } usage)
         {
             await OpenUsageAsync(server, usage);
         }
@@ -670,7 +670,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         }
         else if (usage.Definition is { } definition && Dialogs is not null)
         {
-            await Dialogs.ReviewSqlAsync($"{usage.Kind} {usage.Name}", definition, null);
+            await Dialogs.ReviewSqlAsync($"{L.T(usage.Kind)} {usage.Name}", definition, null);
         }
     }
 
@@ -736,7 +736,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
             var editor = new TableEditorViewModel(Bengine.Introspection.Design.TableDesign.From(table, server.Provider), () => OpenSessionAsync(server, r.Database), Dialogs, server.ReadOnly);
             if (await Dialogs.EditTableAsync(editor))
             {
-                Status = $"Table {editor.Design.Name} changed.";
+                Status = L.F("Table {0} changed.", editor.Design.Name);
                 await (item.Parent?.RefreshAsync() ?? Task.CompletedTask);
                 _ = GetCatalogAsync(server, r.Database, refresh: true);
             }
@@ -782,7 +782,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         var editor = new TableEditorViewModel(design, () => OpenSessionAsync(server, r.Database), Dialogs, server.ReadOnly);
         if (await Dialogs.EditTableAsync(editor))
         {
-            Status = $"Table {design.Name} created.";
+            Status = L.F("Table {0} created.", design.Name);
             var folder = item.Kind == "TablesFolder" ? item : item.Children.FirstOrDefault(c => c.Kind == "TablesFolder")
                 ?? item.Children.SelectMany(c => c.Children).FirstOrDefault(c => c.Kind == "TablesFolder");
             await (folder?.RefreshAsync() ?? item.RefreshAsync());
@@ -802,11 +802,11 @@ public sealed partial class ExplorerViewModel : ObservableObject
 
         if (server.ReadOnly)
         {
-            Status = $"\"{server.Name}\" is read-only.";
+            Status = L.F("\"{0}\" is read-only.", server.Name);
             return;
         }
 
-        if (await Dialogs.PromptAsync("New Collection", $"Name of the new collection in {database}:", "new_collection") is not { Length: > 0 } name)
+        if (await Dialogs.PromptAsync(L.T("New Collection"), L.F("Name of the new collection in {0}:", database), "new_collection") is not { Length: > 0 } name)
         {
             return;
         }
@@ -815,7 +815,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         {
             await using var session = await OpenSessionAsync(server, database);
             await session.Query.ExecuteAllAsync($"db.createCollection({Bengine.Introspection.Mongo.MongoValues.Quote(name.Trim())})");
-            Status = $"Collection {name.Trim()} created.";
+            Status = L.F("Collection {0} created.", name.Trim());
             var folder = item.Kind == "TablesFolder" ? item : item.Children.FirstOrDefault(c => c.Kind == "TablesFolder");
             await (folder?.RefreshAsync() ?? item.RefreshAsync());
             _ = GetCatalogAsync(server, database, refresh: true);
@@ -849,7 +849,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         var import = new ImportDataViewModel(server.Provider, schema, tables, target, () => OpenSessionAsync(server, r.Database), Dialogs);
         if (await Dialogs.ImportDataAsync(import) && import.Imported is { } table)
         {
-            Status = import.Status ?? "Imported.";
+            Status = import.Status ?? L.T("Imported.");
             _ = GetCatalogAsync(server, r.Database, refresh: true);
             if (r.Kind != NodeKind.Table)
             {
@@ -954,7 +954,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
 
         if (sql is null)
         {
-            Status = "Nothing to generate for this object.";
+            Status = L.T("Nothing to generate for this object.");
             return;
         }
 
@@ -992,7 +992,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         if (count > 0)
         {
             ReloadServers();
-            Status = $"Imported {count} server(s).";
+            Status = L.F("Imported {0} server(s).", count);
         }
     }
 
@@ -1027,7 +1027,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenSqlFileAsync()
     {
-        if (Dialogs is not null && await Dialogs.OpenFileAsync("Open SQL File", ["sql", "ddl"]) is { } path)
+        if (Dialogs is not null && await Dialogs.OpenFileAsync(L.T("Open SQL File"), ["sql", "ddl"]) is { } path)
         {
             await OpenFileAsync(path);
         }
@@ -1068,7 +1068,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
             return;
         }
 
-        if (!await Dialogs.ConfirmAsync("Remove Server", $"Remove \"{server.Name}\" from the list? The database itself is not touched."))
+        if (!await Dialogs.ConfirmAsync(L.T("Remove Server"), L.F("Remove \"{0}\" from the list? The database itself is not touched.", server.Name)))
         {
             return;
         }
@@ -1101,7 +1101,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         }
 
         item.Reset();
-        Status = $"Disconnected from {server.Name}.";
+        Status = L.F("Disconnected from {0}.", server.Name);
     }
 
     /// <summary>Closes a tab, letting a Query Tool settle an open transaction first.</summary>
@@ -1128,7 +1128,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
             await activity.DisposeAsync();
         }
         else if (doc is DataDocumentViewModel { HasPending: true } data && Dialogs is not null
-                 && !await Dialogs.ConfirmAsync("Pending Changes", $"Close {data.Table.Name} and discard {data.PendingCount} pending change(s)?"))
+                 && !await Dialogs.ConfirmAsync(L.T("Pending Changes"), L.F("Close {0} and discard {1} pending change(s)?", data.Table.Name, data.PendingCount)))
         {
             return;
         }
@@ -1155,7 +1155,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
 
         if (server.ReadOnly)
         {
-            Status = $"\"{server.Name}\" is read-only.";
+            Status = L.F("\"{0}\" is read-only.", server.Name);
             return false;
         }
 
@@ -1169,7 +1169,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         {
             await using var session = await OpenSessionAsync(server, database);
             await session.Query.ExecuteAllAsync(sql);
-            Status = $"{verb}: done.";
+            Status = L.F("{0}: done.", verb);
             if (refreshParent && item.Parent is { } parent)
             {
                 await parent.RefreshAsync();
@@ -1181,7 +1181,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         catch (IntrospectionException ex)
         {
             Status = ex.Message;
-            await Dialogs.ReviewSqlAsync($"{verb} failed", $"-- {ex.Message}\n\n{sql}", null);
+            await Dialogs.ReviewSqlAsync(L.F("{0} failed", verb), $"-- {ex.Message}\n\n{sql}", null);
             return false;
         }
     }
@@ -1221,7 +1221,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         {
             doc.Breadcrumb = item?.Label ?? string.Empty;
             doc.BreadcrumbKind = item?.IconKind;
-            doc.Message = "No documentation for this row.";
+            doc.Message = L.T("No documentation for this row.");
             return;
         }
 
@@ -1229,7 +1229,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         doc.BreadcrumbKind = item.Kind;
         doc.Provider = server.Provider;
         doc.IsLoading = true;
-        doc.Message = "Loading…";
+        doc.Message = L.T("Loading…");
         try
         {
             var properties = await ObjectExplorer.GetPropertiesAsync(server, PasswordFor(server), node.Ref);
@@ -1239,8 +1239,8 @@ public sealed partial class ExplorerViewModel : ObservableObject
             }
 
             var isGrid = properties.GridColumns.Count > 0;
-            doc.FirstHeader = isGrid ? "Name" : "Property";
-            doc.SecondHeader = isGrid ? "Details" : "Value";
+            doc.FirstHeader = isGrid ? L.T("Name") : L.T("Property");
+            doc.SecondHeader = isGrid ? L.T("Details") : L.T("Value");
             var rows = isGrid
                 ? properties.GridRows.Select(r => new PropertyRow(r.ElementAtOrDefault(0) ?? string.Empty, r.ElementAtOrDefault(1)))
                 : properties.Properties.Select(p => new PropertyRow(p.Name, p.Value));
@@ -1250,14 +1250,14 @@ public sealed partial class ExplorerViewModel : ObservableObject
             }
 
             doc.Sql = properties.Sql;
-            doc.Message = doc.Rows.Count == 0 && doc.Sql is null ? (isGrid ? "No objects." : "No properties.") : null;
+            doc.Message = doc.Rows.Count == 0 && doc.Sql is null ? (isGrid ? L.T("No objects.") : L.T("No properties.")) : null;
         }
         catch (IntrospectionException ex)
         {
             if (version == _selectionVersion)
             {
                 doc.Message = ObjectExplorer.IsAuthenticationError(ex)
-                    ? "Not connected. Expand the data source to sign in."
+                    ? L.T("Not connected. Expand the data source to sign in.")
                     : ex.Message;
             }
         }
@@ -1292,7 +1292,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
             var properties = await ObjectExplorer.GetPropertiesAsync(server, PasswordFor(server), node.Ref);
             if (properties.Sql is not { } sql)
             {
-                Status = $"{item.Label} has no DDL.";
+                Status = L.F("{0} has no DDL.", item.Label);
                 return null;
             }
 

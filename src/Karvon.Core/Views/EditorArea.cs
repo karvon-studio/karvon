@@ -104,7 +104,11 @@ public sealed class EditorArea : DockPanel
         icon.Width = icon.Height = 14;
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, Children = { icon } };
         if (text is not null)
-            content.Children.Add(new TextBlock { Text = text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+        {
+            var label = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            Loc.SetText(label, text);
+            content.Children.Add(label);
+        }
         var button = new Button { Classes = { "tb" }, Content = content };
         button.Click += (_, _) => click();
         return button;
@@ -118,10 +122,10 @@ public sealed class EditorArea : DockPanel
         var show = markdown && ShowPreview;
         _toolbar.IsVisible = markdown;
         _previewIcon.Kind = ShowPreview ? "Eye" : "EyeOff";
-        ToolTip.SetTip(_previewButton, ShowPreview ? "Hide the Markdown preview" : "Show the Markdown preview");
+        Loc.SetTip(_previewButton, ShowPreview ? "Hide the Markdown preview" : "Show the Markdown preview");
         _positionButton.IsVisible = show;
         _positionIcon.Kind = PreviewBelow ? "PreviewRight" : "PreviewBelow";
-        ToolTip.SetTip(_positionButton, PreviewBelow ? "Show the preview to the right" : "Show the preview below");
+        Loc.SetTip(_positionButton, PreviewBelow ? "Show the preview to the right" : "Show the preview below");
         _preview.Host = show ? host : null;
         _preview.IsVisible = show;
         // A module's pane, to the right (the HTTP client's response).

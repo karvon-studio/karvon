@@ -37,7 +37,7 @@ public sealed partial class TelegramRemote
     {
         var questions = ask.Request.Questions!;
         var question = questions[ask.Current];
-        var html = $"❓ <b>{Html(ask.Request.Question)}</b>" + (questions.Count > 1 ? $" ({ask.Current + 1}/{questions.Count})" : "") + "\n\n"
+        var html = $"❓ <b>{Html(L.T(ask.Request.Question))}</b>" + (questions.Count > 1 ? $" ({ask.Current + 1}/{questions.Count})" : "") + "\n\n"
             + (question.Header is { Length: > 0 } header ? $"<b>{Html(header)}</b>: " : "") + Inline(Clip(question.Question, 1000));
         for (var i = 0; i < question.Options.Count; i++)
             html += $"\n{i + 1}. <b>{Html(Clip(question.Options[i].Label, 200))}</b>"
@@ -49,8 +49,8 @@ public sealed partial class TelegramRemote
     static string Inline(string text) => TelegramMarkdown.Inline(Claude.Tools.Redaction.Text(text.Replace('\n', ' ')));
 
     static string QuestionHint(Ask ask) => ask.Request.Questions![ask.Current].MultiSelect
-        ? "\n\n<i>Tick any, then Done; or write your own answer in this topic.</i>"
-        : "\n\n<i>Pick one, or write your own answer in this topic.</i>";
+        ? "\n\n<i>" + L.T("Tick any, then Done; or write your own answer in this topic.") + "</i>"
+        : "\n\n<i>" + L.T("Pick one, or write your own answer in this topic.") + "</i>";
 
     static IReadOnlyList<IReadOnlyList<TelegramButton>> QuestionButtons(Ask ask)
     {
@@ -58,7 +58,7 @@ public sealed partial class TelegramRemote
         var rows = question.Options.Select((option, i) => (IReadOnlyList<TelegramButton>)
             [new TelegramButton((question.MultiSelect ? ask.Picked.Contains(i) ? "☑ " : "☐ " : "") + $"{i + 1}. " + Clip(option.Label, 50), $"q:{ask.Key}:{i}")]).ToList();
         if (question.MultiSelect)
-            rows.Add([new TelegramButton("✔ Done", $"q:{ask.Key}:d")]);
+            rows.Add([new TelegramButton(L.T("✔ Done"), $"q:{ask.Key}:d")]);
         return rows;
     }
 
@@ -71,12 +71,12 @@ public sealed partial class TelegramRemote
         var parts = data.Split(':');
         if (parts.Length != 3 || !_asks.TryGetValue(parts[1], out var ask) || ask.Done || ask.Request.Questions is not { } questions || ask.Current >= questions.Count)
         {
-            await bot.AnswerCallbackAsync(callback.Id, "It does not wait any more.");
+            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."));
             return;
         }
         if (!Approves() || !IsOn())
         {
-            await bot.AnswerCallbackAsync(callback.Id, "This one is answered in Karvon.");
+            await bot.AnswerCallbackAsync(callback.Id, L.T("This one is answered in Karvon."));
             return;
         }
         var question = questions[ask.Current];
@@ -84,7 +84,7 @@ public sealed partial class TelegramRemote
         {
             if (ask.Picked.Count == 0)
             {
-                await bot.AnswerCallbackAsync(callback.Id, "Tick one at least.");
+                await bot.AnswerCallbackAsync(callback.Id, L.T("Tick one at least."));
                 return;
             }
             await bot.AnswerCallbackAsync(callback.Id);
@@ -93,7 +93,7 @@ public sealed partial class TelegramRemote
         }
         if (!int.TryParse(parts[2], out var index) || index < 0 || index >= question.Options.Count)
         {
-            await bot.AnswerCallbackAsync(callback.Id, "It does not wait any more.");
+            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."));
             return;
         }
         if (question.MultiSelect)
@@ -141,7 +141,7 @@ public sealed partial class TelegramRemote
         else
         {
             ask.Outcome = null;
-            Enqueue(ask.Chat, (bot, pairing) => bot.SendMessageAsync(pairing.ChatId, ask.Chat.ThreadId, "It does not wait for an answer any more.", silent: true));
+            Enqueue(ask.Chat, (bot, pairing) => bot.SendMessageAsync(pairing.ChatId, ask.Chat.ThreadId, L.T("It does not wait for an answer any more."), silent: true));
         }
     }
 }

@@ -15,6 +15,16 @@ its own colour. The grid sits in the middle of the screen, a few columns wide (l
 coming up one after another. Outside the OS view the activity bars show the same apps' 2D pictures
 (`src/Karvon.Core/Assets/Icons2D/<id>.png`).
 
+## English, Russian, Uzbek (Settings > General > Language)
+
+Karvon Studio in English, Русский or O‘zbekcha: its menus, windows, tool windows, settings, dialogs and messages, and the
+agent panels (whose language button goes through the three). What is open changes at once; a few texts made before
+the change, at the next start. What goes to Claude and the other agents stays English. The translations are
+`src/Karvon.Core/Lang/ru/*.json` and `src/Karvon.Core/Lang/uz/*.json`, English text to its translation; a text without
+one shows in English. In XAML a text is written `v:Loc.Text="Build"` (and `Loc.Header`, `Loc.Content`, `Loc.Tip`,
+`Loc.PlaceholderText`, `Loc.Title`), in code `L.T("Build")` or `L.F("Deleted {0} rows", count)`; a test checks that every
+one has its Russian and its Uzbek.
+
 ## Languages
 
 | Language | Language server | Debugger | Build and run | Tests |
@@ -547,7 +557,7 @@ Streamed answers, tool calls with inline diffs, approvals, questions and plans, 
 them) and effort, usage, MCP servers, images, `/` commands and `@` files, past conversations, conversations that
 keep working in the background, Remote Control (go on from claude.ai or the Claude app), several accounts (each
 `~/.claude-NAME` folder is one beside `~/.claude`, as with `CLAUDE_CONFIG_DIR` in a terminal: chosen, added and signed in
-to, by `claude auth login` in the Terminal window, from the header), Ask Claude from Solution Explorer; English or O‘zbekcha. Old conversations open at their last message, compaction summaries and long
+to, by `claude auth login` in the Terminal window, from the header), Ask Claude from Solution Explorer; English, Русский or O‘zbekcha. Old conversations open at their last message, compaction summaries and long
 prompts fold.
 Claude gets Karvon's own tools (`mcp__karvon__*`, an MCP server inside Karvon): the build and the tests (`run_build`,
 `build_errors`, `run_tests`, `test_failures`, `test_coverage`), running the app as Ctrl+F5 does (`app_control`: start, stop, restart,

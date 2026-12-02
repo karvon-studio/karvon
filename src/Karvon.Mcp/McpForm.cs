@@ -66,7 +66,7 @@ public sealed partial class McpField(string name, string type, string? descripti
     [NotifyPropertyChangedFor(nameof(FlagText))]
     public partial bool? Flag { get; set; }
 
-    public string FlagText => Flag switch { true => "true", false => "false", _ => "(not set)" };
+    public string FlagText => Flag switch { true => "true", false => "false", _ => L.T("(not set)") };
 }
 
 /// <summary>
@@ -98,13 +98,13 @@ public sealed class McpForm
     {
         var type = TypeOf(property);
         var description = property.ValueKind == JsonValueKind.Object && property.TryGetProperty("description", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null;
-        var placeholder = property.ValueKind == JsonValueKind.Object && property.TryGetProperty("default", out var def) ? "default: " + Shown(def)
+        var placeholder = property.ValueKind == JsonValueKind.Object && property.TryGetProperty("default", out var def) ? L.F("default: {0}", Shown(def))
             : type == "object" ? "{ }  JSON" : type == "array" ? "[ ]  JSON" : null;
         if (property.ValueKind == JsonValueKind.Object && property.TryGetProperty("enum", out var values) && values.ValueKind == JsonValueKind.Array)
         {
             var choices = values.EnumerateArray().Select(v => new McpChoice(Shown(v), v.Clone())).ToList();
             if (!required)
-                choices.Insert(0, new McpChoice("(not set)", null));
+                choices.Insert(0, new McpChoice(L.T("(not set)"), null));
             return new McpField(name, type, description, required, McpFieldKind.Choice) { Choices = choices, Placeholder = placeholder, Choice = choices.FirstOrDefault() };
         }
         return type switch
@@ -148,7 +148,7 @@ public sealed class McpForm
             if (value is not null)
                 values[field.Name] = value;
             else if (field.IsRequired)
-                throw new FormatException($"{field.Name} is required.");
+                throw new FormatException(L.F("{0} is required.", field.Name));
         }
         return values;
     }
@@ -169,10 +169,10 @@ public sealed class McpForm
         {
             case "integer":
                 return long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer) ? integer
-                    : throw new FormatException($"{field.Name} is not an integer.");
+                    : throw new FormatException(L.F("{0} is not an integer.", field.Name));
             case "number":
                 return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number
-                    : throw new FormatException($"{field.Name} is not a number.");
+                    : throw new FormatException(L.F("{0} is not a number.", field.Name));
             case "string":
                 return field.Text;
         }
@@ -184,7 +184,7 @@ public sealed class McpForm
         catch (JsonException)
         {
             // "any" also takes plain words.
-            return field.Kind == McpFieldKind.Json && field.Type != "any" ? throw new FormatException($"{field.Name} is not valid JSON.") : field.Text;
+            return field.Kind == McpFieldKind.Json && field.Type != "any" ? throw new FormatException(L.F("{0} is not valid JSON.", field.Name)) : field.Text;
         }
     }
 

@@ -70,7 +70,7 @@
   <Grid ColumnDefinitions="250,*">
     <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,1,0" Background="{kt:ThemeBrush '#222225'}">
       <DockPanel>
-        <TextBox Name="SearchBox" DockPanel.Dock="Top" Classes="search" Margin="8,10,8,8" Text="{Binding Search}" PlaceholderText="Search settings">
+        <TextBox Name="SearchBox" DockPanel.Dock="Top" Classes="search" Margin="8,10,8,8" Text="{Binding Search}" v:Loc.PlaceholderText="Search settings">
           <TextBox.InnerLeftContent>
             <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" Foreground="{kt:ThemeBrush '#75757D'}" />
           </TextBox.InnerLeftContent>
@@ -80,7 +80,7 @@
             <DataTemplate x:DataType="mod:SettingsPage">
               <StackPanel Orientation="Horizontal" Spacing="9">
                 <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" />
-                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                <TextBlock Text="{v:Tr Title}" VerticalAlignment="Center" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -94,16 +94,16 @@
         <ColumnDefinition Width="*" MaxWidth="820" />
       </Grid.ColumnDefinitions>
       <StackPanel>
-        <TextBlock Classes="dkTitle" FontSize="26" Text="{Binding Heading}" />
-        <TextBlock Classes="dkMuted" Margin="0,12" Text="No setting matches." IsVisible="{Binding HasNoResults}" />
+        <TextBlock Classes="dkTitle" FontSize="26" Text="{v:Tr Heading}" />
+        <TextBlock Classes="dkMuted" Margin="0,12" v:Loc.Text="No setting matches." IsVisible="{Binding HasNoResults}" />
         <ItemsControl Name="Sections" ItemsSource="{Binding Sections}">
           <ItemsControl.DataTemplates>
             <DataTemplate DataType="mod:SwitchSetting" x:DataType="mod:SwitchSetting">
               <Border Classes="settingRow" IsVisible="{Binding IsShown}">
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="4" VerticalAlignment="Center">
-                    <TextBlock Classes="settingTitle" Text="{Binding Title}" />
-                    <TextBlock Classes="settingText" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    <TextBlock Classes="settingTitle" Text="{v:Tr Title}" />
+                    <TextBlock Classes="settingText" Text="{v:Tr Description}" IsVisible="{Binding HasDescription}" />
                     <TextBlock Classes="settingProblem" Text="{Binding ProblemText}" IsVisible="{Binding ProblemText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
                   <ToggleSwitch Grid.Column="1" Classes="dkSwitch" IsChecked="{Binding IsOn}" VerticalAlignment="Center" Margin="17,0,0,0" />
@@ -113,8 +113,8 @@
             <DataTemplate DataType="mod:ChoiceSetting" x:DataType="mod:ChoiceSetting">
               <Border Classes="settingRow" IsVisible="{Binding IsShown}">
               <StackPanel Spacing="5">
-                <TextBlock Classes="settingTitle" Text="{Binding Title}" />
-                <TextBlock Classes="settingText" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                <TextBlock Classes="settingTitle" Text="{v:Tr Title}" />
+                <TextBlock Classes="settingText" Text="{v:Tr Description}" IsVisible="{Binding HasDescription}" />
                 <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" MinWidth="240" HorizontalAlignment="Left" />
                 <TextBlock Classes="settingProblem" Text="{Binding ProblemText}" IsVisible="{Binding ProblemText, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
@@ -123,9 +123,9 @@
             <DataTemplate DataType="mod:TextSetting" x:DataType="mod:TextSetting">
               <Border Classes="settingRow" IsVisible="{Binding IsShown}">
               <StackPanel Spacing="5">
-                <TextBlock Classes="settingTitle" Text="{Binding Title}" />
-                <TextBlock Classes="settingText" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
-                <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" AcceptsReturn="{Binding IsList}" PlaceholderText="{Binding Placeholder}"
+                <TextBlock Classes="settingTitle" Text="{v:Tr Title}" />
+                <TextBlock Classes="settingText" Text="{v:Tr Description}" IsVisible="{Binding HasDescription}" />
+                <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" AcceptsReturn="{Binding IsList}" PlaceholderText="{v:Tr Placeholder}"
                          MinHeight="28" MaxWidth="520" HorizontalAlignment="Stretch" KeyDown="OnTextKeyDown" />
                 <TextBlock Classes="settingProblem" Text="{Binding Refused}" IsVisible="{Binding Refused, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Classes="settingProblem" Text="{Binding ProblemText}" IsVisible="{Binding ProblemText, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -135,9 +135,9 @@
             <DataTemplate DataType="mod:EntriesSetting" x:DataType="mod:EntriesSetting">
               <Border Classes="settingRow" IsVisible="{Binding IsShown}">
               <StackPanel Spacing="5">
-                <TextBlock Classes="settingTitle" Text="{Binding Title}" />
-                <TextBlock Classes="settingText" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
-                <TextBlock Classes="settingText" Text="{Binding Empty}" IsVisible="{Binding IsEmpty}" FontStyle="Italic" />
+                <TextBlock Classes="settingTitle" Text="{v:Tr Title}" />
+                <TextBlock Classes="settingText" Text="{v:Tr Description}" IsVisible="{Binding HasDescription}" />
+                <TextBlock Classes="settingText" Text="{v:Tr Empty}" IsVisible="{Binding IsEmpty}" FontStyle="Italic" />
                 <ItemsControl ItemsSource="{Binding Entries}" HorizontalAlignment="Left">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="mod:SettingEntry">
@@ -146,7 +146,7 @@
                           <v:VsIcon Kind="FolderLine" Width="15" Height="15" Margin="0,0,8,0" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
                           <TextBlock Grid.Column="1" Text="{Binding Text}" VerticalAlignment="Center" TextTrimming="PathSegmentEllipsis" ToolTip.Tip="{Binding Text}"
                                      FontFamily="{StaticResource VsCodeFont}" FontSize="12" />
-                          <Button Grid.Column="2" Classes="tbi" Command="{Binding Remove}" ToolTip.Tip="Remove"><v:VsIcon Kind="Close" Width="12" Height="12" /></Button>
+                          <Button Grid.Column="2" Classes="tbi" Command="{Binding Remove}" v:Loc.Tip="Remove"><v:VsIcon Kind="Close" Width="12" Height="12" /></Button>
                         </Grid>
                       </Border>
                     </DataTemplate>
@@ -158,9 +158,9 @@
             <DataTemplate DataType="mod:ActionSetting" x:DataType="mod:ActionSetting">
               <Border Classes="settingRow" IsVisible="{Binding IsShown}">
               <StackPanel Spacing="5">
-                <TextBlock Classes="settingTitle" Text="{Binding Title}" />
-                <TextBlock Classes="settingText" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
-                <TextBlock Classes="settingText" Foreground="{kt:ThemeBrush '#CCCCCC'}" Text="{Binding State}" IsVisible="{Binding HasState}" />
+                <TextBlock Classes="settingTitle" Text="{v:Tr Title}" />
+                <TextBlock Classes="settingText" Text="{v:Tr Description}" IsVisible="{Binding HasDescription}" />
+                <TextBlock Classes="settingText" Foreground="{kt:ThemeBrush '#CCCCCC'}" Text="{v:Tr State}" IsVisible="{Binding HasState}" />
                 <ItemsControl ItemsSource="{Binding Actions}" Margin="0,2,0,0">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -169,7 +169,7 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="mod:SettingAction">
-                      <Button Classes="dkOutline" Content="{Binding Text}" Command="{Binding Command}" IsVisible="{Binding IsShown}" Margin="0,0,6,0" />
+                      <Button Classes="dkOutline" Content="{v:Tr Text}" Command="{Binding Command}" IsVisible="{Binding IsShown}" Margin="0,0,6,0" />
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -181,7 +181,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SettingsSection">
               <StackPanel Margin="0,17,0,0" IsVisible="{Binding IsShown}">
-                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{kt:ThemeBrush '#E6E6E8'}" Margin="0,0,0,8" />
+                <TextBlock Text="{v:Tr Title}" FontSize="15" FontWeight="SemiBold" Foreground="{kt:ThemeBrush '#E6E6E8'}" Margin="0,0,0,8" />
                 <Border Classes="settingsCard">
                   <ItemsControl ItemsSource="{Binding Settings}" Margin="0,0,0,-1" />
                 </Border>

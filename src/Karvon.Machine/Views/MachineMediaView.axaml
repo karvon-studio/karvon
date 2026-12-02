@@ -17,18 +17,18 @@
     <!-- What plays it: play or pause, its line, its time, its volume -->
     <Border DockPanel.Dock="Bottom" Padding="8,8" Background="{kt:ThemeBrush '#222225'}" BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="0,1,0,0" IsEnabled="{Binding CanPlay}">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto,120,Auto">
-        <Button Name="PlayButton" Classes="tbi" Width="30" Height="28" Command="{Binding PlayPauseCommand}" ToolTip.Tip="{Binding PlayTip}">
+        <Button Name="PlayButton" Classes="tbi" Width="30" Height="28" Command="{Binding PlayPauseCommand}" ToolTip.Tip="{v:Tr PlayTip}">
           <v:VsIcon Kind="{Binding PlayIcon}" Width="16" Height="16" />
         </Button>
         <Slider Name="Timeline" Grid.Column="1" Classes="timeline" Maximum="{Binding Duration}" Value="{Binding Position}" Margin="10,0" />
         <TextBlock Grid.Column="2" Text="{Binding TimeText}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,14,0" />
         <TextBlock Grid.Column="3" Text="🔊" VerticalAlignment="Center" Margin="0,0,6,0" />
-        <Slider Name="VolumeSlider" Grid.Column="4" Classes="timeline" Maximum="100" Value="{Binding Volume}" ToolTip.Tip="Volume" />
+        <Slider Name="VolumeSlider" Grid.Column="4" Classes="timeline" Maximum="100" Value="{Binding Volume}" v:Loc.Tip="Volume" />
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0">
-          <Button Name="MiniButton" Classes="tbi" Command="{Binding MiniCommand}" IsVisible="{Binding IsVideo}" ToolTip.Tip="Mini Player: over the other windows, as you work">
+          <Button Name="MiniButton" Classes="tbi" Command="{Binding MiniCommand}" IsVisible="{Binding IsVideo}" v:Loc.Tip="Mini Player: over the other windows, as you work">
             <v:VsIcon Kind="MiniPlayer" />
           </Button>
-          <Button Classes="tbi" Command="{Binding OpenWithSystemCommand}" ToolTip.Tip="Open with the System's Player">
+          <Button Classes="tbi" Command="{Binding OpenWithSystemCommand}" v:Loc.Tip="Open with the System's Player">
             <v:VsIcon Kind="DockerLink" />
           </Button>
         </StackPanel>
@@ -47,8 +47,8 @@
       <!-- Shown in the mini player alone -->
       <StackPanel Name="InMini" IsVisible="{Binding ShowsInMini}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
         <v:VsIcon Kind="MiniPlayer" Width="64" Height="64" HorizontalAlignment="Center" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
-        <TextBlock Text="Playing in the mini player" FontSize="15" HorizontalAlignment="Center" Foreground="{kt:ThemeBrush '#CCCCCC'}" />
-        <Button Name="PlayHereButton" Classes="dkOutline" HorizontalAlignment="Center" Content="Play Here" Click="OnPlayHere" />
+        <TextBlock v:Loc.Text="Playing in the mini player" FontSize="15" HorizontalAlignment="Center" Foreground="{kt:ThemeBrush '#CCCCCC'}" />
+        <Button Name="PlayHereButton" Classes="dkOutline" HorizontalAlignment="Center" v:Loc.Content="Play Here" Click="OnPlayHere" />
       </StackPanel>
       <StackPanel IsVisible="{Binding IsSound}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
         <v:VsIcon Kind="FileAudio" Width="96" Height="96" HorizontalAlignment="Center" />

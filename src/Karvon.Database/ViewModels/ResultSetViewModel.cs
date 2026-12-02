@@ -51,7 +51,7 @@ public sealed partial class ResultSetViewModel : ObservableObject
     public double ElapsedMilliseconds { get; }
 
     /// <summary>Gets the summary shown under the grid.</summary>
-    public string Summary => $"{Rows.Count:N0} row{(Rows.Count == 1 ? string.Empty : "s")}{(Truncated ? " (limit reached)" : string.Empty)} · {ElapsedMilliseconds:N0} ms";
+    public string Summary => (Rows.Count == 1 ? L.F("{0:N0} row", Rows.Count) : L.F("{0:N0} rows", Rows.Count)) + (Truncated ? L.T(" (limit reached)") : string.Empty) + $" · {ElapsedMilliseconds:N0} ms";
 
     /// <summary>Gets the raw cell values of the rows, for export and copy.</summary>
     /// <param name="rows">The rows to take, or <c>null</c> for all.</param>

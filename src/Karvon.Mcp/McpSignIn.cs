@@ -112,7 +112,7 @@ sealed class LoopbackSignIn(string server, Action<Uri> openBrowser, int? port = 
             }
             var query = System.Web.HttpUtility.ParseQueryString(request.Request.Url.Query);
             var error = query["error"] is { } code ? query["error_description"] ?? code : null;
-            await RespondAsync(request.Response, error is null ? $"Signed in to {server}. You can close this tab and go back to Karvon." : $"{server} did not sign you in: {error}");
+            await RespondAsync(request.Response, error is null ? L.F("Signed in to {0}. You can close this tab and go back to Karvon.", server) : L.F("{0} did not sign you in: {1}", server, error));
             if (error is not null)
                 throw new InvalidOperationException($"{server} did not sign you in: {error}");
             return new AuthorizationResult { Code = query["code"], State = query["state"], Iss = query["iss"] };

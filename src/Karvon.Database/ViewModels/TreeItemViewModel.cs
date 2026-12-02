@@ -54,6 +54,9 @@ public sealed partial class TreeItemViewModel : ObservableObject
     /// <summary>Gets the display label.</summary>
     public string Label { get; }
 
+    /// <summary>Gets a value indicating whether the label is a fixed text shown in Karvon's language (a folder, "Loading…"), not a name.</summary>
+    public bool IsFixedLabel => IsFolder || (IsPlaceholder && !IsError);
+
     /// <summary>Gets the dimmed secondary text.</summary>
     public string? Detail { get; private init; }
 

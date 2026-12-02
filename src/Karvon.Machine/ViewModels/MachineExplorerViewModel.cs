@@ -54,9 +54,9 @@ public sealed class MachineDocument(MachineExplorerViewModel explorer, MachineSe
 
     public override string Key => "machine:" + Section.Id;
 
-    public override string Title => Section.Title;
+    public override string Title => L.T(Section.Title);
 
-    public override string ToolTip => "This Computer: " + Section.Title;
+    public override string ToolTip => L.F("This Computer: {0}", L.T(Section.Title));
 }
 
 /// <summary>
@@ -82,10 +82,10 @@ public sealed partial class MachineExplorerViewModel : ObservableObject, IDispos
         Disks = new DisksPage(this);
         Sections =
         [
-            new(this, "ports", "Ports", "ToolPorts", "The ports this computer listens on, each with the process that holds it."),
-            new(this, "processes", "Processes", "Processes", "What runs on this computer: the CPU and memory each process uses."),
-            new(this, "resources", "Resources", "Activity", "The CPU, memory, disks and network of this computer."),
-            new(this, "disks", "Disks", "Disk", "Its disks, and their files: browsed, measured, pictures, videos and sounds opened in Karvon."),
+            new(this, "ports", L.T("Ports"), "ToolPorts", L.T("The ports this computer listens on, each with the process that holds it.")),
+            new(this, "processes", L.T("Processes"), "Processes", L.T("What runs on this computer: the CPU and memory each process uses.")),
+            new(this, "resources", L.T("Resources"), "Activity", L.T("The CPU, memory, disks and network of this computer.")),
+            new(this, "disks", L.T("Disks"), "Disk", L.T("Its disks, and their files: browsed, measured, pictures, videos and sounds opened in Karvon.")),
         ];
         ListPorts = Listening.All;
         SampleProcesses = _processes.Sample;
@@ -160,12 +160,12 @@ public sealed partial class MachineExplorerViewModel : ObservableObject, IDispos
             Disks.Update(resources.Disks, _volumes);
             Sections[0].Detail = ports.Select(p => (p.Protocol, p.Port, p.Pid)).Distinct().Count().ToString(System.Globalization.CultureInfo.InvariantCulture);
             Sections[1].Detail = processes.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            Sections[2].Detail = $"{resources.Cpu.Total:0}% CPU";
+            Sections[2].Detail = L.F("{0:0}% CPU", resources.Cpu.Total);
             Sections[3].Detail = resources.Disks.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            CpuText = $"CPU {resources.Cpu.Total:0}% of {Environment.ProcessorCount} cores";
+            CpuText = L.F("CPU {0:0}% of {1} cores", resources.Cpu.Total, Environment.ProcessorCount);
             MemoryText = resources.Memory.Total > 0
-                ? $"Memory {ResourceSampler.Bytes(resources.Memory.Used)} of {ResourceSampler.Bytes(resources.Memory.Total)}" : "";
-            UptimeText = "Up " + ResourcesPage.Took(resources.Uptime);
+                ? L.F("Memory {0} of {1}", ResourceSampler.Bytes(resources.Memory.Used), ResourceSampler.Bytes(resources.Memory.Total)) : "";
+            UptimeText = L.F("Up {0}", ResourcesPage.TookShown(resources.Uptime));
         }
         finally
         {
@@ -219,8 +219,8 @@ public sealed partial class MachineExplorerViewModel : ObservableObject, IDispos
         return document;
     }
 
-    /// <summary>A process ended; why not, when it could not be.</summary>
-    internal static string? StopProcess(int pid)
+    /// <summary>A process ended; why not, when it could not be (in Karvon's language <paramref name="forUser"/>, else in English for Claude).</summary>
+    internal static string? StopProcess(int pid, bool forUser = false)
     {
         try
         {
@@ -236,7 +236,7 @@ public sealed partial class MachineExplorerViewModel : ObservableObject, IDispos
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException)
         {
-            return $"Process {pid} could not be stopped: {ex.Message}";
+            return forUser ? L.F("Process {0} could not be stopped: {1}", pid, ex.Message) : $"Process {pid} could not be stopped: {ex.Message}";
         }
     }
 

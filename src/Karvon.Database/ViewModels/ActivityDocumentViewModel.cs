@@ -136,7 +136,7 @@ public sealed partial class ActivityDocumentViewModel : DocumentViewModel, IAsyn
             return;
         }
 
-        if (!await dialogs.ConfirmAsync("End Session", $"End session {target.Id} ({target.User}@{target.Client})? Its open transaction is rolled back."))
+        if (!await dialogs.ConfirmAsync("End Session", L.F("End session {0} ({1}@{2})? Its open transaction is rolled back.", target.Id, target.User, target.Client)))
         {
             return;
         }

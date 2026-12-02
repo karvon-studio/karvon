@@ -159,7 +159,7 @@ public sealed partial class McpServerNode : McpTreeNode
 
     public string ToolTip => Transport + (Connection.Error is { } error ? "\n" + error : "");
 
-    public string DefinedIn => $"Defined in {McpConfigs.Describe(Definition.Origin)}: {_explorer.Configs.FileOf(Definition.Origin)}";
+    public string DefinedIn => L.F("Defined in {0}: {1}", L.T(McpConfigs.Describe(Definition.Origin)), _explorer.Configs.FileOf(Definition.Origin));
 
     /// <summary>Claude Code signed in to it, in its own name: its sessions use it, whatever Karvon's own connection says.</summary>
     [ObservableProperty]
@@ -175,9 +175,14 @@ public sealed partial class McpServerNode : McpTreeNode
     [ObservableProperty]
     public partial string? ClaudeSignInMessage { get; set; }
 
-    public string StatusText => ClaudeHasIt ? "Claude Code is signed in: its sessions use it"
-        : IsSigningInWithClaude ? "signing in with Claude Code"
+    public string StatusText => ClaudeHasIt ? L.T("Claude Code is signed in: its sessions use it")
+        : IsSigningInWithClaude ? L.T("signing in with Claude Code")
         : Connection.StatusText;
+
+    /// <summary><see cref="StatusText"/> in Karvon's language (Claude gets it in English).</summary>
+    public string ShownStatusText => ClaudeHasIt ? L.T("Claude Code is signed in: its sessions use it")
+        : IsSigningInWithClaude ? L.T("signing in with Claude Code")
+        : Connection.ShownStatusText;
 
     public bool IsConnected => Connection.IsConnected;
 
@@ -216,6 +221,7 @@ public sealed partial class McpServerNode : McpTreeNode
     internal void Update()
     {
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(ShownStatusText));
         OnPropertyChanged(nameof(DotKind));
         OnPropertyChanged(nameof(IsConnected));
         OnPropertyChanged(nameof(HasFailed));
@@ -232,7 +238,7 @@ public sealed partial class McpServerNode : McpTreeNode
             rows.AddRange(Connection.Prompts.Select(p => new McpItemNode(this, "prompt", p.Name, p.Description, p.Description)));
         }
         if (rows.Count == 0)
-            rows.Add(new McpItemNode(this, "status", Connection.IsConnected ? "It offers nothing" : Connection.Status == McpStatus.NotConnected ? "Expand to connect" : StatusText,
+            rows.Add(new McpItemNode(this, "status", Connection.IsConnected ? L.T("It offers nothing") : Connection.Status == McpStatus.NotConnected ? L.T("Expand to connect") : ShownStatusText,
                 null, Connection.Error));
         Children.Clear();
         foreach (var row in rows)
@@ -265,7 +271,7 @@ public sealed partial class McpServerNode : McpTreeNode
     async Task SignInWithClaude()
     {
         IsSigningInWithClaude = true;
-        ClaudeSignInMessage = $"Claude Code is starting the sign-in to {Name}...";
+        ClaudeSignInMessage = L.F("Claude Code is starting the sign-in to {0}...", Name);
         Update();
         var said = await _explorer.Host.SignInWithClaudeAsync(Name, problem => Dispatcher.UIThread.Post(() =>
         {
@@ -273,7 +279,7 @@ public sealed partial class McpServerNode : McpTreeNode
             IsSignedInWithClaude = problem is null;
             ClaudeSignInMessage = problem;
             Update();
-            _explorer.Host.Status(problem ?? $"Claude Code is signed in to {Name}: its sessions use it.");
+            _explorer.Host.Status(problem ?? L.F("Claude Code is signed in to {0}: its sessions use it.", Name));
         }));
         if (IsSigningInWithClaude)
             ClaudeSignInMessage = said;
@@ -300,7 +306,7 @@ public sealed partial class McpItemNode(McpServerNode server, string kind, strin
 
     public string Name { get; } = name;
 
-    public string Detail { get; } = kind == "status" ? "" : kind;
+    public string Detail { get; } = kind == "status" ? "" : L.T(kind);
 
     public string? ToolTip { get; } = toolTip ?? detail;
 
@@ -353,15 +359,15 @@ public sealed class McpBuiltInToolNode(McpExplorerViewModel explorer, IClaudeToo
             using var none = JsonDocument.Parse("{}");
             return tool.Plan(none.RootElement).Access switch
             {
-                ToolAccess.Read => "reads",
-                ToolAccess.Run => "runs",
-                ToolAccess.Write => "changes, asks",
-                _ => "destructive, asks",
+                ToolAccess.Read => L.T("reads"),
+                ToolAccess.Run => L.T("runs"),
+                ToolAccess.Write => L.T("changes, asks"),
+                _ => L.T("destructive, asks"),
             };
         }
         catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException or JsonException or ArgumentException or FormatException)
         {
-            return "per call";
+            return L.T("per call");
         }
     }
 }
@@ -492,7 +498,7 @@ public sealed class McpBuiltInDocument(IReadOnlyList<McpBuiltInToolNode> tools, 
 
     /// <summary>Which of them are not given, and why; null when all are.</summary>
     public string? Refused => host.SandboxRefused is { Count: > 0 } refused
-        ? "Not given (the home folder, or a place that holds secrets, or a folder that is not there): " + string.Join(", ", refused)
+        ? L.F("Not given (the home folder, or a place that holds secrets, or a folder that is not there): {0}", string.Join(", ", refused))
         : null;
 
     static List<string> Lines(string? text) => Karvon.Modules.TextSetting.Lines(text ?? "");
@@ -516,7 +522,7 @@ public sealed class McpBuiltInDocument(IReadOnlyList<McpBuiltInToolNode> tools, 
 
     public override string Title => KarvonToolNames.Server;
 
-    public override string ToolTip => "Karvon's tools for Claude Code";
+    public override string ToolTip => L.T("Karvon's tools for Claude Code");
 }
 
 /// <summary>
@@ -608,23 +614,23 @@ public sealed partial class McpExplorerViewModel : ObservableObject, IDisposable
         var filter = Filter.Trim();
         var roots = new List<McpTreeNode>();
         var builtIn = Roots.OfType<McpGroupNode>().FirstOrDefault(g => g.IsBuiltIn)
-            ?? new McpGroupNode(this, "Karvon (built in)", $"The tools Karvon gives the Claude Code sessions it starts ({KarvonToolNames.Prefix}…)", null);
+            ?? new McpGroupNode(this, L.T("Karvon (built in)"), L.F("The tools Karvon gives the Claude Code sessions it starts ({0}…)", KarvonToolNames.Prefix), null);
         var all = Host.BuiltInTools;
         var tools = all.Where(t => filter.Length == 0 || t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
             .Select(t => builtIn.Items.OfType<McpBuiltInToolNode>().FirstOrDefault(n => n.Name == t.Name) ?? new McpBuiltInToolNode(this, t))
             .Cast<McpTreeNode>().ToList();
         ObservableSync.Sync(builtIn.Items, tools);
-        builtIn.CountText = all.Count == 0 ? "off" : $"{all.Count} tools";
+        builtIn.CountText = all.Count == 0 ? L.T("off") : L.F("{0} tools", all.Count);
         if (filter.Length == 0 || tools.Count > 0)
             roots.Add(builtIn);
         foreach (var group in _nodes.Values.Where(n => filter.Length == 0 || n.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
                      .GroupBy(n => n.Definition.Origin).OrderBy(g => g.Key))
         {
             var node = Roots.OfType<McpGroupNode>().FirstOrDefault(g => g.Origin == group.Key)
-                ?? new McpGroupNode(this, McpConfigs.Describe(group.Key), Configs.FileOf(group.Key), group.Key);
+                ?? new McpGroupNode(this, L.T(McpConfigs.Describe(group.Key)), Configs.FileOf(group.Key), group.Key);
             ObservableSync.Sync(node.Items, group.OrderBy(n => n.Name, StringComparer.OrdinalIgnoreCase).Cast<McpTreeNode>().ToList());
             var count = node.Items.Count;
-            node.CountText = count == 1 ? "1 server" : $"{count} servers";
+            node.CountText = count == 1 ? L.T("1 server") : L.F("{0} servers", count);
             roots.Add(node);
         }
         roots.AddRange(_problems.Select(p => Roots.OfType<McpProblemNode>().FirstOrDefault(n => n.Text == p) ?? new McpProblemNode(p)));
@@ -681,8 +687,8 @@ public sealed partial class McpExplorerViewModel : ObservableObject, IDisposable
     /// <summary>Where a new server can go: this folder's .mcp.json, each agent's own file, or Karvon's.</summary>
     IReadOnlyList<McpWhere> Places() =>
     [
-        .. Configs.Workspace is null ? [] : new[] { new McpWhere(McpOrigin.Project, "This folder: .mcp.json, which Claude Code (and other agents) read here", Configs.FileOf(McpOrigin.Project)) },
-        new McpWhere(McpOrigin.ClaudeUser, "Claude Code, every project", Configs.FileOf(McpOrigin.ClaudeUser)),
+        .. Configs.Workspace is null ? [] : new[] { new McpWhere(McpOrigin.Project, L.T("This folder: .mcp.json, which Claude Code (and other agents) read here"), Configs.FileOf(McpOrigin.Project)) },
+        new McpWhere(McpOrigin.ClaudeUser, L.T("Claude Code, every project"), Configs.FileOf(McpOrigin.ClaudeUser)),
         new McpWhere(McpOrigin.Codex, "Codex", Configs.FileOf(McpOrigin.Codex)),
         new McpWhere(McpOrigin.GeminiUser, "Gemini CLI", Configs.FileOf(McpOrigin.GeminiUser)),
         new McpWhere(McpOrigin.Karvon, "Karvon: the Claude Code sessions Karvon starts", Configs.FileOf(McpOrigin.Karvon)),
@@ -723,11 +729,11 @@ public sealed partial class McpExplorerViewModel : ObservableObject, IDisposable
         try
         {
             var file = Configs.Write(server, replacing);
-            Host.Status($"Saved {server.Name} in {file}.");
+            Host.Status(L.F("Saved {0} in {1}.", server.Name, file));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or Tomlyn.TomlException)
         {
-            Error = $"{server.Name} was not saved: {ex.Message}";
+            Error = L.F("{0} was not saved: {1}", server.Name, ex.Message);
         }
         Refresh();
     }
@@ -735,16 +741,16 @@ public sealed partial class McpExplorerViewModel : ObservableObject, IDisposable
     internal async Task RemoveAsync(McpServerNode node)
     {
         var file = Configs.FileOf(node.Definition.Origin);
-        if (!await ConfirmAsync($"Remove {node.Name}?", $"It goes from {file} ({McpConfigs.Describe(node.Definition.Origin)}): the agents that read it there do not have it any more.", "Remove", danger: true))
+        if (!await ConfirmAsync(L.F("Remove {0}?", node.Name), L.F("It goes from {0} ({1}): the agents that read it there do not have it any more.", file, L.T(McpConfigs.Describe(node.Definition.Origin))), L.T("Remove"), danger: true))
             return;
         try
         {
             Configs.Remove(node.Definition);
-            Host.Status($"Removed {node.Name} from {file}.");
+            Host.Status(L.F("Removed {0} from {1}.", node.Name, file));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            Error = $"{node.Name} was not removed: {ex.Message}";
+            Error = L.F("{0} was not removed: {1}", node.Name, ex.Message);
         }
         Refresh();
     }
@@ -754,7 +760,7 @@ public sealed partial class McpExplorerViewModel : ObservableObject, IDisposable
         try
         {
             Configs.SetForClaude(node.Definition, on);
-            Host.Status(on ? $"The Claude Code sessions Karvon starts get {node.Name} (a new session)." : $"The Claude Code sessions Karvon starts do not get {node.Name}.");
+            Host.Status(on ? L.F("The Claude Code sessions Karvon starts get {0} (a new session).", node.Name) : L.F("The Claude Code sessions Karvon starts do not get {0}.", node.Name));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

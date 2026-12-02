@@ -324,14 +324,14 @@ public partial class MainViewModel
         catch (Exception ex) when (IsStartFailure(ex))
         {
             DebugOutput.Append($"{task.Name} could not start: {ex.Message}");
-            SetStatus($"{task.Name} could not start: {ex.Message}");
+            SetStatus(L.F("{0} could not start: {1}", task.Name, ex.Message));
             return;
         }
         DebugOutput.Append($"{task.Name} runs in its console (the Terminal window).");
         if (withSolution)
             StartWithSolution();
         IsRunning = true;
-        SetStatus($"Running {task.Name}", StatusKind.Running);
+        SetStatus(L.F("Running {0}", task.Name), StatusKind.Running);
         var exit = await exited;
         DebugOutput.Append($"The program '{task.Name}' has exited with code {exit} (0x{exit:x}).");
         _lastExitCode = exit;
@@ -596,14 +596,14 @@ public partial class MainViewModel
         catch (Exception ex) when (IsStartFailure(ex))
         {
             DebugOutput.Append($"{task.Name} could not start: {ex.Message}");
-            SetStatus($"{task.Name} could not start: {ex.Message}");
+            SetStatus(L.F("{0} could not start: {1}", task.Name, ex.Message));
             return;
         }
         if (withSolution)
             StartWithSolution();
         IsRunning = true;
         IsHotReloading = task.HotReloads;
-        SetStatus($"Running {task.Name}", StatusKind.Running);
+        SetStatus(L.F("Running {0}", task.Name), StatusKind.Running);
         _runProcess = runner;
         var exit = await runner.WaitAsync();
         await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
@@ -653,7 +653,7 @@ public partial class MainViewModel
         SelectedOutput = TestsOutput;
         ShowToolWindow(ToolWindows.Output);
         TestsOutput.Append("> " + task.CommandLine);
-        SetStatus($"Running {task.Name}...", StatusKind.Busy);
+        SetStatus(L.F("Running {0}...", task.Name), StatusKind.Busy);
         int exit;
         var cts = _testCts = new CancellationTokenSource();
         try
@@ -663,7 +663,7 @@ public partial class MainViewModel
         }
         catch (OperationCanceledException)
         {
-            TestsOutput.Append("The test run was canceled.");
+            TestsOutput.Append(L.T("The test run was canceled."));
             exit = -1;
         }
         catch (Exception ex) when (IsStartFailure(ex))
@@ -677,7 +677,7 @@ public partial class MainViewModel
         }
         _lastTestTask = (task.Name, exit);
         TestsOutput.Append(exit == 0 ? $"========== {task.Name}: passed ==========" : $"========== {task.Name}: failed (exit code {exit}) ==========");
-        SetStatus(exit == 0 ? "Tests passed" : "Tests failed", Solution is null ? StatusKind.NoSolution : StatusKind.Ready);
+        SetStatus(exit == 0 ? L.T("Tests passed") : L.T("Tests failed"), Solution is null ? StatusKind.NoSolution : StatusKind.Ready);
     }
 
     /// <summary>
@@ -713,11 +713,11 @@ public partial class MainViewModel
         catch (Exception ex) when (IsStartFailure(ex))
         {
             TasksOutput.Append($"{task.Name} could not start: {ex.Message}");
-            SetStatus($"{task.Name} could not start: {ex.Message}");
+            SetStatus(L.F("{0} could not start: {1}", task.Name, ex.Message));
             return null;
         }
         _otherTasks[task.Name] = runner;
-        SetStatus($"{task.Name} started");
+        SetStatus(L.F("{0} started", task.Name));
         var exit = await runner.WaitAsync();
         TasksOutput.Append($"{task.Name} exited with code {exit}.");
         if (_otherTasks.GetValueOrDefault(task.Name) == runner)

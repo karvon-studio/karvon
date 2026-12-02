@@ -35,7 +35,7 @@ public sealed class TelegramSetupWindow : Window
     public TelegramSetupWindow(TelegramRemote remote)
     {
         _remote = remote;
-        Title = "Telegram Remote Control";
+        Title = L.T("Telegram Remote Control");
         Width = 560;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -48,14 +48,14 @@ public sealed class TelegramSetupWindow : Window
         _token = new TextBox { Name = "Token", PasswordChar = '•', Watermark = "123456789:AA…" };
         _eye = new VsIcon { Kind = "Eye", Width = 14, Height = 14 };
         var show = new Button { Name = "ShowToken", Content = _eye, Padding = new Thickness(8, 0), VerticalAlignment = VerticalAlignment.Stretch };
-        ToolTip.SetTip(show, "Show the token");
+        ToolTip.SetTip(show, L.T("Show the token"));
         show.Click += (_, _) =>
         {
             var shown = _token.PasswordChar != '\0';
             _token.PasswordChar = shown ? '\0' : '•';
             _eye.Kind = shown ? "EyeOff" : "Eye";
         };
-        _check = new Button { Name = "Check", Content = "Check", MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
+        _check = new Button { Name = "Check", Content = L.T("Check"), MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
         _check.Click += async (_, _) => await CheckAsync();
         _token.KeyDown += async (_, e) =>
         {
@@ -68,19 +68,19 @@ public sealed class TelegramSetupWindow : Window
         _tokenState = new TextBlock { Name = "TokenState", FontSize = 12, TextWrapping = TextWrapping.Wrap };
 
         _groupText = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = muted };
-        _groupStep = new StackPanel { Spacing = 6, Children = { Heading("2. A group with topics"), _groupText } };
+        _groupStep = new StackPanel { Spacing = 6, Children = { Heading(L.T("2. A group with topics")), _groupText } };
 
         _code = new TextBox { Name = "Code", IsReadOnly = true, FontFamily = new FontFamily("monospace"), FontSize = 15 };
-        _copy = new Button { Name = "Copy", Content = "Copy", MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
+        _copy = new Button { Name = "Copy", Content = L.T("Copy"), MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
         _copy.Click += async (_, _) =>
         {
             if (Clipboard is { } clipboard && _code.Text is { Length: > 0 } text)
             {
                 await clipboard.SetTextAsync(text);
-                _copy.Content = "Copied";
+                _copy.Content = L.T("Copied");
             }
         };
-        _again = new Button { Name = "PairAgain", Content = "Pair with another group", IsVisible = false };
+        _again = new Button { Name = "PairAgain", Content = L.T("Pair with another group"), IsVisible = false };
         _again.Click += (_, _) =>
         {
             _remote.BeginPairing();
@@ -92,8 +92,8 @@ public sealed class TelegramSetupWindow : Window
             Spacing = 6,
             Children =
             {
-                Heading("3. Pair it"),
-                new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = muted, Text = "Send this in the group. Whoever sends it there is the one Karvon hears; no one else, and nowhere else." },
+                Heading(L.T("3. Pair it")),
+                new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = muted, Text = L.T("Send this in the group. Whoever sends it there is the one Karvon hears; no one else, and nowhere else.") },
                 new DockPanel { Children = { Docked(_copy, Dock.Right), _code } },
                 _pairState,
                 _again,
@@ -108,10 +108,10 @@ public sealed class TelegramSetupWindow : Window
             Child = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                Text = "The vault has no passphrase: the token and the pairing are kept until Karvon closes. Set one (Tools > Vault > Set Passphrase) to keep them.",
+                Text = L.T("The vault has no passphrase: the token and the pairing are kept until Karvon closes. Set one (Tools > Vault > Set Passphrase) to keep them."),
             },
         };
-        var close = new Button { Name = "Close", Content = "Close", IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+        var close = new Button { Name = "Close", Content = L.T("Close"), IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close();
 
         Content = new StackPanel
@@ -125,13 +125,13 @@ public sealed class TelegramSetupWindow : Window
                     Spacing = 6,
                     Children =
                     {
-                        new TextBlock { Text = "Remote control over Telegram", FontSize = 17, FontWeight = FontWeight.SemiBold },
+                        new TextBlock { Text = L.T("Remote control over Telegram"), FontSize = 17, FontWeight = FontWeight.SemiBold },
                         new TextBlock
                         {
                             TextWrapping = TextWrapping.Wrap, Foreground = muted,
-                            Text = "Your conversations in a Telegram group of yours: each in a topic of its own, what it does as it goes, its questions "
+                            Text = L.T("Your conversations in a Telegram group of yours: each in a topic of its own, what it does as it goes, its questions "
                                 + "with Allow and Deny, its answer when it ends. A message in its topic is a prompt for it; one in General begins a new "
-                                + "conversation. The token is kept in the vault's sealed part, which no agent reaches.",
+                                + "conversation. The token is kept in the vault's sealed part, which no agent reaches."),
                         },
                     },
                 },
@@ -140,8 +140,8 @@ public sealed class TelegramSetupWindow : Window
                     Spacing = 6,
                     Children =
                     {
-                        Heading("1. A bot"),
-                        new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = muted, Text = "In Telegram, send /newbot to @BotFather and paste the token it gives." },
+                        Heading(L.T("1. A bot")),
+                        new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = muted, Text = L.T("In Telegram, send /newbot to @BotFather and paste the token it gives.") },
                         new DockPanel { Children = { Docked(_check, Dock.Right), Docked(show, Dock.Right), _token } },
                         _tokenState,
                     },
@@ -165,7 +165,7 @@ public sealed class TelegramSetupWindow : Window
         if ((_token.Text ?? "").Trim() is not { Length: > 0 } token)
             return;
         _check.IsEnabled = false;
-        _tokenState.Text = "Asking Telegram…";
+        _tokenState.Text = L.T("Asking Telegram…");
         _tokenState.Foreground = Brush("VsGrayTextBrush", "#A7A7AE");
         var problem = await _remote.SetTokenAsync(token);
         _check.IsEnabled = true;
@@ -187,18 +187,18 @@ public sealed class TelegramSetupWindow : Window
         var pairing = _remote.Pairing;
         if (hasToken && _tokenState.Foreground != Bad)
         {
-            _tokenState.Text = "✓ The bot is set up" + (_remote.BotName is { } name ? $": {name}" : "") + ". Paste another token to change it.";
+            _tokenState.Text = _remote.BotName is { } name ? L.F("✓ The bot is set up: {0}. Paste another token to change it.", name) : L.T("✓ The bot is set up. Paste another token to change it.");
             _tokenState.Foreground = Good;
         }
         _groupStep.IsEnabled = _pairStep.IsEnabled = hasToken;
         _groupStep.Opacity = _pairStep.Opacity = hasToken ? 1 : 0.5;
-        var bot = _remote.BotName ?? "your bot";
-        _groupText.Text = $"Create a group (or use one of yours), turn Topics on in its settings, and add {bot} to it as an administrator who may manage topics.";
+        var bot = _remote.BotName ?? L.T("your bot");
+        _groupText.Text = L.F("Create a group (or use one of yours), turn Topics on in its settings, and add {0} to it as an administrator who may manage topics.", bot);
         if (pairing is not null)
         {
             _code.Text = "";
             _code.IsVisible = _copy.IsVisible = false;
-            _pairState.Text = $"✓ Paired with “{pairing.ChatTitle}”: Karvon hears {pairing.UserName} alone there.";
+            _pairState.Text = L.F("✓ Paired with “{0}”: Karvon hears {1} alone there.", pairing.ChatTitle, pairing.UserName);
             _pairState.Foreground = Good;
             _again.IsVisible = true;
         }
@@ -207,7 +207,9 @@ public sealed class TelegramSetupWindow : Window
             var code = hasToken ? _remote.PairingCode ?? _remote.BeginPairing() : null;
             _code.Text = code is null ? "" : "/pair " + code;
             _code.IsVisible = _copy.IsVisible = true;
-            _pairState.Text = !hasToken ? "" : _remote.State.StartsWith("Waiting", StringComparison.Ordinal) ? "Waiting for it to be sent… (the code is good for 15 minutes)" : _remote.State;
+            // The state is in Karvon's language: compared with the waiting one as it says it.
+            var state = _remote.State;
+            _pairState.Text = !hasToken ? "" : code is not null && state == L.F("Waiting for “/pair {0}” in your group", code) ? L.T("Waiting for it to be sent… (the code is good for 15 minutes)") : state;
             _pairState.Foreground = Brush("VsGrayTextBrush", "#A7A7AE");
             _again.IsVisible = false;
         }

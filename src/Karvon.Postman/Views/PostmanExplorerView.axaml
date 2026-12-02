@@ -22,28 +22,28 @@
 
   <DockPanel>
     <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
-      <TextBlock Classes="toolTitle" Text="Postman" />
+      <TextBlock Classes="toolTitle" v:Loc.Text="Postman" />
     </Border>
     <Border DockPanel.Dock="Top" Padding="4,2">
       <StackPanel Orientation="Horizontal" Spacing="2">
-        <Button Name="NewCollectionButton" Classes="tbi" Command="{Binding NewCollectionCommand}" ToolTip.Tip="New Collection…"><v:VsIcon Kind="Plus" /></Button>
-        <Button Classes="tbi" Command="{Binding NewEnvironmentCommand}" ToolTip.Tip="New Environment…"><v:VsIcon Kind="Globe" /></Button>
-        <Button Classes="tbi" Command="{Binding OpenFilesCommand}" ToolTip.Tip="Open Collections and Environments…"><v:VsIcon Kind="Open" /></Button>
-        <Button Classes="tbi" Command="{Binding CookiesCommand}" ToolTip.Tip="Cookies"><v:VsIcon Kind="History" /></Button>
-        <Button Classes="tbi" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
+        <Button Name="NewCollectionButton" Classes="tbi" Command="{Binding NewCollectionCommand}" v:Loc.Tip="New Collection…"><v:VsIcon Kind="Plus" /></Button>
+        <Button Classes="tbi" Command="{Binding NewEnvironmentCommand}" v:Loc.Tip="New Environment…"><v:VsIcon Kind="Globe" /></Button>
+        <Button Classes="tbi" Command="{Binding OpenFilesCommand}" v:Loc.Tip="Open Collections and Environments…"><v:VsIcon Kind="Open" /></Button>
+        <Button Classes="tbi" Command="{Binding CookiesCommand}" v:Loc.Tip="Cookies"><v:VsIcon Kind="History" /></Button>
+        <Button Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
       </StackPanel>
     </Border>
     <ComboBox Name="EnvironmentBox" DockPanel.Dock="Top" Margin="4,0,4,4" HorizontalAlignment="Stretch" ItemsSource="{Binding Environments}" SelectedItem="{Binding Environment}"
-              ToolTip.Tip="The environment requests are sent with" IsVisible="{Binding !IsEmpty}" />
-    <TextBox Name="FilterBox" DockPanel.Dock="Top" Classes="search" Margin="4,0,4,4" Text="{Binding Filter}" PlaceholderText="Search requests" IsVisible="{Binding !IsEmpty}" />
+              v:Loc.Tip="The environment requests are sent with" IsVisible="{Binding !IsEmpty}" />
+    <TextBox Name="FilterBox" DockPanel.Dock="Top" Classes="search" Margin="4,0,4,4" Text="{Binding Filter}" v:Loc.PlaceholderText="Search requests" IsVisible="{Binding !IsEmpty}" />
 
     <Panel>
       <StackPanel IsVisible="{Binding IsEmpty}" Margin="12,10" Spacing="8">
-        <TextBlock Text="No Postman collections here" FontWeight="SemiBold" />
+        <TextBlock v:Loc.Text="No Postman collections here" FontWeight="SemiBold" />
         <TextBlock Classes="dkMuted" TextWrapping="Wrap"
-                   Text="Collections and environments are found in the open folder (*.postman_collection.json, *.postman_environment.json, as Postman exports them). Open others, or make a new one: it is a Postman v2.1 file, which Postman imports." />
-        <Button Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding NewCollectionCommand}" Content="New Collection…" />
-        <Button Classes="dkOutline" HorizontalAlignment="Left" Command="{Binding OpenFilesCommand}" Content="Open Files…" />
+                   v:Loc.Text="Collections and environments are found in the open folder (*.postman_collection.json, *.postman_environment.json, as Postman exports them). Open others, or make a new one: it is a Postman v2.1 file, which Postman imports." />
+        <Button Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding NewCollectionCommand}" v:Loc.Content="New Collection…" />
+        <Button Classes="dkOutline" HorizontalAlignment="Left" Command="{Binding OpenFilesCommand}" v:Loc.Content="Open Files…" />
       </StackPanel>
 
       <TreeView Name="Tree" ItemsSource="{Binding Roots}" SelectedItem="{Binding Selected}" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -53,16 +53,16 @@
             <Grid Classes="node" ColumnDefinitions="Auto,*" ToolTip.Tip="{Binding Detail}">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Open" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanOpen}" />
-                  <MenuItem Header="Run…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).RunCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsContainer}" />
-                  <MenuItem Header="Use This Environment" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).UseCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanUse}" />
-                  <MenuItem Header="New Request…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).NewRequestCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsContainer}" />
-                  <MenuItem Header="New Folder…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).NewFolderCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsContainer}" />
-                  <MenuItem Header="Rename…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanRename}" />
-                  <MenuItem Header="Duplicate" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DuplicateCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsItem}" />
-                  <MenuItem Header="Open JSON" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).OpenFileCommand}" CommandParameter="{Binding}" IsVisible="{Binding HasFile}" />
-                  <MenuItem Header="Remove from the List" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsOpened}" />
-                  <MenuItem Header="Delete…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanDelete}" />
+                  <MenuItem v:Loc.Header="Open" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanOpen}" />
+                  <MenuItem v:Loc.Header="Run…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).RunCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsContainer}" />
+                  <MenuItem v:Loc.Header="Use This Environment" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).UseCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanUse}" />
+                  <MenuItem v:Loc.Header="New Request…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).NewRequestCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsContainer}" />
+                  <MenuItem v:Loc.Header="New Folder…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).NewFolderCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsContainer}" />
+                  <MenuItem v:Loc.Header="Rename…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanRename}" />
+                  <MenuItem v:Loc.Header="Duplicate" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DuplicateCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsItem}" />
+                  <MenuItem v:Loc.Header="Open JSON" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).OpenFileCommand}" CommandParameter="{Binding}" IsVisible="{Binding HasFile}" />
+                  <MenuItem v:Loc.Header="Remove from the List" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsOpened}" />
+                  <MenuItem v:Loc.Header="Delete…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanDelete}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <Panel VerticalAlignment="Center">

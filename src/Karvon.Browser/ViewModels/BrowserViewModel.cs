@@ -55,10 +55,10 @@ public sealed partial class BrowserViewModel : ObservableObject, IDisposable
 
     public bool CanKeepLogins => _logins.CanKeep;
 
-    public string ProfileText => $"Karvon's profile: {_browser.Profile}";
+    public string ProfileText => L.F("Karvon's profile: {0}", _browser.Profile);
 
-    public string StatusText => Error ?? (IsRunning ? $"Running · {(Tabs.Count == 1 ? "1 tab" : $"{Tabs.Count} tabs")}"
-        : _chrome() is { } chrome ? $"Not running · {Path.GetFileName(chrome)}" : "No Chrome is installed (nor Chromium, nor Edge)");
+    public string StatusText => Error ?? (IsRunning ? L.F("Running · {0}", Tabs.Count == 1 ? L.T("1 tab") : L.F("{0} tabs", Tabs.Count))
+        : _chrome() is { } chrome ? L.F("Not running · {0}", Path.GetFileName(chrome)) : L.T("No Chrome is installed (nor Chromium, nor Edge)"));
 
     void OnChanged() => Dispatcher.UIThread.Post(Refresh);
 
@@ -201,7 +201,7 @@ public sealed partial class AddLoginDialog(string site) : OverlayDialog("Add Sig
     public partial string Password { get; set; } = "";
 
     public string? Problem =>
-        Site.Trim().Length > 0 && BrowserLogins.OriginOf(Site) is null ? "The site: its address (https://example.com)."
+        Site.Trim().Length > 0 && BrowserLogins.OriginOf(Site) is null ? L.T("The site: its address (https://example.com).")
         : null;
 
     public override bool CanConfirm => Problem is null && BrowserLogins.OriginOf(Site) is not null && Username.Trim().Length > 0 && Password.Length > 0;

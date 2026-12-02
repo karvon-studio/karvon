@@ -179,13 +179,13 @@ public sealed partial class DataCompareViewModel : DocumentViewModel
     public TableEndpoint Target { get; }
 
     /// <inheritdoc />
-    public override string Title => Source.Table is { } s && Target.Table is { } t ? $"Data: {s.Name} ↔ {t.Name}" : "Data Compare";
+    public override string Title => Source.Table is { } s && Target.Table is { } t ? L.F("Data: {0} ↔ {1}", s.Name, t.Name) : L.T("Data Compare");
 
     /// <inheritdoc />
     public override string IconKind => "Table";
 
     /// <inheritdoc />
-    public override string ToolTip => $"Data Compare — {Source.Label} → {Target.Label}";
+    public override string ToolTip => L.F("Data Compare — {0} → {1}", Source.Label, Target.Label);
 
     /// <summary>Gets the differing rows.</summary>
     public ObservableCollection<DataDiffRow> Rows { get; } = [];
@@ -204,7 +204,7 @@ public sealed partial class DataCompareViewModel : DocumentViewModel
     {
         if (Source.Table is not { } sourceTable || Target.Table is not { } targetTable)
         {
-            Fail("Choose a source and a target table.");
+            Fail(L.T("Choose a source and a target table."));
             return;
         }
 
@@ -264,7 +264,7 @@ public sealed partial class DataCompareViewModel : DocumentViewModel
             var applied = await DataComparer.ApplyAsync(target, table.Ref, result, changes);
             IsBusy = false;
             await CompareAsync();
-            Status = $"Applied {applied:N0} change(s). " + Summary;
+            Status = L.F("Applied {0:N0} change(s). ", applied) + Summary;
         }
         catch (IntrospectionException ex)
         {

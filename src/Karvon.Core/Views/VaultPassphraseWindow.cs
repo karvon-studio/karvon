@@ -27,7 +27,7 @@ public sealed class VaultPassphraseWindow : Window
 
     public VaultPassphraseWindow(bool change)
     {
-        Title = change ? "Change the Vault's Passphrase" : "Vault Passphrase";
+        Title = change ? L.T("Change the Vault's Passphrase") : L.T("Vault Passphrase");
         Width = 500;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -37,16 +37,16 @@ public sealed class VaultPassphraseWindow : Window
         Foreground = Brush("VsTextBrush", "#E6E6E8");
         var muted = Brush("VsGrayTextBrush", "#A7A7AE");
 
-        _first = new TextBox { Name = "Passphrase", PasswordChar = '•', Watermark = "Passphrase" };
-        _again = new TextBox { Name = "Again", PasswordChar = '•', Watermark = "The passphrase again" };
+        _first = new TextBox { Name = "Passphrase", PasswordChar = '•', Watermark = L.T("Passphrase") };
+        _again = new TextBox { Name = "Again", PasswordChar = '•', Watermark = L.T("The passphrase again") };
         _eye = new VsIcon { Kind = "Eye", Width = 14, Height = 14 };
         var show = new Button { Name = "Show", Content = _eye, Padding = new Thickness(8, 0), VerticalAlignment = VerticalAlignment.Stretch };
-        ToolTip.SetTip(show, "Show the passphrase");
+        ToolTip.SetTip(show, L.T("Show the passphrase"));
         show.Click += (_, _) => Show(_first.PasswordChar != '\0');
         _length = new TextBlock { Name = "Length", FontSize = 12 };
         _same = new TextBlock { Name = "Same", FontSize = 12 };
-        _set = new Button { Name = "Set", Content = change ? "Change Passphrase" : "Set Passphrase", IsDefault = true, IsEnabled = false, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
-        var cancel = new Button { Name = "Cancel", Content = "Cancel", IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        _set = new Button { Name = "Set", Content = change ? L.T("Change Passphrase") : L.T("Set Passphrase"), IsDefault = true, IsEnabled = false, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var cancel = new Button { Name = "Cancel", Content = L.T("Cancel"), IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         _set.Click += (_, _) =>
         {
             if (Problem(_first.Text ?? "", _again.Text ?? "") is null)
@@ -71,12 +71,11 @@ public sealed class VaultPassphraseWindow : Window
             Spacing = 10,
             Children =
             {
-                new TextBlock { Text = change ? "Change the vault's passphrase" : "A passphrase for Karvon's vault", FontSize = 17, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = change ? L.T("Change the vault's passphrase") : L.T("A passphrase for Karvon's vault"), FontSize = 17, FontWeight = FontWeight.SemiBold },
                 new TextBlock
                 {
                     TextWrapping = TextWrapping.Wrap, Foreground = muted,
-                    Text = "Karvon Studio asks for it each time it starts. The vault's key is then kept by it alone, not in the system keyring, "
-                        + "where any program you run can ask for it; and the values of Postman's environments are kept from one session to the next.",
+                    Text = L.T("Karvon Studio asks for it each time it starts. The vault's key is then kept by it alone, not in the system keyring, where any program you run can ask for it; and the values of Postman's environments are kept from one session to the next."),
                 },
                 new DockPanel { Children = { Docked(show, Dock.Right), _first } },
                 _again,
@@ -90,9 +89,7 @@ public sealed class VaultPassphraseWindow : Window
                     Child = new TextBlock
                     {
                         TextWrapping = TextWrapping.Wrap,
-                        Text = "Forgotten, it cannot be recovered or reset, by Karvon or anyone. You could only forget the vault when Karvon asks for it: "
-                            + "you sign in again to what it kept (Jira, the data sources, the servers, GitLab), and the values of Postman's "
-                            + "environments are lost. Keep it in a password manager.",
+                        Text = L.T("Forgotten, it cannot be recovered or reset, by Karvon or anyone. You could only forget the vault when Karvon asks for it: you sign in again to what it kept (Jira, the data sources, the servers, GitLab), and the values of Postman's environments are lost. Keep it in a password manager."),
                     },
                 },
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { cancel, _set } },
@@ -104,8 +101,8 @@ public sealed class VaultPassphraseWindow : Window
 
     /// <summary>What keeps <paramref name="first"/> from being the passphrase, typed again as <paramref name="again"/>; null when nothing does.</summary>
     public static string? Problem(string first, string again) =>
-        first.Length < SecretVault.MinPassphrase ? $"{SecretVault.MinPassphrase} characters at least: {first.Length} so far"
-        : again != first ? "The two are not the same"
+        first.Length < SecretVault.MinPassphrase ? L.F("{0} characters at least: {1} so far", SecretVault.MinPassphrase, first.Length)
+        : again != first ? L.T("The two are not the same")
         : null;
 
     void Check()
@@ -113,10 +110,10 @@ public sealed class VaultPassphraseWindow : Window
         var first = _first.Text ?? "";
         var again = _again.Text ?? "";
         var longEnough = first.Length >= SecretVault.MinPassphrase;
-        _length.Text = longEnough ? $"✓ {SecretVault.MinPassphrase} characters at least" : $"{SecretVault.MinPassphrase} characters at least: {first.Length} so far";
+        _length.Text = longEnough ? L.F("✓ {0} characters at least", SecretVault.MinPassphrase) : L.F("{0} characters at least: {1} so far", SecretVault.MinPassphrase, first.Length);
         _length.Foreground = longEnough ? Good : first.Length > 0 ? Bad : Brush("VsGrayTextBrush", "#A7A7AE");
         var same = again.Length > 0 && again == first;
-        _same.Text = again.Length == 0 ? "Typed again below, the same" : same ? "✓ The two are the same" : "The two are not the same";
+        _same.Text = again.Length == 0 ? L.T("Typed again below, the same") : same ? L.T("✓ The two are the same") : L.T("The two are not the same");
         _same.Foreground = same ? Good : again.Length > 0 ? Bad : Brush("VsGrayTextBrush", "#A7A7AE");
         _set.IsEnabled = Problem(first, again) is null;
     }

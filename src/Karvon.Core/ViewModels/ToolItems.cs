@@ -124,5 +124,5 @@ public sealed partial class OutputChannel : ObservableObject
         Cleared?.Invoke();
     }
 
-    public override string ToString() => Name;
+    public override string ToString() => L.T(Name);
 }

@@ -223,7 +223,7 @@ public sealed partial class PackagesViewModel : DocumentTab
     /// <summary>The project's dependencies read again, and each one's latest version from the registry.</summary>
     async Task RefreshInstalledAsync()
     {
-        await BusyAsync("Reading the installed packages...", async ct =>
+        await BusyAsync(L.T("Reading the installed packages..."), async ct =>
         {
             _dependencies = _source.Dependencies();
             using var gate = new SemaphoreSlim(8);
@@ -299,8 +299,8 @@ public sealed partial class PackagesViewModel : DocumentTab
             Status = Packages.Count > 0 ? "" : Tab switch
             {
                 PackagesTab.Browse when text.Length == 0 => $"Search {_source.Registry} for a package.",
-                PackagesTab.Updates => "All packages are up to date.",
-                _ => "No packages found.",
+                PackagesTab.Updates => L.T("All packages are up to date."),
+                _ => L.T("No packages found."),
             };
         }, cts.Token);
     }
@@ -404,7 +404,7 @@ public sealed partial class PackagesViewModel : DocumentTab
         if (failure is not null)
             Status = failure;
         else if (Status.Length == 0)
-            Status = "Done.";
+            Status = L.T("Done.");
     }
 
     static string LastLine(List<string> lines) =>

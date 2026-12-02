@@ -48,7 +48,7 @@ public sealed partial class AddItemViewModel : ObservableObject
     public partial string Search { get; set; } = "";
 
     /// <summary>Why the name cannot be used ("already exists"...), or null.</summary>
-    public string? Error => SelectedTemplate is { } t ? ItemTemplates.Validate(Folder, ItemTemplates.FileName(t.Template, Name)) : "Choose a template.";
+    public string? Error => SelectedTemplate is { } t ? ItemTemplates.Validate(Folder, ItemTemplates.FileName(t.Template, Name)) : L.T("Choose a template.");
 
     public bool CanAdd => Error is null;
 

@@ -41,19 +41,19 @@
 
   <DockPanel>
     <Border DockPanel.Dock="Top" Background="{StaticResource VsToolWindowBrush}">
-      <TextBlock Classes="toolTitle" Text="Docker Explorer" />
+      <TextBlock Classes="toolTitle" v:Loc.Text="Docker Explorer" />
     </Border>
     <Border DockPanel.Dock="Top" Padding="4,2">
       <StackPanel Orientation="Horizontal" Spacing="2">
-        <Button Name="RefreshButton" Classes="tbi" Command="{Binding RefreshAllCommand}" IsEnabled="{Binding IsEngineRunning}" ToolTip.Tip="Refresh">
+        <Button Name="RefreshButton" Classes="tbi" Command="{Binding RefreshAllCommand}" IsEnabled="{Binding IsEngineRunning}" v:Loc.Tip="Refresh">
           <v:VsIcon Kind="Refresh" />
         </Button>
-        <Button Classes="tbi" Command="{Binding CollapseAllCommand}" ToolTip.Tip="Collapse All">
+        <Button Classes="tbi" Command="{Binding CollapseAllCommand}" v:Loc.Tip="Collapse All">
           <v:VsIcon Kind="CollapseAll" />
         </Button>
       </StackPanel>
     </Border>
-    <TextBox Name="FilterBox" DockPanel.Dock="Top" Classes="search" Margin="4,0,4,4" Text="{Binding Filter}" PlaceholderText="Search Docker Explorer"
+    <TextBox Name="FilterBox" DockPanel.Dock="Top" Classes="search" Margin="4,0,4,4" Text="{Binding Filter}" v:Loc.PlaceholderText="Search Docker Explorer"
              IsVisible="{Binding IsEngineRunning}" />
 
     <!-- The engine, and what the running containers use (Docker Desktop's status bar) -->
@@ -62,7 +62,7 @@
         <Grid ColumnDefinitions="Auto,*">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Ellipse Classes="dot" Classes.running="{Binding IsEngineRunning}" Classes.failing="{Binding IsEngineStopped}" Width="7" Height="7" />
-            <TextBlock Name="EngineStatus" Text="{Binding EngineStatusText}" FontSize="11" VerticalAlignment="Center" />
+            <TextBlock Name="EngineStatus" Text="{v:Tr EngineStatusText}" FontSize="11" VerticalAlignment="Center" />
           </StackPanel>
           <TextBlock Grid.Column="1" Text="{Binding VersionText}" FontSize="11" Classes="dkMuted" HorizontalAlignment="Right" VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis" Margin="8,0,0,0" />
@@ -74,17 +74,17 @@
     </Border>
 
     <Panel>
-      <TextBlock IsVisible="{Binding IsEngineStarting}" Text="Connecting to the Docker engine…" Classes="dkMuted" Margin="12,10" TextWrapping="Wrap" />
+      <TextBlock IsVisible="{Binding IsEngineStarting}" v:Loc.Text="Connecting to the Docker engine…" Classes="dkMuted" Margin="12,10" TextWrapping="Wrap" />
 
       <!-- Not installed, not running, or no access -->
       <StackPanel Name="EngineStopped" IsVisible="{Binding IsEngineStopped}" Margin="12,10" Spacing="8">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <v:VsIcon Kind="Docker" Width="20" Height="20" Foreground="{kt:ThemeBrush '#5A6270'}" />
-          <TextBlock Text="The Docker engine is not available" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock v:Loc.Text="The Docker engine is not available" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
         </StackPanel>
         <SelectableTextBlock Text="{Binding EngineMessage}" TextWrapping="Wrap" Classes="dkMuted dkMono" FontSize="11" />
-        <TextBlock Text="{Binding EngineHint}" TextWrapping="Wrap" IsVisible="{Binding EngineHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <Button Name="RetryButton" Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding RetryCommand}" Content="Retry" />
+        <TextBlock Text="{v:Tr EngineHint}" TextWrapping="Wrap" IsVisible="{Binding EngineHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Name="RetryButton" Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding RetryCommand}" v:Loc.Content="Retry" />
       </StackPanel>
 
       <TreeView Name="Tree" ItemsSource="{Binding Sections}" IsVisible="{Binding IsEngineRunning}" Background="Transparent"
@@ -95,20 +95,20 @@
             <Grid Classes="dkNode" ColumnDefinitions="Auto,*">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="{Binding Title, StringFormat=Open {0}}" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
-                  <MenuItem Header="Refresh" Command="{Binding Explorer.RefreshAllCommand}" />
+                  <MenuItem Header="{v:Tr OpenText}" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
+                  <MenuItem v:Loc.Header="Refresh" Command="{Binding Explorer.RefreshAllCommand}" />
                   <Separator IsVisible="{Binding HasCompose}" />
-                  <MenuItem Header="Compose Up" Command="{Binding Explorer.Containers.ComposeUpCommand}" IsVisible="{Binding HasCompose}" />
-                  <MenuItem Header="Compose Down" Command="{Binding Explorer.Containers.ComposeDownCommand}" IsVisible="{Binding HasCompose}" />
+                  <MenuItem v:Loc.Header="Compose Up" Command="{Binding Explorer.Containers.ComposeUpCommand}" IsVisible="{Binding HasCompose}" />
+                  <MenuItem v:Loc.Header="Compose Down" Command="{Binding Explorer.Containers.ComposeDownCommand}" IsVisible="{Binding HasCompose}" />
                   <Separator IsVisible="{Binding !IsContainers}" />
-                  <MenuItem Header="Clean Up Unused Images…" Command="{Binding Explorer.Images.CleanUpCommand}" IsVisible="{Binding IsImages}" />
-                  <MenuItem Header="Create Volume…" Command="{Binding Explorer.Volumes.CreateCommand}" IsVisible="{Binding IsVolumes}" />
-                  <MenuItem Header="Create Network…" Command="{Binding Explorer.Networks.CreateCommand}" IsVisible="{Binding IsNetworks}" />
+                  <MenuItem v:Loc.Header="Clean Up Unused Images…" Command="{Binding Explorer.Images.CleanUpCommand}" IsVisible="{Binding IsImages}" />
+                  <MenuItem v:Loc.Header="Create Volume…" Command="{Binding Explorer.Volumes.CreateCommand}" IsVisible="{Binding IsVolumes}" />
+                  <MenuItem v:Loc.Header="Create Network…" Command="{Binding Explorer.Networks.CreateCommand}" IsVisible="{Binding IsNetworks}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <v:VsIcon Kind="{Binding Icon}" Width="15" Height="15" Foreground="{kt:ThemeBrush '#4DAAFC'}" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Count}" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
+                <Run Text="{v:Tr Title}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Count}" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
               </TextBlock>
             </Grid>
           </TreeDataTemplate>
@@ -118,10 +118,10 @@
             <Grid Classes="dkNode" ColumnDefinitions="Auto,*,Auto,Auto" ToolTip.Tip="{Binding StateText}">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="{Binding StartStopTip}" Command="{Binding StartStopCommand}" IsEnabled="{Binding IsIdle}" />
-                  <MenuItem Header="Restart" Command="{Binding RestartCommand}" IsEnabled="{Binding IsIdle}" />
+                  <MenuItem Header="{v:Tr StartStopTip}" Command="{Binding StartStopCommand}" IsEnabled="{Binding IsIdle}" />
+                  <MenuItem v:Loc.Header="Restart" Command="{Binding RestartCommand}" IsEnabled="{Binding IsIdle}" />
                   <Separator />
-                  <MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsIdle}" />
+                  <MenuItem v:Loc.Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsIdle}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <v:VsIcon Kind="DockerStack" Width="15" Height="15" Classes="state"
@@ -134,11 +134,11 @@
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0">
                 <v:VsIcon Kind="Warning" Width="13" Height="13" IsVisible="{Binding HasProblems}" ToolTip.Tip="{Binding ProblemsText}" />
                 <Border Classes="pill blue" IsVisible="{Binding IsThisSolution}" Padding="6,0">
-                  <TextBlock Text="This solution" FontSize="10" />
+                  <TextBlock v:Loc.Text="This solution" FontSize="10" />
                 </Border>
               </StackPanel>
               <StackPanel Grid.Column="3" Classes="rowActions" Orientation="Horizontal" Margin="4,0,0,0">
-                <Button Classes="tbi" Command="{Binding StartStopCommand}" IsEnabled="{Binding IsIdle}" ToolTip.Tip="{Binding StartStopTip}">
+                <Button Classes="tbi" Command="{Binding StartStopCommand}" IsEnabled="{Binding IsIdle}" ToolTip.Tip="{v:Tr StartStopTip}">
                   <Panel>
                     <v:VsIcon Kind="DockerStop" IsVisible="{Binding IsUp}" />
                     <v:VsIcon Kind="DockerPlay" IsVisible="{Binding !IsUp}" />
@@ -152,21 +152,21 @@
             <Grid Classes="dkNode" ColumnDefinitions="Auto,*,Auto,Auto" ToolTip.Tip="{Binding Image}">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
-                  <MenuItem Header="Open Shell" Command="{Binding OpenTabCommand}" CommandParameter="exec" IsEnabled="{Binding IsRunning}" />
-                  <MenuItem Header="Inspect" Command="{Binding OpenTabCommand}" CommandParameter="inspect" />
-                  <MenuItem Header="Stats" Command="{Binding OpenTabCommand}" CommandParameter="stats" IsEnabled="{Binding IsRunning}" />
+                  <MenuItem v:Loc.Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
+                  <MenuItem v:Loc.Header="Open Shell" Command="{Binding OpenTabCommand}" CommandParameter="exec" IsEnabled="{Binding IsRunning}" />
+                  <MenuItem v:Loc.Header="Inspect" Command="{Binding OpenTabCommand}" CommandParameter="inspect" />
+                  <MenuItem v:Loc.Header="Stats" Command="{Binding OpenTabCommand}" CommandParameter="stats" IsEnabled="{Binding IsRunning}" />
                   <Separator />
-                  <MenuItem Header="{Binding StartStopTip}" Command="{Binding StartStopCommand}" IsEnabled="{Binding IsIdle}" />
-                  <MenuItem Header="Restart" Command="{Binding RestartCommand}" IsEnabled="{Binding IsIdle}" />
-                  <MenuItem Header="{Binding PauseResumeText}" Command="{Binding PauseResumeCommand}" IsEnabled="{Binding IsUp}" />
-                  <MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsIdle}" />
+                  <MenuItem Header="{v:Tr StartStopTip}" Command="{Binding StartStopCommand}" IsEnabled="{Binding IsIdle}" />
+                  <MenuItem v:Loc.Header="Restart" Command="{Binding RestartCommand}" IsEnabled="{Binding IsIdle}" />
+                  <MenuItem Header="{v:Tr PauseResumeText}" Command="{Binding PauseResumeCommand}" IsEnabled="{Binding IsUp}" />
+                  <MenuItem v:Loc.Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsIdle}" />
                   <Separator />
-                  <MenuItem Header="Open in Browser" Command="{Binding OpenPortCommand}" IsVisible="{Binding HasPorts}" />
-                  <MenuItem Header="Open Image" Command="{Binding OpenImageCommand}" />
-                  <MenuItem Header="Ask Claude" Command="{Binding AskClaudeCommand}" />
-                  <MenuItem Header="Copy Container ID" Click="OnCopy" Tag="{Binding Container.Id}" />
-                  <MenuItem Header="Copy Name" Click="OnCopy" Tag="{Binding Name}" />
+                  <MenuItem v:Loc.Header="Open in Browser" Command="{Binding OpenPortCommand}" IsVisible="{Binding HasPorts}" />
+                  <MenuItem v:Loc.Header="Open Image" Command="{Binding OpenImageCommand}" />
+                  <MenuItem v:Loc.Header="Ask Claude" Command="{Binding AskClaudeCommand}" />
+                  <MenuItem v:Loc.Header="Copy Container ID" Click="OnCopy" Tag="{Binding Container.Id}" />
+                  <MenuItem v:Loc.Header="Copy Name" Click="OnCopy" Tag="{Binding Name}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <v:VsIcon Kind="DockerContainer" Width="15" Height="15" Classes="state"
@@ -174,11 +174,11 @@
                         Classes.paused="{Binding StateKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=paused}"
                         Classes.failing="{Binding StateKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=failing}" />
               <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding TreeText}" Foreground="{kt:ThemeBrush '#A7A7AE'}" /><Run Text="  " /><Run Text="{Binding BusyText}" Foreground="{kt:ThemeBrush '#79A6F6'}" />
+                <Run Text="{Binding Name}" /><Run Text="  " /><Run Text="{Binding TreeText}" Foreground="{kt:ThemeBrush '#A7A7AE'}" /><Run Text="  " /><Run Text="{v:Tr BusyText}" Foreground="{kt:ThemeBrush '#79A6F6'}" />
               </TextBlock>
               <v:VsIcon Grid.Column="2" Kind="Warning" Width="13" Height="13" Margin="4,0,0,0" IsVisible="{Binding HasProblems}" ToolTip.Tip="{Binding ProblemsText}" />
               <StackPanel Grid.Column="3" Classes="rowActions" Orientation="Horizontal" Margin="4,0,0,0">
-                <Button Classes="tbi" Command="{Binding StartStopCommand}" IsEnabled="{Binding IsIdle}" ToolTip.Tip="{Binding StartStopTip}">
+                <Button Classes="tbi" Command="{Binding StartStopCommand}" IsEnabled="{Binding IsIdle}" ToolTip.Tip="{v:Tr StartStopTip}">
                   <Panel>
                     <v:VsIcon Kind="DockerStop" IsVisible="{Binding IsUp}" />
                     <v:VsIcon Kind="DockerPlay" IsVisible="{Binding !IsUp}" />
@@ -189,15 +189,15 @@
           </DataTemplate>
 
           <DataTemplate DataType="dvm:ImageRow">
-            <Grid Classes="dkNode" ColumnDefinitions="Auto,*" ToolTip.Tip="{Binding StatusText}">
+            <Grid Classes="dkNode" ColumnDefinitions="Auto,*" ToolTip.Tip="{v:Tr StatusText}">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
-                  <MenuItem Header="Run…" Command="{Binding RunCommand}" />
+                  <MenuItem v:Loc.Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
+                  <MenuItem v:Loc.Header="Run…" Command="{Binding RunCommand}" />
                   <Separator />
-                  <MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding !IsBusy}" />
+                  <MenuItem v:Loc.Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding !IsBusy}" />
                   <Separator />
-                  <MenuItem Header="Copy Image ID" Click="OnCopy" Tag="{Binding Image.Id}" />
+                  <MenuItem v:Loc.Header="Copy Image ID" Click="OnCopy" Tag="{Binding Image.Id}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <v:VsIcon Kind="DockerImage" Width="15" Height="15" Classes="state" Classes.running="{Binding InUse}" />
@@ -211,11 +211,11 @@
             <Grid Classes="dkNode" ColumnDefinitions="Auto,*" ToolTip.Tip="{Binding Name}">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
+                  <MenuItem v:Loc.Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
                   <Separator />
-                  <MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding !IsBusy}" />
+                  <MenuItem v:Loc.Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding !IsBusy}" />
                   <Separator />
-                  <MenuItem Header="Copy Name" Click="OnCopy" Tag="{Binding Name}" />
+                  <MenuItem v:Loc.Header="Copy Name" Click="OnCopy" Tag="{Binding Name}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <v:VsIcon Kind="DockerVolume" Width="15" Height="15" Classes="state" Classes.running="{Binding InUse}" />
@@ -229,11 +229,11 @@
             <Grid Classes="dkNode" ColumnDefinitions="Auto,*">
               <Grid.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
+                  <MenuItem v:Loc.Header="Open" Command="{Binding OpenCommand}" FontWeight="SemiBold" />
                   <Separator />
-                  <MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
+                  <MenuItem v:Loc.Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
                   <Separator />
-                  <MenuItem Header="Copy Network ID" Click="OnCopy" Tag="{Binding Network.Id}" />
+                  <MenuItem v:Loc.Header="Copy Network ID" Click="OnCopy" Tag="{Binding Network.Id}" />
                 </ContextMenu>
               </Grid.ContextMenu>
               <v:VsIcon Kind="DockerNetwork" Width="15" Height="15" Classes="state" Classes.running="{Binding HasContainers}" />

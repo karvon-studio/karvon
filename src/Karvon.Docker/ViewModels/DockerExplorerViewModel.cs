@@ -128,9 +128,9 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
 
     public string EngineStatusText => EngineState switch
     {
-        "running" => "Engine running",
-        "starting" => "Engine starting",
-        _ => "Engine stopped",
+        "running" => L.T("Engine running"),
+        "starting" => L.T("Engine starting"),
+        _ => L.T("Engine stopped"),
     };
 
     /// <summary>Why the engine cannot be used, as the engine said it.</summary>
@@ -145,10 +145,10 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
     [NotifyPropertyChangedFor(nameof(VersionText), nameof(MachineText))]
     public partial DockerInfo? Info { get; set; }
 
-    public string VersionText => (Info is { Version.Length: > 0 } info ? $"{Engine.Name} {info.Version}" : Engine.Name) + (Engine.IsWsl ? " in WSL" : "");
+    public string VersionText => (Info is { Version.Length: > 0 } info ? $"{Engine.Name} {info.Version}" : Engine.Name) + (Engine.IsWsl ? L.T(" in WSL") : "");
 
     public string MachineText => Info is { } info
-        ? string.Join(" · ", new[] { info.OperatingSystem, info.Cpus > 0 ? $"{info.Cpus} CPUs" : null, info.Memory > 0 ? DockerFormat.Size(info.Memory) : null }.Where(s => s is { Length: > 0 }))
+        ? string.Join(" · ", new[] { info.OperatingSystem, info.Cpus > 0 ? L.F("{0} CPUs", info.Cpus) : null, info.Memory > 0 ? DockerFormat.Size(info.Memory) : null }.Where(s => s is { Length: > 0 }))
         : "";
 
     /// <summary>The dialog over the page (a confirmation, Run, Create), or null.</summary>
@@ -214,12 +214,12 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         EngineMessage = ex.Message;
         EngineHint = ex.Problem switch
         {
-            DockerProblem.NotInstalled when Engine.IsWsl => "Install Docker Engine in WSL's default distribution, or Docker Desktop (or Podman) on Windows, or set KARVON_DOCKER_PATH to its command line, then retry.",
-            DockerProblem.NotInstalled => "Install Docker Engine (or Podman), or set KARVON_DOCKER_PATH to its command line, then retry.",
-            DockerProblem.PermissionDenied when Engine.IsWsl => "Your user in WSL may not use the Docker socket. There, add it to the docker group (sudo usermod -aG docker $USER), then run wsl --shutdown in Windows and retry.",
-            DockerProblem.PermissionDenied => "Your user may not use the Docker socket. Add it to the docker group (sudo usermod -aG docker $USER), sign in again, then retry.",
-            DockerProblem.NotRunning when Engine.IsWsl => "Start the Docker daemon in WSL (wsl -u root systemctl start docker). Karvon connects as soon as it is up.",
-            DockerProblem.NotRunning => "Start the Docker daemon (sudo systemctl start docker), or Docker Desktop. Karvon connects as soon as it is up.",
+            DockerProblem.NotInstalled when Engine.IsWsl => L.T("Install Docker Engine in WSL's default distribution, or Docker Desktop (or Podman) on Windows, or set KARVON_DOCKER_PATH to its command line, then retry."),
+            DockerProblem.NotInstalled => L.T("Install Docker Engine (or Podman), or set KARVON_DOCKER_PATH to its command line, then retry."),
+            DockerProblem.PermissionDenied when Engine.IsWsl => L.T("Your user in WSL may not use the Docker socket. There, add it to the docker group (sudo usermod -aG docker $USER), then run wsl --shutdown in Windows and retry."),
+            DockerProblem.PermissionDenied => L.T("Your user may not use the Docker socket. Add it to the docker group (sudo usermod -aG docker $USER), sign in again, then retry."),
+            DockerProblem.NotRunning when Engine.IsWsl => L.T("Start the Docker daemon in WSL (wsl -u root systemctl start docker). Karvon connects as soon as it is up."),
+            DockerProblem.NotRunning => L.T("Start the Docker daemon (sudo systemctl start docker), or Docker Desktop. Karvon connects as soon as it is up."),
             _ => null,
         };
         // The rows stay, for the documents open on them; the tree and the documents say the engine is away meanwhile. A
@@ -273,7 +273,7 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
             _diskShown = read;
             Images.Apply(usage);
             Volumes.Apply(usage.Volumes);
-            DiskText = $"Disk {DockerFormat.Size(usage.Total)} used";
+            DiskText = L.F("Disk {0} used", DockerFormat.Size(usage.Total));
             SyncTree();
             CloseGone();
         }
@@ -475,8 +475,8 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         var memory = running.Sum(r => r.Memory ?? 0);
         var cpu = running.Sum(r => r.Cpu ?? 0);
         var cpus = Math.Max(Info?.Cpus ?? 1, 1);
-        RamText = Info?.Memory > 0 ? $"RAM {DockerFormat.Size(memory)} / {DockerFormat.Size(Info.Memory)}" : $"RAM {DockerFormat.Size(memory)}";
-        CpuText = $"CPU {cpu / cpus:0.00}%";
+        RamText = Info?.Memory > 0 ? L.F("RAM {0} / {1}", DockerFormat.Size(memory), DockerFormat.Size(Info.Memory)) : L.F("RAM {0}", DockerFormat.Size(memory));
+        CpuText = L.F("CPU {0}%", (cpu / cpus).ToString("0.00", System.Globalization.CultureInfo.CurrentCulture));
         Containers.UpdateSummary(cpu, memory, cpus, Info?.Memory ?? 0);
     }
 
@@ -562,7 +562,14 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
     public DockerDocument OpenSection(DockerSection section)
     {
         var key = "docker:" + section.ToString().ToLowerInvariant();
-        return Show(key, () => new DockerDocument(this, key, section.ToString(), $"Docker {section.ToString().ToLowerInvariant()} ({Engine.Name})", section switch
+        var tip = section switch
+        {
+            DockerSection.Containers => L.F("Docker containers ({0})", Engine.Name),
+            DockerSection.Images => L.F("Docker images ({0})", Engine.Name),
+            DockerSection.Volumes => L.F("Docker volumes ({0})", Engine.Name),
+            _ => L.F("Docker networks ({0})", Engine.Name),
+        };
+        return Show(key, () => new DockerDocument(this, key, L.T(section.ToString()), tip, section switch
         {
             DockerSection.Containers => Containers,
             DockerSection.Images => Images,
@@ -579,7 +586,7 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         {
             var detail = new ContainerDetailViewModel(this, row);
             detail.Initialize();
-            return new DockerDocument(this, key, row.Name, $"Container {row.Name} ({row.Image})", detail);
+            return new DockerDocument(this, key, row.Name, L.F("Container {0} ({1})", row.Name, row.Image), detail);
         });
         if (tab is not null && document.Content is ContainerDetailViewModel page)
             page.Tab = tab;
@@ -599,7 +606,7 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         {
             var detail = new ImageDetailViewModel(this, row);
             _ = detail.LoadAsync();
-            return new DockerDocument(this, key, row.Image.IsDangling ? row.ShortId : row.Image.Reference, $"Image {row.Reference}", detail);
+            return new DockerDocument(this, key, row.Image.IsDangling ? row.ShortId : row.Image.Reference, L.F("Image {0}", row.Reference), detail);
         });
     }
 
@@ -646,7 +653,7 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         if (Images.Find(reference) is { } row)
             OpenImage(row);
         else
-            Error = $"{reference} is not a local image any more.";
+            Error = L.F("{0} is not a local image any more.", reference);
     }
 
     internal DockerDocument OpenVolume(VolumeRow row)
@@ -656,7 +663,7 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         {
             var detail = new VolumeDetailViewModel(this, row);
             _ = detail.LoadAsync();
-            return new DockerDocument(this, key, row.TreeName, $"Volume {row.Name}", detail);
+            return new DockerDocument(this, key, row.TreeName, L.F("Volume {0}", row.Name), detail);
         });
     }
 
@@ -673,7 +680,7 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         {
             var detail = new NetworkDetailViewModel(this, row);
             _ = detail.LoadAsync();
-            return new DockerDocument(this, key, row.Name, $"Network {row.Name} ({row.Driver})", detail);
+            return new DockerDocument(this, key, row.Name, L.F("Network {0} ({1})", row.Name, row.Driver), detail);
         });
     }
 
@@ -702,10 +709,11 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         if (verb == "rm")
         {
             var running = rows.Count(r => r.Container.IsUp);
-            var what = rows.Count == 1 ? rows[0].Container.Name : $"{rows.Count} containers";
-            if (!await ConfirmAsync($"Delete {what}?",
-                    (running > 0 ? (rows.Count == 1 ? "It is running and will be stopped. " : $"{running} of them are running and will be stopped. ") : "")
-                    + (rows.Count == 1 ? "Its writable layer goes with it" : "Their writable layers go with them") + "; named volumes stay.", "Delete", danger: true))
+            var what = rows.Count == 1 ? rows[0].Container.Name : L.F("{0} containers", rows.Count);
+            if (!await ConfirmAsync(L.F("Delete {0}?", what),
+                    (running > 0 ? (rows.Count == 1 ? L.T("It is running and will be stopped. ") : L.F("{0} of them are running and will be stopped. ", running)) : "")
+                    + (rows.Count == 1 ? L.T("Its writable layer goes with it; named volumes stay.") : L.T("Their writable layers go with them; named volumes stay.")),
+                    L.T("Delete"), danger: true))
                 return;
         }
         var busy = verb switch

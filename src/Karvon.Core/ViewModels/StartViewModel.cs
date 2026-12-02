@@ -255,7 +255,7 @@ public sealed partial class StartViewModel : ObservableObject
     /// <summary>A new solution around the project: .NET's templates make one, a folder template its folder only.</summary>
     public bool IsCreatingSolution => AddToSolution is null && SelectedTemplate?.Template.MakesSolution != false;
 
-    public string NewProjectTitle => IsAddingToSolution ? "Add a new project" : "Create a new project";
+    public string NewProjectTitle => IsAddingToSolution ? L.T("Add a new project") : L.T("Create a new project");
 
     /// <summary>The project files Add > New Project made.</summary>
     public IReadOnlyList<string> CreatedProjects { get; private set; } = [];
@@ -357,8 +357,8 @@ public sealed partial class StartViewModel : ObservableObject
         var unpinned = items.Where(i => !i.IsPinned).ToList();
         Group("Today", unpinned.Where(i => i.Opened?.Date == today));
         Group("Yesterday", unpinned.Where(i => i.Opened?.Date == today.AddDays(-1)));
-        Group("This week", unpinned.Where(i => i.Opened?.Date < today.AddDays(-1) && i.Opened?.Date >= today.AddDays(-7)));
-        Group("This month", unpinned.Where(i => i.Opened?.Date < today.AddDays(-7) && i.Opened?.Date >= today.AddDays(-30)));
+        Group(L.T("This week"), unpinned.Where(i => i.Opened?.Date < today.AddDays(-1) && i.Opened?.Date >= today.AddDays(-7)));
+        Group(L.T("This month"), unpinned.Where(i => i.Opened?.Date < today.AddDays(-7) && i.Opened?.Date >= today.AddDays(-30)));
         Group("Older", unpinned.Where(i => i.Opened is null || i.Opened.Value.Date < today.AddDays(-30)));
         OnPropertyChanged(nameof(HasRecent));
     }
@@ -544,7 +544,7 @@ public sealed partial class StartViewModel : ObservableObject
             if (failed.Count > 0)
                 Message = string.Join(" ", failed.Select(f => $"The {f.Source} project templates could not be loaded: {f.Error.Message}"));
             else if (_templates.Count == 0)
-                Message = "No project templates: the modules that have them are off (Tools > Get Tools and Features).";
+                Message = L.T("No project templates: the modules that have them are off (Tools > Get Tools and Features).");
             foreach (var language in _templates.Select(t => t.Language).OfType<string>().Distinct().OrderBy(LanguageRank))
                 Languages.Add(language);
             foreach (var platform in _templates.SelectMany(t => t.Template.Platforms).Distinct().Order(StringComparer.OrdinalIgnoreCase))
@@ -558,7 +558,7 @@ public sealed partial class StartViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.Text.Json.JsonException)
         {
-            Message = "The project templates could not be loaded: " + ex.Message;
+            Message = L.T("The project templates could not be loaded: ") + ex.Message;
             _templatesTask = null;
         }
         finally
@@ -671,7 +671,7 @@ public sealed partial class StartViewModel : ObservableObject
             Options.Where(o => !o.IsDefault).Select(o => (o.Option, o.Value)).ToList())
         : null;
 
-    public string CreatedInText => Request is { } r ? $"Project will be created in \"{r.ProjectDirectory}{Path.DirectorySeparatorChar}\"" : "";
+    public string CreatedInText => Request is { } r ? L.F("Project will be created in \"{0}{1}\"", r.ProjectDirectory, Path.DirectorySeparatorChar) : "";
 
     [RelayCommand]
     async Task BrowseLocation()
@@ -726,7 +726,7 @@ public sealed partial class StartViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
         {
-            Message = "The project could not be created: " + ex.Message;
+            Message = L.T("The project could not be created: ") + ex.Message;
         }
         finally
         {
@@ -774,9 +774,9 @@ public sealed partial class StartViewModel : ObservableObject
         get
         {
             if (string.IsNullOrWhiteSpace(CloneUrl))
-                return "Enter a Git repository URL.";
+                return L.T("Enter a Git repository URL.");
             if (string.IsNullOrWhiteSpace(ClonePath) || !Path.IsPathRooted(ClonePath))
-                return "Enter a full path to clone into.";
+                return L.T("Enter a full path to clone into.");
             if (Directory.Exists(ClonePath) && Directory.EnumerateFileSystemEntries(ClonePath).Any())
                 return $"The folder \"{ClonePath}\" already exists and is not empty.";
             return null;
@@ -802,14 +802,14 @@ public sealed partial class StartViewModel : ObservableObject
                 }));
             if (!result.Success)
             {
-                Message = "Clone failed: " + (result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Trim() ?? "git exited with an error.");
+                Message = L.T("Clone failed: ") + (result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Trim() ?? "git exited with an error.");
                 return;
             }
             Choose(RootSolution(ClonePath) ?? ClonePath);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
         {
-            Message = "Clone failed: " + ex.Message;
+            Message = L.T("Clone failed: ") + ex.Message;
         }
         finally
         {

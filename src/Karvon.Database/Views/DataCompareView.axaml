@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:Karvon.Views"
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
@@ -27,24 +27,24 @@
     <Border DockPanel.Dock="Top" Classes="toolbar" Padding="12,8">
       <StackPanel Spacing="6">
         <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Source}" x:DataType="vm:TableEndpoint">
-          <TextBlock Classes="side" Text="Source" Foreground="{kt:ThemeBrush '#3ccf7e'}" ToolTip.Tip="The rows wanted" />
-          <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" PlaceholderText="server" />
-          <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" PlaceholderText="database" />
-          <ComboBox ItemsSource="{Binding Tables}" SelectedItem="{Binding Table}" MinWidth="200" PlaceholderText="table" />
+          <TextBlock Classes="side" l:Loc.Text="Source" Foreground="{kt:ThemeBrush '#3ccf7e'}" l:Loc.Tip="The rows wanted" />
+          <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" l:Loc.PlaceholderText="server" />
+          <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" l:Loc.PlaceholderText="database" />
+          <ComboBox ItemsSource="{Binding Tables}" SelectedItem="{Binding Table}" MinWidth="200" l:Loc.PlaceholderText="table" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Target}" x:DataType="vm:TableEndpoint">
-          <TextBlock Classes="side" Text="Target" Foreground="{kt:ThemeBrush '#e0862f'}" ToolTip.Tip="The rows to change" />
-          <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" PlaceholderText="server" />
-          <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" PlaceholderText="database" />
-          <ComboBox ItemsSource="{Binding Tables}" SelectedItem="{Binding Table}" MinWidth="200" PlaceholderText="table" />
+          <TextBlock Classes="side" l:Loc.Text="Target" Foreground="{kt:ThemeBrush '#e0862f'}" l:Loc.Tip="The rows to change" />
+          <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding Server}" MinWidth="170" l:Loc.PlaceholderText="server" />
+          <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding Database}" MinWidth="170" l:Loc.PlaceholderText="database" />
+          <ComboBox ItemsSource="{Binding Tables}" SelectedItem="{Binding Table}" MinWidth="200" l:Loc.PlaceholderText="table" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Classes="primary" Content="Compare" Command="{Binding CompareCommand}" IsEnabled="{Binding !IsBusy}" />
-          <Button Classes="ghost danger" Content="■ Stop" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
-          <Button Classes="ghost" Content="⇅ Swap" Command="{Binding SwapCommand}" />
-          <TextBlock Classes="dim" Text="Key" VerticalAlignment="Center" Margin="8,0,0,0" />
-          <TextBox Text="{Binding KeyColumns}" Width="160" Watermark="primary key" FontFamily="{StaticResource Mono}"
-                   ToolTip.Tip="Columns that identify a row (comma-separated); empty uses the primary key" />
+          <Button Classes="primary" l:Loc.Content="Compare" Command="{Binding CompareCommand}" IsEnabled="{Binding !IsBusy}" />
+          <Button Classes="ghost danger" l:Loc.Content="■ Stop" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+          <Button Classes="ghost" l:Loc.Content="⇅ Swap" Command="{Binding SwapCommand}" />
+          <TextBlock Classes="dim" l:Loc.Text="Key" VerticalAlignment="Center" Margin="8,0,0,0" />
+          <TextBox Text="{Binding KeyColumns}" Width="160" l:Loc.Watermark="primary key" FontFamily="{StaticResource Mono}"
+                   l:Loc.Tip="Columns that identify a row (comma-separated); empty uses the primary key" />
           <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="640"
                      Foreground="{Binding IsError, Converter={x:Static c:Converters.StatusBrush}}" />
         </StackPanel>
@@ -62,12 +62,12 @@
       <DockPanel Grid.Row="2">
         <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="10,4">
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <TextBlock Text="Sync script (target ← source)" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <CheckBox Content="Insert missing" IsChecked="{Binding SyncInserts}" />
-            <CheckBox Content="Update changed" IsChecked="{Binding SyncUpdates}" />
-            <CheckBox Content="Delete extra" IsChecked="{Binding SyncDeletes}" />
-            <Button Classes="ghost" Content="Copy" Command="{Binding CopyScriptCommand}" />
-            <Button Classes="primary" Content="Apply to Target…" Command="{Binding ApplyCommand}" IsEnabled="{Binding !IsBusy}" />
+            <TextBlock l:Loc.Text="Sync script (target ← source)" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <CheckBox l:Loc.Content="Insert missing" IsChecked="{Binding SyncInserts}" />
+            <CheckBox l:Loc.Content="Update changed" IsChecked="{Binding SyncUpdates}" />
+            <CheckBox l:Loc.Content="Delete extra" IsChecked="{Binding SyncDeletes}" />
+            <Button Classes="ghost" l:Loc.Content="Copy" Command="{Binding CopyScriptCommand}" />
+            <Button Classes="primary" l:Loc.Content="Apply to Target…" Command="{Binding ApplyCommand}" IsEnabled="{Binding !IsBusy}" />
           </StackPanel>
         </Border>
         <c:SqlEditor x:Name="ScriptEditor" IsReadOnly="True" HighlightStatement="False" />

@@ -18,7 +18,7 @@ public sealed partial class SkillPageViewModel(SkillsExplorerViewModel explorer,
 
     public string WhereLine => $"{char.ToUpperInvariant(Skill.Where[0])}{Skill.Where[1..]} · {Skill.Folder}";
 
-    public string Description => Skill.Description.Length > 0 ? Skill.Description : "(no description)";
+    public string Description => Skill.Description.Length > 0 ? Skill.Description : L.T("(no description)");
 
     public IReadOnlyList<SkillCheck> Checks => SkillLibrary.Checks(Skill);
 
@@ -29,9 +29,9 @@ public sealed partial class SkillPageViewModel(SkillsExplorerViewModel explorer,
     /// <summary>Who loads it: Claude Code by itself; the others through the memory files.</summary>
     public string LoadedBy => Skill.Scope switch
     {
-        SkillScope.Project => "Claude Code loads it from this folder by itself. The other agents (Codex, Gemini CLI) find it in the AGENTS.md and GEMINI.md Karvon writes.",
-        SkillScope.User => "Claude Code loads it in every project, by itself.",
-        _ => $"Claude Code loads it with the plugin {Skill.Plugin}.",
+        SkillScope.Project => L.T("Claude Code loads it from this folder by itself. The other agents (Codex, Gemini CLI) find it in the AGENTS.md and GEMINI.md Karvon writes."),
+        SkillScope.User => L.T("Claude Code loads it in every project, by itself."),
+        _ => L.F("Claude Code loads it with the plugin {0}.", Skill.Plugin),
     };
 
     public IReadOnlyList<SkillFile> Files => Directory.Exists(Skill.Folder)
@@ -65,8 +65,8 @@ public sealed partial class SkillPageViewModel(SkillsExplorerViewModel explorer,
             return;
         var (verdict, shared) = SkillLibrary.Try(Skill, prompt);
         var best = explorer.Library.Skills().Select(s => (Skill: s, Score: SkillLibrary.Try(s, prompt).Shared.Count)).MaxBy(s => s.Score);
-        Verdict = verdict + (shared.Count > 0 ? $": the prompt and the description share \"{string.Join("\", \"", shared)}\"." : ": they share no words that matter.")
-            + (best.Skill is { } other && other.Id != Skill.Id && best.Score > shared.Count ? $" {other.Name} matches it better." : "");
+        Verdict = L.T(verdict) + (shared.Count > 0 ? L.F(": the prompt and the description share \"{0}\".", string.Join("\", \"", shared)) : L.T(": they share no words that matter."))
+            + (best.Skill is { } other && other.Id != Skill.Id && best.Score > shared.Count ? L.F(" {0} matches it better.", other.Name) : "");
     }
 
     [RelayCommand]
@@ -86,16 +86,16 @@ public sealed partial class SkillPageViewModel(SkillsExplorerViewModel explorer,
     [RelayCommand]
     async Task Remove()
     {
-        if (!Skill.IsYours || !await explorer.ConfirmAsync($"Remove {Skill.Name}?", $"Its folder is deleted: {Skill.Folder}.", "Remove", danger: true))
+        if (!Skill.IsYours || !await explorer.ConfirmAsync(L.F("Remove {0}?", Skill.Name), L.F("Its folder is deleted: {0}.", Skill.Folder), L.T("Remove"), danger: true))
             return;
         try
         {
             Directory.Delete(Skill.Folder, recursive: true);
-            explorer.Host.Status($"Removed the skill {Skill.Name}.");
+            explorer.Host.Status(L.F("Removed the skill {0}.", Skill.Name));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            explorer.Error = $"{Skill.Name} was not removed: {ex.Message}";
+            explorer.Error = L.F("{0} was not removed: {1}", Skill.Name, ex.Message);
         }
         explorer.Refresh();
     }

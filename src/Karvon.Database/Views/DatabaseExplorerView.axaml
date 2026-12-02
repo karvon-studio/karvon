@@ -1,8 +1,9 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:Karvon.Views"
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
              xmlns:c="clr-namespace:Karvon.Database.Controls"
+             xmlns:cl="using:Karvon.Claude"
              x:Class="Karvon.Database.Views.DatabaseExplorerView"
              x:CompileBindings="False"
              x:DataType="vm:ExplorerViewModel"
@@ -51,26 +52,26 @@
     </Border>
       <TabControl Classes="side" x:Name="SidePanels" Padding="0" Background="{StaticResource Panel}">
     <!-- Object Explorer -->
-    <TabItem Header="Database">
+    <TabItem l:Loc.Header="Database">
     <DockPanel Background="{StaticResource Panel}">
       <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="6">
         <DockPanel>
           <StackPanel Orientation="Horizontal" Spacing="2">
-            <Button Classes="tool" Content="＋" ToolTip.Tip="New data source" Command="{Binding RegisterServerCommand}" />
-            <Button Classes="tool" Content="⇩" ToolTip.Tip="Import from pgAdmin / DataGrip" Command="{Binding ImportPgAdminCommand}" />
-            <Button Classes="tool" Content="⟳" ToolTip.Tip="Refresh (Ctrl+F5)" Command="{Binding RefreshCommand}" />
-            <Button Classes="tool" Content="⌨" ToolTip.Tip="Query console (Ctrl+Shift+Q)" Command="{Binding QueryToolCommand}" />
-            <Button Classes="tool" Content="⊟" ToolTip.Tip="Collapse all" Click="OnCollapseAll" />
-            <Button Classes="tool" Content="⟲" ToolTip.Tip="Query history (Ctrl+Alt+E)" Command="{Binding ShowHistoryCommand}" />
-            <Button Classes="tool" Content="⌕" ToolTip.Tip="Go to object (Ctrl+N)" Click="OnGoTo" />
-            <Button Classes="tool" Content="⇄" ToolTip.Tip="Compare schemas" Command="{Binding CompareCommand}" />
+            <Button Classes="tool" Content="＋" l:Loc.Tip="New data source" Command="{Binding RegisterServerCommand}" />
+            <Button Classes="tool" Content="⇩" l:Loc.Tip="Import from pgAdmin / DataGrip" Command="{Binding ImportPgAdminCommand}" />
+            <Button Classes="tool" Content="⟳" l:Loc.Tip="Refresh (Ctrl+F5)" Command="{Binding RefreshCommand}" />
+            <Button Classes="tool" Content="⌨" l:Loc.Tip="Query console (Ctrl+Shift+Q)" Command="{Binding QueryToolCommand}" />
+            <Button Classes="tool" Content="⊟" l:Loc.Tip="Collapse all" Click="OnCollapseAll" />
+            <Button Classes="tool" Content="⟲" l:Loc.Tip="Query history (Ctrl+Alt+E)" Command="{Binding ShowHistoryCommand}" />
+            <Button Classes="tool" Content="⌕" l:Loc.Tip="Go to object (Ctrl+N)" Click="OnGoTo" />
+            <Button Classes="tool" Content="⇄" l:Loc.Tip="Compare schemas" Command="{Binding CompareCommand}" />
           </StackPanel>
 
         </DockPanel>
       </Border>
 
       <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1">
-        <TextBox x:Name="TreeFilter" Text="{Binding FilterText}" Watermark="Filter loaded objects…  (Ctrl+F)" MinHeight="28" Padding="8,4" />
+        <TextBox x:Name="TreeFilter" Text="{Binding FilterText}" l:Loc.Watermark="Filter loaded objects…  (Ctrl+F)" MinHeight="28" Padding="8,4" />
       </Border>
 
       <Panel>
@@ -86,13 +87,21 @@
                 <Border Width="3" Height="16" CornerRadius="1" VerticalAlignment="Center" Background="{Binding AccentColor, Converter={x:Static c:Converters.AccentBrush}}"
                         IsVisible="{Binding AccentColor, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <ContentControl Content="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" IsVisible="{Binding !IsPlaceholder}" />
-                <TextBlock Text="{Binding Label}" VerticalAlignment="Center"
+                <TextBlock VerticalAlignment="Center"
                            Classes.dim="{Binding IsPlaceholder}"
                            FontStyle="{Binding IsPlaceholder, Converter={x:Static c:Converters.ItalicIfTrue}}"
-                           Classes.error="{Binding IsError}" />
+                           Classes.error="{Binding IsError}">
+                  <TextBlock.Text>
+                    <MultiBinding Converter="{x:Static c:Converters.TreeLabel}">
+                      <Binding Path="Label" />
+                      <Binding Path="IsFixedLabel" />
+                      <Binding Path="Language" Source="{x:Static cl:ClaudeLanguage.Instance}" />
+                    </MultiBinding>
+                  </TextBlock.Text>
+                </TextBlock>
                 <TextBlock Text="{Binding CountText}" Classes="faint" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding CountText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Text="{Binding Detail}" Classes="faint" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock Text="🔒" FontSize="10" VerticalAlignment="Center" ToolTip.Tip="Read-only" IsVisible="{Binding IsReadOnlyServer}" />
+                <TextBlock Text="🔒" FontSize="10" VerticalAlignment="Center" l:Loc.Tip="Read-only" IsVisible="{Binding IsReadOnlyServer}" />
                 <ProgressBar IsIndeterminate="True" Width="40" Height="3" MinWidth="0" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" />
               </StackPanel>
             </TreeDataTemplate>
@@ -106,27 +115,27 @@
         </Border>
 
         <StackPanel Spacing="10" Margin="18" IsVisible="{Binding !HasServers}">
-          <TextBlock Classes="dim" TextWrapping="Wrap" Text="No data sources yet." />
-          <Button Classes="primary" Content="New Data Source" Command="{Binding RegisterServerCommand}" />
-          <Button Classes="ghost" Content="Import from pgAdmin / DataGrip" Command="{Binding ImportPgAdminCommand}" />
+          <TextBlock Classes="dim" TextWrapping="Wrap" l:Loc.Text="No data sources yet." />
+          <Button Classes="primary" l:Loc.Content="New Data Source" Command="{Binding RegisterServerCommand}" />
+          <Button Classes="ghost" l:Loc.Content="Import from pgAdmin / DataGrip" Command="{Binding ImportPgAdminCommand}" />
         </StackPanel>
       </Panel>
     </DockPanel>
     </TabItem>
 
     <!-- SQL files: the project folder and scratches -->
-    <TabItem Header="Files">
+    <TabItem l:Loc.Header="Files">
       <DockPanel Background="{StaticResource Panel}" DataContext="{Binding FilesPanel}" x:DataType="vm:FilesViewModel">
         <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="12,6,6,6">
           <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
-              <Button Classes="tool" Content="＋" ToolTip.Tip="New SQL file" Command="{Binding NewFileCommand}" />
-              <Button Classes="tool" Content="⇪" ToolTip.Tip="Open a SQL file…" Command="{Binding OpenFileCommand}" />
-              <Button Classes="tool" Content="✎" ToolTip.Tip="New scratch file" Command="{Binding NewScratchCommand}" />
-              <Button Classes="tool" Content="▤" ToolTip.Tip="Choose the project folder" Command="{Binding ChooseFolderCommand}" />
-              <Button Classes="tool" Content="⟳" ToolTip.Tip="Refresh" Command="{Binding RefreshCommand}" />
+              <Button Classes="tool" Content="＋" l:Loc.Tip="New SQL file" Command="{Binding NewFileCommand}" />
+              <Button Classes="tool" Content="⇪" l:Loc.Tip="Open a SQL file…" Command="{Binding OpenFileCommand}" />
+              <Button Classes="tool" Content="✎" l:Loc.Tip="New scratch file" Command="{Binding NewScratchCommand}" />
+              <Button Classes="tool" Content="▤" l:Loc.Tip="Choose the project folder" Command="{Binding ChooseFolderCommand}" />
+              <Button Classes="tool" Content="⟳" l:Loc.Tip="Refresh" Command="{Binding RefreshCommand}" />
             </StackPanel>
-            <TextBlock Text="Files" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock l:Loc.Text="Files" FontWeight="SemiBold" VerticalAlignment="Center" />
           </DockPanel>
         </Border>
         <TextBlock DockPanel.Dock="Top" Classes="faint" FontSize="11.5" Margin="12,6" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Folder}" />

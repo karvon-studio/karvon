@@ -63,9 +63,9 @@
                   <TextBlock Name="StatusText" Text="{Binding Node.StatusText}" MaxWidth="420" TextTrimming="CharacterEllipsis" Classes="dkMuted" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding Node.IsProduction}"
-                            ToolTip.Tip="Every change on it asks, yours and Claude's">
+                            v:Loc.Tip="Every change on it asks, yours and Claude's">
                   <v:VsIcon Kind="ShieldOff" Width="14" Height="14" Foreground="{kt:ThemeBrush '#E5636E'}" />
-                  <TextBlock Text="Production" Classes="dkMuted" />
+                  <TextBlock v:Loc.Text="Production" Classes="dkMuted" />
                 </StackPanel>
               </StackPanel>
               <TextBlock Classes="dkMuted dkMono" Text="{Binding Node.ToolTip}" TextTrimming="CharacterEllipsis" />
@@ -76,16 +76,16 @@
           <Button Classes="dkOutline" Command="{Binding ShowTabCommand}" CommandParameter="terminal">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <v:VsIcon Kind="DockerTerminal" Width="14" Height="14" />
-              <TextBlock Text="Terminal" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Terminal" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button Classes="dkOutline" Command="{Binding ConnectAgainCommand}">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <v:VsIcon Kind="Sync" Width="14" Height="14" />
-              <TextBlock Text="Connect again" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Connect again" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button Classes="dkIcon" Command="{Binding Node.EditCommand}" ToolTip.Tip="Edit…">
+          <Button Classes="dkIcon" Command="{Binding Node.EditCommand}" v:Loc.Tip="Edit…">
             <v:VsIcon Kind="Pencil" />
           </Button>
         </StackPanel>
@@ -100,11 +100,11 @@
 
       <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
-          <Button Name="OverviewTab" Classes="dkTab" Classes.selected="{Binding IsOverview}" Command="{Binding ShowTabCommand}" CommandParameter="overview"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="Dependencies" Width="14" Height="14" /><TextBlock Text="Overview" /></StackPanel></Button>
-          <Button Name="TerminalTab" Classes="dkTab" Classes.selected="{Binding IsTerminal}" Command="{Binding ShowTabCommand}" CommandParameter="terminal"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerTerminal" Width="14" Height="14" /><TextBlock Text="Terminal" /></StackPanel></Button>
-          <Button Name="FilesTab" Classes="dkTab" Classes.selected="{Binding IsFiles}" Command="{Binding ShowTabCommand}" CommandParameter="files"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="FolderLine" Width="14" Height="14" /><TextBlock Text="Files" /></StackPanel></Button>
-          <Button Name="ServicesTab" Classes="dkTab" Classes.selected="{Binding IsServices}" Command="{Binding ShowTabCommand}" CommandParameter="services"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="Processes" Width="14" Height="14" /><TextBlock Text="Services" /></StackPanel></Button>
-          <Button Name="LogsTab" Classes="dkTab" Classes.selected="{Binding IsLogs}" Command="{Binding ShowTabCommand}" CommandParameter="logs"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerLogs" Width="14" Height="14" /><TextBlock Text="Logs" /></StackPanel></Button>
+          <Button Name="OverviewTab" Classes="dkTab" Classes.selected="{Binding IsOverview}" Command="{Binding ShowTabCommand}" CommandParameter="overview"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="Dependencies" Width="14" Height="14" /><TextBlock v:Loc.Text="Overview" /></StackPanel></Button>
+          <Button Name="TerminalTab" Classes="dkTab" Classes.selected="{Binding IsTerminal}" Command="{Binding ShowTabCommand}" CommandParameter="terminal"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerTerminal" Width="14" Height="14" /><TextBlock v:Loc.Text="Terminal" /></StackPanel></Button>
+          <Button Name="FilesTab" Classes="dkTab" Classes.selected="{Binding IsFiles}" Command="{Binding ShowTabCommand}" CommandParameter="files"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="FolderLine" Width="14" Height="14" /><TextBlock v:Loc.Text="Files" /></StackPanel></Button>
+          <Button Name="ServicesTab" Classes="dkTab" Classes.selected="{Binding IsServices}" Command="{Binding ShowTabCommand}" CommandParameter="services"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="Processes" Width="14" Height="14" /><TextBlock v:Loc.Text="Services" /></StackPanel></Button>
+          <Button Name="LogsTab" Classes="dkTab" Classes.selected="{Binding IsLogs}" Command="{Binding ShowTabCommand}" CommandParameter="logs"><StackPanel Orientation="Horizontal" Spacing="8"><v:VsIcon Kind="DockerLogs" Width="14" Height="14" /><TextBlock v:Loc.Text="Logs" /></StackPanel></Button>
         </StackPanel>
       </Border>
     </StackPanel>
@@ -113,19 +113,19 @@
       <!-- ===== Overview ===== -->
       <ScrollViewer IsVisible="{Binding IsOverview}" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="14">
-          <TextBlock Text="Reading the machine's state…" Classes="dkMuted" IsVisible="{Binding IsLoadingOverview}" />
+          <TextBlock v:Loc.Text="Reading the machine's state…" Classes="dkMuted" IsVisible="{Binding IsLoadingOverview}" />
           <!-- The design's four cards side by side -->
           <UniformGrid IsVisible="{Binding HasMetrics}" Rows="1">
             <Border Classes="dkCard" Margin="0,0,8,0" Padding="14,13">
               <StackPanel Spacing="8">
-                <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="ToolServers" /><TextBlock Text="System" Classes="label" /></StackPanel>
+                <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="ToolServers" /><TextBlock v:Loc.Text="System" Classes="label" /></StackPanel>
                 <TextBlock Name="SystemText" Text="{Binding Metrics.System, FallbackValue=''}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
                            ToolTip.Tip="{Binding Metrics.System, FallbackValue=''}" />
               </StackPanel>
             </Border>
             <Border Classes="dkCard" Margin="0,0,8,0" Padding="14,13">
               <StackPanel Spacing="8">
-                <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="History" /><TextBlock Text="Up for" Classes="label" /></StackPanel>
+                <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="History" /><TextBlock v:Loc.Text="Up for" Classes="label" /></StackPanel>
                 <TextBlock Text="{Binding UptimeText}" Classes="big" />
               </StackPanel>
             </Border>
@@ -134,13 +134,13 @@
                 <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="Gauge" /><TextBlock Text="CPU" Classes="label" /></StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <TextBlock Name="CpuText" Text="{Binding CpuText}" Classes="big" />
-                  <TextBlock Text="{Binding LoadText, StringFormat='load {0}'}" Classes="dkMuted" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                  <TextBlock Text="{Binding LoadLabel}" Classes="dkMuted" VerticalAlignment="Bottom" Margin="0,0,0,5" />
                 </StackPanel>
               </StackPanel>
             </Border>
             <Border Classes="dkCard" Padding="14,13">
               <StackPanel Spacing="8">
-                <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="Processes" /><TextBlock Text="Memory" Classes="label" /></StackPanel>
+                <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="Processes" /><TextBlock v:Loc.Text="Memory" Classes="label" /></StackPanel>
                 <TextBlock Name="MemoryText" Text="{Binding MemoryText}" Classes="big" />
                 <ProgressBar Classes="usage" Value="{Binding MemoryRatio}" />
                 <TextBlock Text="{Binding SwapText}" Classes="dkMuted" />
@@ -149,7 +149,7 @@
           </UniformGrid>
           <Border Classes="dkCard" IsVisible="{Binding HasMetrics}" Padding="14,11">
           <StackPanel Spacing="8">
-            <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="Disk" /><TextBlock Text="Disks" Classes="label" /></StackPanel>
+            <StackPanel Classes="cardTitle" Orientation="Horizontal" Spacing="9"><v:VsIcon Kind="Disk" /><TextBlock v:Loc.Text="Disks" Classes="label" /></StackPanel>
             <ItemsControl Name="Disks" ItemsSource="{Binding Metrics.Disks, FallbackValue={x:Null}}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="s:ServerDisk">
@@ -168,7 +168,7 @@
           <Button Classes="dkOutline" HorizontalAlignment="Left" Command="{Binding RefreshOverviewCommand}" IsEnabled="{Binding !IsLoadingOverview}">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <v:VsIcon Kind="Refresh" Width="14" Height="14" />
-              <TextBlock Text="Refresh" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Refresh" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </StackPanel>
@@ -183,22 +183,22 @@
       <DockPanel IsVisible="{Binding IsFiles}">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
           <StackPanel Orientation="Horizontal" Spacing="2">
-            <Button Classes="dkIcon" Command="{Binding UpCommand}" ToolTip.Tip="Up a folder">
+            <Button Classes="dkIcon" Command="{Binding UpCommand}" v:Loc.Tip="Up a folder">
               <v:VsIcon Kind="ChevronUp" />
             </Button>
-            <Button Classes="dkIcon" Command="{Binding RefreshFilesCommand}" ToolTip.Tip="Refresh">
+            <Button Classes="dkIcon" Command="{Binding RefreshFilesCommand}" v:Loc.Tip="Refresh">
               <v:VsIcon Kind="Refresh" />
             </Button>
           </StackPanel>
           <TextBox Name="PathBox" Grid.Column="1" Classes="dkField" Text="{Binding PathText}" Margin="8,0" KeyDown="OnPathKeyDown" FontFamily="{StaticResource VsCodeFont}" />
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-            <Button Classes="dkOutline" Command="{Binding OpenInKarvonCommand}" Content="Open in Karvon"
-                    ToolTip.Tip="This folder copied here and opened as the workspace: what changes here goes there; tasks, builds and the terminal run there." />
-            <Button Classes="dkOutline" Command="{Binding NewFolderCommand}" Content="New folder" />
+            <Button Classes="dkOutline" Command="{Binding OpenInKarvonCommand}" v:Loc.Content="Open in Karvon"
+                    v:Loc.Tip="This folder copied here and opened as the workspace: what changes here goes there; tasks, builds and the terminal run there." />
+            <Button Classes="dkOutline" Command="{Binding NewFolderCommand}" v:Loc.Content="New folder" />
             <Button Classes="dkPrimary" Command="{Binding UploadCommand}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <v:VsIcon Kind="Push" Width="13" Height="13" />
-                <TextBlock Text="Upload" VerticalAlignment="Center" />
+                <TextBlock v:Loc.Text="Upload" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -220,11 +220,11 @@
         </ItemsControl>
         <Border DockPanel.Dock="Top" Classes="dkTableHeader">
           <Grid ColumnDefinitions="*,110,150,110,110" Margin="12,0">
-            <TextBlock Text="Name" Classes="dkHeader" />
-            <TextBlock Grid.Column="1" Text="Size" Classes="dkHeader" />
-            <TextBlock Grid.Column="2" Text="Modified" Classes="dkHeader" />
-            <TextBlock Grid.Column="3" Text="Permissions" Classes="dkHeader" />
-            <TextBlock Grid.Column="4" Text="Actions" Classes="dkHeader" HorizontalAlignment="Right" />
+            <TextBlock v:Loc.Text="Name" Classes="dkHeader" />
+            <TextBlock Grid.Column="1" v:Loc.Text="Size" Classes="dkHeader" />
+            <TextBlock Grid.Column="2" v:Loc.Text="Modified" Classes="dkHeader" />
+            <TextBlock Grid.Column="3" v:Loc.Text="Permissions" Classes="dkHeader" />
+            <TextBlock Grid.Column="4" v:Loc.Text="Actions" Classes="dkHeader" HorizontalAlignment="Right" />
           </Grid>
         </Border>
         <Panel>
@@ -244,15 +244,15 @@
                       <TextBlock Grid.Column="2" Classes="dkCell" Text="{Binding ModifiedText}" />
                       <TextBlock Grid.Column="3" Classes="dkCell dkMono" Text="{Binding Permissions}" />
                       <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
-                        <Button Classes="dkIcon" IsVisible="{Binding !IsFolder}" ToolTip.Tip="Download to ~/Downloads"
+                        <Button Classes="dkIcon" IsVisible="{Binding !IsFolder}" v:Loc.Tip="Download to ~/Downloads"
                                 Command="{Binding $parent[UserControl].((svm:ServerPageViewModel)DataContext).DownloadCommand}" CommandParameter="{Binding}">
                           <v:VsIcon Kind="Pull" />
                         </Button>
-                        <Button Classes="dkIcon" ToolTip.Tip="Rename"
+                        <Button Classes="dkIcon" v:Loc.Tip="Rename"
                                 Command="{Binding $parent[UserControl].((svm:ServerPageViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}">
                           <v:VsIcon Kind="Pencil" />
                         </Button>
-                        <Button Classes="dkIcon" ToolTip.Tip="Delete"
+                        <Button Classes="dkIcon" v:Loc.Tip="Delete"
                                 Command="{Binding $parent[UserControl].((svm:ServerPageViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}">
                           <v:VsIcon Kind="DockerDelete" />
                         </Button>
@@ -263,9 +263,9 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-          <TextBlock Text="Listing…" Classes="dkMuted" IsVisible="{Binding IsLoadingFiles}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30,0,0" />
+          <TextBlock v:Loc.Text="Listing…" Classes="dkMuted" IsVisible="{Binding IsLoadingFiles}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30,0,0" />
           <Border Name="DropHint" IsVisible="False" Background="{kt:ThemeBrush '#331D63ED'}" BorderBrush="{kt:ThemeBrush '#1D63ED'}" BorderThickness="2" CornerRadius="8" IsHitTestVisible="False">
-            <TextBlock Text="Drop to upload here" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <TextBlock v:Loc.Text="Drop to upload here" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
         </Panel>
       </DockPanel>
@@ -274,12 +274,12 @@
       <DockPanel IsVisible="{Binding IsServices}">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="300,Auto,*,Auto" Margin="0,0,0,8">
           <Panel>
-            <TextBox Classes="dkSearch" Text="{Binding ServiceFilter}" PlaceholderText="Search services" />
+            <TextBox Classes="dkSearch" Text="{Binding ServiceFilter}" v:Loc.PlaceholderText="Search services" />
             <v:VsIcon Kind="Search" Width="14" Height="14" Margin="8,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
           </Panel>
           <ToggleSwitch Grid.Column="1" Classes="dkSwitch" IsChecked="{Binding OnlyRunning}" Margin="14,0,6,0" />
-          <TextBlock Grid.Column="2" Text="Only running" VerticalAlignment="Center" />
-          <Button Grid.Column="3" Classes="dkIcon" Command="{Binding RefreshServicesCommand}" ToolTip.Tip="Refresh">
+          <TextBlock Grid.Column="2" v:Loc.Text="Only running" VerticalAlignment="Center" />
+          <Button Grid.Column="3" Classes="dkIcon" Command="{Binding RefreshServicesCommand}" v:Loc.Tip="Refresh">
             <v:VsIcon Kind="Refresh" />
           </Button>
         </Grid>
@@ -300,19 +300,19 @@
                     <TextBlock Grid.Column="3" Classes="dkCell dkMuted" Text="{Binding Service.Description}" TextTrimming="CharacterEllipsis" />
                     <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2">
                       <TextBlock Text="{Binding BusyText}" Foreground="{kt:ThemeBrush '#79A6F6'}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding IsBusy}" Margin="0,0,6,0" />
-                      <Button Classes="dkIcon" ToolTip.Tip="Start" IsVisible="{Binding !Service.IsRunning}"
+                      <Button Classes="dkIcon" v:Loc.Tip="Start" IsVisible="{Binding !Service.IsRunning}"
                               Command="{Binding $parent[UserControl].((svm:ServerPageViewModel)DataContext).StartServiceCommand}" CommandParameter="{Binding}">
                         <v:VsIcon Kind="DockerPlay" />
                       </Button>
-                      <Button Classes="dkIcon" ToolTip.Tip="Stop" IsVisible="{Binding Service.IsRunning}"
+                      <Button Classes="dkIcon" v:Loc.Tip="Stop" IsVisible="{Binding Service.IsRunning}"
                               Command="{Binding $parent[UserControl].((svm:ServerPageViewModel)DataContext).StopServiceCommand}" CommandParameter="{Binding}">
                         <v:VsIcon Kind="DockerStop" />
                       </Button>
-                      <Button Classes="dkIcon" ToolTip.Tip="Restart"
+                      <Button Classes="dkIcon" v:Loc.Tip="Restart"
                               Command="{Binding $parent[UserControl].((svm:ServerPageViewModel)DataContext).RestartServiceCommand}" CommandParameter="{Binding}">
                         <v:VsIcon Kind="DockerRestart" />
                       </Button>
-                      <Button Classes="dkIcon" ToolTip.Tip="Logs"
+                      <Button Classes="dkIcon" v:Loc.Tip="Logs"
                               Command="{Binding $parent[UserControl].((svm:ServerPageViewModel)DataContext).ServiceLogsCommand}" CommandParameter="{Binding}">
                         <v:VsIcon Kind="DockerLogs" />
                       </Button>
@@ -328,17 +328,17 @@
       <!-- ===== Logs: the journal, a unit's, or a file ===== -->
       <DockPanel IsVisible="{Binding IsLogs}">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="220,*,90,Auto,Auto,Auto" Margin="0,0,0,8">
-          <TextBox Classes="dkField" Text="{Binding LogUnit}" PlaceholderText="Unit (empty: the whole journal)" KeyDown="OnLogsKeyDown" />
-          <TextBox Grid.Column="1" Classes="dkField" Text="{Binding LogFile}" PlaceholderText="…or a file: /var/log/nginx/error.log" Margin="8,0" KeyDown="OnLogsKeyDown" />
-          <NumericUpDown Grid.Column="2" Value="{Binding LogLines}" Minimum="10" Maximum="10000" Increment="100" FormatString="0" ToolTip.Tip="Lines from the end" />
-          <CheckBox Grid.Column="3" Content="Follow" IsChecked="{Binding FollowLogs}" Margin="12,0" />
-          <Button Grid.Column="4" Classes="dkIcon" Command="{Binding RefreshLogsCommand}" ToolTip.Tip="Read again">
+          <TextBox Classes="dkField" Text="{Binding LogUnit}" v:Loc.PlaceholderText="Unit (empty: the whole journal)" KeyDown="OnLogsKeyDown" />
+          <TextBox Grid.Column="1" Classes="dkField" Text="{Binding LogFile}" v:Loc.PlaceholderText="…or a file: /var/log/nginx/error.log" Margin="8,0" KeyDown="OnLogsKeyDown" />
+          <NumericUpDown Grid.Column="2" Value="{Binding LogLines}" Minimum="10" Maximum="10000" Increment="100" FormatString="0" v:Loc.Tip="Lines from the end" />
+          <CheckBox Grid.Column="3" v:Loc.Content="Follow" IsChecked="{Binding FollowLogs}" Margin="12,0" />
+          <Button Grid.Column="4" Classes="dkIcon" Command="{Binding RefreshLogsCommand}" v:Loc.Tip="Read again">
             <v:VsIcon Kind="Refresh" />
           </Button>
           <Button Grid.Column="5" Classes="dkOutline" Command="{Binding AskClaudeAboutLogsCommand}" Margin="6,0,0,0">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <v:VsIcon Kind="Claude" Width="13" Height="13" />
-              <TextBlock Text="Ask Claude" VerticalAlignment="Center" />
+              <TextBlock v:Loc.Text="Ask Claude" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </Grid>

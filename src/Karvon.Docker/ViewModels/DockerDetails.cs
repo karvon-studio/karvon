@@ -16,7 +16,7 @@ public sealed record MountItem(string Type, string Source, string Destination, b
 {
     public bool IsVolume => Type == "volume";
 
-    public string ModeText => ReadOnly ? "Read only" : "Read and write";
+    public string ModeText => ReadOnly ? L.T("Read only") : L.T("Read and write");
 }
 
 /// <summary>A container on a network, with its address there.</summary>
@@ -89,13 +89,13 @@ public sealed partial class ContainerDetailViewModel : ObservableObject, IDispos
     public partial TerminalSession? Terminal { get; set; }
 
     public string StatusText => Row.IsRunning && Row.Container.StartedAt is { } started
-        ? $"{Row.StateText} ({DockerFormat.Ago(started)})"
-        : Row.Container.FinishedAt is { } finished && !Row.IsUp ? $"{Row.StateText} ({DockerFormat.Ago(finished)})" : Row.StateText;
+        ? $"{Row.StateLabel} ({DockerFormat.Ago(started)})"
+        : Row.Container.FinishedAt is { } finished && !Row.IsUp ? $"{Row.StateLabel} ({DockerFormat.Ago(finished)})" : Row.StateLabel;
 
     /// <summary>The image is a database the Database Explorer knows.</summary>
     public bool IsDatabase => DockerDatabases.ProviderOf(Row.Container.Image) is not null;
 
-    public string AskClaudeText => Row.IsFailing ? "Ask Claude why it failed" : Row.HasProblems ? "Ask Claude about it" : "Ask Claude";
+    public string AskClaudeText => Row.IsFailing ? L.T("Ask Claude why it failed") : Row.HasProblems ? L.T("Ask Claude about it") : L.T("Ask Claude");
 
     public void Initialize()
     {
@@ -184,7 +184,7 @@ public sealed partial class ContainerDetailViewModel : ObservableObject, IDispos
         Terminal = new TerminalSession(_explorer.Engine.Program,
             _explorer.Engine.Command(["exec", "-it", Row.Container.Id, "sh", "-c", "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi"]))
         {
-            RestartHint = "Press Enter to connect again.",
+            RestartHint = L.T("Press Enter to connect again."),
         };
     }
 
@@ -283,7 +283,7 @@ public sealed partial class ImageDetailViewModel : ObservableObject, IDisposable
 
     public bool IsUsed => UsedBy.Count > 0;
 
-    public string UsedByText => UsedBy.Count switch { 0 => "No container uses it", 1 => "Used by 1 container", var n => $"Used by {n} containers" };
+    public string UsedByText => UsedBy.Count switch { 0 => L.T("No container uses it"), 1 => L.T("Used by 1 container"), var n => L.F("Used by {0} containers", n) };
 
     public bool CanPull => !Row.Image.IsDangling;
 

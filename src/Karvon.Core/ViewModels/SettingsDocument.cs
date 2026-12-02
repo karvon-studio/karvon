@@ -42,11 +42,11 @@ public sealed partial class SettingsDocument : DocumentTab
 
     public override string Key => DocumentKey;
 
-    public override string Title => "Settings";
+    public override string Title => L.T("Settings");
 
     public override string? TabIcon => "Settings";
 
-    public override string ToolTip => "Settings (Ctrl+,)";
+    public override string ToolTip => L.T("Settings (Ctrl+,)");
 
     public IReadOnlyList<SettingsPage> Pages { get; }
 
@@ -100,8 +100,8 @@ public sealed partial class SettingsDocument : DocumentTab
             Heading = "Search results";
             foreach (var page in Pages)
                 foreach (var group in page.Groups)
-                    if (group.Settings.Where(s => s.IsShown && s.Matches(words, $"{page.Title} {group.Title}")).ToList() is { Count: > 0 } found)
-                        Sections.Add(new SettingsSection($"{page.Title}: {group.Title}", found));
+                    if (group.Settings.Where(s => s.IsShown && s.Matches(words, $"{page.Title} {group.Title} {L.T(page.Title)} {L.T(group.Title)}")).ToList() is { Count: > 0 } found)
+                        Sections.Add(new SettingsSection($"{L.T(page.Title)}: {L.T(group.Title)}", found));
         }
         HasNoResults = Sections.Count == 0;
     }

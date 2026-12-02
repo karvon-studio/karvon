@@ -35,6 +35,12 @@ public partial class MainWindow : Window, IDialogService
         CaptionButtons.UseOwnTitleBar(this, TitleBar);
     }
 
+    void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Karvon.Claude.ClaudeLanguage.Language) && DataContext is MainViewModel vm)
+            Dispatcher.UIThread.Post(vm.LanguageChanged);
+    }
+
     public MainWindow()
     {
         InitializeComponent();
@@ -45,6 +51,9 @@ public partial class MainWindow : Window, IDialogService
         ExplorerTree.AddHandler(DoubleTappedEvent, OnExplorerDoubleTapped, RoutingStrategies.Bubble, handledEventsToo: true);
         // Before the tree item, which takes Enter for expanding.
         ExplorerTree.AddHandler(KeyDownEvent, OnExplorerKeyDown, RoutingStrategies.Tunnel);
+        // Karvon's language changed: the texts the view model makes (Start, the Error List's counts...) are made again.
+        Karvon.Claude.ClaudeLanguage.Instance.PropertyChanged += OnLanguageChanged;
+        Closed += (_, _) => Karvon.Claude.ClaudeLanguage.Instance.PropertyChanged -= OnLanguageChanged;
         DataContextChanged += (_, _) =>
         {
             if (DataContext is MainViewModel vm)
@@ -229,7 +238,7 @@ public partial class MainWindow : Window, IDialogService
                     chordVm.ShowToolWindow(ToolWindows.Watch);
                     break;
                 default:
-                    chordVm.SetStatus($"The key combination ({first}, {e.Key}) is not a command.");
+                    chordVm.SetStatus(L.F("The key combination ({0}, {1}) is not a command.", first, e.Key));
                     break;
             }
             return;
@@ -239,7 +248,7 @@ public partial class MainWindow : Window, IDialogService
         if (ctrl && !shift && (alt ? e.Key is Key.V or Key.W : e.Key is Key.R or Key.E or Key.OemPipe or Key.OemBackslash) && Vm is { } waitingVm)
         {
             _chord = (alt ? "Ctrl+Alt+" : "Ctrl+") + (e.Key is Key.OemPipe or Key.OemBackslash ? "\\" : e.Key.ToString());
-            waitingVm.SetStatus($"({_chord}) was pressed. Waiting for second key of chord...");
+            waitingVm.SetStatus(L.F("({0}) was pressed. Waiting for second key of chord...", _chord));
             e.Handled = true;
             return;
         }
@@ -372,14 +381,14 @@ public partial class MainWindow : Window, IDialogService
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open Project/Solution",
+            Title = L.T("Open Project/Solution"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("All Project Files") { Patterns = ["*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj"] },
-                new FilePickerFileType("Solution Files") { Patterns = ["*.sln", "*.slnx"] },
-                new FilePickerFileType("Project Files") { Patterns = ["*.csproj", "*.fsproj", "*.vbproj"] },
-                new FilePickerFileType("All files") { Patterns = ["*"] },
+                new FilePickerFileType(L.T("All Project Files")) { Patterns = ["*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj"] },
+                new FilePickerFileType(L.T("Solution Files")) { Patterns = ["*.sln", "*.slnx"] },
+                new FilePickerFileType(L.T("Project Files")) { Patterns = ["*.csproj", "*.fsproj", "*.vbproj"] },
+                new FilePickerFileType(L.T("All files")) { Patterns = ["*"] },
             ],
         });
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
@@ -387,7 +396,7 @@ public partial class MainWindow : Window, IDialogService
 
     public async Task<string?> PickFolderAsync(string title)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = L.T(title), AllowMultiple = false });
         return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
     }
 
@@ -396,7 +405,7 @@ public partial class MainWindow : Window, IDialogService
     public async Task<string?> PromptAsync(string title, string label, string initial, bool secret)
     {
         var box = new TextBox { Text = initial, Width = 340, PasswordChar = secret ? '•' : default };
-        var dialog = CreateDialog(title, new StackPanel { Spacing = 8, Children = { new TextBlock { Text = label }, box } },
+        var dialog = CreateDialog(title, new StackPanel { Spacing = 8, Children = { new TextBlock { Text = L.T(label) }, box } },
             ("OK", true), ("Cancel", false));
         box.AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() =>
         {
@@ -419,7 +428,7 @@ public partial class MainWindow : Window, IDialogService
     public async Task<string?> PickAsync(string title, string label, IReadOnlyList<string> options, string? initial)
     {
         var list = new ListBox { ItemsSource = options, SelectedItem = initial is not null && options.Contains(initial) ? initial : options.FirstOrDefault(), MaxHeight = 320, Width = 340 };
-        var dialog = CreateDialog(title, new StackPanel { Spacing = 8, Children = { new TextBlock { Text = label }, list } }, ("OK", true), ("Cancel", false));
+        var dialog = CreateDialog(title, new StackPanel { Spacing = 8, Children = { new TextBlock { Text = L.T(label) }, list } }, ("OK", true), ("Cancel", false));
         list.AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() => list.Focus());
         list.DoubleTapped += (_, _) => dialog.Close(true);
         list.KeyDown += (_, e) =>
@@ -432,7 +441,7 @@ public partial class MainWindow : Window, IDialogService
 
     public Task<bool?> ConfirmSaveAsync(string fileName)
     {
-        var dialog = CreateDialog("Karvon", new TextBlock { Text = $"Save changes to the following item?\n\n{fileName}", TextWrapping = TextWrapping.Wrap },
+        var dialog = CreateDialog("Karvon", new TextBlock { Text = L.F("Save changes to the following item?\n\n{0}", fileName), TextWrapping = TextWrapping.Wrap },
             ("Save", true), ("Don't Save", false), ("Cancel", null));
         return dialog.ShowDialog<bool?>(this);
     }
@@ -442,7 +451,7 @@ public partial class MainWindow : Window, IDialogService
 
     public async Task<IReadOnlyList<string>> PickFilesAsync(string title)
     {
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = true });
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = L.T(title), AllowMultiple = true });
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
     }
 
@@ -450,12 +459,12 @@ public partial class MainWindow : Window, IDialogService
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Add Existing Project",
+            Title = L.T("Add Existing Project"),
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Project Files") { Patterns = ["*.csproj", "*.fsproj", "*.vbproj"] },
-                new FilePickerFileType("All files") { Patterns = ["*"] },
+                new FilePickerFileType(L.T("Project Files")) { Patterns = ["*.csproj", "*.fsproj", "*.vbproj"] },
+                new FilePickerFileType(L.T("All files")) { Patterns = ["*"] },
             ],
         });
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
@@ -467,7 +476,7 @@ public partial class MainWindow : Window, IDialogService
         if (Vm is not { } vm)
             return [];
         var startVm = new StartViewModel(vm.Settings, templates: vm.ProjectTemplateSources, addToSolution: solution);
-        var start = new StartWindow { DataContext = startVm, Title = "Add a new project" };
+        var start = new StartWindow { DataContext = startVm, Title = L.T("Add a new project") };
         startVm.ShowNewProjectCommand.Execute(null);
         return await start.ShowDialog<string?>(this) is null ? [] : startVm.CreatedProjects;
     }
@@ -480,23 +489,23 @@ public partial class MainWindow : Window, IDialogService
         foreach (var box in boxes)
             list.Children.Add(box);
         Control body = projects.Count == 0
-            ? new TextBlock { Text = "The solution has no other project to reference.", MaxWidth = 420, TextWrapping = TextWrapping.Wrap }
+            ? new TextBlock { Text = L.T("The solution has no other project to reference."), MaxWidth = 420, TextWrapping = TextWrapping.Wrap }
             : new StackPanel
             {
                 Spacing = 8,
                 Children =
                 {
-                    new TextBlock { Text = "Projects", FontWeight = FontWeight.SemiBold },
+                    new TextBlock { Text = L.T("Projects"), FontWeight = FontWeight.SemiBold },
                     new ScrollViewer { Content = list, MaxHeight = 360, MinWidth = 380 },
                 },
             };
-        var dialog = CreateDialog($"Reference Manager - {project}", body, ("OK", true), ("Cancel", false));
+        var dialog = CreateDialog(L.F("Reference Manager - {0}", project), body, ("OK", true), ("Cancel", false));
         return await dialog.ShowDialog<bool?>(this) == true ? boxes.Where(b => b.IsChecked == true).Select(b => (string)b.Tag!).ToList() : null;
     }
 
     public Task<bool?> ConfirmAsync(string title, string message)
     {
-        var dialog = CreateDialog(title, new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 },
+        var dialog = CreateDialog(title, new TextBlock { Text = L.T(message), TextWrapping = TextWrapping.Wrap, MaxWidth = 420 },
             ("Yes", true), ("No", false));
         return dialog.ShowDialog<bool?>(this);
     }
@@ -514,8 +523,8 @@ public partial class MainWindow : Window, IDialogService
                 CommandParameter = branch,
             });
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = "New Branch...", Command = vm.NewBranchCommand });
-        menu.Items.Add(new MenuItem { Header = "Git Changes", Command = vm.ShowGitChangesCommand });
+        menu.Items.Add(new MenuItem { Header = L.T("New Branch..."), Command = vm.NewBranchCommand });
+        menu.Items.Add(new MenuItem { Header = L.T("Git Changes"), Command = vm.ShowGitChangesCommand });
         menu.ShowAt(button);
     }
 
@@ -534,7 +543,7 @@ public partial class MainWindow : Window, IDialogService
         var items = new List<Control>();
         foreach (var task in vm.WorkspaceTasks)
         {
-            var header = vm.IsTaskRunning(task) ? $"Stop {task.Name}" : task.Name;
+            var header = vm.IsTaskRunning(task) ? L.F("Stop {0}", task.Name) : task.Name;
             items.Add(new MenuItem
             {
                 Header = task.Source.Length > 0 ? $"{header}   ({task.Source})" : header,
@@ -543,7 +552,7 @@ public partial class MainWindow : Window, IDialogService
             });
         }
         if (items.Count == 0)
-            items.Add(new MenuItem { Header = "No tasks (.vscode/tasks.json, package.json scripts)", IsEnabled = false });
+            items.Add(new MenuItem { Header = L.T("No tasks (.vscode/tasks.json, package.json scripts)"), IsEnabled = false });
         return items;
     }
 
@@ -559,9 +568,9 @@ public partial class MainWindow : Window, IDialogService
             menu.Items.Add(item);
         }
         if (vm.LaunchProfiles.Count == 0)
-            menu.Items.Add(new MenuItem { Header = "No launch profiles (Properties/launchSettings.json)", IsEnabled = false });
+            menu.Items.Add(new MenuItem { Header = L.T("No launch profiles (Properties/launchSettings.json)"), IsEnabled = false });
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = "Start Without Debugging", Command = vm.StartWithoutDebuggingCommand, InputGesture = PlatformKeys.Parse("Ctrl+F5") });
+        menu.Items.Add(new MenuItem { Header = L.T("Start Without Debugging"), Command = vm.StartWithoutDebuggingCommand, InputGesture = PlatformKeys.Parse("Ctrl+F5") });
         menu.ShowAt(anchor);
     }
 
@@ -587,7 +596,7 @@ public partial class MainWindow : Window, IDialogService
         var menu = new MenuFlyout();
         menu.Items.Add(new MenuItem
         {
-            Header = (vm.SelectedGitRepository is null ? "✓ " : "   ") + $"All Repositories ({vm.GitRepositories.Count})",
+            Header = (vm.SelectedGitRepository is null ? "✓ " : "   ") + L.F("All Repositories ({0})", vm.GitRepositories.Count),
             Command = vm.SelectGitRepositoryCommand,
             CommandParameter = null,
         });
@@ -610,18 +619,18 @@ public partial class MainWindow : Window, IDialogService
         var (local, remote) = await vm.ScopeBranchesAsync();
         var current = vm.GitScopeBranch;
         var menu = new MenuFlyout();
-        menu.Items.Add(new MenuItem { Header = "Local", IsEnabled = false });
+        menu.Items.Add(new MenuItem { Header = L.T("Local"), IsEnabled = false });
         foreach (var branch in local)
             menu.Items.Add(new MenuItem { Header = (branch == current ? "✓ " : "   ") + branch, Command = vm.SwitchBranchCommand, CommandParameter = branch });
         if (remote.Count > 0)
         {
-            var remotes = new MenuItem { Header = "Remote" };
+            var remotes = new MenuItem { Header = L.T("Remote") };
             foreach (var branch in remote)
                 remotes.Items.Add(new MenuItem { Header = branch, Command = vm.SwitchRemoteBranchCommand, CommandParameter = branch });
             menu.Items.Add(remotes);
         }
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = "New Branch...", Command = vm.NewBranchCommand });
+        menu.Items.Add(new MenuItem { Header = L.T("New Branch..."), Command = vm.NewBranchCommand });
         menu.ShowAt(anchor);
     }
 
@@ -629,7 +638,7 @@ public partial class MainWindow : Window, IDialogService
     {
         var dialog = new Window
         {
-            Title = title,
+            Title = L.T(title),
             SizeToContent = SizeToContent.WidthAndHeight,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -639,7 +648,7 @@ public partial class MainWindow : Window, IDialogService
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
         foreach (var (text, result) in buttons)
         {
-            var b = new Button { Content = text, MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
+            var b = new Button { Content = L.T(text), MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
             b.Click += (_, _) => dialog.Close(result);
             row.Children.Add(b);
         }
@@ -688,7 +697,8 @@ public partial class MainWindow : Window, IDialogService
             return [];
         MenuItem Item(string header, Action action, string? gesture = null, bool enabled = true)
         {
-            var item = new MenuItem { Header = header, IsEnabled = enabled, InputGesture = gesture is null ? null : PlatformKeys.Parse(gesture) };
+            var item = new MenuItem { IsEnabled = enabled, InputGesture = gesture is null ? null : PlatformKeys.Parse(gesture) };
+            Loc.SetHeader(item, header);
             item.Click += (_, _) => action();
             return item;
         }
@@ -705,7 +715,8 @@ public partial class MainWindow : Window, IDialogService
         var inSolution = vm.HasSolutionFile;
         MenuItem Menu(string header, IEnumerable<object> children, bool enabled = true)
         {
-            var menu = new MenuItem { Header = header, IsEnabled = enabled };
+            var menu = new MenuItem { IsEnabled = enabled };
+            Loc.SetHeader(menu, header);
             foreach (var child in children)
                 menu.Items.Add(child);
             return menu;
@@ -767,7 +778,7 @@ public partial class MainWindow : Window, IDialogService
                     items.Add(Item("Run Tests", () => vm.RunProjectTestsCommand.Execute(project), enabled: vm.RunProjectTestsCommand.CanExecute(project)));
                 items.Add(new Separator());
                 items.Add(AddMenu(project));
-                items.Add(Item("Set as Startup Project", () => vm.SetStartupProjectCommand.Execute(project), enabled: project.IsRunnable));
+                items.Add(Item(L.T("Set as Startup Project"), () => vm.SetStartupProjectCommand.Execute(project), enabled: project.IsRunnable));
                 items.Add(new Separator());
                 items.Add(Item("Edit Project File", () => vm.EditProjectFile(project)));
                 items.Add(Item("Rename", () => vm.BeginRename(node), "F2", enabled: inSolution));
@@ -786,7 +797,7 @@ public partial class MainWindow : Window, IDialogService
                 // A project beside the solution's (a frontend): it can start with the startup project, as VS's multiple startup projects do.
                 if (node.WorkspaceProject is { } companion)
                 {
-                    var start = Item("Start with the Solution", () => vm.ToggleStartWithSolutionCommand.Execute(companion), enabled: vm.RunTaskOf(companion) is not null);
+                    var start = Item(L.T("Start with the Solution"), () => vm.ToggleStartWithSolutionCommand.Execute(companion), enabled: vm.RunTaskOf(companion) is not null);
                     start.ToggleType = MenuItemToggleType.CheckBox;
                     start.IsChecked = vm.StartsWithSolution(companion);
                     items.Add(start);
@@ -799,7 +810,7 @@ public partial class MainWindow : Window, IDialogService
                 break;
             case NodeKind.File when path is not null:
                 items.Add(Item("Open", () => vm.OpenNode(node)));
-                items.Add(Item("Compare with Unmodified", () =>
+                items.Add(Item(L.T("Compare with Unmodified"), () =>
                 {
                     if (vm.OpenDocument(path) is { } doc)
                         _ = vm.CompareWithUnmodifiedAsync(doc);
@@ -824,14 +835,14 @@ public partial class MainWindow : Window, IDialogService
             foreach (var extra in module.ExplorerMenu(node))
             {
                 var control = ModuleMenuControl(vm, extra);
-                if (extra.In is { } submenu && items.OfType<MenuItem>().FirstOrDefault(i => i.Header is string header && header == submenu) is { } parent)
+                if (extra.In is { } submenu && items.OfType<MenuItem>().FirstOrDefault(i => (Loc.GetHeader(i) ?? i.Header as string) == submenu) is { } parent)
                 {
                     parent.Items.Add(control);
                     continue;
                 }
                 var anchor = extra.After is not { } after ? null
                     : placed.TryGetValue(after, out var last) ? last
-                    : items.FirstOrDefault(i => i is MenuItem { Header: string header } && header == after);
+                    : items.FirstOrDefault(i => i is MenuItem m && (Loc.GetHeader(m) ?? m.Header as string) == after);
                 if (anchor is null)
                     items.Add(control);
                 else
@@ -845,8 +856,8 @@ public partial class MainWindow : Window, IDialogService
             if (items.Count > 0)
                 items.Add(new Separator());
             if (node.Kind != NodeKind.File)
-                items.Add(Item("Open in Terminal", () => _ = vm.OpenTerminalAtAsync(folder)));
-            items.Add(Item(node.Kind == NodeKind.File ? "Open Containing Folder" : "Open Folder in File Explorer", () => OpenFolder(folder)));
+                items.Add(Item(L.T("Open in Terminal"), () => _ = vm.OpenTerminalAtAsync(folder)));
+            items.Add(Item(node.Kind == NodeKind.File ? L.T("Open Containing Folder") : L.T("Open Folder in File Explorer"), () => OpenFolder(folder)));
         }
         if (path is not null)
             items.Add(Item("Copy Full Path", () => _ = Clipboard?.SetTextAsync(path)));
@@ -1049,7 +1060,7 @@ public partial class MainWindow : Window, IDialogService
         if (Vm is not { } vm || vm.Solution is null)
             return;
         var initial = ActiveHost?.Editor.SelectedText ?? "";
-        if (await (vm.Dialogs ?? this).PromptAsync("Find in Files", "Find what:", initial) is { Length: > 0 } text)
+        if (await (vm.Dialogs ?? this).PromptAsync("Find in Files", L.T("Find what:"), initial) is { Length: > 0 } text)
             await vm.FindInFilesAsync(text);
     }
 
@@ -1060,7 +1071,7 @@ public partial class MainWindow : Window, IDialogService
             return;
         var lines = host.Document.LineCount;
         var current = host.Editor.TextArea.Caret.Line.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        if (await (vm.Dialogs ?? this).PromptAsync("Go To Line", $"Line number (1 - {lines}):", current) is { } answer
+        if (await (vm.Dialogs ?? this).PromptAsync("Go To Line", L.F("Line number (1 - {0}):", lines), current) is { } answer
             && int.TryParse(answer.Trim(), System.Globalization.CultureInfo.InvariantCulture, out var line))
             host.GoToLine(Math.Clamp(line, 1, lines));
     }
@@ -1168,10 +1179,10 @@ public partial class MainWindow : Window, IDialogService
         {
             ItemsSource = new object[]
             {
-                Item("Run", () => vm.RunSelectedTestsCommand.Execute(null), vm.RunSelectedTestsCommand.CanExecute(null)),
-                Item("Debug", () => vm.DebugSelectedTestsCommand.Execute(null), vm.DebugSelectedTestsCommand.CanExecute(null)),
+                Item(L.T("Run"), () => vm.RunSelectedTestsCommand.Execute(null), vm.RunSelectedTestsCommand.CanExecute(null)),
+                Item(L.T("Debug"), () => vm.DebugSelectedTestsCommand.Execute(null), vm.DebugSelectedTestsCommand.CanExecute(null)),
                 new Separator(),
-                Item("Go To Test", () => vm.NavigateToTest(node), node.SourcePath is not null),
+                Item(L.T("Go To Test"), () => vm.NavigateToTest(node), node.SourcePath is not null),
             },
         }.Open(anchor);
     }
@@ -1279,7 +1290,7 @@ public partial class MainWindow : Window, IDialogService
             Ctrl+Tab          Next document
             Ctrl+F4           Close document
             """;
-        var body = new TextBlock { Text = text, FontFamily = (FontFamily)this.FindResource("VsCodeFont")! };
+        var body = new TextBlock { Text = L.T(text), FontFamily = (FontFamily)this.FindResource("VsCodeFont")! };
         await CreateDialog("Keyboard Shortcuts", body, ("OK", true)).ShowDialog<bool?>(this);
     }
 
@@ -1287,7 +1298,7 @@ public partial class MainWindow : Window, IDialogService
     {
         var body = new TextBlock
         {
-            Text = "Karvon Studio\n\nNative Avalonia IDE for C#, ASP.NET Core and Blazor.\nIntelliSense: Roslyn language server (MIT) with Razor cohosting.\nBuild/Run: .NET SDK.",
+            Text = L.T("Karvon Studio\n\nNative Avalonia IDE for C#, ASP.NET Core and Blazor.\nIntelliSense: Roslyn language server (MIT) with Razor cohosting.\nBuild/Run: .NET SDK."),
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 420,
         };

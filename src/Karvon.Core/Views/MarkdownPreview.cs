@@ -295,7 +295,7 @@ public sealed partial class MarkdownPreview : Decorator
             Margin = new Thickness(0, 4, 4, 0),
             Opacity = 0.75,
         };
-        ToolTip.SetTip(copy, "Copy");
+        ToolTip.SetTip(copy, L.T("Copy"));
         copy.Click += async (_, _) =>
         {
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)

@@ -92,7 +92,7 @@ public sealed class GitBlameMargin(Func<IReadOnlyList<GitBlameCommit>?> blame) :
     }
 
     static string Describe(GitBlameCommit c) =>
-        c.IsUncommitted ? "Not committed yet" : $"{c.Date:yyyy-MM-dd}  {c.Author}  {c.Summary}";
+        c.IsUncommitted ? L.T("Not committed yet") : L.F("{0:yyyy-MM-dd}  {1}  {2}", c.Date, c.Author, c.Summary);
 
     /// <summary>The newest commit the warmest; the oldest grey.</summary>
     static Color Heat(DateTimeOffset date, DateTimeOffset oldest, DateTimeOffset newest)
@@ -120,7 +120,7 @@ public sealed class GitBlameMargin(Func<IReadOnlyList<GitBlameCommit>?> blame) :
         _hovered = commit;
         Cursor = commit is { IsUncommitted: false } ? new Cursor(StandardCursorType.Hand) : Cursor.Default;
         ToolTip.SetTip(this, commit is null ? null : commit.IsUncommitted
-            ? "Not committed yet"
+            ? L.T("Not committed yet")
             : $"{commit.Hash}\n{commit.Author} <{commit.Email}>, {commit.Date:yyyy-MM-dd HH:mm}\n\n{commit.Summary}\n\nClick to show it in the history.");
         InvalidateVisual();
     }

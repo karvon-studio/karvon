@@ -77,7 +77,7 @@ public sealed class PythonModule : KarvonModule
     public override PackageRestore? PackageRestoreIn(string folder) => PythonEnvironmentSetup.Offer(folder) is { } title
         ? new(title, PythonEnvironmentSetup.IsMissing(folder), PythonEnvironmentSetup.Steps(folder, Environment.GetEnvironmentVariable("PATH") ?? ""))
         {
-            Problem = "Python was not found: install Python 3, then try again.",
+            Problem = L.T("Python was not found: install Python 3, then try again."),
         }
         : null;
 
@@ -88,10 +88,10 @@ public sealed class PythonModule : KarvonModule
     {
         var installing = PyrightLocator.Find() is null;
         if (installing)
-            Workbench.Status($"Installing Pyright {PyrightLocator.Version}...");
+            Workbench.Status(L.F("Installing Pyright {0}...", PyrightLocator.Version));
         var server = await PyrightServer.StartAsync(start);
         if (installing)
-            Workbench.Status($"Pyright {PyrightLocator.Version} installed.");
+            Workbench.Status(L.F("Pyright {0} installed.", PyrightLocator.Version));
         return server;
     }
 }

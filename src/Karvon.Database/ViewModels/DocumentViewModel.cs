@@ -61,7 +61,7 @@ public sealed partial class PropertiesDocumentViewModel : DocumentViewModel
     public Bengine.Enums.DatabaseProvider Provider { get; set; } = Bengine.Enums.DatabaseProvider.PostgreSql;
 
     /// <inheritdoc />
-    public override string Title => "Quick Documentation";
+    public override string Title => L.T("Quick Documentation");
 
     /// <summary>Gets the rows to show.</summary>
     public ObservableCollection<PropertyRow> Rows { get; } = [];

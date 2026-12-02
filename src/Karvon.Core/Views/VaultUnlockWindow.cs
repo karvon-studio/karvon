@@ -37,11 +37,11 @@ public sealed class VaultUnlockWindow : Window
         Background = Brush("VsEnvironmentBrush", "#1B1B1D");
         Foreground = Brush("VsTextBrush", "#E6E6E8");
 
-        _passphrase = new TextBox { Name = "Passphrase", PasswordChar = '•', Watermark = "Passphrase" };
+        _passphrase = new TextBox { Name = "Passphrase", PasswordChar = '•', Watermark = L.T("Passphrase") };
         _error = new TextBlock { Name = "Error", Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#F48771")), TextWrapping = TextWrapping.Wrap, IsVisible = false };
-        _unlock = new Button { Name = "Unlock", Content = "Unlock", IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
-        var later = new Button { Name = "Later", Content = "Not now", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
-        var forgot = new Button { Name = "Forgot", Content = "Forgot it…", Background = Brushes.Transparent, Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4DAAFC")), Padding = new Thickness(0) };
+        _unlock = new Button { Name = "Unlock", Content = L.T("Unlock"), IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var later = new Button { Name = "Later", Content = L.T("Not now"), MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var forgot = new Button { Name = "Forgot", Content = L.T("Forgot it…"), Background = Brushes.Transparent, Foreground = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#4DAAFC")), Padding = new Thickness(0) };
         _unlock.Click += async (_, _) => await UnlockAsync();
         later.Click += (_, _) => Finish();
         forgot.Click += (_, _) => ShowForget(true);
@@ -51,12 +51,11 @@ public sealed class VaultUnlockWindow : Window
             Spacing = 10,
             Children =
             {
-                new TextBlock { Text = "Unlock Karvon's vault", FontSize = 17, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = L.T("Unlock Karvon's vault"), FontSize = 17, FontWeight = FontWeight.SemiBold },
                 new TextBlock
                 {
                     TextWrapping = TextWrapping.Wrap, Foreground = Brush("VsGrayTextBrush", "#A7A7AE"),
-                    Text = "Its passphrase opens the sign-ins Karvon keeps for you (Jira, the data sources, the servers, the tunnels, GitLab). "
-                        + "Not now: Karvon starts with the vault locked, and asks for each of them this time.",
+                    Text = L.T("Its passphrase opens the sign-ins Karvon keeps for you (Jira, the data sources, the servers, the tunnels, GitLab). Not now: Karvon starts with the vault locked, and asks for each of them this time."),
                 },
                 _passphrase,
                 _error,
@@ -67,8 +66,8 @@ public sealed class VaultUnlockWindow : Window
                 },
             },
         };
-        var forgetButton = new Button { Name = "ForgetVault", Content = "Forget the vault", MinWidth = 90, Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A1260D")) };
-        var back = new Button { Name = "Back", Content = "Back", MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var forgetButton = new Button { Name = "ForgetVault", Content = L.T("Forget the vault"), MinWidth = 90, Background = new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#A1260D")) };
+        var back = new Button { Name = "Back", Content = L.T("Back"), MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         forgetButton.Click += (_, _) => ForgetVault();
         back.Click += (_, _) => ShowForget(false);
         _forget = new StackPanel
@@ -77,12 +76,11 @@ public sealed class VaultUnlockWindow : Window
             IsVisible = false,
             Children =
             {
-                new TextBlock { Text = "Forget the vault?", FontSize = 17, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = L.T("Forget the vault?"), FontSize = 17, FontWeight = FontWeight.SemiBold },
                 new TextBlock
                 {
                     TextWrapping = TextWrapping.Wrap,
-                    Text = "Without its passphrase nothing in it can be opened: what it kept goes, and you sign in to each service again. "
-                        + "Its new key is kept in the system keyring, as before a passphrase was set.",
+                    Text = L.T("Without its passphrase nothing in it can be opened: what it kept goes, and you sign in to each service again. Its new key is kept in the system keyring, as before a passphrase was set."),
                 },
                 Right(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { back, forgetButton } }),
             },
@@ -110,7 +108,7 @@ public sealed class VaultUnlockWindow : Window
             Finish();
             return;
         }
-        _error.Text = "That is not the vault's passphrase.";
+        _error.Text = L.T("That is not the vault's passphrase.");
         _error.IsVisible = true;
         _passphrase.SelectAll();
         _passphrase.Focus();
@@ -127,7 +125,7 @@ public sealed class VaultUnlockWindow : Window
         if (!_vault.Forget())
         {
             ShowForget(false);
-            _error.Text = "The system keyring could not keep the vault's new key: the vault stays locked.";
+            _error.Text = L.T("The system keyring could not keep the vault's new key: the vault stays locked.");
             _error.IsVisible = true;
             return;
         }

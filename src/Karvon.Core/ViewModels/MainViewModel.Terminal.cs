@@ -62,7 +62,7 @@ public partial class MainViewModel
             Name = name,
             WorkingDirectory = workingDirectory,
             Variables = environment,
-            RestartHint = "Press Enter to close this console.",
+            RestartHint = L.T("Press Enter to close this console."),
             EnterAfterExit = () => _ = CloseProgramConsoleAsync(),
         };
         console.Exited += code => exited.TrySetResult(code);

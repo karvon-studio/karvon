@@ -21,13 +21,13 @@ public sealed partial class JiraIssuePageViewModel(JiraExplorerViewModel explore
     public bool HasIssue => Issue is not null;
 
     /// <summary>When it was last changed, as the page's corner says it ("Updated 12 min ago").</summary>
-    public string UpdatedText => Issue?.Summary.Updated is { } updated ? "Updated " + Ago(DateTimeOffset.Now - updated) : "";
+    public string UpdatedText => Issue?.Summary.Updated is { } updated ? L.F("Updated {0}", Ago(DateTimeOffset.Now - updated)) : "";
 
-    static string Ago(TimeSpan ago) => ago.TotalMinutes < 1 ? "just now"
-        : ago.TotalHours < 1 ? $"{(int)ago.TotalMinutes} min ago"
-        : ago.TotalDays < 1 ? $"{(int)ago.TotalHours} h ago"
-        : ago.TotalDays < 2 ? "yesterday"
-        : $"{(int)ago.TotalDays} days ago";
+    static string Ago(TimeSpan ago) => ago.TotalMinutes < 1 ? L.T("just now")
+        : ago.TotalHours < 1 ? L.F("{0} min ago", (int)ago.TotalMinutes)
+        : ago.TotalDays < 1 ? L.F("{0} h ago", (int)ago.TotalHours)
+        : ago.TotalDays < 2 ? L.T("yesterday")
+        : L.F("{0} days ago", (int)ago.TotalDays);
 
     public int CommentCount => Issue?.Comments.Count ?? 0;
 
@@ -50,11 +50,11 @@ public sealed partial class JiraIssuePageViewModel(JiraExplorerViewModel explore
         .. new (string, string?)[]
         {
             ("Status", issue.Summary.Status), ("Type", issue.Summary.Type), ("Priority", issue.Summary.Priority),
-            ("Assignee", issue.Summary.Assignee ?? "Unassigned"), ("Reporter", issue.Reporter), ("Project", issue.Project),
+            ("Assignee", issue.Summary.Assignee ?? L.T("Unassigned")), ("Reporter", issue.Reporter), ("Project", issue.Project),
             ("Parent", issue.Parent), ("Subtasks", issue.Subtasks.Count > 0 ? string.Join(", ", issue.Subtasks) : null),
             ("Labels", issue.Labels.Count > 0 ? string.Join(", ", issue.Labels) : null), ("Start", issue.StartDate), ("End", issue.EndDate),
             ("Created", issue.Created?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")), ("Updated", issue.Summary.Updated?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")),
-        }.Where(f => f.Item2 is { Length: > 0 }).Select(f => new JiraField(f.Item1, f.Item2!)),
+        }.Where(f => f.Item2 is { Length: > 0 }).Select(f => new JiraField(L.T(f.Item1), f.Item2!)),
     ];
 
     public ObservableCollection<JiraTransition> Transitions { get; } = [];
@@ -105,7 +105,7 @@ public sealed partial class JiraIssuePageViewModel(JiraExplorerViewModel explore
     {
         if (NewComment.Trim() is not { Length: > 0 } text)
             return;
-        await RunAsync(client => client.CommentAsync(key, text, default), $"Jira: commented on {key}.");
+        await RunAsync(client => client.CommentAsync(key, text, default), L.F("Jira: commented on {0}.", key));
         if (Error is null)
             NewComment = "";
         await RefreshAsync();
@@ -114,7 +114,7 @@ public sealed partial class JiraIssuePageViewModel(JiraExplorerViewModel explore
     [RelayCommand]
     async Task AssignToMeAsync()
     {
-        await RunAsync(async client => await client.AssignAsync(key, await explorer.MeAsync(site), default), $"Jira: {key} is yours.");
+        await RunAsync(async client => await client.AssignAsync(key, await explorer.MeAsync(site), default), L.F("Jira: {0} is yours.", key));
         await RefreshAsync();
     }
 
@@ -159,7 +159,7 @@ public sealed partial class JiraSearchPageViewModel(JiraExplorerViewModel explor
             Results.Clear();
             foreach (var issue in found)
                 Results.Add(issue);
-            Message = found.Count == 0 ? "No issues." : $"{found.Count} issue(s).";
+            Message = found.Count == 0 ? L.T("No issues.") : L.F("{0} issue(s).", found.Count);
         }
         catch (JiraException ex)
         {
@@ -193,13 +193,13 @@ public sealed class JiraColumn(JiraBoardColumn column)
     /// <summary>How many issues the column has, those not shown too.</summary>
     public int Total { get; set; }
 
-    public string Header => Total > Cards.Count ? $"{Name}  {Cards.Count} of {Total}" : $"{Name}  {Cards.Count}";
+    public string Header => Total > Cards.Count ? $"{Name}  {L.F("{0} of {1}", Cards.Count, Total)}" : $"{Name}  {Cards.Count}";
 
     /// <summary>Its name as Jira's board heads a column: in capitals.</summary>
     public string Title => Name.ToUpperInvariant();
 
     /// <summary>How many cards it shows (and has, when it has more).</summary>
-    public string Count => Total > Cards.Count ? $"{Cards.Count} of {Total}" : $"{Cards.Count}";
+    public string Count => Total > Cards.Count ? L.F("{0} of {1}", Cards.Count, Total) : $"{Cards.Count}";
 }
 
 /// <summary>
@@ -349,11 +349,11 @@ public sealed partial class JiraBoardPageViewModel(JiraExplorerViewModel explore
             var transitions = await client.TransitionsAsync(issue.Key, default);
             if (transitions.FirstOrDefault(t => column.StatusIds.Contains(t.ToStatusId)) is not { } transition)
             {
-                Error = $"{issue.Key} cannot go to {column.Name} from {issue.Status}: its workflow has no such transition now.";
+                Error = L.F("{0} cannot go to {1} from {2}: its workflow has no such transition now.", issue.Key, column.Name, issue.Status);
                 return false;
             }
             await client.TransitionAsync(issue.Key, transition.Id, default);
-            explorer.Host.Status($"Jira: {issue.Key} → {transition.ToStatus}.");
+            explorer.Host.Status(L.F("Jira: {0} → {1}.", issue.Key, transition.ToStatus));
             await LoadCardsAsync();
             return true;
         }

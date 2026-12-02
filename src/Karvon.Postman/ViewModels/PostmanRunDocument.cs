@@ -29,7 +29,7 @@ public sealed partial class PostmanRunDocument : PostmanDocument
 
     public override string Key => $"postman-run:{File}:{Folder}";
 
-    public override string Title => "Run " + (Folder?.Split('/')[^1] ?? _collection.Name);
+    public override string Title => L.F("Run {0}", Folder?.Split('/')[^1] ?? _collection.Name);
 
     public override string ToolTip => Name;
 
@@ -47,9 +47,9 @@ public sealed partial class PostmanRunDocument : PostmanDocument
 
     IReadOnlyList<PostmanItem> Requests => [.. Folder is null ? _collection.Requests : _collection.Find(Folder)?.Requests ?? []];
 
-    public string CountText => Requests.Count is var n && n == 1 ? "1 request" : $"{n} requests";
+    public string CountText => Requests.Count is var n && n == 1 ? L.T("1 request") : L.F("{0} requests", n);
 
-    public string EnvironmentText => Host.Library.Active?.Name ?? "No environment";
+    public string EnvironmentText => Host.Library.Active?.Name ?? L.T("No environment");
 
     [ObservableProperty]
     public partial int Iterations { get; set; } = 1;
@@ -70,7 +70,7 @@ public sealed partial class PostmanRunDocument : PostmanDocument
 
     int _rows;
 
-    public string DataText => DataProblem ?? (DataFile is null ? "" : $"{Path.GetFileName(DataFile)} ({_rows} {(_rows == 1 ? "row" : "rows")})");
+    public string DataText => DataProblem ?? (DataFile is null ? "" : _rows == 1 ? L.F("{0} (1 row)", Path.GetFileName(DataFile)) : L.F("{0} ({1} rows)", Path.GetFileName(DataFile), _rows));
 
     [RelayCommand]
     public async Task ChooseDataAsync()
@@ -119,7 +119,7 @@ public sealed partial class PostmanRunDocument : PostmanDocument
     public string SelectedText => Selected is { } r
         ? $"{r.Exchange.Method} {r.Exchange.Url}\n{r.Exchange.StatusText}\n"
           + string.Concat(r.Tests.Select(t => $"{(t.IsSkipped ? "-" : t.Passed ? "✓" : "✗")} {t.Name}{(t.Error is { } e ? ": " + e : "")}\n"))
-          + (r.ScriptError is { } s ? $"A script stopped: {s}\n" : "") + (r.Console.Count > 0 ? "\n" + string.Join('\n', r.Console) + "\n" : "")
+          + (r.ScriptError is { } s ? L.F("A script stopped: {0}", s) + "\n" : "") + (r.Console.Count > 0 ? "\n" + string.Join('\n', r.Console) + "\n" : "")
           + (r.Exchange.Body.Length > 0 ? "\n" + r.Exchange.Body : "")
         : "";
 
@@ -140,7 +140,7 @@ public sealed partial class PostmanRunDocument : PostmanDocument
         }
         catch (OperationCanceledException)
         {
-            Summary += " · stopped";
+            Summary += L.T(" · stopped");
         }
         catch (Exception ex) when (ex is PostmanException or IOException or UnauthorizedAccessException)
         {
@@ -174,7 +174,7 @@ public sealed partial class PostmanRunDocument : PostmanDocument
     void Add(PostmanResult result)
     {
         Results.Add(result);
-        Summary = Summarize(Results);
+        Summary = Summarized(Results);
         HasFailed |= !result.Succeeded;
     }
 
@@ -186,6 +186,15 @@ public sealed partial class PostmanRunDocument : PostmanDocument
         Clear();
         foreach (var result in results)
             Add(result);
+    }
+
+    /// <summary><see cref="Summarize"/> as the run's document shows it, in Karvon's language.</summary>
+    static string Summarized(IReadOnlyCollection<PostmanResult> results)
+    {
+        var failed = results.Count(r => !r.Succeeded);
+        var tests = results.Sum(r => r.Tests.Count(t => !t.IsSkipped));
+        return L.F("{0} sent", results.Count) + (failed > 0 ? L.F(", {0} failed", failed) : "") + (tests > 0 ? L.F(" · {0}/{1} tests passed", results.Sum(r => r.Passed), tests) : "")
+            + $" · {results.Sum(r => r.Exchange.Elapsed.TotalMilliseconds):0} ms";
     }
 
     /// <summary>A run in a line: its requests, its tests, its time.</summary>

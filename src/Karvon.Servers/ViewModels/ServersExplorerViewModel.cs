@@ -61,9 +61,9 @@ public sealed partial class ServerNode(ServersExplorerViewModel explorer, Server
     /// <summary>Claude may reach it in the folder it works in now (Karvon's server tools).</summary>
     public bool IsForClaude => explorer.IsForClaude(Host);
 
-    public string ToolTip => $"{Host.Target} · from {Host.Source}{(Host.ProxyJump is { } jump ? $" · through {jump}" : "")}"
-        + (Host.Production ? "\nProduction: every change on it asks, yours and Claude's." : "")
-        + (IsForClaude ? "\nClaude may reach it in this folder." : "") + (Error is { } error ? "\n" + error : "");
+    public string ToolTip => L.F("{0} · from {1}", Host.Target, Host.Source) + (Host.ProxyJump is { } jump ? L.F(" · through {0}", jump) : "")
+        + (Host.Production ? "\n" + L.T("Production: every change on it asks, yours and Claude's.") : "")
+        + (IsForClaude ? "\n" + L.T("Claude may reach it in this folder.") : "") + (Error is { } error ? "\n" + error : "");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText), nameof(DotKind), nameof(IsConnected), nameof(RightText))]
@@ -82,20 +82,20 @@ public sealed partial class ServerNode(ServersExplorerViewModel explorer, Server
     {
         ServerStatus.Connected => LatencyText,
         ServerStatus.Connecting => "Connecting…",
-        ServerStatus.Failed => Error is { } e ? e.Split('\n')[0].TrimEnd('.') : "Not connected",
+        ServerStatus.Failed => Error is { } e ? e.Split('\n')[0].TrimEnd('.') : L.T("Not connected"),
         _ => "",
     };
 
     public bool IsConnected => Status == ServerStatus.Connected;
 
-    public string LatencyText => Latency is { } l ? $"{l.TotalMilliseconds:0} ms" : "";
+    public string LatencyText => Latency is { } l ? L.F("{0:0} ms", l.TotalMilliseconds) : "";
 
     public string StatusText => Status switch
     {
-        ServerStatus.Connected => "Connected" + (Latency is { } l ? $" · {l.TotalMilliseconds:0} ms" : ""),
-        ServerStatus.Connecting => "Connecting…",
-        ServerStatus.Failed => "Not connected" + (Error is { } e ? ": " + e : ""),
-        _ => "Not connected",
+        ServerStatus.Connected => Latency is { } l ? L.F("Connected · {0:0} ms", l.TotalMilliseconds) : L.T("Connected"),
+        ServerStatus.Connecting => L.T("Connecting…"),
+        ServerStatus.Failed => Error is { } e ? L.F("Not connected: {0}", e) : L.T("Not connected"),
+        _ => L.T("Not connected"),
     };
 
     /// <summary>The dot: green connected, amber connecting, red failed, gray not connected.</summary>
@@ -164,6 +164,9 @@ public sealed partial class ServerGroupNode(string name) : ObservableObject
 
     /// <summary>~/.ssh/config's hosts show a file's icon, a group a folder's.</summary>
     public string Icon => Name == "SSH config" ? "FileCode" : "FolderLine";
+
+    /// <summary>Its name as the tree shows it: a group of the user's as it is, Karvon's own two in Karvon's language.</summary>
+    public string Title => Name is "SSH config" or "Servers" ? L.T(Name) : Name;
 }
 
 /// <summary>A machine's page in the document well (Overview, Terminal, Files, Services, Logs).</summary>
@@ -279,7 +282,8 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
     }
 
     /// <summary>"Claude may reach 5 of 17 servers here" (in this folder), at the window's foot.</summary>
-    public string ClaudeText => $"Claude may reach {_nodes.Values.Count(n => n.IsForClaude)} of {_nodes.Count} server{(_nodes.Count == 1 ? "" : "s")} here";
+    public string ClaudeText => _nodes.Count == 1 ? L.F("Claude may reach {0} of {1} server here", _nodes.Values.Count(n => n.IsForClaude), _nodes.Count)
+        : L.F("Claude may reach {0} of {1} servers here", _nodes.Values.Count(n => n.IsForClaude), _nodes.Count);
 
     [RelayCommand]
     void CollapseAll()
@@ -344,7 +348,7 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
 
     async Task<(string Secret, bool Save)?> IServerPrompts.SecretAsync(ServerHost host, string question)
     {
-        var dialog = await Dispatcher.UIThread.InvokeAsync(() => ShowAsync(new SecretDialog($"Sign in to {host.Name}", question, Keyring is not null)));
+        var dialog = await Dispatcher.UIThread.InvokeAsync(() => ShowAsync(new SecretDialog(L.F("Sign in to {0}", host.Name), question, Keyring is not null)));
         return dialog is { } d && d.Secret.Length > 0 ? (d.Secret, d.Save) : null;
     }
 
@@ -374,7 +378,7 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
     /// </summary>
     internal async Task OpenRemoteFolderAsync(ServerNode node)
     {
-        if (await ShowAsync(new InputDialog($"Open a folder of {node.Name}", "Folder", "/srv/app, or ~/projects/api (empty: the home folder)", "Open")) is not { } dialog
+        if (await ShowAsync(new InputDialog(L.F("Open a folder of {0}", node.Name), L.T("Folder"), L.T("/srv/app, or ~/projects/api (empty: the home folder)"), L.T("Open"))) is not { } dialog
             || !await ConnectAsync(node))
             return;
         var path = dialog.Text.Trim();
@@ -399,7 +403,7 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
         var name = form.Name.Trim();
         if (_nodes.ContainsKey(name))
         {
-            Error = $"There is a server named {name} already.";
+            Error = L.F("There is a server named {0} already.", name);
             return;
         }
         List.Update(name, s => Fill(s, form));
@@ -477,10 +481,10 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
     {
         if (node.Host.FromSshConfig)
         {
-            Error = $"{node.Name} is in ~/.ssh/config: remove it there.";
+            Error = L.F("{0} is in ~/.ssh/config: remove it there.", node.Name);
             return;
         }
-        if (!await ConfirmAsync($"Remove {node.Name}?", $"It goes from Karvon's list ({node.Target}); nothing changes on the machine.", "Remove", danger: true))
+        if (!await ConfirmAsync(L.F("Remove {0}?", node.Name), L.F("It goes from Karvon's list ({0}); nothing changes on the machine.", node.Target), L.T("Remove"), danger: true))
             return;
         foreach (var document in Host.Documents.Where(d => d.Page.Node == node).ToList())
             Host.CloseDocument(document);
@@ -491,7 +495,7 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
 
     internal async Task ForgetHostKeyAsync(ServerNode node)
     {
-        if (!await ConfirmAsync($"Forget {node.Name}'s host key?", "The next connection shows the machine's key again, to be trusted (after a reinstall, for one).", "Forget"))
+        if (!await ConfirmAsync(L.F("Forget {0}'s host key?", node.Name), L.T("The next connection shows the machine's key again, to be trusted (after a reinstall, for one)."), L.T("Forget")))
             return;
         Connections.ForgetHostKey(node.Host);
         Disconnect(node);
@@ -500,7 +504,7 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
     internal void ForgetPasswords(ServerNode node)
     {
         Connections.ForgetSecrets(node.Host);
-        Host.Status($"Karvon forgot the passwords of {node.Name}.");
+        Host.Status(L.F("Karvon forgot the passwords of {0}.", node.Name));
     }
 
     // ---- Pages --------------------------------------------------------------------------------------------------
@@ -538,16 +542,17 @@ public sealed partial class ServersExplorerViewModel : ObservableObject, IServer
             // SFTP's own calls wait on the machine: not on the window's thread.
             var now = await Task.Run(() => sftp.Exists(copy.Remote) ? sftp.GetLastWriteTimeUtc(copy.Remote) : (DateTime?)null);
             if (copy.Modified is { } then && now is { } changed && changed > then
-                && !await ConfirmAsync($"{Path.GetFileName(copy.Remote)} changed on {copy.Host.Name}", $"{copy.Remote} was changed there since you opened it. Overwrite it with yours?", "Overwrite", danger: true))
+                && !await ConfirmAsync(L.F("{0} changed on {1}", Path.GetFileName(copy.Remote), copy.Host.Name), L.F("{0} was changed there since you opened it. Overwrite it with yours?", copy.Remote),
+                    L.T("Overwrite"), danger: true))
                 return;
             await using (var stream = File.OpenRead(local))
                 await sftp.UploadFileAsync(stream, copy.Remote);
             _remoteCopies[local] = copy with { Modified = await Task.Run(() => sftp.GetLastWriteTimeUtc(copy.Remote)) };
-            Host.Status($"Saved {copy.Remote} on {copy.Host.Name}.");
+            Host.Status(L.F("Saved {0} on {1}.", copy.Remote, copy.Host.Name));
         }
         catch (Exception ex) when (ex is ServerException or Renci.SshNet.Common.SshException or IOException)
         {
-            Error = $"{copy.Remote} was not saved on {copy.Host.Name}: {ex.Message} Your changes are in {local}.";
+            Error = L.F("{0} was not saved on {1}: {2} Your changes are in {3}.", copy.Remote, copy.Host.Name, ex.Message, local);
         }
     }
 

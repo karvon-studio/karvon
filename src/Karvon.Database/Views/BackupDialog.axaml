@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui" xmlns:l="using:Karvon.Views"
              xmlns:kt="using:Karvon.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Karvon.Database.ViewModels"
@@ -18,8 +18,8 @@
     <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="16,10">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-          <Button Classes="ghost" Content="Close" Command="{Binding CancelCommand}" IsVisible="{Binding !IsBusy}" />
-          <Button Classes="ghost danger" Content="■ Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+          <Button Classes="ghost" l:Loc.Content="Close" Command="{Binding CancelCommand}" IsVisible="{Binding !IsBusy}" />
+          <Button Classes="ghost danger" l:Loc.Content="■ Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
           <Button Classes="primary" Content="{Binding RunText}" Command="{Binding RunCommand}" IsEnabled="{Binding !IsBusy}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -32,32 +32,32 @@
 
     <StackPanel DockPanel.Dock="Top" Margin="16,12,16,6" Spacing="10">
       <StackPanel Orientation="Horizontal" Spacing="10">
-        <TextBlock Classes="dim" Text="Method" VerticalAlignment="Center" Width="90" />
+        <TextBlock Classes="dim" l:Loc.Text="Method" VerticalAlignment="Center" Width="90" />
         <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" MinWidth="320" />
-        <TextBlock Classes="dim" Text="Format" VerticalAlignment="Center" Margin="12,0,0,0" IsVisible="{Binding ShowFormat}" />
+        <TextBlock Classes="dim" l:Loc.Text="Format" VerticalAlignment="Center" Margin="12,0,0,0" IsVisible="{Binding ShowFormat}" />
         <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" MinWidth="120" IsVisible="{Binding ShowFormat}" />
       </StackPanel>
       <DockPanel>
-        <TextBlock DockPanel.Dock="Left" Classes="dim" Text="File" VerticalAlignment="Center" Width="100" />
-        <Button DockPanel.Dock="Right" Classes="ghost" Content="Browse…" Command="{Binding BrowseCommand}" IsVisible="{Binding CanBrowse}" Margin="6,0,0,0" />
+        <TextBlock DockPanel.Dock="Left" Classes="dim" l:Loc.Text="File" VerticalAlignment="Center" Width="100" />
+        <Button DockPanel.Dock="Right" Classes="ghost" l:Loc.Content="Browse…" Command="{Binding BrowseCommand}" IsVisible="{Binding CanBrowse}" Margin="6,0,0,0" />
         <TextBox Text="{Binding Path}" FontFamily="{StaticResource Mono}" />
       </DockPanel>
       <TextBlock Classes="faint" FontSize="11.5" Margin="100,-4,0,0" Text="{Binding PathHint}" />
       <WrapPanel IsVisible="{Binding ShowContent}" Margin="100,0,0,0">
-        <CheckBox Content="Schema only" IsChecked="{Binding SchemaOnly}" Margin="0,0,16,0" />
-        <CheckBox Content="Data only" IsChecked="{Binding DataOnly}" Margin="0,0,16,0" />
-        <CheckBox Content="Drop objects first (clean)" IsChecked="{Binding Clean}" IsVisible="{Binding ShowTools}" Margin="0,0,16,0" />
-        <CheckBox Content="No owner / privileges" IsChecked="{Binding NoOwner}" IsVisible="{Binding ShowFormat}" />
+        <CheckBox l:Loc.Content="Schema only" IsChecked="{Binding SchemaOnly}" Margin="0,0,16,0" />
+        <CheckBox l:Loc.Content="Data only" IsChecked="{Binding DataOnly}" Margin="0,0,16,0" />
+        <CheckBox l:Loc.Content="Drop objects first (clean)" IsChecked="{Binding Clean}" IsVisible="{Binding ShowTools}" Margin="0,0,16,0" />
+        <CheckBox l:Loc.Content="No owner / privileges" IsChecked="{Binding NoOwner}" IsVisible="{Binding ShowFormat}" />
       </WrapPanel>
       <WrapPanel IsVisible="{Binding ShowScriptOptions}" Margin="100,0,0,0">
-        <CheckBox Content="Stop at the first error" IsChecked="{Binding StopOnError}" Margin="0,0,16,0" />
-        <CheckBox Content="One transaction" IsChecked="{Binding SingleTransaction}" IsVisible="{Binding !ShowTools}" Margin="0,0,16,0" />
-        <CheckBox Content="Drop objects first (clean)" IsChecked="{Binding Clean}" IsVisible="{Binding ShowTools}" Margin="0,0,16,0" />
-        <CheckBox Content="No owner" IsChecked="{Binding NoOwner}" IsVisible="{Binding ShowTools}" />
+        <CheckBox l:Loc.Content="Stop at the first error" IsChecked="{Binding StopOnError}" Margin="0,0,16,0" />
+        <CheckBox l:Loc.Content="One transaction" IsChecked="{Binding SingleTransaction}" IsVisible="{Binding !ShowTools}" Margin="0,0,16,0" />
+        <CheckBox l:Loc.Content="Drop objects first (clean)" IsChecked="{Binding Clean}" IsVisible="{Binding ShowTools}" Margin="0,0,16,0" />
+        <CheckBox l:Loc.Content="No owner" IsChecked="{Binding NoOwner}" IsVisible="{Binding ShowTools}" />
       </WrapPanel>
       <DockPanel IsVisible="{Binding ShowTools}">
-        <TextBlock DockPanel.Dock="Left" Classes="dim" Text="Client tools" VerticalAlignment="Center" Width="100" />
-        <TextBox Text="{Binding ToolDirectory}" Watermark="Folder of the client tools — empty searches the PATH" FontFamily="{StaticResource Mono}" />
+        <TextBlock DockPanel.Dock="Left" Classes="dim" l:Loc.Text="Client tools" VerticalAlignment="Center" Width="100" />
+        <TextBox Text="{Binding ToolDirectory}" l:Loc.Watermark="Folder of the client tools — empty searches the PATH" FontFamily="{StaticResource Mono}" />
       </DockPanel>
       <Border Background="{StaticResource Bg}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" CornerRadius="3" Padding="10,8">
         <TextBlock Classes="mono" FontSize="12" TextWrapping="Wrap" Text="{Binding Command}" Foreground="{kt:ThemeBrush '#82aaff'}" />

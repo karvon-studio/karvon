@@ -14,7 +14,7 @@ public sealed record KubeFact(string Name, string Value);
 /// <summary>A container of a pod (or a workload's template): its image, and, for a pod, its state.</summary>
 public sealed record KubeContainerRow(string Name, string Image, string State, bool Ready, int Restarts)
 {
-    public string Detail => State.Length == 0 ? Image : $"{Image} · {State}{(Restarts > 0 ? $" · {Restarts} restarts" : "")}";
+    public string Detail => State.Length == 0 ? Image : $"{Image} · {State}{(Restarts > 0 ? " · " + L.F("{0} restarts", Restarts) : "")}";
 }
 
 public sealed record KubeConditionRow(string Type, string Status, string Reason, string Message)
@@ -30,7 +30,7 @@ public sealed record KubeEventRow(KubeEvent Event)
 
     public string Heading => $"{Event.Reason}{(Event.Count > 1 ? $" ×{Event.Count}" : "")}";
 
-    public string When => Event.Last is { } at ? Ago(at) : "";
+    public string When => Event.Last is { } at ? KubeText.Ago(at) : "";
 
     public string Message => Event.Message;
 }
@@ -38,7 +38,20 @@ public sealed record KubeEventRow(KubeEvent Event)
 /// <summary>A choice of the logs' container box (null: all of them).</summary>
 public sealed record ContainerChoice(string? Name)
 {
-    public override string ToString() => Name ?? "All Containers";
+    public override string ToString() => Name ?? L.T("All Containers");
+}
+
+/// <summary>"5m ago" as a page shows it, in Karvon's language (<see cref="KubeParse.Ago"/> stays English: Claude's tools say it).</summary>
+static class KubeText
+{
+    public static string Ago(DateTimeOffset at)
+    {
+        var span = DateTimeOffset.UtcNow - at;
+        return span.TotalSeconds < 60 ? L.F("{0}s ago", Math.Max(0, (int)span.TotalSeconds))
+            : span.TotalMinutes < 60 ? L.F("{0}m ago", (int)span.TotalMinutes)
+            : span.TotalHours < 24 ? L.F("{0}h ago", (int)span.TotalHours)
+            : L.F("{0}d ago", (int)span.TotalDays);
+    }
 }
 
 /// <summary>
@@ -75,7 +88,7 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
 
     public string Facts => string.Join(" · ", new[] { Object.Namespace ?? "", Created, Context.Name }.Where(s => s.Length > 0));
 
-    string Created => Object.Created is { } at ? "created " + Ago(at) : "";
+    string Created => Object.Created is { } at ? L.F("created {0}", KubeText.Ago(at)) : "";
 
     public string Status => Object.Status;
 
@@ -83,7 +96,7 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
 
     public bool IsGood => !Object.IsProblem && Object.Status is "Running" or "Available" or "Complete" or "Ready" or "Synced · Healthy";
 
-    public string Ready => Object.Ready.Length > 0 ? $"{Object.Ready} ready" : "";
+    public string Ready => Object.Ready.Length > 0 ? L.F("{0} ready", Object.Ready) : "";
 
     public bool HasReady => Object.Ready.Length > 0;
 
@@ -146,33 +159,33 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
         switch (o.Kind)
         {
             case KubeKind.Pod:
-                Fact("Node", Str(spec, "nodeName"));
-                Fact("Pod IP", Str(status, "podIP"));
-                Fact("Phase", Str(status, "phase"));
-                Fact("Controlled by", string.Join(", ", Array(meta, "ownerReferences").Select(r => $"{Str(r, "kind")}/{Str(r, "name")}")));
-                Fact("Service account", Str(spec, "serviceAccountName"));
+                Fact(L.T("Node"), Str(spec, "nodeName"));
+                Fact(L.T("Pod IP"), Str(status, "podIP"));
+                Fact(L.T("Phase"), Str(status, "phase"));
+                Fact(L.T("Controlled by"), string.Join(", ", Array(meta, "ownerReferences").Select(r => $"{Str(r, "kind")}/{Str(r, "name")}")));
+                Fact(L.T("Service account"), Str(spec, "serviceAccountName"));
                 break;
             case KubeKind.Deployment or KubeKind.StatefulSet or KubeKind.DaemonSet:
-                Fact("Ready", o.Ready);
-                Fact("Up to date", Int(status, "updatedReplicas") is var updated and > 0 ? updated.ToString() : "");
-                Fact("Strategy", Str(Prop(spec, "strategy"), "type") is { Length: > 0 } strategy ? strategy : Str(Prop(spec, "updateStrategy"), "type"));
-                Fact("Selector", o.Selector ?? "");
+                Fact(L.T("Ready"), o.Ready);
+                Fact(L.T("Up to date"), Int(status, "updatedReplicas") is var updated and > 0 ? updated.ToString() : "");
+                Fact(L.T("Strategy"), Str(Prop(spec, "strategy"), "type") is { Length: > 0 } strategy ? strategy : Str(Prop(spec, "updateStrategy"), "type"));
+                Fact(L.T("Selector"), o.Selector ?? "");
                 break;
             case KubeKind.Job:
-                Fact("Succeeded", o.Ready);
-                Fact("Started", Date(status, "startTime") is { } started ? Ago(started) : "");
-                Fact("Finished", Date(status, "completionTime") is { } done ? Ago(done) : "");
+                Fact(L.T("Succeeded"), o.Ready);
+                Fact(L.T("Started"), Date(status, "startTime") is { } started ? KubeText.Ago(started) : "");
+                Fact(L.T("Finished"), Date(status, "completionTime") is { } done ? KubeText.Ago(done) : "");
                 break;
             case KubeKind.CronJob:
-                Fact("Schedule", Str(spec, "schedule"));
-                Fact("Last run", Date(status, "lastScheduleTime") is { } last ? Ago(last) : "never");
-                Fact("Suspended", Bool(spec, "suspend") ? "yes" : "no");
+                Fact(L.T("Schedule"), Str(spec, "schedule"));
+                Fact(L.T("Last run"), Date(status, "lastScheduleTime") is { } last ? KubeText.Ago(last) : L.T("never"));
+                Fact(L.T("Suspended"), Bool(spec, "suspend") ? L.T("yes") : L.T("no"));
                 break;
             case KubeKind.Service:
-                Fact("Type", Str(spec, "type"));
-                Fact("Cluster IP", Str(spec, "clusterIP"));
-                Fact("Ports", string.Join(", ", Array(spec, "ports").Select(p => $"{Str(p, "name")} {Int(p, "port")}/{Str(p, "protocol")} → {Prop(p, "targetPort")}".Trim())));
-                Fact("Selector", o.Selector ?? "");
+                Fact(L.T("Type"), Str(spec, "type"));
+                Fact(L.T("Cluster IP"), Str(spec, "clusterIP"));
+                Fact(L.T("Ports"), string.Join(", ", Array(spec, "ports").Select(p => $"{Str(p, "name")} {Int(p, "port")}/{Str(p, "protocol")} → {Prop(p, "targetPort")}".Trim())));
+                Fact(L.T("Selector"), o.Selector ?? "");
                 break;
             case KubeKind.Ingress:
                 foreach (var rule in Array(spec, "rules"))
@@ -182,7 +195,7 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
                         Fact((Str(rule, "host") is { Length: > 0 } host ? host : "*") + Str(path, "path"),
                             $"{Str(backend, "name")}:{(Prop(Prop(backend, "port"), "number") is { ValueKind: JsonValueKind.Number } n ? n.ToString() : Str(Prop(backend, "port"), "name"))}");
                     }
-                Fact("Address", o.Detail);
+                Fact(L.T("Address"), o.Detail);
                 break;
             case KubeKind.ConfigMap:
                 if (Prop(json, "data") is { ValueKind: JsonValueKind.Object } data)
@@ -190,30 +203,30 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
                         Fact(item.Name, item.Value.ToString().Length > 300 ? item.Value.ToString()[..300] + "…" : item.Value.ToString());
                 break;
             case KubeKind.Secret:
-                Fact("Type", Str(json, "type"));
+                Fact(L.T("Type"), Str(json, "type"));
                 if (Prop(json, "data") is { ValueKind: JsonValueKind.Object } keys)
                     foreach (var item in keys.EnumerateObject())
-                        Fact(item.Name, "(hidden)");
+                        Fact(item.Name, L.T("(hidden)"));
                 break;
             case KubeKind.ArgoApplication:
             {
                 var source = Prop(spec, "source") is { ValueKind: JsonValueKind.Object } s ? s : Array(spec, "sources").FirstOrDefault();
-                Fact("Repository", Str(source, "repoURL"));
-                Fact("Path", Str(source, "path") is { Length: > 0 } p ? p : Str(source, "chart"));
-                Fact("Revision", Str(source, "targetRevision"));
-                Fact("Synced to", Str(Prop(status, "sync"), "revision"));
-                Fact("Destination", $"{Str(Prop(spec, "destination"), "server")}{Str(Prop(spec, "destination"), "name")} {Str(Prop(spec, "destination"), "namespace")}".Trim());
-                Fact("Out of sync", string.Join(", ", Array(status, "resources").Where(r => Str(r, "status") == "OutOfSync").Select(r => $"{Str(r, "kind")}/{Str(r, "name")}")));
+                Fact(L.T("Repository"), Str(source, "repoURL"));
+                Fact(L.T("Path"), Str(source, "path") is { Length: > 0 } p ? p : Str(source, "chart"));
+                Fact(L.T("Revision"), Str(source, "targetRevision"));
+                Fact(L.T("Synced to"), Str(Prop(status, "sync"), "revision"));
+                Fact(L.T("Destination"), $"{Str(Prop(spec, "destination"), "server")}{Str(Prop(spec, "destination"), "name")} {Str(Prop(spec, "destination"), "namespace")}".Trim());
+                Fact(L.T("Out of sync"), string.Join(", ", Array(status, "resources").Where(r => Str(r, "status") == "OutOfSync").Select(r => $"{Str(r, "kind")}/{Str(r, "name")}")));
                 break;
             }
             default:
-                Fact("Source", $"{Str(Prop(spec, "sourceRef"), "kind")}/{Str(Prop(spec, "sourceRef"), "name")}".Trim('/'));
-                Fact("Path", Str(spec, "path"));
-                Fact("Interval", Str(spec, "interval"));
-                Fact("Applied", Str(status, "lastAppliedRevision"));
+                Fact(L.T("Source"), $"{Str(Prop(spec, "sourceRef"), "kind")}/{Str(Prop(spec, "sourceRef"), "name")}".Trim('/'));
+                Fact(L.T("Path"), Str(spec, "path"));
+                Fact(L.T("Interval"), Str(spec, "interval"));
+                Fact(L.T("Applied"), Str(status, "lastAppliedRevision"));
                 break;
         }
-        Fact("Labels", Prop(meta, "labels") is { ValueKind: JsonValueKind.Object } labels ? string.Join(", ", labels.EnumerateObject().Select(l => $"{l.Name}={l.Value}")) : "");
+        Fact(L.T("Labels"), Prop(meta, "labels") is { ValueKind: JsonValueKind.Object } labels ? string.Join(", ", labels.EnumerateObject().Select(l => $"{l.Name}={l.Value}")) : "");
 
         ContainerRows.Clear();
         if (o.Kind == KubeKind.Pod)
@@ -416,7 +429,7 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
         if ((Container.Name ?? Object.Containers.FirstOrDefault()) is { } container)
             args.AddRange(["-c", container]);
         args.AddRange(["--", "sh", "-c", "if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi"]);
-        Terminal = new TerminalSession(kubectl.Program, args) { RestartHint = "Press Enter to connect again." };
+        Terminal = new TerminalSession(kubectl.Program, args) { RestartHint = L.T("Press Enter to connect again.") };
     }
 
     // ---- What is done to it ---------------------------------------------------------------------------------------
@@ -429,7 +442,7 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
         try
         {
             var said = await action();
-            _window.Host.Status(said.Length > 0 ? said.Split('\n')[0] : $"{title}: done.");
+            _window.Host.Status(said.Length > 0 ? said.Split('\n')[0] : L.F("{0}: done.", title));
             Error = null;
         }
         catch (KubeException ex)
@@ -444,40 +457,40 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    Task RestartAsync() => ActAsync($"Restart {Object.Name}?", $"Its pods are replaced one by one (kubectl rollout restart {Object.Ref}).", "Restart",
+    Task RestartAsync() => ActAsync(L.F("Restart {0}?", Object.Name), L.F("Its pods are replaced one by one (kubectl rollout restart {0}).", Object.Ref), L.T("Restart"),
         () => _window.RestartAsync(Object));
 
     [RelayCommand]
     async Task ScaleAsync()
     {
         var current = int.TryParse(Object.Ready.Split('/').LastOrDefault(), out var n) ? n : 1;
-        if (await _window.ShowAsync(new KubeInputDialog($"Scale {Object.Name}", "How many pods it runs:", current.ToString(), v => int.TryParse(v, out var r) && r >= 0)) is not { } form)
+        if (await _window.ShowAsync(new KubeInputDialog(L.F("Scale {0}", Object.Name), L.T("How many pods it runs:"), current.ToString(), v => int.TryParse(v, out var r) && r >= 0)) is not { } form)
             return;
         var replicas = int.Parse(form.Value);
-        await ActAsync($"Scale {Object.Name} to {replicas}?", replicas == 0 ? "It stops: no pod runs until it is scaled up again." : $"{replicas} pods run.", "Scale",
+        await ActAsync(L.F("Scale {0} to {1}?", Object.Name, replicas), replicas == 0 ? L.T("It stops: no pod runs until it is scaled up again.") : L.F("{0} pods run.", replicas), L.T("Scale"),
             () => _window.ScaleAsync(Object, replicas), danger: replicas == 0);
     }
 
     [RelayCommand]
-    Task UndoAsync() => ActAsync($"Roll back {Object.Name}?", "It goes back to its revision before this one (kubectl rollout undo).", "Roll Back",
+    Task UndoAsync() => ActAsync(L.F("Roll back {0}?", Object.Name), L.T("It goes back to its revision before this one (kubectl rollout undo)."), L.T("Roll Back"),
         () => _window.UndoAsync(Object));
 
     [RelayCommand]
-    Task DeleteAsync() => ActAsync($"Delete {Object.Name}?",
-        Object.Kind == KubeKind.Pod ? "Its controller makes a new one, when it has one; a pod of none is gone." : "The job and its pods are gone.", "Delete",
+    Task DeleteAsync() => ActAsync(L.F("Delete {0}?", Object.Name),
+        Object.Kind == KubeKind.Pod ? L.T("Its controller makes a new one, when it has one; a pod of none is gone.") : L.T("The job and its pods are gone."), L.T("Delete"),
         () => _window.DeleteAsync(Object), danger: true);
 
     [RelayCommand]
-    Task TriggerAsync() => ActAsync($"Run {Object.Name} now?", "A job is made from it now, as its schedule would.", "Run Now", () => _window.TriggerAsync(Object));
+    Task TriggerAsync() => ActAsync(L.F("Run {0} now?", Object.Name), L.T("A job is made from it now, as its schedule would."), L.T("Run Now"), () => _window.TriggerAsync(Object));
 
     [RelayCommand]
-    Task SuspendAsync() => ActAsync(IsSuspended ? $"Resume {Object.Name}?" : $"Suspend {Object.Name}?",
-        IsSuspended ? "It runs on its schedule again." : "It does not run on its schedule until resumed.", IsSuspended ? "Resume" : "Suspend",
+    Task SuspendAsync() => ActAsync(IsSuspended ? L.F("Resume {0}?", Object.Name) : L.F("Suspend {0}?", Object.Name),
+        IsSuspended ? L.T("It runs on its schedule again.") : L.T("It does not run on its schedule until resumed."), IsSuspended ? L.T("Resume") : L.T("Suspend"),
         () => _window.SuspendAsync(Object, !IsSuspended));
 
     [RelayCommand]
-    Task SyncAsync() => ActAsync($"Sync {Object.Name}?",
-        IsArgo ? "Argo CD applies what its Git source says now." : "Flux reconciles it with its source now.", "Sync", () => _window.SyncAsync(Object));
+    Task SyncAsync() => ActAsync(L.F("Sync {0}?", Object.Name),
+        IsArgo ? L.T("Argo CD applies what its Git source says now.") : L.T("Flux reconciles it with its source now."), L.T("Sync"), () => _window.SyncAsync(Object));
 
     [RelayCommand]
     async Task RefreshAppAsync()
@@ -485,7 +498,7 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
         try
         {
             await _window.RefreshAppAsync(Object);
-            _window.Host.Status($"{Object.Name}: Argo CD reads its source again.");
+            _window.Host.Status(L.F("{0}: Argo CD reads its source again.", Object.Name));
         }
         catch (KubeException ex)
         {
@@ -500,7 +513,7 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
     {
         var remote = Object.Ports.FirstOrDefault(80);
         var local = remote < 1024 ? 8000 + remote % 1000 : remote;
-        if (await _window.ShowAsync(new KubeInputDialog($"Forward a port of {Object.Name}", "Here:there (localhost's port, then its):", $"{local}:{remote}",
+        if (await _window.ShowAsync(new KubeInputDialog(L.F("Forward a port of {0}", Object.Name), L.T("Here:there (localhost's port, then its):"), $"{local}:{remote}",
                 v => v.Split(':') is [var a, var b] && int.TryParse(a, out var x) && int.TryParse(b, out var y) && x is > 0 and < 65536 && y is > 0 and < 65536)) is not { } form)
             return;
         var ports = form.Value.Split(':');
@@ -540,7 +553,7 @@ public sealed partial class KubePageViewModel : ObservableObject, IDisposable
 }
 
 /// <summary>A value asked for (replicas, ports), checked as it is typed.</summary>
-public sealed partial class KubeInputDialog(string title, string label, string value, Func<string, bool> valid) : Karvon.Ui.OverlayDialog(title, "OK")
+public sealed partial class KubeInputDialog(string title, string label, string value, Func<string, bool> valid) : Karvon.Ui.OverlayDialog(title, L.T("OK"))
 {
     public string Label => label;
 

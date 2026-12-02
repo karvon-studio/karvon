@@ -103,7 +103,7 @@ public sealed class CompletionsModule : KarvonModule
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Workbench.Status($"Inline Completions' settings were not saved: {ex.Message}");
+            Workbench.Status(L.F("Inline Completions' settings were not saved: {0}", ex.Message));
         }
     }
 
@@ -215,20 +215,20 @@ public sealed class CompletionsModule : KarvonModule
         }
         catch (AnthropicUnauthorizedException)
         {
-            Problem("Anthropic did not take the API key: set another in Tools > Inline Completions.");
+            Problem(L.T("Anthropic did not take the API key: set another in Tools > Inline Completions."));
         }
         catch (AnthropicRateLimitException)
         {
-            Problem("Anthropic's rate limit for the key was reached: suggestions come again in a moment.");
+            Problem(L.T("Anthropic's rate limit for the key was reached: suggestions come again in a moment."));
         }
         // An address HttpClient cannot use (no http://) throws as its own: said as well, never lost.
         catch (Exception ex) when (ex is AnthropicException or HttpRequestException or TaskCanceledException or TimeoutException or System.Text.Json.JsonException
             or NotSupportedException or ArgumentException or InvalidOperationException or UriFormatException)
         {
-            var why = ex is TaskCanceledException or TimeoutException ? "no answer within 30 seconds" : ex.Message;
+            var why = ex is TaskCanceledException or TimeoutException ? L.T("no answer within 30 seconds") : ex.Message;
             Problem(Settings.Provider == CompletionProvider.Ollama
-                ? $"Ollama at {Settings.OllamaUrl} did not answer ({why}). Is it running, with {Settings.OllamaModel} pulled?"
-                : $"Claude did not answer: {why}");
+                ? L.F("Ollama at {0} did not answer ({1}). Is it running, with {2} pulled?", Settings.OllamaUrl, why, Settings.OllamaModel)
+                : L.F("Claude did not answer: {0}", why));
         }
         return null;
     }
@@ -293,11 +293,11 @@ public sealed class CompletionsModule : KarvonModule
         // Turned off, it is out of the way: Tools > Inline Completions turns it on again.
         _status.IsVisible = settings.Enabled;
         var loading = _modelLoading && settings.Provider == CompletionProvider.Ollama;
-        _status.Text = noKey ? "Inline Completions" : loading ? $"{from}: loading" : _problem is not null ? $"{from}: error" : from;
+        _status.Text = noKey ? L.T("Inline Completions") : loading ? L.F("{0}: loading", from) : _problem is not null ? L.F("{0}: error", from) : from;
         _status.ToolTip = noKey
-            ? "Inline completions need Anthropic's API key, or a local model through Ollama: click to set them up."
-            : $"Inline completions from {from} ({settings.Model}): Tab takes a suggestion, Ctrl+Right its next word, Esc dismisses it, "
-              + "Alt+\\ asks for one. Click to change."
+            ? L.T("Inline completions need Anthropic's API key, or a local model through Ollama: click to set them up.")
+            : L.F("Inline completions from {0} ({1}): Tab takes a suggestion, Ctrl+Right its next word, Esc dismisses it, "
+              + "Alt+\\ asks for one. Click to change.", from, settings.Model)
               + (loading ? $"\n\nOllama is loading {settings.Model}: the first suggestion comes once it is loaded." : "")
               + (_problem is { } problem ? "\n\n" + problem : "");
     }

@@ -259,7 +259,7 @@ public sealed class DiffView : DockPanel
     public int CurrentChange => _current;
 
     void UpdatePosition() => _position.Text = _changeStarts.Count == 0
-        ? "No differences"
+        ? L.T("No differences")
         : _current < 0 ? $"{_changeStarts.Count} change(s): +{Added} −{Removed}" : $"Change {_current + 1} of {_changeStarts.Count}";
 
     /// <summary>Red rows on the left (removed), green on the right (added), shaded fillers where the other side has lines.</summary>

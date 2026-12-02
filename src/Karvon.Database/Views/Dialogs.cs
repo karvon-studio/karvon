@@ -89,7 +89,7 @@ public sealed class ParametersDialog : StudioDialog<IReadOnlyDictionary<string, 
     /// <param name="names">The parameter names.</param>
     /// <param name="previous">Values entered last time.</param>
     public ParametersDialog(IReadOnlyList<string> names, IReadOnlyDictionary<string, string> previous)
-        : base("Parameters", 520)
+        : base(L.T("Parameters"), 520)
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         var boxes = new Dictionary<string, TextBox>();
@@ -97,7 +97,7 @@ public sealed class ParametersDialog : StudioDialog<IReadOnlyDictionary<string, 
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var label = new TextBlock { Text = names[i].StartsWith('?') ? $"#{names[i][1..]}" : ":" + names[i], VerticalAlignment = VerticalAlignment.Center, FontFamily = (FontFamily)Application.Current!.FindResource("Mono")!, Margin = new Thickness(0, 4, 12, 4) };
-            var box = new TextBox { Text = previous.GetValueOrDefault(names[i], string.Empty), Watermark = "value as SQL: 42, 'text', now()", FontFamily = label.FontFamily, Margin = new Thickness(0, 4) };
+            var box = new TextBox { Text = previous.GetValueOrDefault(names[i], string.Empty), Watermark = L.T("value as SQL: 42, 'text', now()"), FontFamily = label.FontFamily, Margin = new Thickness(0, 4) };
             Grid.SetRow(label, i);
             Grid.SetRow(box, i);
             Grid.SetColumn(box, 1);
@@ -111,12 +111,12 @@ public sealed class ParametersDialog : StudioDialog<IReadOnlyDictionary<string, 
             Spacing = 12,
             Children =
             {
-                new TextBlock { Text = "Values are inserted into the SQL as typed — quote text values.", Classes = { "dim" }, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = L.T("Values are inserted into the SQL as typed — quote text values."), Classes = { "dim" }, TextWrapping = TextWrapping.Wrap },
                 grid,
             },
         });
-        AddButton("Cancel", () => Close(null));
-        AddButton("Run", () => Close(boxes.ToDictionary(b => b.Key, b => b.Value.Text ?? string.Empty)), primary: true);
+        AddButton(L.T("Cancel"), () => Close(null));
+        AddButton(L.T("Run"), () => Close(boxes.ToDictionary(b => b.Key, b => b.Value.Text ?? string.Empty)), primary: true);
         Opened += (_, _) => boxes.Values.FirstOrDefault()?.Focus();
     }
 }
@@ -134,14 +134,14 @@ public sealed class ReviewSqlDialog : StudioDialog<bool>
     {
         var editor = new SqlEditor { Text = sql, IsReadOnly = true, Provider = provider, HighlightStatement = false };
         SetBody(new Border { BorderBrush = (IBrush?)Application.Current?.FindResource("Line"), BorderThickness = new Thickness(1), Child = editor });
-        AddButton("Copy", () => _ = Clipboard?.SetTextAsync(sql));
+        AddButton(L.T("Copy"), () => _ = Clipboard?.SetTextAsync(sql));
         if (confirmText is null)
         {
-            AddButton("Close", () => Close(false), primary: true);
+            AddButton(L.T("Close"), () => Close(false), primary: true);
         }
         else
         {
-            AddButton("Cancel", () => Close(false));
+            AddButton(L.T("Cancel"), () => Close(false));
             AddButton(confirmText, () => Close(true), primary: true);
         }
     }
@@ -173,14 +173,14 @@ public sealed class ValueDialog : StudioDialog<string?>
         nullBox.IsCheckedChanged += (_, _) => box.IsEnabled = nullBox.IsChecked != true;
         box.IsEnabled = !isNull;
         var info = new TextBlock { Classes = { "dim" }, VerticalAlignment = VerticalAlignment.Center };
-        void Count() => info.Text = $"{box.Text?.Length ?? 0:N0} characters";
+        void Count() => info.Text = L.F("{0:N0} characters", box.Text?.Length ?? 0);
         box.TextChanged += (_, _) => Count();
         Count();
-        var wrap = new CheckBox { Content = "Wrap", IsChecked = true };
+        var wrap = new CheckBox { Content = L.T("Wrap"), IsChecked = true };
         wrap.IsCheckedChanged += (_, _) => box.TextWrapping = wrap.IsChecked == true ? TextWrapping.Wrap : TextWrapping.NoWrap;
 
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(0, 0, 0, 8) };
-        var format = new Button { Content = "Format JSON", Classes = { "ghost" } };
+        var format = new Button { Content = L.T("Format JSON"), Classes = { "ghost" } };
         format.Click += (_, _) =>
         {
             try
@@ -200,7 +200,7 @@ public sealed class ValueDialog : StudioDialog<string?>
             }
             catch (JsonException ex)
             {
-                info.Text = "Not JSON: " + ex.Message;
+                info.Text = L.F("Not JSON: {0}", ex.Message);
             }
         };
         tools.Children.Add(format);
@@ -210,15 +210,15 @@ public sealed class ValueDialog : StudioDialog<string?>
         DockPanel.SetDock(tools, Dock.Top);
         SetBody(new DockPanel { Children = { tools, box } });
 
-        AddButton("Copy", () => _ = Clipboard?.SetTextAsync(box.Text ?? string.Empty));
+        AddButton(L.T("Copy"), () => _ = Clipboard?.SetTextAsync(box.Text ?? string.Empty));
         if (readOnly)
         {
-            AddButton("Close", () => Close(null), primary: true);
+            AddButton(L.T("Close"), () => Close(null), primary: true);
         }
         else
         {
-            AddButton("Cancel", () => Close(null));
-            AddButton("Apply", () => Close(nullBox.IsChecked == true ? RowItem.NullText : box.Text ?? string.Empty), primary: true);
+            AddButton(L.T("Cancel"), () => Close(null));
+            AddButton(L.T("Apply"), () => Close(nullBox.IsChecked == true ? RowItem.NullText : box.Text ?? string.Empty), primary: true);
         }
 
         Opened += (_, _) => box.Focus();
@@ -237,8 +237,8 @@ public sealed class PromptDialog : StudioDialog<string?>
     {
         var box = new TextBox { Text = initial };
         SetBody(new StackPanel { Spacing = 10, Children = { new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap }, box } });
-        AddButton("Cancel", () => Close(null));
-        AddButton("OK", () => Close(box.Text), primary: true);
+        AddButton(L.T("Cancel"), () => Close(null));
+        AddButton(L.T("OK"), () => Close(box.Text), primary: true);
         Opened += (_, _) =>
         {
             box.Focus();
@@ -254,10 +254,10 @@ public sealed class HistoryDialog : StudioDialog<QueryHistoryEntry?>
     /// <param name="history">The history.</param>
     /// <param name="serverId">The server to show, or <c>null</c> for all.</param>
     public HistoryDialog(QueryHistory history, string? serverId)
-        : base("Query History", 980, 620)
+        : base(L.T("Query History"), 980, 620)
     {
-        var search = new TextBox { Watermark = "Search statements…" };
-        var allServers = new CheckBox { Content = "All servers", IsChecked = serverId is null };
+        var search = new TextBox { Watermark = L.T("Search statements…") };
+        var allServers = new CheckBox { Content = L.T("All servers"), IsChecked = serverId is null };
         var list = new ListBox();
         var preview = new SqlEditor { IsReadOnly = true, HighlightStatement = false, ShowLineNumbers = false };
         void Load() => list.ItemsSource = history.List(allServers.IsChecked == true ? null : serverId, search.Text).ToList();
@@ -271,7 +271,7 @@ public sealed class HistoryDialog : StudioDialog<QueryHistoryEntry?>
                     Classes = { "faint" },
                     FontSize = 11.5,
                     Margin = new Thickness(12, 0, 0, 0),
-                    Text = $"{entry.Database}  ·  {entry.DurationMs:N0} ms" + (entry.Rows is { } r ? $"  ·  {r:N0} rows" : string.Empty),
+                    Text = $"{entry.Database}  ·  {entry.DurationMs:N0} ms" + (entry.Rows is { } r ? L.F("  ·  {0:N0} rows", r) : string.Empty),
                 },
                 new TextBlock
                 {
@@ -309,8 +309,8 @@ public sealed class HistoryDialog : StudioDialog<QueryHistoryEntry?>
         split.Children.Add(splitter);
         split.Children.Add(previewBorder);
         SetBody(new DockPanel { Children = { top, split } });
-        AddButton("Close", () => Close(null));
-        AddButton("Insert into Editor", () => Close(list.SelectedItem as QueryHistoryEntry), primary: true);
+        AddButton(L.T("Close"), () => Close(null));
+        AddButton(L.T("Insert into Editor"), () => Close(list.SelectedItem as QueryHistoryEntry), primary: true);
         Opened += (_, _) => search.Focus();
     }
 }
@@ -321,9 +321,9 @@ public sealed class GoToDialog : StudioDialog<ObjectHit?>
     /// <summary>Creates the dialog.</summary>
     /// <param name="explorer">The explorer whose metadata cache is searched.</param>
     public GoToDialog(ExplorerViewModel explorer)
-        : base("Go to Object", 640, 480)
+        : base(L.T("Go to Object"), 640, 480)
     {
-        var search = new TextBox { Watermark = "Table or view name (initials work: oi → order_items)" };
+        var search = new TextBox { Watermark = L.T("Table or view name (initials work: oi → order_items)") };
         var status = new TextBlock { Classes = { "dim" }, Margin = new Thickness(0, 6, 0, 0) };
         var list = new ListBox
         {
@@ -348,8 +348,8 @@ public sealed class GoToDialog : StudioDialog<ObjectHit?>
             }
 
             status.Text = hits.Count == 0
-                ? "No match in the loaded databases. Expand a server to include its databases."
-                : $"{hits.Count} match(es)";
+                ? L.T("No match in the loaded databases. Expand a server to include its databases.")
+                : L.F("{0} match(es)", hits.Count);
         }
 
         search.TextChanged += (_, _) => _ = SearchAsync();
@@ -376,12 +376,12 @@ public sealed class GoToDialog : StudioDialog<ObjectHit?>
         DockPanel.SetDock(search, Dock.Top);
         DockPanel.SetDock(status, Dock.Bottom);
         SetBody(new DockPanel { Children = { search, status, new Border { Margin = new Thickness(0, 8, 0, 0), Child = list } } });
-        AddButton("Cancel", () => Close(null));
-        AddButton("Open", () => Close(list.SelectedItem as ObjectHit), primary: true);
+        AddButton(L.T("Cancel"), () => Close(null));
+        AddButton(L.T("Open"), () => Close(list.SelectedItem as ObjectHit), primary: true);
         Opened += async (_, _) =>
         {
             search.Focus();
-            status.Text = "Loading metadata of connected servers…";
+            status.Text = L.T("Loading metadata of connected servers…");
             await explorer.WarmCatalogsAsync();
             await SearchAsync();
         };
@@ -401,14 +401,14 @@ public sealed class LocalHistoryDialog : StudioDialog<string?>
     {
         var list = new ListBox { ItemsSource = versions, Width = 250 };
         var preview = new SqlEditor { IsReadOnly = true, HighlightStatement = false, Provider = provider };
-        var showDiff = new CheckBox { Content = "Show changes against the editor", IsChecked = true };
+        var showDiff = new CheckBox { Content = L.T("Show changes against the editor"), IsChecked = true };
         var summary = new TextBlock { Classes = { "dim" }, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) };
         list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<HistoryVersion>((version, _) => version is null ? new TextBlock() : new StackPanel
         {
             Children =
             {
                 new TextBlock { Text = version.Time.ToString("yyyy-MM-dd  HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), Classes = { "mono" }, FontSize = 12.5 },
-                new TextBlock { Text = Ago(version.Time) + $"  ·  {version.Length:N0} chars", Classes = { "faint" }, FontSize = 11.5 },
+                new TextBlock { Text = Ago(version.Time) + L.F("  ·  {0:N0} chars", version.Length), Classes = { "faint" }, FontSize = 11.5 },
             },
         });
 
@@ -418,7 +418,7 @@ public sealed class LocalHistoryDialog : StudioDialog<string?>
             var text = Selected();
             if (text is null)
             {
-                preview.Text = versions.Count == 0 ? "-- No saved versions yet. Versions are recorded on every save and run." : string.Empty;
+                preview.Text = versions.Count == 0 ? L.T("-- No saved versions yet. Versions are recorded on every save and run.") : string.Empty;
                 summary.Text = string.Empty;
                 return;
             }
@@ -426,7 +426,7 @@ public sealed class LocalHistoryDialog : StudioDialog<string?>
             var diff = TextDiff.Lines(text, current);
             var added = diff.Count(l => l.Kind == DiffKind.Added);
             var removed = diff.Count(l => l.Kind == DiffKind.Removed);
-            summary.Text = added + removed == 0 ? "Same as the editor." : $"Editor vs this version: +{added} −{removed} line(s)";
+            summary.Text = added + removed == 0 ? L.T("Same as the editor.") : L.F("Editor vs this version: +{0} −{1} line(s)", added, removed);
             preview.Text = showDiff.IsChecked == true && added + removed > 0 ? TextDiff.Unified(diff) : text;
         }
 
@@ -439,8 +439,8 @@ public sealed class LocalHistoryDialog : StudioDialog<string?>
         DockPanel.SetDock(list, Dock.Left);
         var previewBorder = new Border { Margin = new Thickness(10, 0, 0, 0), Child = preview, BorderBrush = (IBrush?)Application.Current?.FindResource("Line"), BorderThickness = new Thickness(1) };
         SetBody(new DockPanel { Children = { top, list, previewBorder } });
-        AddButton("Close", () => Close(null));
-        AddButton("Restore", () => Close(Selected()), primary: true);
+        AddButton(L.T("Close"), () => Close(null));
+        AddButton(L.T("Restore"), () => Close(Selected()), primary: true);
         if (versions.Count > 0)
         {
             list.SelectedIndex = 0;
@@ -454,10 +454,10 @@ public sealed class LocalHistoryDialog : StudioDialog<string?>
     private static string Ago(DateTime time)
     {
         var span = DateTime.Now - time;
-        return span.TotalMinutes < 1 ? "just now"
-            : span.TotalHours < 1 ? $"{(int)span.TotalMinutes} min ago"
-            : span.TotalDays < 1 ? $"{(int)span.TotalHours} h ago"
-            : $"{(int)span.TotalDays} d ago";
+        return span.TotalMinutes < 1 ? L.T("just now")
+            : span.TotalHours < 1 ? L.F("{0} min ago", (int)span.TotalMinutes)
+            : span.TotalDays < 1 ? L.F("{0} h ago", (int)span.TotalHours)
+            : L.F("{0} d ago", (int)span.TotalDays);
     }
 }
 
@@ -477,7 +477,7 @@ public sealed class UsagesDialog : StudioDialog<Usage?>
             {
                 Children =
                 {
-                    new TextBlock { [DockPanel.DockProperty] = Dock.Left, Text = usage.Kind, Classes = { "faint" }, Width = 130, FontSize = 12 },
+                    new TextBlock { [DockPanel.DockProperty] = Dock.Left, Text = L.T(usage.Kind), Classes = { "faint" }, Width = 130, FontSize = 12 },
                     new TextBlock { [DockPanel.DockProperty] = Dock.Left, Text = usage.Name + (usage.Line is { } line ? $":{line}" : string.Empty), Width = 240, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 10, 0) },
                     new TextBlock { Text = usage.Snippet, Classes = { "mono", "dim" }, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis },
                 },
@@ -487,13 +487,13 @@ public sealed class UsagesDialog : StudioDialog<Usage?>
         {
             Classes = { "dim" },
             Margin = new Thickness(0, 0, 0, 8),
-            Text = usages.Count == 0 ? "No usages found." : $"{usages.Count} usage(s) in {usages.Select(u => u.Kind).Distinct().Count()} kind(s) of source.",
+            Text = usages.Count == 0 ? L.T("No usages found.") : L.F("{0} usage(s) in {1} kind(s) of source.", usages.Count, usages.Select(u => u.Kind).Distinct().Count()),
         };
         DockPanel.SetDock(status, Dock.Top);
         list.DoubleTapped += (_, _) => Close(list.SelectedItem as Usage);
         SetBody(new DockPanel { Children = { status, list } });
-        AddButton("Close", () => Close(null));
-        AddButton("Open", () => Close(list.SelectedItem as Usage), primary: true);
+        AddButton(L.T("Close"), () => Close(null));
+        AddButton(L.T("Open"), () => Close(list.SelectedItem as Usage), primary: true);
     }
 }
 
@@ -502,9 +502,9 @@ public sealed class ActionPaletteDialog : StudioDialog<string?>
 {
     /// <summary>Creates the dialog.</summary>
     public ActionPaletteDialog()
-        : base("Find Action", 620, 480)
+        : base(L.T("Find Action"), 620, 480)
     {
-        var search = new TextBox { Watermark = "Action name (initials work: rs → Run Script)" };
+        var search = new TextBox { Watermark = L.T("Action name (initials work: rs → Run Script)") };
         var list = new ListBox
         {
             ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<KeyAction>((action, _) => action is null ? new TextBlock() : new DockPanel
@@ -512,8 +512,8 @@ public sealed class ActionPaletteDialog : StudioDialog<string?>
                 Children =
                 {
                     new TextBlock { [DockPanel.DockProperty] = Dock.Right, Classes = { "faint", "mono" }, FontSize = 11.5, Text = Keymap.Current.Display(action.Id) },
-                    new TextBlock { [DockPanel.DockProperty] = Dock.Left, Classes = { "faint" }, Width = 80, FontSize = 11.5, Text = action.Category, VerticalAlignment = VerticalAlignment.Center },
-                    new TextBlock { Text = action.Title },
+                    new TextBlock { [DockPanel.DockProperty] = Dock.Left, Classes = { "faint" }, Width = 80, FontSize = 11.5, Text = L.T(action.Category), VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = L.T(action.Title) },
                 },
             }),
         };
@@ -522,7 +522,7 @@ public sealed class ActionPaletteDialog : StudioDialog<string?>
         {
             var text = search.Text ?? string.Empty;
             list.ItemsSource = Keymap.Actions
-                .Select(a => (Action: a, Score: text.Length == 0 ? 1 : Math.Max(SqlCompletion.MatchScore(a.Title, text), SqlCompletion.MatchScore(a.Id, text))))
+                .Select(a => (Action: a, Score: text.Length == 0 ? 1 : Math.Max(Math.Max(SqlCompletion.MatchScore(L.T(a.Title), text), SqlCompletion.MatchScore(a.Title, text)), SqlCompletion.MatchScore(a.Id, text))))
                 .Where(p => p.Score > 0)
                 .OrderByDescending(p => p.Score)
                 .Select(p => p.Action)
@@ -553,8 +553,8 @@ public sealed class ActionPaletteDialog : StudioDialog<string?>
         Filter();
         DockPanel.SetDock(search, Dock.Top);
         SetBody(new DockPanel { Children = { search, new Border { Margin = new Thickness(0, 8, 0, 0), Child = list } } });
-        AddButton("Cancel", () => Close(null));
-        AddButton("Run", () => Close((list.SelectedItem as KeyAction)?.Id), primary: true);
+        AddButton(L.T("Cancel"), () => Close(null));
+        AddButton(L.T("Run"), () => Close((list.SelectedItem as KeyAction)?.Id), primary: true);
         Opened += (_, _) => search.Focus();
     }
 }
@@ -565,7 +565,7 @@ public sealed class KeymapDialog : StudioDialog<IReadOnlyDictionary<string, stri
     /// <summary>Creates the dialog.</summary>
     /// <param name="overrides">The current overrides.</param>
     public KeymapDialog(IReadOnlyDictionary<string, string> overrides)
-        : base("Keymap", 760, 620)
+        : base(L.T("Keymap"), 760, 620)
     {
         var values = Keymap.Actions.ToDictionary(a => a.Id, a => overrides.TryGetValue(a.Id, out var custom) ? custom : a.Default, StringComparer.Ordinal);
         var warning = new TextBlock { Classes = { "dim" }, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
@@ -576,17 +576,17 @@ public sealed class KeymapDialog : StudioDialog<IReadOnlyDictionary<string, stri
                 .SelectMany(p => Keymap.Parse(p.Value).Select(g => (Gesture: Keymap.Format(g), Category: Keymap.Actions.First(a => a.Id == p.Key).Category, p.Key)))
                 .GroupBy(x => (x.Gesture, Scope: x.Category is "Query" or "Editor" ? "editor" : x.Category == "Explorer" ? "tree" : "window"))
                 .Where(g => g.Count() > 1)
-                .Select(g => $"{g.Key.Gesture}: {string.Join(", ", g.Select(x => Keymap.Actions.First(a => a.Id == x.Key).Title))}")
+                .Select(g => $"{g.Key.Gesture}: {string.Join(", ", g.Select(x => L.T(Keymap.Actions.First(a => a.Id == x.Key).Title)))}")
                 .ToList();
             warning.Text = conflicts.Count == 0
-                ? "Click a shortcut and press the keys; Backspace clears it. Several shortcuts are separated by commas."
-                : "Conflicts — " + string.Join("; ", conflicts);
+                ? L.T("Click a shortcut and press the keys; Backspace clears it. Several shortcuts are separated by commas.")
+                : L.F("Conflicts — {0}", string.Join("; ", conflicts));
             warning.Foreground = conflicts.Count == 0 ? (IBrush?)Application.Current?.FindResource("Dim") : new SolidColorBrush(Karvon.Views.KarvonTheme.Color("#e0b341"));
         }
 
         foreach (var group in Keymap.Actions.GroupBy(a => a.Category))
         {
-            rows.Children.Add(new TextBlock { Text = group.Key, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 10, 0, 4) });
+            rows.Children.Add(new TextBlock { Text = L.T(group.Key), FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 10, 0, 4) });
             foreach (var action in group)
             {
                 var box = new TextBox { Text = values[action.Id], Width = 280, FontFamily = (FontFamily?)Application.Current?.FindResource("Mono") ?? FontFamily.Default, MinHeight = 26, Padding = new Thickness(6, 2) };
@@ -606,14 +606,14 @@ public sealed class KeymapDialog : StudioDialog<IReadOnlyDictionary<string, stri
                     Check();
                 };
                 var reset = new Button { Content = "↺", Classes = { "tool" } };
-                ToolTip.SetTip(reset, $"Reset to {(action.Default.Length == 0 ? "none" : action.Default)}");
+                ToolTip.SetTip(reset, L.F("Reset to {0}", action.Default.Length == 0 ? L.T("none") : action.Default));
                 reset.Click += (_, _) => box.Text = action.Default;
                 rows.Children.Add(new DockPanel
                 {
                     Children =
                     {
                         new StackPanel { [DockPanel.DockProperty] = Dock.Right, Orientation = Orientation.Horizontal, Spacing = 4, Children = { box, reset } },
-                        new TextBlock { Text = action.Title, VerticalAlignment = VerticalAlignment.Center },
+                        new TextBlock { Text = L.T(action.Title), VerticalAlignment = VerticalAlignment.Center },
                     },
                 });
             }
@@ -622,11 +622,11 @@ public sealed class KeymapDialog : StudioDialog<IReadOnlyDictionary<string, stri
         Check();
         DockPanel.SetDock(warning, Dock.Bottom);
         SetBody(new DockPanel { Children = { warning, new ScrollViewer { Content = rows } } });
-        AddButton("Reset All", () =>
+        AddButton(L.T("Reset All"), () =>
         {
             Close(new Dictionary<string, string>(StringComparer.Ordinal));
         });
-        AddButton("Cancel", () => Close(null));
-        AddButton("Save", () => Close(values.Where(p => p.Value != Keymap.Actions.First(a => a.Id == p.Key).Default).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal)), primary: true);
+        AddButton(L.T("Cancel"), () => Close(null));
+        AddButton(L.T("Save"), () => Close(values.Where(p => p.Value != Keymap.Actions.First(a => a.Id == p.Key).Default).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal)), primary: true);
     }
 }

@@ -234,7 +234,10 @@ public sealed partial class PostmanModule : KarvonModule, IPostmanHost
     {
         var environment = Library.Active ?? Library.Globals;
         var shown = string.Join(", ", names.Take(8)) + (names.Count > 8 ? ", …" : "");
-        if (await Workbench.ConfirmAsync("Send to another host", $"{uri.Authority} is not one of {environment?.Name ?? "the environment"}'s hosts. The request takes these of its values there:\n\n{shown}\n\nSend it, and add the host to the environment's?") != true)
+        var message = environment is null
+            ? L.F("{0} is not one of the environment's hosts. The request takes these of its values there:\n\n{1}\n\nSend it, and add the host to the environment's?", uri.Authority, shown)
+            : L.F("{0} is not one of {1}'s hosts. The request takes these of its values there:\n\n{2}\n\nSend it, and add the host to the environment's?", uri.Authority, environment.Name, shown);
+        if (await Workbench.ConfirmAsync("Send to another host", message) != true)
             return false;
         environment?.AddHost(uri.Authority);
         Library.RaiseChanged();

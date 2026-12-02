@@ -56,7 +56,7 @@ public sealed partial class GitWorktreesViewModel(MainViewModel vm, GitRepositor
     async Task OpenAsync(GitWorktree? worktree)
     {
         if ((worktree ?? Selected) is not { } w || vm.Dialogs is not { } dialogs
-            || await dialogs.ConfirmAsync("Open Worktree", $"Open {w.Path} in this window? What is open here closes.") != true)
+            || await dialogs.ConfirmAsync("Open Worktree", L.F("Open {0} in this window? What is open here closes.", w.Path)) != true)
             return;
         await vm.OpenSolutionAsync(w.Path);
     }
@@ -65,10 +65,10 @@ public sealed partial class GitWorktreesViewModel(MainViewModel vm, GitRepositor
     async Task RemoveAsync(GitWorktree? worktree)
     {
         if ((worktree ?? Selected) is not { IsMain: false } w || vm.Dialogs is not { } dialogs
-            || await dialogs.ConfirmAsync("Remove Worktree", $"Remove the worktree {w.Path}? Its folder is deleted; its branch stays.") != true)
+            || await dialogs.ConfirmAsync("Remove Worktree", L.F("Remove the worktree {0}? Its folder is deleted; its branch stays.", w.Path)) != true)
             return;
         if (!await vm.HistoryOperationAsync($"Remove worktree {Path.GetFileName(w.Path)}", () => repository.RemoveWorktreeAsync(w.Path, force: false))
-            && await dialogs.ConfirmAsync("Remove Worktree", $"{w.Path} has changes not committed. Remove it with them?") == true)
+            && await dialogs.ConfirmAsync("Remove Worktree", L.F("{0} has changes not committed. Remove it with them?", w.Path)) == true)
             await vm.HistoryOperationAsync($"Remove worktree {Path.GetFileName(w.Path)}", () => repository.RemoveWorktreeAsync(w.Path, force: true));
         await RefreshAsync();
     }

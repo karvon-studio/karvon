@@ -16,9 +16,9 @@ public sealed partial class PostmanCookiesDocument : PostmanDocument
 
     public override string Key => "postman-cookies";
 
-    public override string Title => "Cookies";
+    public override string Title => L.T("Cookies");
 
-    public override string ToolTip => "Postman's cookies";
+    public override string ToolTip => L.T("Postman's cookies");
 
     protected override string SavedName => Title;
 

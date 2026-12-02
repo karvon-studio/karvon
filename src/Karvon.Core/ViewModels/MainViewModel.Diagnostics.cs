@@ -75,7 +75,7 @@ public partial class MainViewModel
     public bool HasDiagnosticReport => DiagnosticReport is not null;
 
     [ObservableProperty]
-    public partial string DiagnosticsMessage { get; private set; } = "Start the program (F5 or Ctrl+F5): its CPU and memory show here as it runs.";
+    public partial string DiagnosticsMessage { get; private set; } = L.T("Start the program (F5 or Ctrl+F5): its CPU and memory show here as it runs.");
 
     IEnumerable<ProcessDiagnostic> ProcessDiagnosticsOf() => Modules.SelectMany(m => m.ProcessDiagnostics);
 
@@ -108,7 +108,7 @@ public partial class MainViewModel
                 DiagnosticProcesses.Clear();
                 SelectedDiagnosticProcess = null;
                 if (CpuHistory.Count > 0)
-                    DiagnosticsMessage = "The program has ended: its last minute is shown.";
+                    DiagnosticsMessage = L.T("The program has ended: its last minute is shown.");
             }
         };
     }
@@ -140,7 +140,7 @@ public partial class MainViewModel
             _lastUsage = sample;
             var mb = sample.Memory / 1024.0 / 1024.0;
             MemoryHistory = [.. MemoryHistory.TakeLast(UsageHistoryLength - 1), mb];
-            MemoryText = $"{mb:0.#} MB";
+            MemoryText = L.F("{0:0.#} MB", mb);
             if (!processes.Select(p => p.Pid).SequenceEqual(DiagnosticProcesses.Select(p => p.Pid)))
                 ListDiagnosticProcesses(processes);
         }
@@ -172,7 +172,7 @@ public partial class MainViewModel
             return;
         IsRunningDiagnostic = true;
         var cts = _diagnosticCts = new CancellationTokenSource();
-        DiagnosticsMessage = diagnostic.IsTimed ? $"{diagnostic.Name}: {SelectedTraceDuration} seconds of {process.Label}..." : $"{diagnostic.Name} of {process.Label}...";
+        DiagnosticsMessage = diagnostic.IsTimed ? L.F("{0}: {1} seconds of {2}...", diagnostic.Name, SelectedTraceDuration, process.Label) : L.F("{0} of {1}...", diagnostic.Name, process.Label);
         try
         {
             async Task<bool> Confirm(string title, string message) =>
@@ -191,12 +191,12 @@ public partial class MainViewModel
         catch (OperationCanceledException)
         {
             _diagnosticCts = null;
-            DiagnosticsMessage = diagnostic.Name + " was canceled.";
+            DiagnosticsMessage = L.F("{0} was canceled.", diagnostic.Name);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or System.Text.Json.JsonException)
         {
             _diagnosticCts = null;
-            DiagnosticsMessage = $"{diagnostic.Name} failed: {ex.Message}";
+            DiagnosticsMessage = L.F("{0} failed: {1}", diagnostic.Name, ex.Message);
         }
         finally
         {

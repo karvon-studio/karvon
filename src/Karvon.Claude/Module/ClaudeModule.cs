@@ -76,7 +76,7 @@ public sealed class ClaudeModule : AgentPanelModule, IClaudeService
         var button = ToolbarButton;
         button.IsOn = Remote.IsActive;
         button.IsDimmed = Remote.Token is null || Remote.IsPaused;
-        button.ToolTip = "Telegram remote control: " + Remote.State;
+        button.ToolTip = L.T("Telegram remote control: ") + Remote.State;
         button.Menu![0].IsChecked = !Remote.IsPaused;
         button.Menu[0].IsVisible = Remote.Token is not null;
     }

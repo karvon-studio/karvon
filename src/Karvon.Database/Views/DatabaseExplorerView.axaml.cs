@@ -120,7 +120,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = title,
+            Title = L.T(title),
             AllowMultiple = false,
             FileTypeFilter = extensions.Count == 0
                 ? null
@@ -143,7 +143,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
 
     /// <inheritdoc />
     public async Task<string?> PromptAsync(string title, string label, string initial) =>
-        await new PromptDialog(title, label, initial).ShowDialog<string?>(Owner);
+        await new PromptDialog(L.T(title), L.T(label), initial).ShowDialog<string?>(Owner);
 
     /// <inheritdoc />
     public async Task<QueryHistoryEntry?> ShowHistoryAsync(QueryHistory history, string? serverId) =>
@@ -160,7 +160,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
     /// <inheritdoc />
     public async Task<string?> PickFolderAsync(string title)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = L.T(title), AllowMultiple = false });
         return folders.FirstOrDefault()?.TryGetLocalPath();
     }
 
@@ -304,7 +304,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
             case "object.drop" when item is not null && ExplorerViewModel.CanDrop(item): return Do(() => _ = vm.DropAsync(item));
             case "object.findUsages" when item is not null && ExplorerViewModel.CanFindUsages(item): return Do(() => _ = vm.ShowUsagesAsync(item));
             default:
-                vm.Status = $"{Keymap.Actions.FirstOrDefault(a => a.Id == id)?.Title ?? id}: not available here.";
+                vm.Status = L.F("{0}: not available here.", Keymap.Actions.FirstOrDefault(a => a.Id == id) is { } action ? L.T(action.Title) : id);
                 return false;
         }
     }
@@ -334,11 +334,11 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
             try
             {
                 vm.Settings.Save();
-                vm.Status = $"Keymap saved ({overrides.Count} custom shortcut(s)).";
+                vm.Status = L.F("Keymap saved ({0} custom shortcut(s)).", overrides.Count);
             }
             catch (IOException ex)
             {
-                vm.Status = $"Keymap applied but not saved: {ex.Message}";
+                vm.Status = L.F("Keymap applied but not saved: {0}", ex.Message);
             }
         }
     }
@@ -406,9 +406,9 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
             items.Add(Menu("Open", () => _ = panel.OpenAsync(file)));
             items.Add(Menu("Local History…", () => _ = panel.ShowHistoryAsync(file)));
             items.Add(new Separator());
-            items.Add(new MenuItem { Header = "Rename…", InputGesture = KeyGesture.Parse("F2") });
+            items.Add(new MenuItem { Header = L.T("Rename…"), InputGesture = KeyGesture.Parse("F2") });
             ((MenuItem)items[^1]).Click += (_, _) => _ = panel.RenameAsync(file);
-            items.Add(new MenuItem { Header = "Delete…", InputGesture = KeyGesture.Parse("Delete") });
+            items.Add(new MenuItem { Header = L.T("Delete…"), InputGesture = KeyGesture.Parse("Delete") });
             ((MenuItem)items[^1]).Click += (_, _) => _ = panel.DeleteAsync(file);
             items.Add(Menu("Copy Path", () => _ = SetClipboardAsync(file.Path)));
         }
@@ -522,7 +522,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
             ?? rows.FirstOrDefault(r => Bengine.Introspection.Sql.SqlCompletion.MatchScore(r.Label, text) > 0);
         var box = this.FindControl<Border>("SpeedSearchBox")!;
         var label = this.FindControl<TextBlock>("SpeedSearchText")!;
-        label.Text = "⌕ " + text + (match is null ? "   no match" : string.Empty);
+        label.Text = "⌕ " + text + (match is null ? L.T("   no match") : string.Empty);
         if (match is null)
         {
             label.Foreground = new Avalonia.Media.SolidColorBrush(Karvon.Views.KarvonTheme.Color("#ff8f8f"));
@@ -613,7 +613,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
                 },
             }),
         };
-        var message = new TextBlock { Classes = { "dim" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap, Text = "Loading…" };
+        var message = new TextBlock { Classes = { "dim" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap, Text = L.T("Loading…") };
         var ddl = new SqlEditor { IsReadOnly = true, HighlightStatement = false, ShowLineNumbers = false, WordWrap = true, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Height = 170, IsVisible = false };
         var header = new StackPanel
         {
@@ -699,7 +699,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
             var list = children.ToList();
             if (list.Count > 0)
             {
-                items.Add(new MenuItem { Header = header, ItemsSource = list });
+                items.Add(new MenuItem { Header = L.T(header), ItemsSource = list });
             }
         }
 
@@ -726,7 +726,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
                     item.IsExpanded = true;
                 }
             });
-            Add("Jump to Query Console", () => _ = vm.OpenQueryAsync(server, null), "object.console");
+            Add(L.T("Jump to Query Console"), () => _ = vm.OpenQueryAsync(server, null), "object.console");
             if (Bengine.Introspection.Activity.ServerActivity.IsSupported(server.Provider))
             {
                 Add("Server Activity", () => vm.OpenActivity(server));
@@ -763,7 +763,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
 
         if (!item.IsFolder && kind is not ("Database" or "Schema" or "Catalog"))
         {
-            Add("Go to DDL", () => _ = vm.OpenDdlAsync(item), "object.ddl");
+            Add(L.T("Go to DDL"), () => _ = vm.OpenDdlAsync(item), "object.ddl");
         }
 
         if (!item.IsFolder)
@@ -833,13 +833,13 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
             ]);
         }
 
-        Add("Jump to Query Console", () => _ = vm.OpenQueryAsync(server, r?.Database, relation ? SelectTop(server.Provider, r!.Schema, r.Name!) : null), "object.console");
+        Add(L.T("Jump to Query Console"), () => _ = vm.OpenQueryAsync(server, r?.Database, relation ? SelectTop(server.Provider, r!.Schema, r.Name!) : null), "object.console");
 
         // Data and tools.
         var tools = new List<Control>();
         if (kind is "Database" or "Schema" or "TablesFolder" or "Table")
         {
-            tools.Add(Item("Import Data from File…", () => _ = vm.ImportDataAsync(item), enabled: !readOnly));
+            tools.Add(Item(L.T("Import Data from File…"), () => _ = vm.ImportDataAsync(item), enabled: !readOnly));
         }
 
         if (kind == "Database")
@@ -884,7 +884,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
 
             if (kind is "Table" or "View" or "Index")
             {
-                Add("Go to DDL", () => _ = vm.OpenDdlAsync(item), "object.ddl");
+                Add(L.T("Go to DDL"), () => _ = vm.OpenDdlAsync(item), "object.ddl");
             }
 
             if (!item.IsFolder)
@@ -929,7 +929,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
                 ]);
             }
 
-            Add("Jump to Query Console", () => _ = vm.OpenQueryAsync(server, r?.Database, relation ? SelectTopMongo(r!.Name!) : null), "object.console");
+            Add(L.T("Jump to Query Console"), () => _ = vm.OpenQueryAsync(server, r?.Database, relation ? SelectTopMongo(r!.Name!) : null), "object.console");
             Separate();
             Add("Copy Reference", () => _ = window.SetClipboardAsync(ExplorerViewModel.ReferenceOf(item)), "object.copyReference");
             Add("Refresh", () => _ = item.RefreshAsync(), "tree.refresh");
@@ -954,7 +954,7 @@ public partial class DatabaseExplorerView : UserControl, IDialogService, Modules
 
     private static MenuItem Menu(string header, Action action)
     {
-        var item = new MenuItem { Header = header };
+        var item = new MenuItem { Header = L.T(header) };
         item.Click += (_, _) => action();
         return item;
     }

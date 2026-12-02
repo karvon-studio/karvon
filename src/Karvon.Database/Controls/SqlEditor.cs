@@ -692,8 +692,8 @@ internal sealed class SqlCompletionData(CompletionItem item) : ICompletionData
 
     public object Description => item.Kind switch
     {
-        CompletionKind.Join => $"Join on foreign key {item.Detail}",
-        CompletionKind.Condition => $"Condition from foreign key {item.Detail}",
+        CompletionKind.Join => L.F("Join on foreign key {0}", item.Detail),
+        CompletionKind.Condition => L.F("Condition from foreign key {0}", item.Detail),
         _ => item.Detail ?? item.Kind.ToString(),
     };
 

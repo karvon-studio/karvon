@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -30,7 +31,21 @@ public partial class MainViewModel
     public partial TestNode? SelectedTest { get; set; }
 
     [ObservableProperty]
-    public partial string TestSummary { get; set; } = "Build the solution to discover tests.";
+    public partial string TestSummary { get; set; } = L.T("Build the solution to discover tests.");
+
+    /// <summary>The Test Explorer's summary as Claude reads it: in English, whatever Karvon's language.</summary>
+    string _testSummaryEnglish = "Build the solution to discover tests.";
+
+    /// <summary>The Test Explorer's summary (a text, or a format and its values): in Karvon's language there, in English for Claude.</summary>
+    void SummarizeTests(string format, params object?[] args) =>
+        ShowTestSummary(args.Length == 0 ? format : string.Format(CultureInfo.CurrentCulture, format, args), args.Length == 0 ? L.T(format) : L.F(format, args));
+
+    /// <summary>The Test Explorer's summary, <paramref name="english"/> for Claude and <paramref name="shown"/> there.</summary>
+    void ShowTestSummary(string english, string shown)
+    {
+        _testSummaryEnglish = english;
+        TestSummary = shown;
+    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RunAllTestsCommand), nameof(RunFailedTestsCommand), nameof(RunSelectedTestsCommand),
@@ -73,11 +88,11 @@ public partial class MainViewModel
             }
             catch (Exception ex) when (ex is System.Text.Json.JsonException or IOException or UnauthorizedAccessException)
             {
-                TestsOutput.Append($"{module.Name} could not read the tests: {ex.Message}");
+                TestsOutput.Append(L.F("{0} could not read the tests: {1}", module.Name, ex.Message));
             }
         }
         if (_moduleTestFrameworks.Any(f => f.IsAvailable) && TestRoots.Count == 0)
-            TestSummary = "Run All Tests to discover the tests.";
+            SummarizeTests("Run All Tests to discover the tests.");
     }
 
     bool CanRunTests => TestFrameworks.Any() && !IsTesting && !IsBuilding && Mode == DebugMode.Design;
@@ -150,20 +165,20 @@ public partial class MainViewModel
             var frameworks = everything ? TestFrameworks.ToList() : selected.Select(k => _discovered[k].Framework).Distinct().ToList();
             if (selected.Count == 0 && !(everything && frameworks.Count > 0))
             {
-                TestSummary = "No tests to run.";
+                SummarizeTests("No tests to run.");
                 return;
             }
             _lastRun = selected;
             _testRuns++;
             foreach (var key in selected)
                 _testCases[key].SetResult(TestState.NotRun, TimeSpan.Zero, null, null, null);
-            SetStatus(selected.Count > 0 ? $"Running {selected.Count} test(s)..." : "Running the tests...", StatusKind.Busy);
+            SetStatus(selected.Count > 0 ? L.F("Running {0} test(s)...", selected.Count) : "Running the tests...", StatusKind.Busy);
             var cts = _testCts = new CancellationTokenSource();
             var sw = Stopwatch.StartNew();
             foreach (var framework in frameworks)
             {
                 if (debug && !framework.CanDebug)
-                    TestsOutput.Append($"{framework.Name} tests cannot be debugged yet: they run without the debugger.");
+                    TestsOutput.Append(L.F("{0} tests cannot be debugged yet: they run without the debugger.", framework.Name));
                 void OnResult(TestItemResult r) => Dispatcher.UIThread.Post(() => ApplyResult(framework, r));
                 List<TestItem>? mine = everything ? null : [.. selected.Where(k => _discovered[k].Framework == framework).Select(k => _discovered[k].Item)];
                 await framework.RunAsync(mine, debug && framework.CanDebug, OnResult, cts.Token);
@@ -174,14 +189,15 @@ public partial class MainViewModel
             UpdateTestCounts();
             // With those a framework found as it ran them.
             var ran = _lastRun.Count(k => _testCases.TryGetValue(k, out var n) && n.State is TestState.Passed or TestState.Failed or TestState.Skipped);
-            TestSummary = cts.IsCancellationRequested
-                ? $"Test run canceled: {ran} of {_lastRun.Count} test(s) ran."
-                : $"Test run finished: {ran} test(s) ({PassedCount} Passed, {FailedCount} Failed, {SkippedCount} Skipped) run in {sw.Elapsed.TotalSeconds:0.0} sec";
-            SetStatus(FailedCount > 0 ? $"{FailedCount} test(s) failed" : "Tests passed", StatusKind.Ready);
+            if (cts.IsCancellationRequested)
+                SummarizeTests("Test run canceled: {0} of {1} test(s) ran.", ran, _lastRun.Count);
+            else
+                SummarizeTests("Test run finished: {0} test(s) ({1} Passed, {2} Failed, {3} Skipped) run in {4:0.0} sec", ran, PassedCount, FailedCount, SkippedCount, sw.Elapsed.TotalSeconds);
+            SetStatus(FailedCount > 0 ? L.F("{0} test(s) failed", FailedCount) : "Tests passed", StatusKind.Ready);
         }
         catch (Exception ex)
         {
-            TestSummary = "Test run failed: " + ex.Message;
+            SummarizeTests("Test run failed: {0}", ex.Message);
             SetStatus("Ready", StatusKind.Ready);
         }
         finally
@@ -214,7 +230,7 @@ public partial class MainViewModel
         var frameworks = TestFrameworks.ToList();
         if (frameworks.Count == 0)
             return false;
-        TestSummary = "Discovering tests...";
+        SummarizeTests("Discovering tests...");
         var found = new List<(string Key, TestFramework Framework, TestItem Item)>();
         var problems = new List<string>();
         foreach (var framework in frameworks)
@@ -226,7 +242,7 @@ public partial class MainViewModel
         }
         if (found.Count == 0 && problems.Count > 0)
         {
-            TestSummary = string.Join(" ", problems);
+            SummarizeTests(string.Join(" ", problems));
             return false;
         }
         _discovered.Clear();
@@ -234,7 +250,7 @@ public partial class MainViewModel
             _discovered[key] = (framework, item);
         BuildTestTree(found.Select(f => (f.Key, f.Item)).ToList());
         UpdateTestCounts();
-        TestSummary = $"{found.Count} test(s) discovered.";
+        SummarizeTests("{0} test(s) discovered.", found.Count);
         return true;
     }
 
@@ -320,7 +336,7 @@ public partial class MainViewModel
         TestRoots.Clear();
         SelectedTest = null;
         PassedCount = FailedCount = SkippedCount = 0;
-        TestSummary = "Build the solution to discover tests.";
+        SummarizeTests("Build the solution to discover tests.");
     }
 }
 

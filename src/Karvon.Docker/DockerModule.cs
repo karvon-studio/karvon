@@ -168,9 +168,9 @@ public sealed partial class DockerModule : KarvonModule, IDockerHost, IDockerToo
     string? IDockerHost.OpenInDatabaseExplorer(DockerContainer container, JsonElement inspect)
     {
         if (Workbench.Service<IDatabaseService>() is not { } databases)
-            return "The Database Explorer is off in Tools > Get Tools and Features.";
+            return L.T("The Database Explorer is off in Tools > Get Tools and Features.");
         if (DockerDatabases.ProviderOf(container.Image) is not { } name || !Enum.TryParse<DatabaseProvider>(name, out var provider))
-            return $"{container.Image} is not a database the Database Explorer knows.";
+            return L.F("{0} is not a database the Database Explorer knows.", container.Image);
         var env = new Dictionary<string, string>();
         if (inspect.TryGetProperty("Config", out var config) && config.TryGetProperty("Env", out var variables) && variables.ValueKind == JsonValueKind.Array)
             foreach (var item in variables.EnumerateArray().Select(v => v.GetString() ?? ""))
@@ -182,7 +182,7 @@ public sealed partial class DockerModule : KarvonModule, IDockerHost, IDockerToo
             && ports.TryGetProperty($"{port}/tcp", out var bindings) && bindings.ValueKind == JsonValueKind.Array)
             hostPort = bindings.EnumerateArray().Select(b => int.TryParse(DockerFormat.Str(b, "HostPort"), out var p) ? p : (int?)null).FirstOrDefault(p => p is not null);
         if (hostPort is null)
-            return $"{container.Name} does not publish port {port}, so the Database Explorer cannot reach it. Run it with -p {port}:{port}, then try again.";
+            return L.F("{0} does not publish port {1}, so the Database Explorer cannot reach it. Run it with -p {1}:{1}, then try again.", container.Name, port);
         string? Env(params string[] names) => names.Select(n => env.GetValueOrDefault(n)).FirstOrDefault(v => v is { Length: > 0 });
         var (user, password, database) = provider switch
         {

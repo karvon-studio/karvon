@@ -93,7 +93,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
 
     [ObservableProperty]
     public partial string Message { get; private set; } =
-        "No app is shown. Pick its component (a .wasm) with +, or right-click it or its folder in Solution Explorer > Preview on the Phone.";
+        L.T("No app is shown. Pick its component (a .wasm) with +, or right-click it or its folder in Solution Explorer > Preview on the Phone.");
 
     [ObservableProperty]
     public partial bool Dark { get; set; }
@@ -119,7 +119,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         try
         {
             await StopShownAsync();
-            Message = $"Starting {Path.GetFileName(component)}…";
+            Message = L.F("Starting {0}…", Path.GetFileName(component));
             var preview = await PreviewProcess.StartAsync(program, component, manifest, host.Said, starting.Token);
             _preview = preview;
             HasApp = true;
@@ -132,7 +132,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         }
         catch (OperationCanceledException)
         {
-            Message = "The preview was stopped.";
+            Message = L.T("The preview was stopped.");
             throw;
         }
         catch (InvalidOperationException ex)
@@ -188,7 +188,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         try
         {
             await StopShownAsync();
-            Message = "The preview was stopped.";
+            Message = L.T("The preview was stopped.");
         }
         finally
         {
@@ -209,7 +209,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         HasApp = false;
         ShowScreen(null);
         Error = null;
-        Title = "Bek Preview";
+        Title = L.T("Bek Preview");
         AppName = "";
         IsRunning = false;
         Timing = "";
@@ -333,7 +333,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
                     return;
                 if (preview.HasExited)
                 {
-                    Message = "bek-preview ended: see its output.";
+                    Message = L.T("bek-preview ended: see its output.");
                     HasApp = false;
                     return;
                 }
@@ -354,7 +354,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
         AppName = state.App.Name;
         IsRunning = state.Running;
         Error = state.Running ? null : state.Error;
-        Timing = $"start {state.Timing.Start:0} ms · update {state.Timing.Update:0.0} ms · draw {state.Timing.Draw:0.0} ms";
+        Timing = L.F("start {0:0} ms · update {1:0.0} ms · draw {2:0.0} ms", state.Timing.Start, state.Timing.Update, state.Timing.Draw);
         _showing = true;
         Dark = state.Settings.Dark;
         Locale = state.Settings.Locale;
@@ -415,7 +415,7 @@ public sealed partial class PreviewViewModel(IPreviewHost host) : ObservableObje
     [ObservableProperty]
     public partial bool ShowPreviewLines { get; set; } = true;
 
-    public string LogCountText => LogItems.Count == 1 ? "1 line" : $"{LogItems.Count} lines";
+    public string LogCountText => LogItems.Count == 1 ? L.T("1 line") : L.F("{0} lines", LogItems.Count);
 
     /// <summary>The log emptied.</summary>
     [RelayCommand]

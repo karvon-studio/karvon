@@ -55,6 +55,9 @@ public partial class App : Application
     static void Launch(IClassicDesktopStyleApplicationLifetime desktop)
     {
         var settings = Services.Settings.Load();
+        // The language before any window: the start window is in it too.
+        if (Karvon.Claude.ClaudeLanguage.Has(settings.UiLanguage))
+            Karvon.Claude.ClaudeLanguage.Instance.Language = settings.UiLanguage!;
         // Made, not started: the start window lists their templates.
         var modules = Modules.ModuleCatalog.Create();
         MainViewModel? ide = null;

@@ -4,7 +4,7 @@ using Karvon.Ui;
 namespace Karvon.Servers.ViewModels;
 
 /// <summary>A password or a passphrase, typed hidden, and whether to keep it in the system keyring.</summary>
-public sealed partial class SecretDialog(string title, string question, bool canSave) : OverlayDialog(title, "Connect")
+public sealed partial class SecretDialog(string title, string question, bool canSave) : OverlayDialog(title, L.T("Connect"))
 {
     public string Question { get; } = question;
 
@@ -19,11 +19,10 @@ public sealed partial class SecretDialog(string title, string question, bool can
 }
 
 /// <summary>A host key Karvon has not seen: its fingerprint, to compare with the machine's before trusting it.</summary>
-public sealed class TrustDialog(string host, string endpoint, string keyType, string fingerprint) : OverlayDialog($"Trust {host}?", "Trust and connect")
+public sealed class TrustDialog(string host, string endpoint, string keyType, string fingerprint) : OverlayDialog(L.F("Trust {0}?", host), L.T("Trust and connect"))
 {
     public string Message { get; } =
-        $"Karvon has not connected to {endpoint} before, and ~/.ssh/known_hosts does not have its key. If you can, compare its fingerprint "
-        + "with the machine's own (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub there).";
+        L.F("Karvon has not connected to {0} before, and ~/.ssh/known_hosts does not have its key. If you can, compare its fingerprint with the machine's own (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub there).", endpoint);
 
     public string KeyType { get; } = keyType;
 
@@ -33,7 +32,7 @@ public sealed class TrustDialog(string host, string endpoint, string keyType, st
 /// <summary>Add Server / Edit: where the machine is, who signs in, its key, its group and whether it is production.</summary>
 public sealed partial class ServerFormDialog : OverlayDialog
 {
-    public ServerFormDialog(ServerHost? existing, IReadOnlyList<string> groups) : base(existing is null ? "Add a server" : $"Edit {existing.Name}", existing is null ? "Add" : "Save")
+    public ServerFormDialog(ServerHost? existing, IReadOnlyList<string> groups) : base(existing is null ? L.T("Add a server") : L.F("Edit {0}", existing.Name), existing is null ? L.T("Add") : L.T("Save"))
     {
         Groups = groups;
         IsNew = existing is null;
@@ -81,11 +80,11 @@ public sealed partial class ServerFormDialog : OverlayDialog
     public partial bool Production { get; set; }
 
     /// <summary>What is wrong with the form, shown under it; null when it can be saved.</summary>
-    public string? Problem => Name.Trim().Length == 0 ? "Give it a name."
-        : Name.Trim().Any(char.IsWhiteSpace) ? "The name has no spaces (it is used as an alias, as in ~/.ssh/config)."
-        : CanEditConnection && Address.Trim().Length == 0 ? "Give the host name or address."
-        : CanEditConnection && (!int.TryParse(Port, out var port) || port is < 1 or > 65535) ? "The port is a number from 1 to 65535."
-        : CanEditConnection && User.Trim().Length == 0 ? "Give the user to sign in as."
+    public string? Problem => Name.Trim().Length == 0 ? L.T("Give it a name.")
+        : Name.Trim().Any(char.IsWhiteSpace) ? L.T("The name has no spaces (it is used as an alias, as in ~/.ssh/config).")
+        : CanEditConnection && Address.Trim().Length == 0 ? L.T("Give the host name or address.")
+        : CanEditConnection && (!int.TryParse(Port, out var port) || port is < 1 or > 65535) ? L.T("The port is a number from 1 to 65535.")
+        : CanEditConnection && User.Trim().Length == 0 ? L.T("Give the user to sign in as.")
         : null;
 
     public override bool CanConfirm => Problem is null;

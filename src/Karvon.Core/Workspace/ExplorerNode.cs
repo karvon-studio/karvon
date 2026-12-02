@@ -41,7 +41,7 @@ public partial class ExplorerNode : ObservableObject
     /// <summary>The name the row shows: the solution's own name (its row's "Solution 'Name'" is what VS says).</summary>
     public string RowName => Kind == NodeKind.Solution && Name.StartsWith("Solution '", StringComparison.Ordinal) && Name.EndsWith('\'')
         ? Name[10..^1]
-        : Name;
+        : Kind is NodeKind.Dependencies or NodeKind.DependencyGroup or NodeKind.Placeholder ? L.T(Name) : Name;
 
     /// <summary>The solution's row stands out, as the design's.</summary>
     public bool IsSolutionRow => Kind == NodeKind.Solution;

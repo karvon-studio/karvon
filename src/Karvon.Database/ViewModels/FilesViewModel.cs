@@ -100,10 +100,10 @@ public sealed partial class FilesViewModel : ObservableObject
         }
 
         var current = File.Exists(item.Path) ? await File.ReadAllTextAsync(item.Path) : string.Empty;
-        if (await dialogs.ShowLocalHistoryAsync($"Local History — {item.Name}", _explorer.Files.History(item.Path), current) is { } restored)
+        if (await dialogs.ShowLocalHistoryAsync(L.F("Local History — {0}", item.Name), _explorer.Files.History(item.Path), current) is { } restored)
         {
             _explorer.Files.Save(item.Path, restored);
-            _explorer.Status = $"Restored {item.Name} from local history.";
+            _explorer.Status = L.F("Restored {0} from local history.", item.Name);
         }
     }
 
@@ -113,7 +113,7 @@ public sealed partial class FilesViewModel : ObservableObject
     public async Task RenameAsync(FileItem item)
     {
         if (item.IsDirectory || _explorer.Dialogs is not { } dialogs
-            || await dialogs.PromptAsync("Rename File", "New name:", item.Name) is not { Length: > 0 } name || name == item.Name)
+            || await dialogs.PromptAsync(L.T("Rename File"), L.T("New name:"), item.Name) is not { Length: > 0 } name || name == item.Name)
         {
             return;
         }
@@ -121,7 +121,7 @@ public sealed partial class FilesViewModel : ObservableObject
         var target = Path.Combine(Path.GetDirectoryName(item.Path)!, name);
         if (File.Exists(target))
         {
-            _explorer.Status = $"{name} already exists.";
+            _explorer.Status = L.F("{0} already exists.", name);
             return;
         }
 
@@ -145,7 +145,7 @@ public sealed partial class FilesViewModel : ObservableObject
     public async Task DeleteAsync(FileItem item)
     {
         if (item.IsDirectory || _explorer.Dialogs is not { } dialogs
-            || !await dialogs.ConfirmAsync("Delete File", $"Delete {item.Name}? Its versions stay in local history."))
+            || !await dialogs.ConfirmAsync(L.T("Delete File"), L.F("Delete {0}? Its versions stay in local history.", item.Name)))
         {
             return;
         }
@@ -157,7 +157,7 @@ public sealed partial class FilesViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenFileAsync()
     {
-        if (_explorer.Dialogs is { } dialogs && await dialogs.OpenFileAsync("Open SQL File", ["sql", "ddl"]) is { } path)
+        if (_explorer.Dialogs is { } dialogs && await dialogs.OpenFileAsync(L.T("Open SQL File"), ["sql", "ddl"]) is { } path)
         {
             await _explorer.OpenFileAsync(path);
         }
@@ -166,7 +166,7 @@ public sealed partial class FilesViewModel : ObservableObject
     [RelayCommand]
     private async Task ChooseFolderAsync()
     {
-        if (_explorer.Dialogs is { } dialogs && await dialogs.PickFolderAsync("Project folder") is { } folder)
+        if (_explorer.Dialogs is { } dialogs && await dialogs.PickFolderAsync(L.T("Project folder")) is { } folder)
         {
             Folder = folder;
             _explorer.Settings.ProjectFolder = folder;
@@ -178,7 +178,7 @@ public sealed partial class FilesViewModel : ObservableObject
     [RelayCommand]
     private async Task NewFileAsync()
     {
-        if (_explorer.Dialogs is not { } dialogs || await dialogs.PromptAsync("New SQL File", "File name:", "query.sql") is not { Length: > 0 } name)
+        if (_explorer.Dialogs is not { } dialogs || await dialogs.PromptAsync(L.T("New SQL File"), L.T("File name:"), "query.sql") is not { Length: > 0 } name)
         {
             return;
         }
