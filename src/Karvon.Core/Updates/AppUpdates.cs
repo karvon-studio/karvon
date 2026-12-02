@@ -54,14 +54,25 @@ public static class AppUpdates
     public static async Task ExitAsync(Updater updater, Settings settings, IReadOnlyList<string> arguments)
     {
         var restart = OnExit != ExitAction.None;
-        var install = updater.State == UpdateState.Ready
-            && (OnExit == ExitAction.RestartUpdated
-                || settings.UpdatesInstallOnClose && updater.InstallsQuietly && !(OperatingSystem.IsWindows() && OthersRunning(updater.Install)));
+        var install = Installs(updater, settings);
         if (install && await updater.ApplyAsync(restart, Environment.ProcessId, arguments))
             return;
         if (restart)
             updater.Install.StartAgain(arguments);
     }
+
+    /// <summary>Whether the ready update is installed as Karvon Studio exits.</summary>
+    static bool Installs(Updater updater, Settings settings) =>
+        updater.State == UpdateState.Ready
+        && (OnExit == ExitAction.RestartUpdated
+            || settings.UpdatesInstallOnClose && updater.InstallsQuietly && !(OperatingSystem.IsWindows() && OthersRunning(updater.Install)));
+
+    /// <summary>
+    /// Whether anything is done as Karvon Studio exits (an update installed, Karvon Studio started again): else its exit
+    /// waits for nothing. Waiting on the window's thread for work handed to the thread pool froze the closing window while
+    /// the modules' shutdown kept the pool busy, with nothing to do at all.
+    /// </summary>
+    public static bool HasWorkOnExit(Updater updater, Settings settings) => OnExit != ExitAction.None || Installs(updater, settings);
 
     /// <summary>Whether another Karvon Studio of the same install is running (its files are in use on Windows).</summary>
     static bool OthersRunning(AppInstall install)

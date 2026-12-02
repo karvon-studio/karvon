@@ -71,7 +71,12 @@ public partial class App : Application
             return ide;
         }
         // As it exits: the update installed (when it is to be) and Karvon Studio started again (when asked to).
-        desktop.Exit += (_, _) => Task.Run(() => AppUpdates.ExitAsync(AppUpdates.Current, settings, AppUpdates.RestartArguments)).GetAwaiter().GetResult();
+        desktop.Exit += (_, _) =>
+        {
+            // Nothing to do as it exits (no update to install, no restart): the window goes at once, waiting for nothing.
+            if (AppUpdates.HasWorkOnExit(AppUpdates.Current, settings))
+                Task.Run(() => AppUpdates.ExitAsync(AppUpdates.Current, settings, AppUpdates.RestartArguments)).GetAwaiter().GetResult();
+        };
         if (StartupArgs.Contains("--installer"))
         {
             // Karvon Studio Installer on its own, as Visual Studio Installer: Launch starts Karvon Studio.
