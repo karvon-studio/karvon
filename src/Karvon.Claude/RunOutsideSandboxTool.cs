@@ -8,8 +8,9 @@ namespace Karvon.Claude;
 /// <summary>
 /// <c>run_outside_sandbox</c>: one shell command outside Karvon's strict sandbox, for what the sandbox keeps from the shell
 /// and none of Karvon's tools does (a file of the user's outside the project, a program that needs the user's keys or
-/// sockets). It always asks: the card shows the command and why, and no rule lets it through (destructive). Its
-/// environment has none of Karvon's secrets; what it prints has its secrets marked, as every tool's output.
+/// sockets). It asks every time (destructive): the card shows the command and why. Only an Allow the user gives it in
+/// Karvon's rules (MCP Servers > Karvon) lets it run at once. Its environment has none of Karvon's secrets; what it
+/// prints has its secrets marked, as every tool's output.
 /// </summary>
 public sealed class RunOutsideSandboxTool(Func<string?> workspace, Func<bool> strict) : IClaudeTool
 {
@@ -19,7 +20,7 @@ public sealed class RunOutsideSandboxTool(Func<string?> workspace, Func<bool> st
 
     public string Description =>
         "Runs one shell command outside Karvon's strict sandbox, with the user's own access, after the user says yes on a card that shows "
-        + "it (every time). Only for what the sandbox keeps from the shell and no tool of Karvon's does: a file of the user's outside "
+        + "it (every time, unless the user allowed this tool in Karvon's rules). Only for what the sandbox keeps from the shell and no tool of Karvon's does: a file of the user's outside "
         + "the project, a program that needs the user's keys or sockets. Not for building, tests, git, packages, databases, containers "
         + "or documents: Karvon's tools do those. Say in why what the command needs that the sandbox does not have.";
 
@@ -35,6 +36,7 @@ public sealed class RunOutsideSandboxTool(Func<string?> workspace, Func<bool> st
         {
             Code = Str(input, "command"),
             Warning = "It can read and change any of your files and use your keys and sign-ins. Why: " + (Str(input, "why") ?? "(not said)"),
+            AllowedByItsRule = true,
         };
 
     public string? Refusal(JsonElement input) =>

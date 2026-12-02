@@ -61,6 +61,24 @@ public class ClaudeToolPolicyTests
         Assert.Equal(ToolRule.Deny, Decide(ToolAccess.Write, "PROD-1", rules));
     }
 
+    [Fact]
+    public void Run_outside_sandbox_runs_at_once_only_when_the_user_allows_it()
+    {
+        var tool = new RunOutsideSandboxTool(() => Path.GetTempPath(), () => true);
+        using var input = System.Text.Json.JsonDocument.Parse("""{"command":"ls ~/other-project","why":"reads a folder outside the project"}""");
+        var plan = tool.Plan(input.RootElement);
+        Assert.Equal(ToolAccess.Destructive, plan.Access);
+        // Destructive: it asks, unless the user's rule for it says Allow; Deny refuses it.
+        Assert.Equal(ToolRule.Ask, ClaudeToolPolicy.Decide(tool, plan, null, new Dictionary<string, string>()));
+        Assert.Equal(ToolRule.Ask, ClaudeToolPolicy.Decide(tool, plan, null, new Dictionary<string, string> { ["run_outside_sandbox"] = "ask" }));
+        Assert.Equal(ToolRule.Allow, ClaudeToolPolicy.Decide(tool, plan, null, new Dictionary<string, string> { ["run_outside_sandbox"] = "allow" }));
+        Assert.Equal(ToolRule.Deny, ClaudeToolPolicy.Decide(tool, plan, null, new Dictionary<string, string> { ["run_outside_sandbox"] = "deny" }));
+        // In a folder not trusted yet it asks all the same.
+        Assert.Equal(ToolRule.Ask, ClaudeToolPolicy.Decide(tool, plan, null, new Dictionary<string, string> { ["run_outside_sandbox"] = "allow" }, trusted: false));
+        // Another tool's destructive call (one that is destructive for this input only) still asks with Allow.
+        Assert.Equal(ToolRule.Ask, Decide(ToolAccess.Destructive, null, new() { ["exec"] = "allow" }));
+    }
+
     static async Task<(string Text, bool IsError)> Call(ClaudeToolServer server, string tool, object arguments)
     {
         var message = JsonSerializer.SerializeToElement(new { jsonrpc = "2.0", id = 1, method = "tools/call", @params = new { name = tool, arguments } });

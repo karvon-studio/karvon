@@ -27,6 +27,13 @@ public sealed record ClaudeToolPlan(ToolAccess Access, string Title, string? Sub
 
     /// <summary>Under the question: what the change does, or why it cannot be undone.</summary>
     public string? Warning { get; init; }
+
+    /// <summary>
+    /// Destructive, yet an Allow the user gave this tool lets it run at once: a tool that is destructive whatever it is given
+    /// (run_outside_sandbox), where Allow can mean nothing else. A tool destructive only for some input (a DROP, a production
+    /// server) asks for that input whatever its rule.
+    /// </summary>
+    public bool AllowedByItsRule { get; init; }
 }
 
 public sealed record ClaudeToolOutput(string Text, bool IsError = false)
@@ -149,7 +156,8 @@ public enum ToolRule
 /// The user's rules for Karvon's tools (Settings' <c>ClaudeToolRules</c>: a tool's name, or its name and a target as
 /// <c>db_query@shop</c>, to allow, ask or deny), as Karvon's tool server enforces them whatever Claude Code's permission
 /// mode and its allow rules say. Without a rule a call goes as its access says: reading and running at once, a change
-/// asks; a destructive call asks every time, whatever a rule says, and a rule can deny anything. In a folder not trusted
+/// asks; a destructive call asks every time, whatever a rule says (but where its plan says an Allow lets it through:
+/// <see cref="ClaudeToolPlan.AllowedByItsRule"/>), and a rule can deny anything. In a folder not trusted
 /// yet (<see cref="WorkspaceTrust"/>) only reading goes at once: building, testing, running its code and changes ask.
 /// </summary>
 public static class ClaudeToolPolicy
@@ -159,7 +167,7 @@ public static class ClaudeToolPolicy
         var rule = (target is { Length: > 0 } ? Rule(rules, $"{tool.Name}@{target}") : null) ?? Rule(rules, tool.Name);
         if (rule == ToolRule.Deny)
             return ToolRule.Deny;
-        if (plan.Access == ToolAccess.Destructive || !trusted && plan.Access != ToolAccess.Read)
+        if (plan.Access == ToolAccess.Destructive && !(plan.AllowedByItsRule && rule == ToolRule.Allow) || !trusted && plan.Access != ToolAccess.Read)
             return ToolRule.Ask;
         return rule ?? (plan.Access is ToolAccess.Read or ToolAccess.Run ? ToolRule.Allow : ToolRule.Ask);
     }

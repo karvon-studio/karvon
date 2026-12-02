@@ -20,7 +20,8 @@ A call goes through these, in this order:
    Karvon's `settings.json`, as `server_exec@prod-1`, `db_query@shop` or `k8s_scale@prod`): allow, ask or deny.
    Karvon's tool server enforces them on every call, whatever Claude Code's permission mode let through.
 4. **Without a rule, the call's access** decides: reading and running go at once, a change asks, and a destructive call
-   asks every time, whatever a rule says. In a folder you have not trusted yet, only reading goes at once.
+   asks every time, whatever a rule says (but `run_outside_sandbox`, whose every call is destructive: an Allow you give
+   it runs it at once). In a folder you have not trusted yet, only reading goes at once.
 5. **You**, on Claude Code's prompt, or on Karvon's own card when Claude Code did not ask (Bypass permissions, auto mode,
    an allow rule of its own). A yes lets that one call through once. Plan mode refuses Karvon's changes itself.
 
@@ -32,8 +33,8 @@ Every step is written to the session's [audit trail](#the-audit-trail).
 | --- | --- | --- |
 | Read | at once | `build_errors`, `test_failures`, `test_coverage` (results), `debug_state`, `debug_locals`, `debug_evaluate`, `app_control` (status), `editor_selection`, `open_document`, `code_diagnostics`, `find_in_files`, `code_map`, `code_search`, `code_symbols`, `code_outline`, `code_read_symbol`, `code_definition`, `code_references`, `code_implementations`, `db_connections`, `db_schema`, `db_explain`, `container_list`, `container_logs`, `container_inspect`, `server_list`, `server_logs`, `jira_sites`, `jira_search`, `jira_issue`, `jira_projects`, `tunnel_list`, `pipeline_list`, `pipeline_jobs`, `pipeline_log`, `pipeline_watch`, `pipeline_usage`, `pr_list`, `pr_view`, `pr_diff`, `k8s_contexts`, `k8s_get`, `k8s_describe`, `k8s_logs`, `k8s_events`, `http_endpoints`, `postman_collections`, `postman_request`, `postman_environments`, `document_open`, `document_tools`, `document_call` (a tool that reads), `document_close`, `browser_snapshot`, `browser_screenshot`, `browser_logs`, `browser_tabs` (list), `browser_wait`, `browser_test` (its steps), `git_status`, `git_diff` (the working tree, or between two branches or commits), `git_log` (a branch or a range as `origin/dev..nbk`), `git_show` (a commit, or a file as it was), `git_branch` (list, and the branches holding a commit) |
 | Run | at once in a trusted folder, asks in one that is not | `run_build`, `run_tests`, `test_coverage` (a run), `debug_control` (stepping), `tunnel_close`, `http_send`, `postman_send` and `postman_run` (to this machine), `db_export` (to a new file), `document_call` (a change in memory), `browser_open` (this machine, or a site open in the browser already), `browser_click`, `browser_type`, `browser_select`, `browser_press`, `browser_tabs` (select, close), `git_fetch`, `package_restore` |
-| Destructive | asks every time; no rule lets it through | `run_outside_sandbox`, `container_remove`, `k8s_delete_pod`, `postman_delete`; `server_exec` on a production server; `k8s_restart` and `k8s_scale` in a production context, and scaling to zero |
 | Write | asks, one call at a time | `app_control` (start, restart, stop), `debug_control` (start, stop), `container_restart`, `compose_up`, `container_run`, `container_exec`, `server_exec`, `jira_create`, `jira_transition`, `jira_comment`, `jira_assign`, `tunnel_open`, `pipeline_dispatch`, `pipeline_retry`, `pipeline_cancel`, `pr_create`, `pr_comment`, `pr_review`, `pr_merge`, `k8s_restart`, `k8s_scale`, `http_send`, `postman_send` and `postman_run` (to another machine), `postman_save`, `postman_set`, `db_export` (over a file that exists), `db_add_connection`, `document_save`, `document_call` (naming a file), `browser_open` (a site not open yet), `browser_click` and `browser_type` that send a form, `browser_press` (Enter in a form), `browser_eval`, `browser_login`, `browser_test` (a test written), `git_commit`, `git_branch` (create, switch), `git_merge` (and its abort), `git_pull`, `git_push`, `package_add` |
+| Destructive | asks every time; no rule lets it through, but an Allow on `run_outside_sandbox` | `run_outside_sandbox`, `container_remove`, `k8s_delete_pod`, `postman_delete`; `server_exec` on a production server; `k8s_restart` and `k8s_scale` in a production context, and scaling to zero |
 
 `db_query` is as its SQL is: a `SELECT` reads, an `INSERT`, `UPDATE` or `DELETE` with a `WHERE` writes, and `DROP`,
 `TRUNCATE` or an `UPDATE` or `DELETE` without a `WHERE` is destructive. A read-only data source refuses every change, in
@@ -105,7 +106,8 @@ And what no tool does:
   project (`.venv`, `node_modules`).
 - **A file or a program outside the project**: add its folder (Folders Claude may read / change), or Claude asks with
   `run_outside_sandbox`: one command, shown in full with why, run with your own access only after you say yes. It asks
-  every time; no rule lets it through.
+  every time, unless you set its rule to Allow (MCP Servers > karvon): then Claude runs commands outside the sandbox,
+  with your access, without asking.
 
 What it does not cover yet: Karvon's own tools that run the project's code (the build, the tests, the app, a package
 restore's build steps, git hooks in the project's files such as `.husky`) run it with your access, outside the sandbox.
@@ -131,7 +133,7 @@ Code Claude wrote into the project runs that way when they run it.
 | A prompt with a secret held for your say | enforced | `ClaudeSecretsTests.A_prompt_with_a_secret_waits_for_the_users_say` |
 | What others wrote marked as data, instructions in it shown | enforced (the marking; Claude's following it is the model's) | `ClaudeSecretsTests.What_others_wrote_reaches_Claude_as_data_it_cannot_close`, `The_chat_shows_what_reads_as_instructions_to_Claude`, `ClaudeNegativeTests` |
 | Your rules, whatever the permission mode | enforced | `ClaudeToolPolicyTests.The_tool_server_enforces_them_whatever_Claude_Code_let_through`, `Bypass_permissions_does_not_skip_them`, `ClaudeNegativeTests` |
-| A destructive call asks every time | enforced | `ClaudeToolPolicyTests.A_rule_allows_asks_or_denies_and_a_destructive_call_always_asks` |
+| A destructive call asks every time (but `run_outside_sandbox` you allow) | enforced | `ClaudeToolPolicyTests.A_rule_allows_asks_or_denies_and_a_destructive_call_always_asks`, `Run_outside_sandbox_runs_at_once_only_when_the_user_allows_it` |
 | Workspace trust: a repository's `.claude` settings (hooks, allow rules), `.mcp.json`, Gemini servers and data sources wait for you | enforced | `ClaudeToolPolicyTests.Trusted_are_the_users_folders_and_what_is_in_them`, `A_folder_not_trusted_yet_says_so_until_the_user_trusts_it`, `McpTests` |
 | Servers tied to the folder | enforced | `ServersTests.Claude_lists_the_servers_and_a_production_command_is_destructive`, `ClaudeNegativeTests` |
 | A Postman call goes only where it was planned to go, whatever a script, a variable, a redirect or a file changed since | enforced | `PostmanTests.Claudes_tools_send_where_they_were_to_and_an_environment_is_names_to_them`, `A_script_sets_variables_and_reaches_nothing_else_of_the_machine` |
