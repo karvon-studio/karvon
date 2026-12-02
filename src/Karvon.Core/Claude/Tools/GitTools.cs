@@ -7,8 +7,9 @@ using static Karvon.Claude.Tools.ToolInput;
 namespace Karvon.Claude.Tools;
 
 /// <summary>
-/// git for Claude, through Karvon: the status, a diff and the history read at once; a commit, a branch, a pull and a push
-/// asked first. They run as the user's git does (the user's settings, hooks, credential helpers and ssh-agent), outside
+/// git for Claude, through Karvon: the status, a diff (of the working tree, or between branches and commits), the history
+/// (of a branch or a range), a commit or a file as it was, and the branches read at once; a commit, a branch made or
+/// switched to, a merge, a pull and a push asked first. They run as the user's git does (the user's settings, hooks, credential helpers and ssh-agent), outside
 /// Karvon's sandbox, which keeps the agents' own shell from the repository's settings and from the user's keys: a push
 /// over SSH works from here, never from the sandbox.
 /// </summary>
@@ -19,8 +20,10 @@ public static class GitClaudeTools
         new GitStatusTool(workspace),
         new GitDiffTool(workspace),
         new GitLogTool(workspace),
+        new GitShowTool(workspace),
         new GitCommitTool(workspace),
         new GitBranchTool(workspace),
+        new GitMergeTool(workspace),
         new GitFetchTool(workspace),
         new GitPullTool(workspace),
         new GitPushTool(workspace),
@@ -29,9 +32,10 @@ public static class GitClaudeTools
     /// <summary>The shell's git that writes or reaches a remote, which these tools do.</summary>
     public static IEnumerable<ClaudeShellRule> ShellRules =>
     [
-        ClaudeShellRule.Command("git", @"git\s+(?:-C\s+\S+\s+)?(commit|push|pull|fetch)\b",
-            "Karvon does git for you with your own credentials: use mcp__karvon__git_commit, git_push, git_pull or git_fetch (git_status, "
-            + "git_diff and git_log read), not the shell: in Karvon's sandbox the shell cannot change .git or reach your keys."),
+        ClaudeShellRule.Command("git", @"git\s+(?:-C\s+\S+\s+)?(commit|push|pull|fetch|merge)\b",
+            "Karvon does git for you with your own credentials: use mcp__karvon__git_commit, git_merge, git_push, git_pull or git_fetch "
+            + "(git_status, git_diff, git_log, git_show and git_branch's list read, branches and ranges too), not the shell: in Karvon's "
+            + "sandbox the shell cannot change .git or reach your keys."),
     ];
 }
 
@@ -109,19 +113,34 @@ sealed class GitDiffTool(Func<string?> workspace) : GitTool(workspace)
 {
     public override string Name => "git_diff";
 
-    public override string Description => "The changes as a diff: those not staged yet, or the staged ones (staged: true); of one file or folder (path) or all.";
+    public override string Description =>
+        "The changes as a diff: those not staged yet, or the staged ones (staged: true), or between two branches or commits (from, and "
+        + "to: from: dev, to: nbk; without to, from against the working tree); of one file or folder (path) or all. stat: true gives "
+        + "only the files changed and how much (git diff --stat), for a large one.";
 
     public override JsonObject InputSchema => Schema("""
         {"type":"object","properties":{
           "staged":{"type":"boolean","description":"The staged changes (what a commit records) instead of those not staged"},
+          "from":{"type":"string","description":"A branch, tag or commit to compare from (origin/dev, a hash)"},
+          "to":{"type":"string","description":"A branch, tag or commit to compare to; the working tree when not given"},
+          "stat":{"type":"boolean","description":"Only the files changed and their counts"},
           "path":{"type":"string","description":"A file or folder, relative to the repository"}}}
         """);
 
-    public override ClaudeToolPlan Plan(JsonElement input) => new(ToolAccess.Read, "Git diff", Str(input, "path"), "");
+    public override ClaudeToolPlan Plan(JsonElement input) => new(ToolAccess.Read, "Git diff",
+        Str(input, "from") is { Length: > 0 } from ? $"{from}..{Str(input, "to") ?? "(working tree)"}" + (Str(input, "path") is { Length: > 0 } p ? $" {p}" : "") : Str(input, "path"), "");
 
     protected override async Task<ClaudeToolOutput> RunAsync(GitRepository repository, JsonElement input, CancellationToken cancellationToken)
     {
-        var result = await repository.DiffAsync(Bool(input, "staged"), Str(input, "path"));
+        var from = Str(input, "from");
+        var to = Str(input, "to");
+        if (from is { Length: > 0 } && !GitRepository.IsRevision(from) || to is { Length: > 0 } && !GitRepository.IsRevision(to))
+            return ClaudeToolOutput.Error("from and to are a branch, tag or commit (not beginning with -, without spaces).");
+        if (to is { Length: > 0 } && from is not { Length: > 0 })
+            return ClaudeToolOutput.Error("Give from too: to is compared with it.");
+        var result = from is { Length: > 0 }
+            ? await repository.DiffBetweenAsync(from, to, Str(input, "path"), Bool(input, "stat"))
+            : await repository.DiffAsync(Bool(input, "staged"), Str(input, "path"), Bool(input, "stat"));
         if (!result.Success)
             return ClaudeToolOutput.Error(result.Output.Trim());
         return new ClaudeToolOutput(result.Output.Trim() is { Length: > 0 } diff ? Cut(diff) : "No changes.");
@@ -133,21 +152,37 @@ sealed class GitLogTool(Func<string?> workspace) : GitTool(workspace)
 {
     public override string Name => "git_log";
 
-    public override string Description => "The latest commits on the current branch, newest first (of one file when path is given): hash, date, author, subject.";
+    public override string Description =>
+        "The latest commits, newest first: hash, date, author, subject. Of the current branch, or of another branch, tag or commit "
+        + "(revision: origin/dev), or of a range (revision: origin/dev..nbk, what nbk has that origin/dev has not); of one file when "
+        + "path is given.";
 
     public override JsonObject InputSchema => Schema("""
         {"type":"object","properties":{
+          "revision":{"type":"string","description":"A branch, tag or commit, or a range A..B; the current branch when not given"},
           "count":{"type":"integer","description":"How many (20 when not given, 100 at most)"},
           "path":{"type":"string","description":"A file, relative to the repository"}}}
         """);
 
-    public override ClaudeToolPlan Plan(JsonElement input) => new(ToolAccess.Read, "Git log", Str(input, "path"), "");
+    public override ClaudeToolPlan Plan(JsonElement input) => new(ToolAccess.Read, "Git log",
+        string.Join(" ", new[] { Str(input, "revision"), Str(input, "path") }.Where(s => s is { Length: > 0 })) is { Length: > 0 } subject ? subject : null, "");
 
     protected override async Task<ClaudeToolOutput> RunAsync(GitRepository repository, JsonElement input, CancellationToken cancellationToken)
     {
         var count = Int(input, "count", 20, 1, 100);
         var path = Str(input, "path") is { Length: > 0 } p ? Path.GetFullPath(p, repository.Root) : null;
-        var commits = await repository.LogAsync(0, count, allRefs: false, path);
+        IReadOnlyList<GitCommit> commits;
+        if (Str(input, "revision") is { Length: > 0 } revision)
+        {
+            if (!GitRepository.IsRevision(revision))
+                return ClaudeToolOutput.Error("revision is a branch, tag or commit, or a range A..B (not beginning with -, without spaces).");
+            var (found, error) = await repository.LogOfAsync(revision, count, path);
+            if (error is not null)
+                return ClaudeToolOutput.Error(error.Length > 0 ? error : $"git log {revision} failed.");
+            commits = found;
+        }
+        else
+            commits = await repository.LogAsync(0, count, allRefs: false, path);
         return new ClaudeToolOutput(commits.Count == 0 ? "No commits."
             : string.Join("\n", commits.Select(c => $"{c.ShortHash} {c.Date:yyyy-MM-dd} {c.Author}: {c.Subject}")));
     }
@@ -203,29 +238,132 @@ sealed class GitBranchTool(Func<string?> workspace) : GitTool(workspace)
 {
     public override string Name => "git_branch";
 
-    public override string Description => "Makes a branch from the current commit and switches to it (action: create), or switches to another branch (action: switch). The user is asked first.";
+    public override string Description =>
+        "Lists the local and remote branches, the current one marked *, each with the branch it follows and how far ahead or behind "
+        + "(action: list; with contains: a commit, only the branches that hold it), at once. Makes a branch from the current commit "
+        + "and switches to it (action: create), or switches to another branch (action: switch): the user is asked first.";
 
     public override JsonObject InputSchema => Schema("""
         {"type":"object","properties":{
-          "action":{"type":"string","enum":["create","switch"]},
-          "name":{"type":"string","description":"The branch"}},
-         "required":["action","name"]}
+          "action":{"type":"string","enum":["list","create","switch"]},
+          "name":{"type":"string","description":"The branch (create, switch)"},
+          "contains":{"type":"string","description":"A commit: only the branches that hold it (list)"}},
+         "required":["action"]}
         """);
 
-    public override ClaudeToolPlan Plan(JsonElement input) => Str(input, "action") == "create"
-        ? new(ToolAccess.Write, "Create branch", Str(input, "name"), $"Create the branch {Str(input, "name")} and switch to it?")
-        : new(ToolAccess.Write, "Switch branch", Str(input, "name"), $"Switch to the branch {Str(input, "name")}?");
+    public override ClaudeToolPlan Plan(JsonElement input) => Str(input, "action") switch
+    {
+        "list" => new(ToolAccess.Read, "Branches", Str(input, "contains"), ""),
+        "create" => new(ToolAccess.Write, "Create branch", Str(input, "name"), $"Create the branch {Str(input, "name")} and switch to it?"),
+        _ => new(ToolAccess.Write, "Switch branch", Str(input, "name"), $"Switch to the branch {Str(input, "name")}?"),
+    };
 
     protected override async Task<ClaudeToolOutput> RunAsync(GitRepository repository, JsonElement input, CancellationToken cancellationToken)
     {
+        if (Str(input, "action") == "list")
+        {
+            var contains = Str(input, "contains");
+            if (contains is { Length: > 0 } && !GitRepository.IsRevision(contains))
+                return ClaudeToolOutput.Error("contains is a commit, branch or tag (not beginning with -, without spaces).");
+            var listed = await repository.BranchListAsync(contains);
+            return listed.Success
+                ? new ClaudeToolOutput(listed.Output.Trim() is { Length: > 0 } branches ? Cut(branches) : contains is { Length: > 0 } ? $"No branch holds {contains}." : "No branches.")
+                : ClaudeToolOutput.Error(listed.Output.Trim());
+        }
         if (Str(input, "name") is not { Length: > 0 } name)
             return ClaudeToolOutput.Error("Give the branch's name.");
         return Str(input, "action") switch
         {
             "create" => Said(await repository.CreateBranchAsync(name), $"On the new branch {name}."),
             "switch" => Said(await repository.SwitchAsync(name), $"On the branch {name}."),
-            _ => ClaudeToolOutput.Error("action is create or switch."),
+            _ => ClaudeToolOutput.Error("action is list, create or switch."),
         };
+    }
+}
+
+/// <summary><c>git_show</c>: a commit whole (message, author, files, diff), or a file as it was at a revision.</summary>
+sealed class GitShowTool(Func<string?> workspace) : GitTool(workspace)
+{
+    public override string Name => "git_show";
+
+    public override string Description =>
+        "A commit whole: its message, author, committer, the files it changed and its diff (revision: a hash, a branch, HEAD~1). With "
+        + "path, that file's text as it was at the revision instead (revision: origin/dev, path: src/App.cs).";
+
+    public override JsonObject InputSchema => Schema("""
+        {"type":"object","properties":{
+          "revision":{"type":"string","description":"A commit, branch or tag"},
+          "path":{"type":"string","description":"A file, relative to the repository: its text at the revision"}},
+         "required":["revision"]}
+        """);
+
+    public override ClaudeToolPlan Plan(JsonElement input) => new(ToolAccess.Read, "Git show",
+        Str(input, "path") is { Length: > 0 } path ? $"{Str(input, "revision")}:{path}" : Str(input, "revision"), "");
+
+    protected override async Task<ClaudeToolOutput> RunAsync(GitRepository repository, JsonElement input, CancellationToken cancellationToken)
+    {
+        if (Str(input, "revision") is not { } revision || !GitRepository.IsRevision(revision) || revision.Contains("..", StringComparison.Ordinal))
+            return ClaudeToolOutput.Error("revision is one commit, branch or tag (not beginning with -, without spaces).");
+        if (Str(input, "path") is { Length: > 0 } path)
+        {
+            var relative = Path.GetRelativePath(repository.Root, Path.GetFullPath(path, repository.Root));
+            if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+                return ClaudeToolOutput.Error("path is a file of the repository.");
+            return await repository.ShowAtAsync(revision, relative) is { } text
+                ? new ClaudeToolOutput(Cut(text))
+                : ClaudeToolOutput.Error($"{relative} is not in {revision}.");
+        }
+        var shown = await repository.ShowCommitAsync(revision);
+        return shown.Success ? new ClaudeToolOutput(Cut(shown.Output.Trim())) : ClaudeToolOutput.Error(shown.Output.Trim());
+    }
+}
+
+/// <summary><c>git_merge</c>: a branch merged into the current one (or a merge in conflict given up); asked first.</summary>
+sealed class GitMergeTool(Func<string?> workspace) : GitTool(workspace)
+{
+    public override string Name => "git_merge";
+
+    public override string Description =>
+        "Merges a branch (or a tag or commit) into the current branch: git merge --no-edit, a merge commit always with no_ff: true. "
+        + "Conflicts stop it: they are listed, for the user to resolve in Karvon (Git Changes, the merge editor), or abort: true gives "
+        + "the merge up (git merge --abort). The user is asked first. It does not push.";
+
+    public override JsonObject InputSchema => Schema("""
+        {"type":"object","properties":{
+          "branch":{"type":"string","description":"The branch, tag or commit to merge into the current branch"},
+          "no_ff":{"type":"boolean","description":"A merge commit even when it could fast-forward"},
+          "abort":{"type":"boolean","description":"Give up the merge in conflict (git merge --abort) instead"}}}
+        """);
+
+    public override ClaudeToolPlan Plan(JsonElement input) => Bool(input, "abort")
+        ? new(ToolAccess.Write, "Abort merge", null, "Give up the merge in progress (git merge --abort)?")
+        {
+            Warning = "What the merge brought, and the conflicts' resolutions so far, go.",
+        }
+        : new(ToolAccess.Write, "Merge", Str(input, "branch"), $"Merge {Str(input, "branch")} into the current branch?")
+        {
+            Code = "git merge --no-edit" + (Bool(input, "no_ff") ? " --no-ff " : " ") + Str(input, "branch"),
+        };
+
+    protected override async Task<ClaudeToolOutput> RunAsync(GitRepository repository, JsonElement input, CancellationToken cancellationToken)
+    {
+        if (Bool(input, "abort"))
+            return repository.InProgress() == GitOperation.Merge
+                ? Said(await repository.AbortAsync(GitOperation.Merge), "The merge was given up.")
+                : ClaudeToolOutput.Error("No merge is in progress.");
+        if (Str(input, "branch") is not { } branch || !GitRepository.IsRevision(branch) || branch.Contains("..", StringComparison.Ordinal))
+            return ClaudeToolOutput.Error("Give the branch to merge (not beginning with -, without spaces).");
+        var status = await repository.StatusAsync();
+        if (status.Branch.Branch is null)
+            return ClaudeToolOutput.Error("HEAD is detached: switch to the branch to merge into first (git_branch).");
+        var merged = await repository.MergeAsync(branch, Bool(input, "no_ff"));
+        if (merged.Success)
+            return Said(merged, $"Merged {branch} into {status.Branch.Branch}.");
+        var conflicts = (await repository.StatusAsync()).Changes.Where(c => c.Kind == GitChangeKind.Conflicted).Select(c => c.RelativePath.Replace('\\', '/')).ToList();
+        return conflicts.Count > 0
+            ? ClaudeToolOutput.Error($"The merge of {branch} into {status.Branch.Branch} stopped at {conflicts.Count} conflict(s): {string.Join(", ", conflicts)}. "
+                + "The user resolves them in Karvon (Git Changes, the merge editor), then commits; or git_merge with abort: true gives it up.\n" + merged.Output.Trim())
+            : ClaudeToolOutput.Error(merged.Output.Trim() is { Length: > 0 } said ? said : $"git merge failed (exit code {merged.ExitCode}).");
     }
 }
 

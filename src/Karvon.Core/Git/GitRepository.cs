@@ -287,8 +287,44 @@ public sealed class GitRepository
     public Task<GitResult> SwitchTrackingAsync(string local, string remote) => RunAsync(Root, ["switch", "-c", local, "--track", remote]);
 
     /// <summary>The changes not staged, or the staged ones; of one path when given.</summary>
-    public Task<GitResult> DiffAsync(bool staged, string? path = null) =>
-        RunAsync(Root, ["diff", "--no-color", .. (staged ? new[] { "--cached" } : []), "--", .. (path is { Length: > 0 } ? new[] { path } : [])], optionalLocks: false);
+    public Task<GitResult> DiffAsync(bool staged, string? path = null, bool stat = false) =>
+        RunAsync(Root, ["diff", "--no-color", .. (staged ? new[] { "--cached" } : []), .. (stat ? new[] { "--stat" } : []), "--",
+            .. (path is { Length: > 0 } ? new[] { path } : [])], optionalLocks: false);
+
+    /// <summary>
+    /// A branch, tag, commit or range as git reads one (nbk, origin/dev, HEAD~2, 3f2a1c, origin/dev..nbk): never one that
+    /// would read as an option (beginning with "-"), nor one with spaces or control characters.
+    /// </summary>
+    public static bool IsRevision(string? text) =>
+        text is { Length: > 0 and < 256 } && text[0] != '-' && !text.Any(c => char.IsWhiteSpace(c) || char.IsControl(c));
+
+    /// <summary>The changes between two revisions (<paramref name="to"/> the working tree when not given), of one path or all.</summary>
+    public Task<GitResult> DiffBetweenAsync(string from, string? to, string? path = null, bool stat = false) =>
+        RunAsync(Root, ["diff", "--no-color", .. (stat ? new[] { "--stat" } : []), "--end-of-options", from, .. (to is { Length: > 0 } ? new[] { to } : []),
+            "--", .. (path is { Length: > 0 } ? new[] { path } : [])], optionalLocks: false);
+
+    /// <summary>The commits of a revision or a range (origin/dev..nbk), newest first, of one file when given; git's error when it fails.</summary>
+    public async Task<(IReadOnlyList<GitCommit> Commits, string? Error)> LogOfAsync(string revision, int count, string? path = null)
+    {
+        List<string> args = ["log", "--topo-order", GitLog.Format, $"-n{count}", "--end-of-options", revision];
+        if (path is not null)
+            args.AddRange(["--", Relative(path)]);
+        var result = await RunAsync(Root, args, optionalLocks: false);
+        return result.Success ? (GitLog.Parse(result.Output), null) : ([], result.Output.Trim());
+    }
+
+    /// <summary>A commit whole: its message, author and committer, the files it changed and its diff.</summary>
+    public Task<GitResult> ShowCommitAsync(string revision) =>
+        RunAsync(Root, ["show", "--no-color", "--format=fuller", "--stat", "--patch", "--end-of-options", revision], optionalLocks: false);
+
+    /// <summary>The local and remote branches (the current one marked *, each with the branch it follows and how far ahead or behind), or those holding a commit.</summary>
+    public Task<GitResult> BranchListAsync(string? containing = null) =>
+        RunAsync(Root, ["branch", "--all", "--no-color", "--format=%(HEAD) %(refname:short)%(if)%(upstream)%(then) → %(upstream:short) %(upstream:track)%(end)",
+            .. (containing is { Length: > 0 } ? new[] { "--contains", containing } : [])], optionalLocks: false);
+
+    /// <summary>A branch (or any revision) merged into the current one, its message git's own; a merge commit always when <paramref name="noFastForward"/>.</summary>
+    public Task<GitResult> MergeAsync(string revision, bool noFastForward = false) =>
+        RunAsync(Root, ["merge", "--no-edit", .. (noFastForward ? new[] { "--no-ff" } : []), "--end-of-options", revision]);
 
     /// <summary>The changes a commit would record, for Claude to describe: the staged ones, or everything against HEAD.</summary>
     public async Task<string> DiffForMessageAsync(bool staged) =>

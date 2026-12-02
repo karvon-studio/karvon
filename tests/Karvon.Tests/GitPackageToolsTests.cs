@@ -40,7 +40,7 @@ public class GitPackageToolsTests
         var tools = GitClaudeTools.Create(() => work).ToDictionary(t => t.Name);
         async Task<ClaudeToolOutput> Call(string tool, object input) => await tools[tool].CallAsync(Input(input), ct);
 
-        Assert.Equal(["git_branch", "git_commit", "git_diff", "git_fetch", "git_log", "git_pull", "git_push", "git_status"], tools.Keys.Order());
+        Assert.Equal(["git_branch", "git_commit", "git_diff", "git_fetch", "git_log", "git_merge", "git_pull", "git_push", "git_show", "git_status"], tools.Keys.Order());
         Assert.Equal(ToolAccess.Read, tools["git_status"].Plan(Input(new { })).Access);
         Assert.Equal(ToolAccess.Read, tools["git_diff"].Plan(Input(new { })).Access);
         Assert.Equal(ToolAccess.Read, tools["git_log"].Plan(Input(new { })).Access);
@@ -72,7 +72,73 @@ public class GitPackageToolsTests
         Assert.Equal("Second", Git(remote, "log", "-1", "--format=%s", "feature"));
 
         // The shell's git that writes or reaches a remote is sent to them.
-        Assert.Contains(IdeClaudeTools.ShellRules, r => r.Name == "git" && r.Matches("git push origin feature") && r.Matches("cd x && git commit -m y") && !r.Matches("git status"));
+        Assert.Contains(IdeClaudeTools.ShellRules, r => r.Name == "git" && r.Matches("git push origin feature") && r.Matches("cd x && git commit -m y")
+            && r.Matches("git merge --no-edit nbk") && !r.Matches("git status"));
+    }
+
+    [Fact]
+    public async Task Branches_ranges_a_commit_and_a_merge_are_done_without_the_shell()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var work = Directory.CreateTempSubdirectory("karvon-git-").FullName;
+        Git(work, "init", "--initial-branch=dev");
+        Git(work, "config", "user.name", "Dev");
+        Git(work, "config", "user.email", "dev@example.test");
+        Git(work, "config", "commit.gpgsign", "false");
+        File.WriteAllText(Path.Combine(work, "a.txt"), "one\n");
+        Git(work, "add", "a.txt");
+        Git(work, "commit", "-m", "First");
+        Git(work, "switch", "-c", "nbk");
+        File.WriteAllText(Path.Combine(work, "a.txt"), "one\ntwo\n");
+        Git(work, "commit", "-am", "Second on nbk");
+        var second = Git(work, "rev-parse", "--short", "HEAD");
+        Git(work, "switch", "dev");
+        var tools = GitClaudeTools.Create(() => work).ToDictionary(t => t.Name);
+        async Task<ClaudeToolOutput> Call(string tool, object input) => await tools[tool].CallAsync(Input(input), ct);
+
+        // What nbk has that dev has not, and the diff between them, read at once.
+        Assert.Equal(ToolAccess.Read, tools["git_log"].Plan(Input(new { revision = "dev..nbk" })).Access);
+        var range = await Call("git_log", new { revision = "dev..nbk" });
+        Assert.EndsWith("Dev: Second on nbk", range.Text);
+        Assert.DoesNotContain("First", range.Text);
+        Assert.Contains("+two", (await Call("git_diff", new { from = "dev", to = "nbk" })).Text);
+        Assert.Contains("a.txt | 1 +", (await Call("git_diff", new { from = "dev", to = "nbk", stat = true })).Text);
+        Assert.Equal("Give from too: to is compared with it.", (await Call("git_diff", new { to = "nbk" })).Text);
+
+        // A commit whole, a file as it was, the branches that hold a commit.
+        Assert.Contains("Second on nbk", (await Call("git_show", new { revision = "nbk" })).Text);
+        Assert.Equal("one\ntwo\n", (await Call("git_show", new { revision = "nbk", path = "a.txt" })).Text);
+        Assert.Equal("one\n", (await Call("git_show", new { revision = "dev", path = "a.txt" })).Text);
+        Assert.True((await Call("git_show", new { revision = "dev", path = "../outside.txt" })).IsError);
+        Assert.Equal(ToolAccess.Read, tools["git_branch"].Plan(Input(new { action = "list" })).Access);
+        Assert.Contains("* dev", (await Call("git_branch", new { action = "list" })).Text);
+        Assert.Equal("nbk", (await Call("git_branch", new { action = "list", contains = second })).Text.Trim());
+
+        // Nothing that would read as an option reaches git.
+        foreach (var (tool, input) in new (string, object)[] { ("git_log", new { revision = "--output=/tmp/x" }), ("git_diff", new { from = "-p" }),
+            ("git_show", new { revision = "--format=%H" }), ("git_branch", new { action = "list", contains = "--merged" }), ("git_merge", new { branch = "--abort" }) })
+            Assert.True((await Call(tool, input)).IsError, tool);
+
+        // A merge, asked first.
+        var plan = tools["git_merge"].Plan(Input(new { branch = "nbk" }));
+        Assert.Equal((ToolAccess.Write, "Merge", "Merge nbk into the current branch?"), (plan.Access, plan.Title, plan.Question));
+        var merged = await Call("git_merge", new { branch = "nbk" });
+        Assert.False(merged.IsError, merged.Text);
+        Assert.StartsWith("Merged nbk into dev.", merged.Text);
+        Assert.Equal("one\ntwo\n", File.ReadAllText(Path.Combine(work, "a.txt")));
+
+        // One in conflict says which files, and is given up with abort.
+        Git(work, "switch", "-c", "other", "HEAD~1");
+        File.WriteAllText(Path.Combine(work, "a.txt"), "one\nthree\n");
+        Git(work, "commit", "-am", "Third on other");
+        Git(work, "switch", "dev");
+        var conflict = await Call("git_merge", new { branch = "other" });
+        Assert.True(conflict.IsError);
+        Assert.Contains("1 conflict(s): a.txt", conflict.Text);
+        Assert.Equal(ToolAccess.Write, tools["git_merge"].Plan(Input(new { abort = true })).Access);
+        Assert.StartsWith("The merge was given up.", (await Call("git_merge", new { abort = true })).Text);
+        Assert.Equal("one\ntwo\n", File.ReadAllText(Path.Combine(work, "a.txt")));
+        Assert.Equal("No merge is in progress.", (await Call("git_merge", new { abort = true })).Text);
     }
 
     [Fact]
