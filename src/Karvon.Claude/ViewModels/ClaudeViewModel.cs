@@ -216,6 +216,22 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
     async Task<ClaudeSession> EnsureClaudeSessionAsync() =>
         await EnsureSessionAsync() as ClaudeSession ?? throw new InvalidOperationException("Only Claude Code has this.");
 
+    bool _toldSandboxFailed;
+
+    /// <summary>
+    /// A command of Claude's shell failed because its sandbox could not start (bubblewrap, or the user namespace Claude Code
+    /// makes in it): said once a conversation, with what to do, instead of Claude going round it outside the sandbox unseen.
+    /// </summary>
+    void ToldSandboxFailed(ClaudeToolResults results)
+    {
+        if (_toldSandboxFailed || !results.Results.Any(r => r.IsError && (r.Content.Contains("apply-seccomp:", StringComparison.Ordinal)
+            || r.Content.Contains("bwrap: ", StringComparison.Ordinal))))
+            return;
+        _toldSandboxFailed = true;
+        var problem = ClaudeSandbox.Problem() ?? "its sandbox could not start (see Claude's error above).";
+        Items.Add(new NoticeChatItem(L.F("Claude's shell cannot run its commands here: {0}", problem), isError: true));
+    }
+
     async Task<IAgentSession> StartSessionAsync(string cwd)
     {
         try
@@ -504,6 +520,7 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
     [RelayCommand]
     public async Task NewConversationAsync()
     {
+        _toldSandboxFailed = false;
         await ResetAsync();
         FocusInputRequested?.Invoke();
     }
@@ -693,6 +710,7 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
 
             case ClaudeToolResults results:
                 var changed = false;
+                ToldSandboxFailed(results);
                 foreach (var result in results.Results)
                 {
                     if (!_tools.TryGetValue(result.ToolUseId, out var tool))

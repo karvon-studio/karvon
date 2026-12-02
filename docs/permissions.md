@@ -81,8 +81,10 @@ places that hold secrets from Claude's shell, this one keeps everything of yours
 | The network | Claude Code: the package registries and code hosts, any other host asks. The Agents panel's shell: none |
 
 - **Claude Code** runs its shell in its own sandbox with these rules, and does not start where the sandbox cannot (on
-  Linux it needs bubblewrap and socat; Karvon says which is missing). Its own file tools (Read, Edit, Write, Grep, Glob)
-  are kept to the same places by Karvon's hook.
+  Linux it needs bubblewrap and socat, and a user namespace inside bubblewrap's, which Ubuntu's AppArmor profile for
+  bubblewrap (bwrap-userns-restrict) refuses: Karvon tries both, says what is missing and how to keep it after a restart). A
+  command that fails all the same because its sandbox could not start is said in the conversation, once. Its own file
+  tools (Read, Edit, Write, Grep, Glob) are kept to the same places by Karvon's hook.
 - **The Agents panel** (Claude API, OpenRouter, BytePlus ModelArk, DeepSeek, Groq, Mistral, Ollama, LM Studio) runs its
   shell in bubblewrap with these rules, without the network and without Karvon's secret variables, on Linux. Where
   bubblewrap cannot run, its shell commands do not run at all.

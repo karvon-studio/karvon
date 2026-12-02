@@ -63,15 +63,40 @@ public static class ClaudeSandbox
         },
     });
 
-    static readonly Lazy<string?> Checked = new(Check);
-
-    static readonly Lazy<string?> BubblewrapChecked = new(CheckBubblewrap);
+    // Kept once it is fine; a problem is looked at again each time (the user may have fixed it meanwhile).
+    static volatile bool _fine, _bubblewrapFine;
 
     /// <summary>Why the sandbox cannot start on this machine, with what to do; null when nothing stops it that Karvon knows of (asked once).</summary>
-    public static string? Problem() => Checked.Value;
+    public static string? Problem()
+    {
+        if (_fine)
+            return null;
+        var problem = Check();
+        _fine = problem is null;
+        return problem;
+    }
 
     /// <summary>Why bubblewrap cannot make a sandbox on this machine (Linux), with what to do; null when it can (asked once).</summary>
-    public static string? BubblewrapProblem() => BubblewrapChecked.Value;
+    public static string? BubblewrapProblem()
+    {
+        if (_bubblewrapFine)
+            return null;
+        var problem = CheckBubblewrap();
+        _bubblewrapFine = problem is null;
+        return problem;
+    }
+
+    /// <summary>What lets user namespaces be made after a restart too (Ubuntu's restriction off), as a file of sysctl's.</summary>
+    const string KeepAfterRestart =
+        "echo 'kernel.apparmor_restrict_unprivileged_userns=0' | sudo tee /etc/sysctl.d/60-claude-sandbox.conf && sudo sysctl --system";
+
+    /// <summary>
+    /// Ubuntu's AppArmor profile for bubblewrap, taken off (after a restart too): it puts what runs in bubblewrap under
+    /// unpriv_bwrap, which denies every capability, so no user namespace is mapped inside it, whatever the sysctl says.
+    /// </summary>
+    const string BubblewrapProfileOff =
+        "sudo mkdir -p /etc/apparmor.d/disable && sudo ln -sf /etc/apparmor.d/bwrap-userns-restrict /etc/apparmor.d/disable/ "
+        + "&& sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict";
 
     static string? Check()
     {
@@ -94,10 +119,33 @@ public static class ClaudeSandbox
         if (Workspace.TaskVariables.Find("bwrap", Environment.GetEnvironmentVariable("PATH") ?? "", Environment.CurrentDirectory) is not { } bwrap)
             return "bubblewrap is not installed: sudo apt install bubblewrap (or your distribution's package).";
         // What the sandbox does first: a user namespace of its own, which AppArmor may refuse (Ubuntu's restriction).
-        return Starts(bwrap, ["--ro-bind", "/", "/", "--unshare-user", "--unshare-pid", "true"]) ? null
-            : "bubblewrap cannot make its user namespace here (AppArmor's restriction of unprivileged user namespaces, on Ubuntu): "
-                + "add bubblewrap's AppArmor profile (https://code.claude.com/docs/en/sandboxing), "
-                + "or run sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 (until a restart).";
+        if (!Starts(bwrap, ["--ro-bind", "/", "/", "--unshare-user", "--unshare-pid", "true"]))
+            return "bubblewrap cannot make its user namespace here (AppArmor's restriction of unprivileged user namespaces, on Ubuntu): "
+                + "add bubblewrap's AppArmor profile (https://code.claude.com/docs/en/sandboxing), or let them be made: " + KeepAfterRestart
+                + " (sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 lasts until a restart only).";
+        // Then Claude Code makes another inside it, to apply its seccomp filter: Ubuntu's AppArmor profile for bubblewrap lets
+        // bubblewrap make its own and refuses one in it ("nested userns is capability-restricted"), and every command fails.
+        if (Workspace.TaskVariables.Find("unshare", Environment.GetEnvironmentVariable("PATH") ?? "", Environment.CurrentDirectory) is { } unshare
+            && !Starts(bwrap, ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--unshare-user", "--unshare-pid", unshare, "--user", "--map-root-user", "true"]))
+            return "bubblewrap starts, but not a user namespace inside it, which Claude Code's sandbox makes for its seccomp filter: "
+                + "Ubuntu's AppArmor profile for bubblewrap (bwrap-userns-restrict) denies what runs in it every capability, so every "
+                + "command of Claude's shell would fail. Take that profile off, after a restart too: " + BubblewrapProfileOff
+                + (UserNamespacesRestricted() ? "; and let user namespaces be made: " + KeepAfterRestart : "")
+                + ". Then start a new conversation.";
+        return null;
+    }
+
+    /// <summary>Ubuntu's restriction of unprivileged user namespaces is on (bubblewrap needs its profile, or the restriction off).</summary>
+    static bool UserNamespacesRestricted()
+    {
+        try
+        {
+            return File.ReadAllText("/proc/sys/kernel/apparmor_restrict_unprivileged_userns").Trim() == "1";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     static bool Starts(string program, string[] arguments)
