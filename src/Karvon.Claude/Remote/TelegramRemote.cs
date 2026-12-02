@@ -18,12 +18,13 @@ public enum RemoteAnswer
 }
 
 /// <summary>
-/// A question an agent asks the user, as Telegram shows it: what it asks, the command or file it is about, and whether it
-/// may be answered there (<paramref name="OnlyHere"/>: Karvon warns about it, so it is answered at the computer).
+/// A question an agent asks the user, as Telegram shows it: what it asks, the command or file it is about, and whether Karvon
+/// warns about it (<paramref name="Warned"/>: a destructive call, a command outside the sandbox). That one is answered there
+/// too, the warning over its buttons, once at a time (never for the session).
 /// <paramref name="Answerable"/> is false for what Telegram cannot answer (a plan); <paramref name="Questions"/> are Claude's
 /// questions with options, answered by them.
 /// </summary>
-public sealed record RemoteAsk(string RequestId, string Question, string? Code, string? Description, bool CanAllowForSession, bool OnlyHere,
+public sealed record RemoteAsk(string RequestId, string Question, string? Code, string? Description, bool CanAllowForSession, bool Warned,
     bool Answerable = true, IReadOnlyList<RemoteQuestion>? Questions = null);
 
 /// <summary>
@@ -565,9 +566,15 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             await bot.AnswerCallbackAsync(callback.Id, "It does not wait any more.");
             return;
         }
-        if (ask.Request.OnlyHere || !Approves() || !IsOn())
+        if (!Approves() || !IsOn())
         {
             await bot.AnswerCallbackAsync(callback.Id, "This one is answered in Karvon.");
+            return;
+        }
+        // Karvon warns about it: allowed once, never for the session.
+        if (data[0] == 's' && (ask.Request.Warned || !ask.Request.CanAllowForSession))
+        {
+            await bot.AnswerCallbackAsync(callback.Id, "Allow it once, or deny it.");
             return;
         }
         var answer = data[0] switch { 'a' => RemoteAnswer.Allow, 's' => RemoteAnswer.AllowForSession, _ => RemoteAnswer.Deny };
@@ -780,12 +787,12 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             + (request.Description is { Length: > 0 } description ? "\n" + Html(Clip(description, 600)) : "");
         ask.Html = html;
         IReadOnlyList<IReadOnlyList<TelegramButton>>? buttons = null;
-        if (!request.Answerable)
+        if (request.Warned)
+            html += "\n\n⚠️ <i>Karvon warns about this one: read it before you allow it.</i>";
+        if (!request.Answerable || !Approves())
             html += "\n\n<i>Answer it in Karvon.</i>";
-        else if (request.OnlyHere || !Approves())
-            html += "\n\n<i>" + (request.OnlyHere ? "Karvon warns about this one: answer it at the computer." : "Answer it in Karvon.") + "</i>";
         else
-            buttons = [[new("✅ Allow", "a:" + key), .. request.CanAllowForSession ? [new TelegramButton("Allow for the session", "s:" + key)] : Array.Empty<TelegramButton>(), new("❌ Deny", "d:" + key)]];
+            buttons = [[new("✅ Allow", "a:" + key), .. request.CanAllowForSession && !request.Warned ? [new TelegramButton("Allow for the session", "s:" + key)] : Array.Empty<TelegramButton>(), new("❌ Deny", "d:" + key)]];
         Enqueue(chat, async (bot, pairing) =>
         {
             await EnsureTopicAsync(bot, pairing, chat);

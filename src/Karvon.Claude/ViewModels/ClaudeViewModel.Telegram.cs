@@ -55,7 +55,7 @@ public partial class ClaudeViewModel : IRemoteHost
                 var own = Tools?.Plan(request.ToolName, request.Input);
                 var code = card.Code ?? (card.Diff.Count > 0 ? DiffText(card.Diff) : null);
                 ask = new RemoteAsk(request.RequestId, (request.AgentId is null ? "" : "A subagent asks: ") + card.Question, code, card.Description,
-                    card.HasSessionOption, OnlyHere: own?.Access == ToolAccess.Destructive);
+                    card.HasSessionOption, Warned: own?.Access == ToolAccess.Destructive);
                 break;
         }
         remote.Asked(this, session, RemoteKind, ask);

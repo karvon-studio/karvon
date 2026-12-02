@@ -419,7 +419,7 @@ public class TelegramTests
     }
 
     [AvaloniaFact]
-    public async Task A_message_in_General_begins_a_new_conversation_and_a_destructive_call_is_answered_at_the_computer()
+    public async Task A_message_in_General_begins_a_new_conversation_and_a_destructive_call_is_answered_there_with_a_warning()
     {
         using var telegram = new FakeTelegram();
         await using var remote = await PairedAsync(telegram);
@@ -437,13 +437,19 @@ public class TelegramTests
         await Until(() => telegram.CallsOf("createForumTopic").Any(), Wait);
         Assert.EndsWith("· say hello", telegram.CallsOf("createForumTopic").Single()["name"]!.GetValue<string>());
 
-        // Karvon warns about it: no buttons in Telegram.
+        // Karvon warns about it: answered in Telegram too, its warning over Allow and Deny, never for the session.
         var session = new QuietSession();
-        remote.Asked(vm, session, "claude", new RemoteAsk("req-1", "Allow Claude to drop the table?", "DROP TABLE orders", null, false, OnlyHere: true));
+        remote.Asked(vm, session, "claude", new RemoteAsk("req-1", "Allow Claude to drop the table?", "DROP TABLE orders", null, true, Warned: true));
         await Until(() => telegram.CallsOf("sendMessage").Any(m => m["text"]!.GetValue<string>().Contains("DROP TABLE")), Wait);
         var asked = telegram.CallsOf("sendMessage").Single(m => m["text"]!.GetValue<string>().Contains("DROP TABLE"));
-        Assert.Null(asked["reply_markup"]);
-        Assert.Contains("answer it at the computer", asked["text"]!.GetValue<string>());
+        Assert.Contains("Karvon warns about this one", asked["text"]!.GetValue<string>());
+        var warned = asked["reply_markup"]!["inline_keyboard"]![0]!.AsArray();
+        Assert.Equal(["✅ Allow", "❌ Deny"], warned.Select(b => b!["text"]!.GetValue<string>()));
+        // Allowed for the session from a made-up button: not for this one.
+        var answers = telegram.CallsOf("answerCallbackQuery").Count();
+        telegram.Press(FakeTelegram.Me, "s" + warned[0]!["callback_data"]!.GetValue<string>()[1..]);
+        await Until(() => telegram.CallsOf("answerCallbackQuery").Count() > answers, Wait);
+        Assert.Equal("Allow it once, or deny it.", telegram.CallsOf("answerCallbackQuery").Last()["text"]!.GetValue<string>());
     }
 
     [AvaloniaFact]

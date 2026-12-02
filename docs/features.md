@@ -589,8 +589,8 @@ conversation. **Photos and files** go with the prompt their caption is: a photo 
 image, a text file (a log, code, JSON, up to 100 KB) in the prompt, whole, anything else saved on this machine with the
 prompt saying where; several sent at once are one prompt. A question answered in Karvon goes from Telegram too, and one
 answered in Telegram closes its card here. Karvon hears the person who paired it alone, in that group alone. Karvon's own
-questions about a destructive call (a `DROP`, a pod deleted) are answered at the computer only; a plan is told there and
-approved in Karvon. The token, the pairing and the topics are kept in the vault's sealed part, which no agent reaches
+questions about a destructive call (a `DROP`, a pod deleted, a command outside the sandbox) are answered there too, with
+Karvon's warning over Allow and Deny (once, never for the session); a plan is told there and approved in Karvon. The token, the pairing and the topics are kept in the vault's sealed part, which no agent reaches
 (without a vault passphrase, until Karvon closes); what is sent has its secrets hidden. Karvon reaches Telegram (long
 polling): nothing reaches Karvon. With several Karvon windows open, one polls the bot and hands each of the others what
 is theirs (a question of theirs answered, a message in their conversation's topic, a past conversation of their folder)
