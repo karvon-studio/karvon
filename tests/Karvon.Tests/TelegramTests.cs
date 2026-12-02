@@ -286,7 +286,7 @@ public class TelegramTests
         using var telegram = new FakeTelegram();
         await using var remote = await PairedAsync(telegram);
         var (dir, log) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
         remote.AddHost("claude", () => vm, () => dir);
 
         vm.Prompt = "run bash please";
@@ -349,7 +349,7 @@ public class TelegramTests
         using var telegram = new FakeTelegram();
         await using var remote = await PairedAsync(telegram);
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
         remote.AddHost("claude", () => vm, () => dir);
 
         vm.Prompt = "ask me which database";
@@ -385,7 +385,7 @@ public class TelegramTests
         remote.AlbumWait = TimeSpan.FromMilliseconds(300);
         remote.FilesFolder = PostmanTests.Folder();
         var (dir, log) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
         remote.AddHost("claude", () => vm, () => dir);
         var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
         UserChatItem? Sent(string start) => vm.Items.OfType<UserChatItem>().LastOrDefault(u => u.IsRemote && u.Text.StartsWith(start, StringComparison.Ordinal));
@@ -424,7 +424,7 @@ public class TelegramTests
         using var telegram = new FakeTelegram();
         await using var remote = await PairedAsync(telegram);
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
         remote.AddHost("claude", () => vm, () => dir);
 
         telegram.Message(FakeTelegram.Group, 7, "not from me");
@@ -478,8 +478,8 @@ public class TelegramTests
 
         var (dirA, _) = FakeClaude.Workspace();
         var (dirB, logB) = FakeClaude.Workspace();
-        var a = new ClaudeViewModel(new Karvon.Services.Settings(), () => dirA, () => null, () => [], () => FakeClaude.Executable) { Remote = first };
-        var b = new ClaudeViewModel(new Karvon.Services.Settings(), () => dirB, () => null, () => [], () => FakeClaude.Executable) { Remote = second };
+        var a = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dirA, () => null, () => [], () => FakeClaude.Executable) { Remote = first };
+        var b = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dirB, () => null, () => [], () => FakeClaude.Executable) { Remote = second };
         first.AddHost("claude", () => a, () => dirA);
         second.AddHost("claude", () => b, () => dirB);
 
@@ -562,7 +562,7 @@ public class TelegramTests
 
         // The second window's question, in Telegram.
         var (dir, _) = FakeClaude.Workspace();
-        var b = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = second };
+        var b = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = second };
         second.AddHost("claude", () => b, () => dir);
         second.Asked(b, new QuietSession(), "claude", new RemoteAsk("req-off", "Allow Claude to run this command?", "ls", null, true, false));
         await Until(() => telegram.CallsOf("sendMessage").Any(m => m["reply_markup"] is not null), Wait);
@@ -705,7 +705,7 @@ public class TelegramTests
         using var telegram = new FakeTelegram();
         await using var remote = await PairedAsync(telegram);
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
         var session = new QuietSession();
         remote.Observe(vm, session, "claude", new ClaudeAssistant("m1", [new ClaudeTextBlock("Looking.")], null));
         remote.Asked(vm, session, "claude", new RemoteAsk("req-9", "Allow Claude to run this command?", "ls", null, false, false));

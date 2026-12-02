@@ -20,7 +20,7 @@ public class ClaudeRemoteControlTests
     public async Task Bypass_permissions_is_chosen_in_the_menu_never_by_Shift_Tab()
     {
         var (dir, log) = FakeClaude.Workspace();
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => FakeClaude.Executable);
         var window = new Window { Width = 560, Height = 900, Content = new ClaudeView { DataContext = vm } };
         window.Show();
@@ -83,7 +83,7 @@ public class ClaudeRemoteControlTests
     {
         var (dir, log) = FakeClaude.Workspace();
         File.WriteAllText(Path.Combine(dir, ".fake-claude-sessions"), "0");
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => FakeClaude.Executable);
         string? opened = null;
         vm.OpenUrlRequested += url => opened = url;
@@ -164,7 +164,7 @@ public class ClaudeRemoteControlTests
     {
         var (dir, _) = FakeClaude.Workspace();
         File.WriteAllText(Path.Combine(dir, ".fake-claude-no-remote"), "");
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => FakeClaude.Executable);
         await vm.ToggleRemoteControlCommand.ExecuteAsync(null);
         var notice = vm.Items.OfType<NoticeChatItem>().Last();
@@ -180,7 +180,7 @@ public class ClaudeRemoteControlTests
     public async Task Remote_control_is_on_through_the_gateway()
     {
         var (dir, log) = FakeClaude.Workspace();
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         Assert.True(settings.ClaudeScanRequests);
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => FakeClaude.Executable);
         await vm.ToggleRemoteControlCommand.ExecuteAsync(null);
@@ -198,7 +198,7 @@ public class ClaudeRemoteControlTests
         var (dir, log) = FakeClaude.Workspace();
         File.WriteAllText(Path.Combine(dir, ".fake-claude-figma"), "");
         var tokens = Path.Combine(dir, ".fake-claude-figma-tokens");
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         List<string> opened = [];
         vm.OpenUrlRequested += opened.Add;
         var signedIn = 0;
@@ -263,7 +263,7 @@ public class ClaudeRemoteControlTests
     {
         var (dir, log) = FakeClaude.Workspace();
         File.WriteAllText(Path.Combine(dir, ".fake-claude-figma"), "");
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         var wait = ClaudeViewModel.McpSignInWait;
         ClaudeViewModel.McpSignInWait = TimeSpan.FromMilliseconds(200);
         try

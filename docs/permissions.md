@@ -66,7 +66,7 @@ Claude is shown to you under the call.
 
 ## Karvon's strict sandbox
 
-MCP Servers > karvon > "Keep the agents to the project (strict sandbox)" (off at first). Where the sandbox above keeps the
+MCP Servers > karvon > "Keep the agents to the project (strict sandbox)" (on at first). Where the sandbox above keeps the
 places that hold secrets from Claude's shell, this one keeps everything of yours from it but the project:
 
 | | The agent's shell and file tools |
@@ -130,7 +130,7 @@ Code Claude wrote into the project runs that way when they run it.
 | The strict sandbox: the agents' file tools kept to the project; a command outside it asks every time | enforced | `ProjectSandboxTests.The_agents_file_tools_are_kept_to_the_project_with_the_way_to_what_they_need`, `The_Agents_panels_model_is_kept_to_the_project_by_its_tools_and_its_shell`, `A_command_outside_the_sandbox_asks_every_time_and_runs_only_while_the_sandbox_is_on` |
 | Karvon's Chrome has no debugging port (Linux, macOS) | enforced | `BrowserTests.Karvons_Chrome_is_driven_through_its_pipe_with_no_port_another_program_could_reach_and_closes_with_Karvon` |
 | The Agents panel's conversations readable by you alone | enforced | `SecretStorageTests.An_agents_conversation_is_readable_by_its_owner_alone` |
-| Claude Code's sandbox for its shell (off at first: MCP Servers > karvon) | enforced by Claude Code when on; Karvon checks what it is given | `ClaudeSecretsTests.The_sandbox_keeps_the_secrets_unreadable_and_no_command_out_of_it` |
+| Claude Code's sandbox for its shell (on at first: MCP Servers > karvon) | enforced by Claude Code when on; Karvon checks what it is given | `ClaudeSecretsTests.The_sandbox_keeps_the_secrets_unreadable_and_no_command_out_of_it` |
 | Secrets hidden in what Karvon's tools give | enforced | `ClaudeSecretsTests.No_tool_of_Karvons_tells_Claude_a_secret`, `ClaudeNegativeTests` |
 | A prompt with a secret held for your say | enforced | `ClaudeSecretsTests.A_prompt_with_a_secret_waits_for_the_users_say` |
 | What others wrote marked as data, instructions in it shown | enforced (the marking; Claude's following it is the model's) | `ClaudeSecretsTests.What_others_wrote_reaches_Claude_as_data_it_cannot_close`, `The_chat_shows_what_reads_as_instructions_to_Claude`, `ClaudeNegativeTests` |

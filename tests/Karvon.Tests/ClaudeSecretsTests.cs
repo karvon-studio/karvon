@@ -273,7 +273,7 @@ public class ClaudeSecretsTests
     public async Task A_prompt_with_a_secret_waits_for_the_users_say()
     {
         var (dir, log) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
         var token = "ghp_" + new string('f', 36);
 
@@ -470,7 +470,7 @@ public class ClaudeSecretsTests
     public async Task The_chat_shows_what_reads_as_instructions_to_Claude()
     {
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable)
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable)
         {
             Tools = KarvonTools.Create([new Leaky(Injected, "issue", "Jira issue ABC-1"), new Leaky("Fixed in 2.1.\nThanks!", "calm", "Jira issue ABC-2")]),
         };
@@ -579,7 +579,7 @@ public class ClaudeSecretsTests
     [Fact]
     public void The_gateway_is_on_at_first_whatever_0_3_10_kept()
     {
-        Assert.True(new Karvon.Services.Settings().ClaudeScanRequests);
+        Assert.True(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }.ClaudeScanRequests);
         // 0.3.10 kept "ClaudeGateway": false for everyone; it is not read.
         Assert.True(JsonSerializer.Deserialize<Karvon.Services.Settings>("""{"ClaudeGateway": false}""")!.ClaudeScanRequests);
         Assert.False(JsonSerializer.Deserialize<Karvon.Services.Settings>("""{"ClaudeScanRequests": false}""")!.ClaudeScanRequests);

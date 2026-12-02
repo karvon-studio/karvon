@@ -92,7 +92,7 @@ public class ClaudeKarvonToolsTests
         var file = TestToolHost.NewDatabase();
         var (docker, _, _) = FakeDocker.Create();
         var host = new TestToolHost(dir, new DockerEngine(docker), new ServerProfile { Name = "shop", Provider = DatabaseProvider.Sqlite, FilePath = file });
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable) { Tools = host.Tools() };
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Tools = host.Tools() };
         var window = new Window { Width = 560, Height = 900, Content = new ClaudeView { DataContext = vm } };
         window.Show();
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
@@ -142,7 +142,7 @@ public class ClaudeKarvonToolsTests
     public async Task Claude_is_sent_to_Karvons_tools_before_the_shell_once()
     {
         var (dir, log) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable)
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable)
         {
             Tools = KarvonTools.Create([], IdeClaudeTools.ShellRules),
         };

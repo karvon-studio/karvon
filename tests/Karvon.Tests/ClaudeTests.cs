@@ -312,7 +312,7 @@ public class ClaudeLinkTests
         var app = Path.Combine(dir, "src", "App.cs");
         File.WriteAllText(app, "class App {}\n");
         var program = Path.Combine(dir, "Program.cs");
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null,
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null,
             () => Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories), () => null);
         Assert.Equal((program, 12), vm.ResolveFileLink("Program.cs:12"));
         Assert.Equal((app, 3), vm.ResolveFileLink("src/App.cs#L3-L9"));

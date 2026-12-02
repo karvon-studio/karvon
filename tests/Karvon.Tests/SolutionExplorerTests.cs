@@ -505,7 +505,7 @@ public class SolutionStateTests
         Directory.CreateDirectory(dir);
         var sln = Path.Combine(dir, "Shop.slnx");
         File.WriteAllText(sln, "<Solution />");
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         settings.Solutions[sln] = new Karvon.Services.Settings.SolutionState
         {
             OpenDocuments = [Path.Combine(dir, "A.cs")],

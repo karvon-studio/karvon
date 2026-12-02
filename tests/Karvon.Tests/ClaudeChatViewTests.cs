@@ -48,7 +48,7 @@ public class ClaudeChatViewTests
     public async Task An_old_conversation_opens_at_its_end_with_its_summary_and_long_prompts_folded()
     {
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         var view = new ClaudeView { DataContext = vm };
         var window = new Window { Width = 520, Height = 760, Content = view };
         window.Show();
@@ -133,7 +133,7 @@ public class ClaudeChatViewTests
         try
         {
             var (dir, _) = FakeClaude.Workspace();
-            var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+            var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
             var view = new ClaudeView { DataContext = vm };
             var window = new Window { Width = 480, Height = 700, Content = view };
             window.Show();
@@ -231,7 +231,7 @@ public class ClaudeChatViewTests
     public async Task A_long_question_and_its_options_wrap_inside_the_card()
     {
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         var window = new Window { Width = 480, Height = 700, Content = new ClaudeView { DataContext = vm } };
         window.Show();
         var question = string.Join(" ", Enumerable.Repeat("The report counts every record of the category, members of both programs too.", 3));
@@ -257,7 +257,7 @@ public class ClaudeChatViewTests
     public async Task A_compaction_says_so_while_it_runs_and_when_it_fails()
     {
         var (dir, _) = FakeClaude.Workspace();
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => Directory.EnumerateFiles(dir), () => FakeClaude.Executable);
         await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
 
         // While the summary is written, the status line says what Claude is doing (in English and in Uzbek)...

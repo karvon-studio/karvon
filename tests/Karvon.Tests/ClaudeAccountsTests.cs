@@ -43,7 +43,7 @@ public class ClaudeAccountsTests
         var (name, other) = (NewName(), NewName());
         Directory.CreateDirectory(Folder(other));
         SignedIn(other);
-        var settings = new Karvon.Services.Settings();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
         var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => FakeClaude.Executable);
         List<ClaudeAccount> signedIn = [];
         vm.SignInWith = account =>
@@ -126,7 +126,7 @@ public class ClaudeAccountsTests
         var (dir, _) = FakeClaude.Workspace();
         var name = NewName();
         Directory.CreateDirectory(Folder(name));
-        var vm = new ClaudeViewModel(new Karvon.Services.Settings(), () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
         var asked = 0;
         vm.SignInWith = _ => { asked++; return Task.FromResult(1); };
         try

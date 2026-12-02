@@ -106,17 +106,19 @@ public sealed class Settings
     /// <summary>
     /// Claude Code's shell runs in its own sandbox (bubblewrap on Linux, Seatbelt on macOS): what holds secrets not
     /// readable, no command out of it, the package registries reached without a prompt (<see cref="Karvon.Claude.ClaudeSandbox"/>).
-    /// Off at first: some machines do not let it start, and on Linux it shuts out every Unix socket (ssh-agent's too).
+    /// On at first. Where it cannot start (bubblewrap or socat missing, AppArmor's restriction) Claude Code runs without
+    /// it and Karvon says why; on Linux it shuts out every Unix socket (ssh-agent's too).
     /// </summary>
-    public bool ClaudeSandbox { get; set; }
+    public bool ClaudeSandbox { get; set; } = true;
 
     /// <summary>
     /// Karvon's strict sandbox for the agents (<see cref="Karvon.Claude.ProjectSandbox"/>): their shells (Claude Code's in its
     /// own sandbox, the Agents panel's in bubblewrap) see the project, the toolchains and caches, and nothing else of the
     /// user's; their file tools are kept to the project. A command that needs more is run outside it only when the user
-    /// says so (run_outside_sandbox). Off at first.
+    /// says so (run_outside_sandbox). On at first: what the agents need beyond the project goes through Karvon's tools.
+    /// Where the sandbox cannot start, Claude Code does not, and Karvon says why.
     /// </summary>
-    public bool StrictSandbox { get; set; }
+    public bool StrictSandbox { get; set; } = true;
 
     /// <summary>The user's folders the agents may read besides the project, in the strict sandbox.</summary>
     public List<string> SandboxReadFolders { get; set; } = [];
