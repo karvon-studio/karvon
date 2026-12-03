@@ -45,4 +45,36 @@ public class SettingsTests
         Assert.Equal(["/src/a.sln"], read.RecentSolutions);
         Directory.Delete(Path.GetDirectoryName(file)!, recursive: true);
     }
+
+    [Fact]
+    public void On_windows_the_sandbox_the_user_turned_off_stays_off()
+    {
+        var file = Path.Combine(Path.GetTempPath(), "karvon-settings-" + Guid.NewGuid().ToString("N"), "settings.json");
+        Settings.WindowsSandbox.Value = true;
+        try
+        {
+            // 0.14.0's settings (no SandboxChecked): set as WSL2 has it once; turned off, and Karvon started again.
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllText(file, """{ "ClaudeSandbox": true, "StrictSandbox": true, "Minimap": true }""");
+            var first = Settings.Load(file);
+            Assert.True(first.ClaudeSandbox);
+            first.ClaudeSandbox = first.StrictSandbox = false;
+            first.Save();
+            var again = Settings.Load(file);
+            Assert.Equal((false, false, true, true), (again.ClaudeSandbox, again.StrictSandbox, again.SandboxChecked, again.Minimap));
+
+            // Without WSL2, set off once, and saved even when nothing else changed.
+            Settings.WindowsSandbox.Value = false;
+            File.WriteAllText(file, """{ "ClaudeSandbox": true, "StrictSandbox": true }""");
+            var off = Settings.Load(file);
+            off.Save();
+            Assert.Contains("\"SandboxChecked\": true", File.ReadAllText(file));
+            Assert.False(Settings.Load(file).ClaudeSandbox);
+        }
+        finally
+        {
+            Settings.WindowsSandbox.Value = null;
+            Directory.Delete(Path.GetDirectoryName(file)!, recursive: true);
+        }
+    }
 }

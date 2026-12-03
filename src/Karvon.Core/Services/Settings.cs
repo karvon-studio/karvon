@@ -317,6 +317,9 @@ public sealed class Settings
 
     static readonly Lock Gate = new();
 
+    /// <summary>Whether Windows' sandbox can run (WSL2), as a test has it: Windows and its WSL2 elsewhere.</summary>
+    internal static readonly AsyncLocal<bool?> WindowsSandbox = new();
+
     public static Settings Load(string? file = null)
     {
         file ??= FilePath;
@@ -330,13 +333,15 @@ public sealed class Settings
                     settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(file));
             }
             settings ??= new Settings();
-            if (OperatingSystem.IsWindows() && !settings.SandboxChecked)
+            settings._file = file;
+            // As the file has them: what is changed below is a change, written by the next Save (else SandboxChecked
+            // was never written, and the sandbox the user turned off came back on at each start).
+            settings._saved = JsonSerializer.SerializeToNode(settings);
+            if (!settings.SandboxChecked && (WindowsSandbox.Value ?? (OperatingSystem.IsWindows() ? Karvon.Claude.ClaudeWsl.HasSandbox : null)) is { } sandbox)
             {
-                settings.ClaudeSandbox = settings.StrictSandbox = Karvon.Claude.ClaudeWsl.HasSandbox;
+                settings.ClaudeSandbox = settings.StrictSandbox = sandbox;
                 settings.SandboxChecked = true;
             }
-            settings._file = file;
-            settings._saved = JsonSerializer.SerializeToNode(settings);
             return settings;
         }
         catch (Exception)
