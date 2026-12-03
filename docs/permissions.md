@@ -85,6 +85,13 @@ places that hold secrets from Claude's shell, this one keeps everything of yours
   bubblewrap (bwrap-userns-restrict) refuses: Karvon tries both, says what is missing and how to keep it after a restart). A
   command that fails all the same because its sandbox could not start is said in the conversation, once. Its own file
   tools (Read, Edit, Write, Grep, Glob) are kept to the same places by Karvon's hook.
+  **On Windows** Claude Code has no sandbox of its own, so with a sandbox on Karvon starts it in WSL2's default
+  distribution, where it has one (claude, bubblewrap and socat installed there; Karvon says which is missing). The
+  rules are given as Linux has the paths: the distribution's home folder and `/mnt` hidden but for the project, its
+  secrets and the user's Windows ones not read. Paths go across both ways (`/mnt/c/work` is `C:\work`; a file of the
+  distribution's is checked as `\\wsl.localhost\...`), and what came from Claude Code goes back as it came. It uses the
+  distribution's own Claude Code sign-in, and Karvon's gateway is not between them (the hook still marks what its tools
+  read). Where WSL2 is not installed the sandboxes are off at first, and Claude Code runs on Windows without one.
 - **The Agents panel** (Claude API, OpenRouter, BytePlus ModelArk, DeepSeek, Groq, Mistral, Ollama, LM Studio) runs its
   shell in bubblewrap with these rules, without the network and without Karvon's secret variables, on Linux. Where
   bubblewrap cannot run, its shell commands do not run at all.
@@ -131,6 +138,7 @@ Code Claude wrote into the project runs that way when they run it.
 | Karvon's Chrome has no debugging port (Linux, macOS) | enforced | `BrowserTests.Karvons_Chrome_is_driven_through_its_pipe_with_no_port_another_program_could_reach_and_closes_with_Karvon` |
 | The Agents panel's conversations readable by you alone | enforced | `SecretStorageTests.An_agents_conversation_is_readable_by_its_owner_alone` |
 | Claude Code's sandbox for its shell (on at first: MCP Servers > karvon) | enforced by Claude Code when on; Karvon checks what it is given | `ClaudeSecretsTests.The_sandbox_keeps_the_secrets_unreadable_and_no_command_out_of_it` |
+| On Windows, Claude Code started in WSL2 with its sandbox, the paths across | enforced by Claude Code in WSL2; Karvon checks what it is given | `ClaudeWslTests` (a fake wsl.exe) |
 | Secrets hidden in what Karvon's tools give | enforced | `ClaudeSecretsTests.No_tool_of_Karvons_tells_Claude_a_secret`, `ClaudeNegativeTests` |
 | A prompt with a secret held for your say | enforced | `ClaudeSecretsTests.A_prompt_with_a_secret_waits_for_the_users_say` |
 | What others wrote marked as data, instructions in it shown | enforced (the marking; Claude's following it is the model's) | `ClaudeSecretsTests.What_others_wrote_reaches_Claude_as_data_it_cannot_close`, `The_chat_shows_what_reads_as_instructions_to_Claude`, `ClaudeNegativeTests` |

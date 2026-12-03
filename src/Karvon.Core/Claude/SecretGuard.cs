@@ -279,7 +279,7 @@ public static class SecretFiles
     static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// <summary>Folders of the user's whose every file holds secrets (relative to the home folder).</summary>
-    static readonly string[] Folders =
+    internal static readonly string[] Folders =
     [
         ".gnupg", ".kube", ".password-store", ".local/share/keyrings", ".config/karvon", ".microsoft/usersecrets", ".aws/sso/cache",
         "AppData/Roaming/Microsoft/UserSecrets", "AppData/Roaming/Microsoft/Credentials", "AppData/Local/Microsoft/Credentials", "AppData/Roaming/karvon",
@@ -287,7 +287,7 @@ public static class SecretFiles
     ];
 
     /// <summary>The user's files that hold secrets (relative to the home folder).</summary>
-    static readonly string[] Files =
+    internal static readonly string[] Files =
     [
         ".aws/credentials", ".config/gh/hosts.yml", ".config/glab-cli/config.yml", ".docker/config.json", ".git-credentials",
         ".netrc", "_netrc", ".pgpass", ".npmrc", ".pypirc", ".claude/.credentials.json", ".config/gcloud/credentials.db",
@@ -331,10 +331,13 @@ public static class SecretFiles
         {
             return false;
         }
-        if (Under(full, Path.Combine(Home, ".ssh")))
-            return !IsPublicSshFile(Path.GetFileName(full));
-        if (Folders.Any(f => Under(full, Path.Combine(Home, f))) || Files.Any(f => full.Equals(Path.GetFullPath(Path.Combine(Home, f)), Comparison)))
-            return true;
+        foreach (var home in s_homes.Prepend(Home))
+        {
+            if (Under(full, Path.Combine(home, ".ssh")))
+                return !IsPublicSshFile(Path.GetFileName(full));
+            if (Folders.Any(f => Under(full, Path.Combine(home, f))) || Files.Any(f => full.Equals(Path.GetFullPath(Path.Combine(home, f)), Comparison)))
+                return true;
+        }
         // Karvon's settings, wherever they are: its vault is there.
         if (Under(full, Karvon.Services.Settings.ConfigDirectory))
             return true;
@@ -342,6 +345,15 @@ public static class SecretFiles
         if (Path.GetFileName(full) == ".credentials.json" && Path.GetFileName(Path.GetDirectoryName(full) ?? "").StartsWith(".claude", Comparison))
             return true;
         return SealedFiles.Is(full) || IsSecretName(Path.GetFileName(full));
+    }
+
+    static readonly System.Collections.Concurrent.ConcurrentBag<string> s_homes = [];
+
+    /// <summary>Another home folder whose places hold secrets as the user's do: WSL2's, as Windows reaches it (\\wsl.localhost\Ubuntu\home\ada).</summary>
+    public static void AddHome(string home)
+    {
+        if (!s_homes.Contains(home))
+            s_homes.Add(home);
     }
 
     static bool IsPublicSshFile(string name) => name.EndsWith(".pub", StringComparison.Ordinal) || name.StartsWith("known_hosts", StringComparison.Ordinal)

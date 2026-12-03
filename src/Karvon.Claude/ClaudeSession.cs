@@ -20,7 +20,8 @@ public sealed record ClaudeStartOptions(
     bool Trusted = true,
     string? AuditDirectory = null,
     bool Gateway = false,
-    ProjectSandbox? Confine = null);
+    ProjectSandbox? Confine = null,
+    ClaudeWsl.Target? Wsl = null);
 
 /// <summary>
 /// One running Claude Code CLI in headless streaming mode (the interface the Agent SDK uses): JSON lines on
@@ -189,10 +190,11 @@ public sealed class ClaudeSession : IAgentSession
             args.AddRange(["--resume", resume]);
         // Its shell in Claude Code's sandbox: Karvon's strict one (the project alone), or the secrets out of its reach (beside
         // the user's own settings).
+        // In WSL2 (Windows) they are as Linux has its paths.
         if (options.Confine is { } project)
-            args.AddRange(["--settings", ClaudeSandbox.Settings(project)]);
+            args.AddRange(["--settings", options.Wsl is { } wsl ? ClaudeSandbox.Settings(wsl, PathsOf(options, wsl), options.WorkingDirectory, project) : ClaudeSandbox.Settings(project)]);
         else if (options.Sandbox)
-            args.AddRange(["--settings", ClaudeSandbox.Settings(options.WorkingDirectory)]);
+            args.AddRange(["--settings", options.Wsl is { } wsl ? ClaudeSandbox.Settings(wsl, PathsOf(options, wsl), options.WorkingDirectory, null) : ClaudeSandbox.Settings(options.WorkingDirectory)]);
         // A folder not trusted yet: its .claude settings (hooks that run at once, allow rules, its .mcp.json approved) and its
         // .mcp.json servers are not read; the user's own are.
         if (!options.Trusted)
@@ -201,20 +203,29 @@ public sealed class ClaudeSession : IAgentSession
         if (options.Tools?.SystemPrompt is { Length: > 0 } prompt)
             args.AddRange(["--append-system-prompt", prompt]);
         // Karvon's tools, and the servers of the other agents' configurations given to it, beside the user's own MCP servers.
-        if (options.Tools is not null || options.McpConfigFile is not null)
+        // (In WSL2 not the other agents' servers: their commands are Windows'.)
+        var servers = options.Wsl is null ? options.McpConfigFile : null;
+        if (options.Tools is not null || servers is not null)
         {
             args.Add("--mcp-config");
             if (options.Tools is not null)
                 args.Add(ClaudeToolServer.McpConfig);
-            if (options.McpConfigFile is { } file)
-                args.Add(file);
+            if (servers is not null)
+                args.Add(servers);
         }
         return args;
     }
 
+    /// <summary>The paths between Karvon and Claude Code in WSL2: those under the project, the user's folder, Karvon's and the temporary folder go across.</summary>
+    static WslPaths PathsOf(ClaudeStartOptions options, ClaudeWsl.Target wsl) => new(wsl,
+        [options.WorkingDirectory, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Karvon.Services.Settings.ConfigDirectory, Path.GetTempPath()]);
+
     public static async Task<ClaudeSession> StartAsync(ClaudeStartOptions options, CancellationToken ct = default)
     {
-        var psi = new ProcessStartInfo(options.Executable)
+        // On Windows with a sandbox Claude Code runs in WSL2, where it has one: wsl.exe starts it in the project's folder.
+        var wsl = options.Wsl;
+        var paths = wsl is null ? null : PathsOf(options, wsl);
+        var psi = new ProcessStartInfo(wsl?.Wsl ?? options.Executable)
         {
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
@@ -225,7 +236,26 @@ public sealed class ClaudeSession : IAgentSession
             WorkingDirectory = options.WorkingDirectory,
             StandardOutputEncoding = new UTF8Encoding(false),
         };
-        foreach (var arg in Arguments(options))
+        var arguments = Arguments(options);
+        // The sandbox's settings in a file: a strict sandbox's places would make the command line longer than Windows lets
+        // one be (32,767 characters: "The filename or extension is too long").
+        var settings = arguments.IndexOf("--settings");
+        string? settingsFile = null;
+        if (settings >= 0)
+            arguments[settings + 1] = settingsFile = SettingsFile(arguments[settings + 1]);
+        if (wsl is not null && paths is not null)
+        {
+            if (settingsFile is not null)
+                arguments[settings + 1] = paths.ToGuest(settingsFile);
+            if (arguments.IndexOf("--append-system-prompt") is var prompt and >= 0)
+                arguments[prompt + 1] = paths.OutText(arguments[prompt + 1]);
+            // Its own login shell's PATH (~/.local/bin, the toolchains its profile adds).
+            foreach (var arg in new[] { "-d", wsl.Distro, "--cd", options.WorkingDirectory, "--exec", "bash", "-lc", "exec \"$0\" \"$@\"", wsl.Claude })
+                psi.ArgumentList.Add(arg);
+            // What Karvon's checks hold for the user's home folder holds for the distribution's.
+            SecretFiles.AddHome(wsl.Unc(wsl.Home));
+        }
+        foreach (var arg in arguments)
             psi.ArgumentList.Add(arg);
         // A CLI started from inside another Claude Code session must not think it is nested.
         psi.Environment.Remove("CLAUDECODE");
@@ -235,7 +265,10 @@ public sealed class ClaudeSession : IAgentSession
         // Vertex or Foundry, whose own base URLs Claude Code uses).
         ClaudeGateway? gateway = null;
         string? gatewayProblem = null;
-        if (options.Gateway && !ThirdParty(psi.Environment))
+        if (options.Gateway && wsl is not null)
+            // It listens on Windows' own address, which WSL2 does not reach as its own; the hook still marks what the tools read.
+            gatewayProblem = "Claude Code runs in WSL2, which does not reach it";
+        else if (options.Gateway && !ThirdParty(psi.Environment))
         {
             try
             {
@@ -250,9 +283,24 @@ public sealed class ClaudeSession : IAgentSession
         }
         gateway?.Apply(psi.Environment);
         var hidden = ClaudeEnvironment.Clean(psi.Environment);
-        var process = Process.Start(psi) ?? throw new InvalidOperationException("Claude Code could not be started.");
+        if (wsl is not null)
+            ShareWithWsl(psi.Environment);
+        Process process;
+        try
+        {
+            process = Process.Start(psi) ?? throw new InvalidOperationException("Claude Code could not be started.");
+        }
+        catch
+        {
+            Delete(settingsFile);
+            if (gateway is not null)
+                await gateway.DisposeAsync();
+            throw;
+        }
         var session = new ClaudeSession(process)
         {
+            _settingsFile = settingsFile,
+            _paths = paths,
             Gateway = gateway,
             GatewayProblem = gatewayProblem,
             SessionId = options.Resume, _tools = options.Tools, _workingDirectory = options.WorkingDirectory, _confine = options.Confine, _guardSecrets = options.GuardSecrets, HiddenVariables = hidden,
@@ -386,6 +434,8 @@ public sealed class ClaudeSession : IAgentSession
     async Task WriteAsync(object message)
     {
         var line = JsonSerializer.Serialize(message, Json);
+        if (_paths is { } paths)
+            line = paths.Out(line);
         await _writeLock.WaitAsync();
         try
         {
@@ -404,10 +454,19 @@ public sealed class ClaudeSession : IAgentSession
     {
         try
         {
-            while (await _process.StandardOutput.ReadLineAsync() is { } line)
+            while (await _process.StandardOutput.ReadLineAsync() is { } read)
             {
-                if (!line.StartsWith('{'))
+                if (!read.StartsWith('{'))
                     continue;
+                string line;
+                try
+                {
+                    line = _paths is { } paths ? paths.In(read) : read;
+                }
+                catch (JsonException)
+                {
+                    continue;
+                }
                 Line?.Invoke(line);
                 JsonDocument doc;
                 try
@@ -659,6 +718,54 @@ public sealed class ClaudeSession : IAgentSession
         await Task.WhenAny(_stderrDone.Task, Task.Delay(1000));
     }
 
+    string? _settingsFile;
+
+    /// <summary>The paths between Karvon and Claude Code in WSL2; null when it runs on this machine itself.</summary>
+    WslPaths? _paths;
+
+    /// <summary>
+    /// What Karvon set for Claude Code goes into WSL2 too (WSLENV lists it; a Windows path as WSL has it): WSL gets no other
+    /// variable of Windows'. Not its account's folder (the distribution's Claude Code has its own sign-in).
+    /// </summary>
+    static void ShareWithWsl(IDictionary<string, string?> environment)
+    {
+        var inherited = Environment.GetEnvironmentVariables();
+        var shared = environment.Where(e => e.Value is { } value && e.Key is not ("PWD" or "PATH" or "CLAUDE_CONFIG_DIR" or "WSLENV") && !Equals(inherited[e.Key], value))
+            .Select(e => e.Key + (e.Value is [var drive, ':', '\\', ..] && char.IsAsciiLetter(drive) ? "/p" : ""))
+            .ToList();
+        if (shared.Count > 0)
+            environment["WSLENV"] = string.Join(':', new[] { environment.TryGetValue("WSLENV", out var before) ? before : null }.Concat(shared).Where(v => v is { Length: > 0 }));
+    }
+
+    /// <summary>The folder of the sessions' --settings files (Karvon's own, out of the agents' reach).</summary>
+    static string SettingsFolder => Path.Combine(Karvon.Services.Settings.ConfigDirectory, "claude-settings");
+
+    /// <summary>The settings written to a file of their own for this session, deleted when it ends; those left by a Karvon that crashed go too.</summary>
+    static string SettingsFile(string json)
+    {
+        var folder = SettingsFolder;
+        Directory.CreateDirectory(folder);
+        foreach (var old in Directory.EnumerateFiles(folder, "*.json"))
+            if (File.GetLastWriteTimeUtc(old) < DateTime.UtcNow.AddDays(-2))
+                Delete(old);
+        var file = Path.Combine(folder, $"{Guid.NewGuid():N}.json");
+        File.WriteAllText(file, json);
+        return file;
+    }
+
+    static void Delete(string? file)
+    {
+        if (file is null)
+            return;
+        try
+        {
+            File.Delete(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
     /// <summary>Ends the CLI: closes its input, gives it a moment, then kills it. Never throws.</summary>
     public async ValueTask DisposeAsync()
     {
@@ -695,6 +802,7 @@ public sealed class ClaudeSession : IAgentSession
         }
         if (Gateway is { } gateway)
             await gateway.DisposeAsync();
+        Delete(_settingsFile);
     }
 }
 

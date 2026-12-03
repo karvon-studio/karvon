@@ -143,8 +143,9 @@ public partial class MainViewModel
             Switch("Scan what Claude Code sends the model", "Its requests go through a gateway inside Karvon, on this machine only, which marks the secrets in them, a file attached "
                 + "with @ among them. Not with Bedrock, Vertex or Foundry. For the sessions started after.", nameof(Settings.ClaudeScanRequests),
                 () => Settings.ClaudeScanRequests, on => Settings.ClaudeScanRequests = on),
-            new SwitchSetting("Run Claude's shell in a sandbox", "Claude Code's own sandbox (bubblewrap on Linux, Seatbelt on macOS): what holds secrets cannot be read, no command runs "
-                + "outside it. On Linux no Unix socket is reached from it: not the keyring, not ssh-agent. For the sessions started after.", () => Settings.ClaudeSandbox, on =>
+            new SwitchSetting("Run Claude's shell in a sandbox", "Claude Code's own sandbox (bubblewrap on Linux, Seatbelt on macOS; on Windows Claude Code starts in WSL2, where it has one): "
+                + "what holds secrets cannot be read, no command runs outside it. On Linux no Unix socket is reached from it: not the keyring, not ssh-agent. "
+                + "For the sessions started after.", () => Settings.ClaudeSandbox, on =>
             {
                 Settings.ClaudeSandbox = on;
                 Settings.Save();

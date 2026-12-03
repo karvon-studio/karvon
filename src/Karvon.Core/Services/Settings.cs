@@ -106,19 +106,26 @@ public sealed class Settings
     /// <summary>
     /// Claude Code's shell runs in its own sandbox (bubblewrap on Linux, Seatbelt on macOS): what holds secrets not
     /// readable, no command out of it, the package registries reached without a prompt (<see cref="Karvon.Claude.ClaudeSandbox"/>).
-    /// On at first. Where it cannot start (bubblewrap or socat missing, AppArmor's restriction) Claude Code runs without
-    /// it and Karvon says why; on Linux it shuts out every Unix socket (ssh-agent's too).
+    /// On at first, but on a Windows without WSL2 (there it runs in WSL2: Claude Code starts in it). Where it cannot start
+    /// (bubblewrap or socat missing, AppArmor's restriction) Claude Code runs without it and Karvon says why; on Linux it
+    /// shuts out every Unix socket (ssh-agent's too).
     /// </summary>
-    public bool ClaudeSandbox { get; set; } = true;
+    public bool ClaudeSandbox { get; set; } = Karvon.Claude.ClaudeWsl.HasSandbox;
 
     /// <summary>
     /// Karvon's strict sandbox for the agents (<see cref="Karvon.Claude.ProjectSandbox"/>): their shells (Claude Code's in its
     /// own sandbox, the Agents panel's in bubblewrap) see the project, the toolchains and caches, and nothing else of the
     /// user's; their file tools are kept to the project. A command that needs more is run outside it only when the user
-    /// says so (run_outside_sandbox). On at first: what the agents need beyond the project goes through Karvon's tools.
-    /// Where the sandbox cannot start, Claude Code does not, and Karvon says why.
+    /// says so (run_outside_sandbox). On at first (but on a Windows without WSL2): what the agents need beyond the project
+    /// goes through Karvon's tools. Where the sandbox cannot start, Claude Code does not, and Karvon says why.
     /// </summary>
-    public bool StrictSandbox { get; set; } = true;
+    public bool StrictSandbox { get; set; } = Karvon.Claude.ClaudeWsl.HasSandbox;
+
+    /// <summary>
+    /// The sandboxes' first values were made for this Windows (on where WSL2 is, off where it is not). 0.14.0 saved them on
+    /// everywhere, though Claude Code could not start with them on a Windows without WSL2: they are made again once.
+    /// </summary>
+    public bool SandboxChecked { get; set; }
 
     /// <summary>The user's folders the agents may read besides the project, in the strict sandbox.</summary>
     public List<string> SandboxReadFolders { get; set; } = [];
@@ -127,8 +134,8 @@ public sealed class Settings
     public List<string> SandboxWriteFolders { get; set; } = [];
 
     /// <summary>The strict sandbox for a project in <paramref name="workspace"/>, when it is on.</summary>
-    public Karvon.Claude.ProjectSandbox? SandboxFor(string workspace, IEnumerable<string>? extraReadable = null) =>
-        StrictSandbox ? new Karvon.Claude.ProjectSandbox(workspace, SandboxReadFolders, SandboxWriteFolders, extraReadable: extraReadable) : null;
+    public Karvon.Claude.ProjectSandbox? SandboxFor(string workspace, IEnumerable<string>? extraReadable = null, IEnumerable<string>? extraHidden = null) =>
+        StrictSandbox ? new Karvon.Claude.ProjectSandbox(workspace, SandboxReadFolders, SandboxWriteFolders, extraReadable: extraReadable, extraHidden: extraHidden) : null;
 
     /// <summary>
     /// What Claude Code sends the model goes through a gateway inside Karvon (its HTTPS proxy), which marks the
@@ -323,6 +330,11 @@ public sealed class Settings
                     settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(file));
             }
             settings ??= new Settings();
+            if (OperatingSystem.IsWindows() && !settings.SandboxChecked)
+            {
+                settings.ClaudeSandbox = settings.StrictSandbox = Karvon.Claude.ClaudeWsl.HasSandbox;
+                settings.SandboxChecked = true;
+            }
             settings._file = file;
             settings._saved = JsonSerializer.SerializeToNode(settings);
             return settings;

@@ -239,6 +239,10 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
             if (_backend is { } backend)
                 return await StartAgentAsync(backend, cwd);
             await StopSessionAsync();
+            // On Windows Claude Code's sandbox runs in WSL2: Claude Code starts there (what stops it, said below).
+            ClaudeWsl.Target? wsl = null;
+            if (OperatingSystem.IsWindows() && (_settings.ClaudeSandbox || _settings.StrictSandbox))
+                (wsl, _) = await ClaudeWsl.PrepareAsync(CancellationToken.None);
             // Karvon's strict sandbox: Claude Code does not start without it.
             if (_settings.StrictSandbox && ClaudeSandbox.Problem() is { } strict)
                 throw new InvalidOperationException($"Karvon's sandbox cannot start here, so Claude Code is not started: {strict} "
@@ -246,7 +250,8 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
             var session = await ClaudeSession.StartAsync(new ClaudeStartOptions(CliPath!, cwd, SelectedModel?.Value, PermissionMode, _resumeId, SelectedAccount, Tools, McpServersFor(cwd),
                 _settings.ClaudeKeepSecretsAway, _settings.ClaudeSandbox, WorkspaceTrust.IsTrusted(_settings.TrustedFolders, cwd),
                 Path.Combine(Settings.ConfigDirectory, "audit"), _settings.ClaudeScanRequests,
-                _settings.SandboxFor(cwd, ClaudeSandbox.ShellSnapshots(SelectedAccount?.ConfigDirectory ?? ClaudeCli.ConfigDirectory))));
+                _settings.SandboxFor(cwd, ClaudeSandbox.ShellSnapshots(SelectedAccount?.ConfigDirectory ?? ClaudeCli.ConfigDirectory),
+                    wsl is null ? null : [wsl.Unc(wsl.Home)]), wsl));
             session.Event += ev => Dispatcher.UIThread.Post(() => Handle(session, ev));
             _session = session;
             _sessionCwd = cwd;

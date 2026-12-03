@@ -15,7 +15,7 @@ namespace Karvon.Claude;
 public sealed class ProjectSandbox
 {
     /// <summary>Toolchains the home folder may hold (relative to it): their programs are read, never changed.</summary>
-    static readonly string[] Toolchains =
+    internal static readonly string[] Toolchains =
     [
         ".dotnet", ".nvm", ".local/share/fnm", ".fnm", ".volta", ".bun", ".deno", ".cargo/bin", ".rustup", ".sdkman/candidates",
         ".jdks", ".pyenv", ".local/bin", ".local/lib", ".local/share/pnpm", "go/bin", ".go", ".arche", ".gradle/wrapper", ".m2/wrapper",
@@ -26,17 +26,17 @@ public sealed class ProjectSandbox
     /// Package caches (relative to the home folder): what a build reads. Read only too: what is put in them would run in
     /// every project's build, outside the sandbox (a restore or an install goes through Karvon's tools).
     /// </summary>
-    static readonly string[] Caches =
+    internal static readonly string[] Caches =
     [
         ".nuget/packages", ".npm", ".cache/pip", ".cache/yarn", ".yarn/berry/cache", ".m2/repository", ".gradle/caches", ".cargo/registry",
         ".cargo/git", "go/pkg/mod", ".cache/go-build", ".cache/deno", ".bun/install/cache",
     ];
 
     /// <summary>git's own settings (who commits, its aliases).</summary>
-    static readonly string[] GitSettings = [".gitconfig", ".config/git"];
+    internal static readonly string[] GitSettings = [".gitconfig", ".config/git"];
 
     /// <summary>Inside what is readable, what holds keys all the same (the .NET certificate stores: the development certificate's key).</summary>
-    static readonly string[] SecretsInside = [".dotnet/corefx"];
+    internal static readonly string[] SecretsInside = [".dotnet/corefx"];
 
     /// <summary>
     /// What in the project tells tools outside the sandbox what to run: git's settings and hooks, the agents' and the
@@ -46,7 +46,7 @@ public sealed class ProjectSandbox
     public static readonly string[] ProjectControls = [".git", ".claude", ".mcp.json", ".vscode", ".idea"];
 
     /// <summary>Of the system's places, those that hold the user's data, other disks or the user's sockets.</summary>
-    static readonly string[] SystemHidden = ["/root", "/run/user", "/mnt", "/media", "/srv", "/var/log", "/var/mail", "/var/spool"];
+    internal static readonly string[] SystemHidden = ["/root", "/run/user", "/mnt", "/media", "/srv", "/var/log", "/var/mail", "/var/spool"];
 
     readonly List<string> _secrets;
     readonly IReadOnlyList<string> _sealed;
@@ -57,8 +57,9 @@ public sealed class ProjectSandbox
     /// <param name="home">The home folder (the tests' own); the user's when null.</param>
     /// <param name="pathVariable">The PATH whose folders under the home folder are the programs a command finds; the process's when null.</param>
     /// <param name="extraReadable">What the agent's own shell needs besides (Claude Code's shell snapshots).</param>
+    /// <param name="extraHidden">What no file tool reads besides: WSL2's home folder, as Windows reaches it, when Claude Code runs there.</param>
     public ProjectSandbox(string workspace, IEnumerable<string>? readFolders = null, IEnumerable<string>? writeFolders = null, string? home = null,
-        string? pathVariable = null, IEnumerable<string>? extraReadable = null)
+        string? pathVariable = null, IEnumerable<string>? extraReadable = null, IEnumerable<string>? extraHidden = null)
     {
         Home = Full(home ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         Workspace = Full(workspace);
@@ -83,7 +84,7 @@ public sealed class ProjectSandbox
 
         Writable = Reduce(new[] { Workspace }.Concat(Granted(writeFolders, refused)).SelectMany(Open));
         Refused = refused;
-        Hidden = [Home, .. SystemHidden.Where(Directory.Exists)];
+        Hidden = [Home, .. SystemHidden.Where(Directory.Exists), .. (extraHidden ?? []).Select(Full)];
     }
 
     public string Workspace { get; }

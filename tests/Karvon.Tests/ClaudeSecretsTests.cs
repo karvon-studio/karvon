@@ -400,13 +400,18 @@ public class ClaudeSecretsTests
         Assert.Contains(Path.GetFullPath(Karvon.Services.Settings.ConfigDirectory), denied);
         Assert.Contains("nuget.org", sandbox.GetProperty("network").GetProperty("allowedDomains").EnumerateArray().Select(d => d.GetString()));
 
-        // Started with it, and without.
+        // Started with it (its file deleted when the session ends), and without.
         var (dir, log) = FakeClaude.Workspace();
+        string file;
         await using (await ClaudeSession.StartAsync(new ClaudeStartOptions(FakeClaude.Executable, dir, Sandbox: true), TestContext.Current.CancellationToken))
         {
             var argv = FakeClaude.Log(log).First(e => e.Kind == "argv").Data.EnumerateArray().Select(a => a.GetString()).ToList();
-            Assert.Equal(ClaudeSandbox.Settings(), argv[argv.IndexOf("--settings") + 1]);
+            // In a file of Karvon's own, not on the command line (a strict sandbox's is longer than Windows lets one be).
+            file = argv[argv.IndexOf("--settings") + 1]!;
+            Assert.StartsWith(Path.GetFullPath(Karvon.Services.Settings.ConfigDirectory), file);
+            Assert.Equal(ClaudeSandbox.Settings(), File.ReadAllText(file));
         }
+        Assert.False(File.Exists(file));
         Assert.DoesNotContain("--settings", ClaudeSession.Arguments(new ClaudeStartOptions("claude", dir)));
     }
 

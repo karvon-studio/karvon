@@ -44,6 +44,56 @@ public static class ClaudeSandbox
         },
     });
 
+    /// <summary>
+    /// The settings for Claude Code in WSL2 (Windows), as Linux has its paths: the distribution's home folder's secrets and
+    /// the user's Windows ones (under /mnt), and the project's sealed files, not read. With <paramref name="strict"/>, Karvon's
+    /// strict sandbox there: the distribution's home folder and /mnt hidden but for the project (and the folders the user
+    /// gave), the toolchains, caches and git's settings of the distribution's home read, the project alone written.
+    /// </summary>
+    public static string Settings(ClaudeWsl.Target wsl, WslPaths paths, string workspace, ProjectSandbox? strict)
+    {
+        string Home(string relative) => wsl.Home.TrimEnd('/') + "/" + relative;
+        IEnumerable<string> Guest(IEnumerable<string> windows) => windows.Select(paths.ToGuest);
+        var linuxSecrets = SecretFiles.Folders.Concat(SecretFiles.Files).Append(".ssh").Append(".claude/.credentials.json").Select(Home);
+        var windowsSecrets = Guest(SecretFiles.UserPlaces());
+        if (strict is null)
+            return JsonSerializer.Serialize(new
+            {
+                sandbox = new
+                {
+                    enabled = true,
+                    failIfUnavailable = false,
+                    allowUnsandboxedCommands = false,
+                    autoAllowBashIfSandboxed = false,
+                    filesystem = new { denyRead = linuxSecrets.Concat(windowsSecrets).Concat(Guest(SealedFiles.In(workspace))).Distinct().ToArray() },
+                    network = new { allowedDomains = Domains },
+                },
+            });
+        var readable = Guest(strict.Readable)
+            .Concat(ProjectSandbox.Toolchains.Concat(ProjectSandbox.Caches).Concat(ProjectSandbox.GitSettings).Select(Home).Where(wsl.Has))
+            .Append(Home(".claude/shell-snapshots"));
+        var hidden = new[] { wsl.Home }.Concat(ProjectSandbox.SystemHidden);
+        var secretsInside = ProjectSandbox.SecretsInside.Select(Home).Concat(Guest(ProjectSandbox.SecretsInside.Select(p => Path.Combine(strict.Home, p))));
+        return JsonSerializer.Serialize(new
+        {
+            sandbox = new
+            {
+                enabled = true,
+                failIfUnavailable = true,
+                allowUnsandboxedCommands = false,
+                autoAllowBashIfSandboxed = false,
+                filesystem = new
+                {
+                    denyRead = hidden.Concat(linuxSecrets).Concat(windowsSecrets).Concat(secretsInside).Concat(Guest(strict.Sealed)).Distinct().ToArray(),
+                    allowRead = readable.Distinct().ToArray(),
+                    allowWrite = Guest(strict.Writable).ToArray(),
+                    denyWrite = Guest(strict.Protected).ToArray(),
+                },
+                network = new { allowedDomains = Domains },
+            },
+        });
+    }
+
     /// <summary>What Claude Code's shell reads besides, in Karvon's strict sandbox: its snapshot of the user's shell, run before each command.</summary>
     /// <param name="configDirectory">The account's folder (~/.claude).</param>
     public static IEnumerable<string> ShellSnapshots(string configDirectory) => [Path.Combine(configDirectory, "shell-snapshots")];
@@ -100,8 +150,9 @@ public static class ClaudeSandbox
 
     static string? Check()
     {
+        // On Windows Claude Code's sandbox runs in WSL2 (it does not on Windows itself): what stops it there, once it was looked at.
         if (OperatingSystem.IsWindows())
-            return null;
+            return ClaudeWsl.Problem;
         if (OperatingSystem.IsMacOS())
             return File.Exists("/usr/bin/sandbox-exec") ? null : "macOS's sandbox-exec is not there.";
         if (BubblewrapProblem() is { } problem)
