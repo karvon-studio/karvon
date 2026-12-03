@@ -10,7 +10,15 @@ using static Karvon.Tests.UiTests;
 
 namespace Karvon.Tests;
 
+/// <summary>The language is Karvon's own (one for the process): switched alone, while no other test reads a text of Karvon's.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class LanguageCollection
+{
+    public const string Name = "Karvon's language";
+}
+
 /// <summary>Karvon Studio in English, Russian or Uzbek: the IDE and the Claude Code panel.</summary>
+[Collection(LanguageCollection.Name)]
 public partial class LanguageTests
 {
     [AvaloniaFact]
