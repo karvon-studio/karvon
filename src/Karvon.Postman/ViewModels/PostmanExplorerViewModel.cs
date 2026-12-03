@@ -15,6 +15,8 @@ public enum PostmanNodeKind
     Environment,
     /// <summary>A file that could not be read.</summary>
     Problem,
+    /// <summary>A response saved with its request (Save as Example).</summary>
+    Example,
 }
 
 /// <summary>A row of the Postman explorer.</summary>
@@ -64,9 +66,17 @@ public sealed partial class PostmanNode(PostmanNodeKind kind, string title, stri
 
     public bool IsItem => IsFolder || IsRequest;
 
+    public bool IsExample => kind == PostmanNodeKind.Example;
+
+    /// <summary>The example's own JSON, in its request's "response".</summary>
+    public System.Text.Json.Nodes.JsonObject? Example { get; init; }
+
+    /// <summary>A copied request or folder can be pasted here: in it (a collection, a folder), or beside it (a request).</summary>
+    public bool CanPasteIn => IsCollection || IsItem;
+
     public bool HasFile => IsCollection || IsEnvironment || IsProblem;
 
-    public bool CanOpen => IsRequest || IsEnvironment;
+    public bool CanOpen => IsRequest || IsEnvironment || IsExample;
 
     public bool CanRename => !IsHeading && !IsProblem;
 
@@ -86,10 +96,45 @@ public sealed partial class PostmanNode(PostmanNodeKind kind, string title, stri
         PostmanNodeKind.Folder or PostmanNodeKind.Environments => "Folder",
         PostmanNodeKind.Environment => IsActive ? "Check" : "Globe",
         PostmanNodeKind.Problem => "Warning",
+        PostmanNodeKind.Example => "PlanDoc",
         _ => "",
     };
 
     public bool HasIcon => Icon.Length > 0;
+}
+
+/// <summary>A row of the History: a request sent, when, and its status.</summary>
+public sealed class PostmanHistoryRow(PostmanHistoryEntry entry)
+{
+    public PostmanHistoryEntry Entry => entry;
+
+    public string Method => entry.Method;
+
+    public string MethodText => entry.Method switch { "DELETE" => "DEL", "OPTIONS" => "OPT", var m => m };
+
+    public string Name => entry.Name;
+
+    public string Url => entry.Url;
+
+    public string When
+    {
+        get
+        {
+            var at = entry.At.LocalDateTime;
+            var time = at.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+            return at.Date == DateTime.Today ? time
+                : at.Date == DateTime.Today.AddDays(-1) ? L.F("Yesterday, {0}", time)
+                : at.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    public string StatusText => entry.Error is not null ? L.T("Error") : entry.Status.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public bool IsSuccess => entry.Error is null && entry.Status is >= 200 and < 400;
+
+    public bool IsFailure => !IsSuccess;
+
+    public string Detail => $"{entry.Method} {entry.Url}\n{When} · {StatusText} · {entry.Milliseconds:0} ms" + (entry.Result is null ? "" : "\n" + L.T("Its response is kept while Karvon runs."));
 }
 
 /// <summary>An environment of the choice above the tree, or none.</summary>
@@ -114,7 +159,9 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
     {
         _host = host;
         _host.Library.Changed += Show;
+        _host.History.Changed += ShowHistory;
         Show();
+        ShowHistory();
     }
 
     PostmanLibrary Library => _host.Library;
@@ -127,7 +174,63 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
     [ObservableProperty]
     public partial string Filter { get; set; } = "";
 
-    partial void OnFilterChanged(string value) => Show();
+    partial void OnFilterChanged(string value)
+    {
+        Show();
+        ShowHistory();
+    }
+
+    // ---- History: the requests sent, the latest first ---------------------------------------------------------------
+
+    /// <summary>The History shows instead of the collections.</summary>
+    [ObservableProperty]
+    public partial bool IsHistory { get; set; }
+
+    [RelayCommand]
+    void ShowPane(string? pane) => IsHistory = pane == "history";
+
+    public ObservableCollection<PostmanHistoryRow> HistoryRows { get; } = [];
+
+    public bool HasHistory => _host.History.Entries.Count > 0;
+
+    void ShowHistory()
+    {
+        HistoryRows.Clear();
+        foreach (var entry in _host.History.Entries.Where(e => Matches(Filter, $"{e.Method} {e.Name} {e.Url}")))
+            HistoryRows.Add(new PostmanHistoryRow(entry));
+        OnPropertyChanged(nameof(HasHistory));
+    }
+
+    /// <summary>A request of the History opened, with its response when Karvon still has it.</summary>
+    [RelayCommand]
+    public void OpenHistory(PostmanHistoryRow? row)
+    {
+        if (row?.Entry is not { } entry)
+            return;
+        if (entry.File is null || Library.Collections.FirstOrDefault(c => c.File == entry.File)?.Find(entry.Path ?? "") is not { IsFolder: false } item)
+        {
+            _host.Status(L.F("{0} is no longer in its collection.", entry.Name));
+            return;
+        }
+        if (_host.Open(item) is { } document && entry.Result is { } result)
+            document.ShowEarlierCommand.Execute(result);
+    }
+
+    [RelayCommand]
+    void RemoveHistory(PostmanHistoryRow? row)
+    {
+        if (row is not null)
+            _host.History.Remove(row.Entry);
+    }
+
+    [RelayCommand]
+    async Task ClearHistoryAsync()
+    {
+        if (await ShowAsync(new ConfirmDialog(L.T("Clear History"), L.F("Forget the {0} requests sent?", _host.History.Entries.Count), L.T("Clear"), isDanger: true)) is not null)
+            _host.History.Clear();
+    }
+
+    static bool Matches(string filter, string text) => filter.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
 
     public bool IsEmpty => Library.Collections.Count == 0 && Library.Environments.Count == 0 && Library.Problems.Count == 0;
 
@@ -214,6 +317,16 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
                 node.IsExpanded = Filter.Trim().Length > 0 || open.Contains(node.Key);
                 return Filter.Trim().Length == 0 || node.Children.Count > 0 || Matches(item.Name) ? node : null;
             }
+            var index = 0;
+            foreach (var example in item.Node.Objects("response"))
+                node.Children.Add(new PostmanNode(PostmanNodeKind.Example, example.Text("name") ?? L.T("Example"), $"{node.Key}:example:{index++}")
+                {
+                    Item = item,
+                    Collection = item.Collection,
+                    Example = example,
+                    Detail = example["code"] is { } code ? $"{code} {example.Text("status")}".Trim() : null,
+                });
+            node.IsExpanded = open.Contains(node.Key);
             return Matches($"{item.Method} {item.Name} {node.Detail}") ? node : null;
         }
 
@@ -249,7 +362,8 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
         await ShowAsync(new InputDialog(title, "Name", "", confirm) { Text = initial }) is { } named ? named.Text.Trim() : null;
 
     /// <summary>A text asked of the user, over the window; null when they cancel.</summary>
-    public async Task<string?> AskAsync(string title, string label) => await ShowAsync(new InputDialog(title, label, "", "OK")) is { } given ? given.Text.Trim() : null;
+    public async Task<string?> AskAsync(string title, string label, string initial = "") =>
+        await ShowAsync(new InputDialog(title, label, "", "OK") { Text = initial }) is { } given ? given.Text.Trim() : null;
 
     // ---- What can be done -------------------------------------------------------------------------------------
 
@@ -284,10 +398,42 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
             });
     }
 
+    /// <summary>Collections and environments imported: copies in Karvon's own folder, kept whatever becomes of the files.</summary>
+    [RelayCommand]
+    async Task ImportAsync()
+    {
+        if (await _host.PickFilesAsync("Import Postman collections and environments") is { Count: > 0 } files)
+            await DoAsync(() => ImportedAsync(files));
+    }
+
+    /// <summary>A file listed from elsewhere made Karvon's own: a copy imported, the file it was listed from let go.</summary>
+    [RelayCommand]
+    async Task ImportOpenedAsync(PostmanNode? node)
+    {
+        if (node is { IsOpened: true, File: { } file })
+            await DoAsync(async () =>
+            {
+                if (await ImportedAsync([file]))
+                    await Library.ForgetAsync(file);
+            });
+    }
+
+    async Task<bool> ImportedAsync(IReadOnlyList<string> files)
+    {
+        var (imported, problem) = await Library.ImportAsync(files);
+        _host.Status(problem is not null ? L.F("Not imported: {0}", problem) : L.F("{0} imported into Karvon: it stays when its file is gone.", imported == 1 ? Path.GetFileName(files[0]) : L.F("{0} files", imported)));
+        return problem is null && imported > 0;
+    }
+
     /// <summary>A row opened: a request, an environment; a collection or a folder opens in the tree.</summary>
     [RelayCommand]
     public void Open(PostmanNode? node)
     {
+        if (node is { IsExample: true, Item: { } of, Example: { } example })
+        {
+            _host.Open(of)?.ShowExample(example);
+            return;
+        }
         switch (node)
         {
             case { IsRequest: true, Item: { } item }:
@@ -361,6 +507,13 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
     {
         switch (node)
         {
+            case { IsExample: true, Item: { } of, Example: { } example } when await AskNameAsync("Rename Example", "Rename", example.Text("name") ?? "") is { } name:
+                Change(of.Collection, () =>
+                {
+                    example["name"] = name;
+                    return null;
+                }, of);
+                break;
             case { IsItem: true, Item: { } item } when await AskNameAsync("Rename", "Rename", item.Name) is { } name:
                 Change(item.Collection, () =>
                 {
@@ -386,6 +539,60 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
         }
     }
 
+    /// <summary>The request or folder copied (Ctrl+C), pasted in a collection or a folder (Ctrl+V), of this window or another.</summary>
+    static System.Text.Json.Nodes.JsonObject? s_copied;
+
+    /// <summary>A text put on the clipboard (set by the view; the tests' own in theirs).</summary>
+    public Func<string, Task>? CopyText { get; set; }
+
+    [RelayCommand]
+    void Copy(PostmanNode? node)
+    {
+        if (node is not { IsItem: true, Item: { } item })
+            return;
+        s_copied = (System.Text.Json.Nodes.JsonObject)item.Node.DeepClone();
+        _host.Status(L.F("{0} was copied: paste it in a collection or a folder (Ctrl+V).", item.Name));
+    }
+
+    [RelayCommand]
+    void Paste(PostmanNode? node)
+    {
+        if (s_copied is not { } copied)
+        {
+            _host.Status(L.T("Copy a request or a folder first (Ctrl+C)."));
+            return;
+        }
+        // In a collection or a folder; beside a request, in its folder.
+        var (collection, folder) = node switch
+        {
+            { IsCollection: true, Collection: { } c } => (c, null),
+            { Item: { IsFolder: true } f } => (f.Collection, f),
+            { Item: { } r } => (r.Collection, r.Parent),
+            _ => ((PostmanCollection?)null, (PostmanItem?)null),
+        };
+        if (collection is null)
+            return;
+        Change(collection, () =>
+        {
+            var pasted = collection.Paste(folder, copied);
+            return pasted.IsFolder ? null : () => _host.Open(pasted);
+        }, folder);
+    }
+
+    /// <summary>The request as a cURL command, with the environment's values in it (as Postman's Code has it).</summary>
+    [RelayCommand]
+    async Task CopyAsCurlAsync(PostmanNode? node)
+    {
+        if (node is not { IsRequest: true, Item: { } item } || CopyText is not { } copy)
+            return;
+        await DoAsync(async () =>
+        {
+            var snippet = await _host.Sender().SnippetAsync(item, item.Read());
+            await copy(PostmanCode.Write(PostmanCode.Curl, snippet));
+            _host.Status(snippet.Note is { } note ? L.F("{0} was copied as cURL. {1}", item.Name, L.T(note)) : L.F("{0} was copied as cURL.", item.Name));
+        });
+    }
+
     [RelayCommand]
     void Duplicate(PostmanNode? node)
     {
@@ -402,6 +609,15 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
     {
         switch (node)
         {
+            case { IsExample: true, Item: { } of, Example: { } example }:
+                if (await ShowAsync(new ConfirmDialog(L.T("Delete Example"), L.F("Delete the example {0} of {1}?", example.Text("name") ?? "", of.Name), L.T("Delete"), isDanger: true)) is null)
+                    return;
+                Change(of.Collection, () =>
+                {
+                    (of.Node["response"] as System.Text.Json.Nodes.JsonArray)?.Remove(example);
+                    return null;
+                }, of);
+                break;
             case { IsItem: true, Item: { } item }:
                 var requests = item.Requests.Count();
                 var question = !item.IsFolder || requests == 0 ? L.F("Delete {0} from {1}?", item.Name, item.Collection.Name)
@@ -475,5 +691,9 @@ public sealed partial class PostmanExplorerViewModel : ObservableObject, IDispos
         }
     }
 
-    public void Dispose() => _host.Library.Changed -= Show;
+    public void Dispose()
+    {
+        _host.Library.Changed -= Show;
+        _host.History.Changed -= ShowHistory;
+    }
 }

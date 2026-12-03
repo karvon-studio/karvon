@@ -343,13 +343,25 @@ its own; to localhost at once, elsewhere asking you).
 
 Postman's collections (v2.0, v2.1) and environments, without Postman or an account: those in the open folder
 (`*.postman_collection.json`, `*.postman_environment.json`, `*.postman_globals.json`, as Postman exports them), and files
-opened from anywhere. A new one goes in the folder's `postman` folder, as a v2.1 file Postman imports. What Karvon does not
-show (examples, ids, protocol options) stays in the file as it was, and the file keeps its indentation.
+opened from anywhere. **Import** copies collections and environments into Karvon's own folder: they are listed wherever
+Karvon is, and stay when the file they came from is gone (a file opened where it is can be imported from its row too). A new
+one goes in the folder's `postman` folder, as a v2.1 file Postman imports. What Karvon does not show (ids, protocol options)
+stays in the file as it was, and the file keeps its indentation.
 **A request** opens as a document: method and URL, its query and path variables (`/orders/:id`) as tables in step with the
 URL, Authorization (inherited, bearer, basic, API key, OAuth 2.0, AWS Signature, digest, NTLM), headers, body (form-data with files,
 x-www-form-urlencoded, raw, binary, GraphQL), pre-request script, tests, description. **Send** (Ctrl+Enter) sends it as it is
-typed, saved or not; Ctrl+S puts it in its collection. What came back: the body highlighted, headers, the tests, what scripts
-printed, the cookies, the request as it went out. A file changed meanwhile (a checkout) is read again.
+typed, saved or not; Ctrl+S puts it in its collection. What came back: the body (Pretty, Raw, Preview), headers, the tests,
+what scripts printed, the cookies, the request as it went out. **Preview** shows a PDF, a Word or Excel file, a picture, a video
+or a sound in Karvon's own viewer, by the name its server gave it; an HTML page opens in the browser. **Save Response** writes
+it to a file as it came. **Code** shows the request as cURL, the HTTP message, C# (HttpClient), Python (requests) or JavaScript
+(fetch), with the environment's values in it as Postman's code has them, to copy. In the tree, **Copy** and **Paste**
+(Ctrl+C, Ctrl+V) put a request or a folder in another folder or collection, and **Copy as cURL** copies a request. Claude gets
+none of it: a response it sent is kept as text. **A cURL command** pasted in the URL (a browser's Copy as cURL, an API's docs)
+becomes the request: its method, URL, headers, body and basic sign-in. **Bulk Edit** shows params, headers and form fields as
+`key:value` lines (`//` before one that is off). **Save as Example** keeps what came back with the request in its collection
+(its examples are listed under it, and open as its response). **History** lists the requests you sent, the latest first, as
+they are written (`{{baseUrl}}/orders`, never an environment's value), with their status; one opens with its response while
+Karvon runs. A file changed meanwhile (a checkout) is read again.
 **OAuth 2.0** tokens are asked for with **Get New Access Token**: the authorization code (with PKCE or without) and the
 implicit grant in your browser, back to a listener of Karvon's on this machine (or the address it ends at pasted, where the
 sign-in goes back elsewhere), the password's and the client's own; refreshed when they end. **Cookies** servers set are kept

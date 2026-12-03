@@ -19,8 +19,19 @@
     </Style>
   </UserControl.Styles>
 
-  <!-- Rows of keys and values, as Postman's tables: the last one is for the next. -->
-  <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1">
+  <!-- Rows of keys and values, as Postman's tables: the last one is for the next. Bulk Edit has them as text. -->
+  <DockPanel>
+  <Panel DockPanel.Dock="Top" IsVisible="{Binding !HasFixedKeys}">
+    <Button Name="BulkButton" Classes="dkTab" HorizontalAlignment="Right" Padding="6,2" FontSize="11.5" Command="{Binding ToggleBulkCommand}">
+      <Panel>
+        <TextBlock v:Loc.Text="Bulk Edit" IsVisible="{Binding !IsBulk}" />
+        <TextBlock v:Loc.Text="Key-Value Edit" IsVisible="{Binding IsBulk}" />
+      </Panel>
+    </Button>
+  </Panel>
+  <TextBox Name="BulkBox" DockPanel.Dock="Top" Text="{Binding BulkText}" IsVisible="{Binding IsBulk}" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="120" VerticalContentAlignment="Top"
+           FontFamily="{StaticResource VsCodeFont}" FontSize="12" v:Loc.PlaceholderText="key:value, a row each; //key:value is off" />
+  <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1" IsVisible="{Binding !IsBulk}">
     <ItemsControl ItemsSource="{Binding Rows}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="pvm:PostmanRow">
@@ -46,4 +57,5 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
   </Border>
+  </DockPanel>
 </UserControl>

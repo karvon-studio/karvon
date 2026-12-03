@@ -56,9 +56,18 @@ sealed class EchoServer : IDisposable
                     ["method"] = context.Request.HttpMethod, ["path"] = context.Request.Url.PathAndQuery, ["auth"] = context.Request.Headers["Authorization"],
                     ["type"] = context.Request.ContentType, ["body"] = body,
                 }.ToJsonString();
-            var bytes = Encoding.UTF8.GetBytes(answer);
+            // A picture, a PDF (with its name) and a page, for a response's preview.
+            var (bytes, type) = context.Request.Url.AbsolutePath switch
+            {
+                "/picture" => (Picture, "image/png"),
+                "/report" => (Report, "application/pdf"),
+                "/page" => (Encoding.UTF8.GetBytes("<html><body><h1>Hello</h1></body></html>"), "text/html; charset=utf-8"),
+                _ => (Encoding.UTF8.GetBytes(answer), "application/json; charset=utf-8"),
+            };
+            if (context.Request.Url.AbsolutePath == "/report")
+                context.Response.Headers["Content-Disposition"] = "attachment; filename=\"report.pdf\"";
             context.Response.StatusCode = context.Request.Url.AbsolutePath == "/missing" ? 404 : 200;
-            context.Response.ContentType = "application/json; charset=utf-8";
+            context.Response.ContentType = type;
             context.Response.Headers["X-Echo"] = "yes";
             await context.Response.OutputStream.WriteAsync(bytes);
             context.Response.Close();
@@ -66,6 +75,11 @@ sealed class EchoServer : IDisposable
     }
 
     public void Dispose() => _listener.Close();
+
+    /// <summary>A PNG of one pixel.</summary>
+    public static readonly byte[] Picture = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+
+    public static readonly byte[] Report = Encoding.ASCII.GetBytes("%PDF-1.4\n%%EOF\n");
 }
 
 /// <summary>The HTTP client: .http files read, their variables put in, sent from the editor's pane; the endpoints found; Claude's tools.</summary>

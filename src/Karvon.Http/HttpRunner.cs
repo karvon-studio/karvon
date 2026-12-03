@@ -23,6 +23,9 @@ public sealed record HttpExchange(string Method, string Url, IReadOnlyList<(stri
 
     public string? ContentType { get; init; }
 
+    /// <summary>The body as it came (a PDF, a picture), for its preview and Save Response; never an agent's.</summary>
+    public byte[]? Bytes { get; init; }
+
     public long Size { get; init; }
 
     public TimeSpan Elapsed { get; init; }
@@ -352,6 +355,7 @@ public static class HttpRunner
                 ContentType = contentType?.MediaType,
                 RawBody = raw,
                 Body = IsText(contentType) || bytes.Length == 0 ? Pretty(raw, contentType?.MediaType) : $"({bytes.Length} bytes of {contentType?.MediaType ?? "binary"})",
+                Bytes = bytes,
                 Size = bytes.Length,
                 Elapsed = watch.Elapsed,
             };

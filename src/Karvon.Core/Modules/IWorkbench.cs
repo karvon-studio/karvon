@@ -153,6 +153,12 @@ public interface IWorkbench
     void OpenFile(string path, int line = 0);
 
     /// <summary>
+    /// The page a module shows a file of its kind in (a PDF, a Word file, a picture), to show inside another document (a
+    /// response's preview): the caller disposes of it. Null when no module shows such a file.
+    /// </summary>
+    DocumentTab? ViewOf(string path);
+
+    /// <summary>
     /// A file of the workspace's declarations, as its language server outlines them, once the server is ready; null when no
     /// server serves the file. With <paramref name="start"/>, a server not running yet starts as Claude's code tools start
     /// it (downloaded the first time); without, it throws <see cref="Lsp.LanguageServerNotRunningException"/>.

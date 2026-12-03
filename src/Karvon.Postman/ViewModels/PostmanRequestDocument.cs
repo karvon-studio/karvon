@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Karvon.Http;
+using Karvon.ViewModels;
 
 namespace Karvon.Postman.ViewModels;
 
@@ -90,6 +91,7 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
         OnPropertyChanged(nameof(EnvironmentText));
         OnPropertyChanged(nameof(InheritedText));
         Tokened();
+        WriteCode();
     }
 
     void Named()
@@ -322,7 +324,7 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
         base.OnPropertyChanged(e);
         if (_loading || e.PropertyName is not { } name || !Kept.Contains(name))
             return;
-        if (name == nameof(Url))
+        if (name == nameof(Url) && !PostmanCurl.Is(Url))
             SyncParams();
         Touched();
     }
@@ -333,6 +335,7 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
             return;
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(Title));
+        WriteCode();
     }
 
     /// <summary>The URL typed: its query's rows follow (those that are off stay), and its path's names.</summary>
@@ -378,8 +381,40 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
     {
         if (Item is not { } item)
             return;
+        Fill(item.Read());
+        // As these rows and texts say it: what is compared with from now on.
+        _saved = Current();
+        Loaded?.Invoke();
+        OnPropertyChanged(nameof(IsDirty));
+        Named();
+        WriteCode();
+    }
+
+    /// <summary>
+    /// A cURL command pasted in the URL (a browser's Copy as cURL, an API's docs): the request it sends, here, to be saved;
+    /// its scripts and description stay, and its sign-in when the command has none.
+    /// </summary>
+    public void Paste(PostmanRequest pasted)
+    {
+        var current = Current();
+        Fill(pasted with { Auth = pasted.Auth ?? current.Auth, PreRequest = current.PreRequest, Tests = current.Tests, Description = current.Description });
+        Loaded?.Invoke();
+        Touched();
+        Host.Status(L.T("The cURL command was read into the request: Save keeps it."));
+    }
+
+    /// <summary>A cURL command put in the URL at once (pasted, not typed): read as the request.</summary>
+    partial void OnUrlChanged(string? oldValue, string newValue)
+    {
+        if (_loading || PostmanCurl.Is(oldValue ?? "") || PostmanCurl.Parse(newValue) is not { } pasted)
+            return;
+        // After the URL box has put its text: then the request's, URL and all.
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => Paste(pasted));
+    }
+
+    void Fill(PostmanRequest request)
+    {
         _loading = true;
-        var request = item.Read();
         Method = request.Method;
         Url = request.Url;
         Params.Load(request.Query);
@@ -400,11 +435,6 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
         Tests = request.Tests;
         Description = request.Description;
         _loading = false;
-        // As these rows and texts say it: what is compared with from now on.
-        _saved = Current();
-        Loaded?.Invoke();
-        OnPropertyChanged(nameof(IsDirty));
-        Named();
     }
 
     void LoadAuth(PostmanAuth? auth)
@@ -531,7 +561,11 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
         _sending = new CancellationTokenSource();
         try
         {
-            Show(await Host.Sender().SendAsync(item, Current(), _sending.Token));
+            var sent = Current();
+            var result = await Host.Sender().SendAsync(item, sent, _sending.Token);
+            Show(result);
+            var e = result.Exchange;
+            Host.History.Add(new PostmanHistoryEntry(DateTimeOffset.Now, sent.Method, sent.Url, Name, File, _path, e.Status, e.Error, e.Elapsed.TotalMilliseconds) { Result = result });
         }
         catch (OperationCanceledException)
         {
@@ -573,11 +607,23 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasResult), nameof(StatusText), nameof(IsSuccess), nameof(IsFailure), nameof(Summary), nameof(BodyText), nameof(BodyPath), nameof(HeadersText),
+    [NotifyPropertyChangedFor(nameof(HasResult), nameof(CanSaveExample), nameof(StatusText), nameof(IsSuccess), nameof(IsFailure), nameof(Summary), nameof(BodyText), nameof(BodyPath), nameof(HeadersText),
         nameof(RequestText), nameof(CookiesText), nameof(ConsoleText), nameof(TestRows), nameof(TestsTitle), nameof(HasFailedTests), nameof(ScriptError), nameof(MissingText))]
     public partial PostmanResult? Result { get; set; }
 
     public bool HasResult => Result is not null;
+
+    /// <summary>A body that is not text (a PDF, a picture) shows as its preview; text as it was shown (pretty or raw).</summary>
+    partial void OnResultChanged(PostmanResult? value)
+    {
+        CloseView();
+        BodyView = IsBytes ? "preview" : BodyView == "preview" ? "pretty" : BodyView;
+        if (IsBodyPreview)
+            ShowPreview();
+        OnPropertyChanged(nameof(RawText));
+        OnPropertyChanged(nameof(IsHtml));
+        OnPropertyChanged(nameof(CanSaveResponse));
+    }
 
     HttpExchange? Exchange => Result?.Exchange;
 
@@ -587,7 +633,80 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
 
     public bool IsFailure => Exchange is { Succeeded: false };
 
-    public string Summary => Exchange is { Error: null } e ? $"{e.Elapsed.TotalMilliseconds:0} ms · {Size(e.Size)}" + (e.ContentType is { } type ? $" · {type}" : "") : "";
+    public string Summary => Result?.Example is { } example ? L.F("Example: {0}", example)
+        : Exchange is { Error: null } e ? $"{e.Elapsed.TotalMilliseconds:0} ms · {Size(e.Size)}" + (e.ContentType is { } type ? $" · {type}" : "") : "";
+
+    /// <summary>An example saved with the request, shown as what came back (its status, headers and body).</summary>
+    public void ShowExample(JsonObject example)
+    {
+        var headers = example.Objects("header").Select(h => (Name: h.Text("key") ?? "", Value: h.Text("value") ?? "")).ToList();
+        var body = example.Text("body") ?? "";
+        var type = headers.FirstOrDefault(h => h.Name.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)).Value?.Split(';')[0].Trim()
+            ?? example.Text("_postman_previewlanguage") switch { "json" => "application/json", "html" => "text/html", "xml" => "application/xml", _ => null };
+        var code = example["code"] is JsonValue value && value.TryGetValue<int>(out var number) ? number : 0;
+        var exchange = new HttpExchange(Method, Url, [], null)
+        {
+            Status = code,
+            Reason = example.Text("status") ?? "",
+            Headers = headers,
+            ContentType = type,
+            RawBody = body,
+            Body = HttpRunner.Pretty(body, type),
+            Size = System.Text.Encoding.UTF8.GetByteCount(body),
+        };
+        Result = new PostmanResult(_path, exchange) { Example = example.Text("name") ?? L.T("Example") };
+        ResponseTab = "body";
+    }
+
+    public bool CanSaveExample => Result is { Example: null, Exchange.Error: null };
+
+    /// <summary>
+    /// What came back saved with the request, as Postman's Save as Example: in the collection's file, with the request as it is
+    /// written (its variables by their names), the status, the headers and the body.
+    /// </summary>
+    [RelayCommand]
+    async Task SaveExampleAsync()
+    {
+        if (Exchange is not { Error: null } e || Result is { Example: not null })
+            return;
+        if (await Host.AskAsync(L.T("Save as Example"), L.T("Its name. It is written in the collection's file with what came back, a token in it too."), Name) is not { Length: > 0 } name)
+            return;
+        try
+        {
+            if (_collection.IsStale)
+                _collection.Reload();
+            var item = Item ?? _collection.Find(_path) ?? throw new PostmanException($"{Name} is no longer in {_collection.Name}.");
+            var written = new JsonObject();
+            Current().Write(written);
+            var language = e.ContentType switch
+            {
+                { } t when t.Contains("json", StringComparison.OrdinalIgnoreCase) => "json",
+                { } t when t.Contains("html", StringComparison.OrdinalIgnoreCase) => "html",
+                { } t when t.Contains("xml", StringComparison.OrdinalIgnoreCase) => "xml",
+                _ => "text",
+            };
+            var example = new JsonObject
+            {
+                ["name"] = name,
+                ["originalRequest"] = written["request"]?.DeepClone(),
+                ["status"] = e.Reason,
+                ["code"] = e.Status,
+                ["_postman_previewlanguage"] = language,
+                ["header"] = new JsonArray([.. e.Headers.Select(h => (JsonNode)new JsonObject { ["key"] = h.Name, ["value"] = h.Value })]),
+                ["cookie"] = new JsonArray(),
+                ["body"] = e.RawBody.Length > 0 || e.Bytes is not null ? e.RawBody : e.Body,
+            };
+            if (item.Node["response"] is not JsonArray examples)
+                item.Node["response"] = examples = [];
+            examples.Add(example);
+            Host.Library.Save(_collection);
+            Host.Status(L.F("{0} was saved as an example of {1}.", name, Name));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PostmanException)
+        {
+            Host.Status(L.F("The example was not saved: {0}", ex.Message));
+        }
+    }
 
     static string Size(long bytes) => bytes < 1024 ? $"{bytes} B" : bytes < 1024 * 1024 ? $"{bytes / 1024.0:0.#} KB" : $"{bytes / 1024.0 / 1024.0:0.#} MB";
 
@@ -629,6 +748,242 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
     public string? ScriptError => Result?.ScriptError is { } error ? L.F("A script stopped: {0}", error) : null;
 
     public string? MissingText => Result is { Missing.Count: > 0 } r && Exchange?.Error is null ? L.F("Without a value, sent as written: {0}", string.Join(", ", r.Missing.Select(m => $"{{{{{m}}}}}"))) : null;
+
+    // ---- The body: Pretty, Raw, Preview, saved --------------------------------------------------------------------
+
+    /// <summary>How the body shows: "pretty" (JSON indented, highlighted), "raw" (as it came) or "preview" (a PDF's pages, a picture).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBodyPretty), nameof(IsBodyRaw), nameof(IsBodyPreview))]
+    public partial string BodyView { get; set; } = "pretty";
+
+    public bool IsBodyPretty => BodyView == "pretty";
+
+    public bool IsBodyRaw => BodyView == "raw";
+
+    public bool IsBodyPreview => BodyView == "preview";
+
+    [RelayCommand]
+    void ShowBodyView(string? view)
+    {
+        BodyView = view ?? "pretty";
+        if (IsBodyPreview)
+            ShowPreview();
+    }
+
+    /// <summary>The body as it came: not indented, not highlighted.</summary>
+    public string RawText => Exchange?.Error ?? (Exchange is { RawBody.Length: > 0 } e ? e.RawBody : Exchange?.Body) ?? "";
+
+    /// <summary>A body of bytes, not text (a PDF, a picture, a zip).</summary>
+    bool IsBytes => Exchange is { Error: null, RawBody.Length: 0, Size: > 0 };
+
+    public bool IsHtml => Exchange is { Error: null, ContentType: { } type } && type.Contains("html", StringComparison.OrdinalIgnoreCase);
+
+    readonly List<string> _responseFolders = [];
+    string? _responseFile;
+    PostmanResult? _previewed;
+
+    /// <summary>The response's page in the preview: a PDF's pages, a picture, drawn by the module that shows such files.</summary>
+    [ObservableProperty]
+    public partial DocumentTab? Preview { get; private set; }
+
+    /// <summary>Why the preview has no page (an HTML page opens in the browser, no module shows such a file); null when it has one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanOpenOutside))]
+    public partial string? PreviewText { get; private set; }
+
+    /// <summary>The response can be opened with the system's program (an HTML page in the browser).</summary>
+    public bool CanOpenOutside => _responseFile is not null && Preview is null;
+
+    void ShowPreview()
+    {
+        if (Result == _previewed && (Preview is not null || PreviewText is not null))
+            return;
+        CloseView();
+        _previewed = Result;
+        if (Exchange is not { Error: null } e || e.Size == 0)
+        {
+            PreviewText = L.T("Nothing came back to preview.");
+            return;
+        }
+        if (e.Bytes is not { } bytes)
+        {
+            PreviewText = L.T("This response was kept as text only (Claude's, or a run's): send the request again to preview it.");
+            return;
+        }
+        try
+        {
+            var folder = Directory.CreateTempSubdirectory("karvon-response-").FullName;
+            _responseFolders.Add(folder);
+            _responseFile = Path.Combine(folder, ResponseName(e));
+            System.IO.File.WriteAllBytes(_responseFile, bytes);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            PreviewText = L.F("The response could not be written for its preview: {0}", ex.Message);
+            return;
+        }
+        if (IsHtml)
+            PreviewText = L.T("An HTML page: Karvon draws no web page itself. Open it in the browser.");
+        else if ((Preview = Host.ViewOf(_responseFile)) is null)
+            PreviewText = L.F("Karvon shows no {0} itself: save it, or open it with the system's program.", e.ContentType ?? L.T("file of this kind"));
+        else
+            PreviewText = null;
+        OnPropertyChanged(nameof(CanOpenOutside));
+    }
+
+    /// <summary>The preview's page let go of, and its file deleted.</summary>
+    void CloseView()
+    {
+        var view = Preview;
+        Preview = null;
+        PreviewText = null;
+        _previewed = null;
+        _responseFile = null;
+        view?.Dispose();
+        foreach (var folder in _responseFolders.ToList())
+            try
+            {
+                Directory.Delete(folder, recursive: true);
+                _responseFolders.Remove(folder);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Held by the page's engine a moment longer: deleted with the next one, or when the document closes.
+            }
+    }
+
+    [RelayCommand]
+    void OpenOutside()
+    {
+        if (_responseFile is { } file)
+            Host.OpenOutside(file);
+    }
+
+    /// <summary>The response's file name: the one its Content-Disposition gives, else "response" with its type's extension.</summary>
+    internal static string ResponseName(HttpExchange exchange)
+    {
+        var disposition = exchange.Headers.FirstOrDefault(h => h.Name.Equals("Content-Disposition", StringComparison.OrdinalIgnoreCase)).Value;
+        if (disposition is not null && System.Net.Http.Headers.ContentDispositionHeaderValue.TryParse(disposition, out var parsed)
+            && (parsed.FileNameStar ?? parsed.FileName)?.Trim('"') is { Length: > 0 } given
+            && Path.GetFileName(given.Replace('\\', '/')) is { Length: > 0 } name && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && name is not ("." or ".."))
+            return name;
+        var type = exchange.ContentType?.ToLowerInvariant() ?? "";
+        var extension = type switch
+        {
+            "application/pdf" => ".pdf",
+            "image/png" => ".png",
+            "image/jpeg" or "image/jpg" => ".jpg",
+            "image/gif" => ".gif",
+            "image/webp" => ".webp",
+            "image/bmp" => ".bmp",
+            "image/svg+xml" => ".svg",
+            "image/x-icon" or "image/vnd.microsoft.icon" => ".ico",
+            "video/mp4" => ".mp4",
+            "video/webm" => ".webm",
+            "audio/mpeg" => ".mp3",
+            "audio/wav" or "audio/x-wav" => ".wav",
+            "audio/ogg" => ".ogg",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => ".docx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" => ".xlsx",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation" => ".pptx",
+            "application/msword" => ".doc",
+            "application/vnd.ms-excel" => ".xls",
+            "application/rtf" or "text/rtf" => ".rtf",
+            "application/vnd.oasis.opendocument.text" => ".odt",
+            "application/vnd.oasis.opendocument.spreadsheet" => ".ods",
+            "application/zip" => ".zip",
+            "text/html" => ".html",
+            "text/csv" => ".csv",
+            "text/plain" => ".txt",
+            "application/xml" or "text/xml" => ".xml",
+            _ when type.Contains("json", StringComparison.Ordinal) => ".json",
+            _ when type.Contains("xml", StringComparison.Ordinal) => ".xml",
+            _ => ".bin",
+        };
+        return "response" + extension;
+    }
+
+    public bool CanSaveResponse => Exchange is { Error: null, Size: > 0 } || Exchange is { Error: null, Body.Length: > 0 };
+
+    /// <summary>Where to save the response, asked in the window it is in (set by the view; the tests' own in theirs).</summary>
+    public Func<string, Task<string?>>? AskSavePath { get; set; }
+
+    [RelayCommand]
+    async Task SaveResponseAsync()
+    {
+        if (Exchange is not { Error: null } e || AskSavePath is not { } ask || await ask(ResponseName(e)) is not { Length: > 0 } path)
+            return;
+        try
+        {
+            await System.IO.File.WriteAllBytesAsync(path, e.Bytes ?? System.Text.Encoding.UTF8.GetBytes(e.RawBody.Length > 0 ? e.RawBody : e.Body));
+            Host.Status(L.F("The response was saved to {0}.", path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Host.Status(L.F("The response was not saved: {0}", ex.Message));
+        }
+    }
+
+    // ---- Code: the request as cURL, C#, Python, JavaScript ------------------------------------------------------
+
+    public static IReadOnlyList<string> CodeLanguages => PostmanCode.Languages;
+
+    /// <summary>The Code panel beside the request, as Postman's (&lt;/&gt;).</summary>
+    [ObservableProperty]
+    public partial bool IsCodeOpen { get; set; }
+
+    [ObservableProperty]
+    public partial string CodeLanguage { get; set; } = PostmanCode.Curl;
+
+    [ObservableProperty]
+    public partial string CodeText { get; private set; } = "";
+
+    /// <summary>What the code leaves out (a digest sign-in, a token not got yet); null when nothing.</summary>
+    [ObservableProperty]
+    public partial string? CodeNote { get; private set; }
+
+    [RelayCommand]
+    void ToggleCode() => IsCodeOpen = !IsCodeOpen;
+
+    partial void OnIsCodeOpenChanged(bool value) => WriteCode();
+
+    partial void OnCodeLanguageChanged(string value) => WriteCode();
+
+    int _coding;
+
+    /// <summary>The request as code, with the environment's values in it: written again as it is changed.</summary>
+    async void WriteCode()
+    {
+        if (!IsCodeOpen || Item is not { } item)
+            return;
+        var at = ++_coding;
+        try
+        {
+            var snippet = await Host.Sender().SnippetAsync(item, Current());
+            if (at != _coding)
+                return;
+            CodeText = PostmanCode.Write(CodeLanguage, snippet);
+            CodeNote = snippet.Note is { } note ? L.T(note) : null;
+        }
+        catch (PostmanException ex)
+        {
+            if (at == _coding)
+                (CodeText, CodeNote) = ("", ex.Message);
+        }
+    }
+
+    /// <summary>A text put on the clipboard (set by the view; the tests' own in theirs).</summary>
+    public Func<string, Task>? Copy { get; set; }
+
+    [RelayCommand]
+    async Task CopyCodeAsync()
+    {
+        if (Copy is { } copy && CodeText.Length > 0)
+        {
+            await copy(CodeText);
+            Host.Status(L.F("{0} was copied.", CodeLanguage));
+        }
+    }
 
     // ---- Tabs -------------------------------------------------------------------------------------------------
 
@@ -674,6 +1029,7 @@ public sealed partial class PostmanRequestDocument : PostmanDocument
 
     public override void Dispose()
     {
+        CloseView();
         _sending?.Cancel();
         _gettingToken?.Cancel();
         Host.Library.Changed -= OnLibraryChanged;

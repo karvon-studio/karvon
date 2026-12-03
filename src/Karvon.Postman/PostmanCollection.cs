@@ -208,19 +208,29 @@ public sealed class PostmanCollection
     public PostmanItem Duplicate(PostmanItem item)
     {
         var node = (JsonObject)item.Node.DeepClone();
-        // Two items of one id would be one item to Postman.
-        static void NewIds(JsonObject item)
-        {
-            if (item.ContainsKey("id"))
-                item["id"] = Guid.NewGuid().ToString();
-            item.Remove("_postman_id");
-            foreach (var child in item.Objects("item"))
-                NewIds(child);
-        }
         NewIds(node);
         node["name"] = item.Name + " Copy";
         item.Siblings.Insert(item.Siblings.IndexOf(item.Node) + 1, node);
         return new PostmanItem(this, item.Parent, node);
+    }
+
+    /// <summary>A request or folder copied (from this collection or another), at the end of a folder (or of the collection).</summary>
+    public PostmanItem Paste(PostmanItem? folder, JsonObject copied)
+    {
+        var node = (JsonObject)copied.DeepClone();
+        NewIds(node);
+        ((JsonArray)(folder?.Node ?? Root)["item"]!).Add(node);
+        return new PostmanItem(this, folder, node);
+    }
+
+    /// <summary>Two items of one id would be one item to Postman.</summary>
+    static void NewIds(JsonObject item)
+    {
+        if (item.ContainsKey("id"))
+            item["id"] = Guid.NewGuid().ToString();
+        item.Remove("_postman_id");
+        foreach (var child in item.Objects("item"))
+            NewIds(child);
     }
 
     public void Remove(PostmanItem item) => item.Siblings.Remove(item.Node);

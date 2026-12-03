@@ -277,6 +277,8 @@ public partial class MainViewModel : IWorkbench
             _ = CloseDocument(document);
     }
 
+    DocumentTab? IWorkbench.ViewOf(string path) => Modules.FirstOrDefault(m => m.OpensFile(path))?.OpenFile(path);
+
     void IWorkbench.OpenFile(string path, int line)
     {
         if (line > 0)

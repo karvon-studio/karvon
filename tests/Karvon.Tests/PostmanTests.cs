@@ -817,6 +817,297 @@ public class PostmanTests
     }
 
     [AvaloniaFact]
+    public async Task A_response_is_previewed_and_saved_and_a_request_copied_as_code_or_into_another_folder()
+    {
+        using var server = new EchoServer();
+        var folder = Folder();
+        var file = Shop(folder);
+        Write(folder, "api/files.postman_collection.json", """
+            {
+            	"info": { "name": "Files", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+            	"item": [
+            		{ "name": "Picture", "request": { "method": "GET", "url": "{{baseUrl}}/picture" } },
+            		{ "name": "Report", "request": { "method": "GET", "url": "{{baseUrl}}/report" } },
+            		{ "name": "Page", "request": { "method": "GET", "url": "{{baseUrl}}/page" } }
+            	]
+            }
+            """);
+        Local(folder, server.Url);
+        var vm = NewViewModel();
+        var module = vm.Module<PostmanModule>()!;
+        module.Store = Sealed(out _);
+        var opened = new List<Uri>();
+        module.OpenBrowser = opened.Add;
+        // A PDF's pages are drawn by the document engines, downloaded the first time: not here.
+        vm.Module<Karvon.Documents.DocumentsModule>()!.Engines = _ => Task.FromException<Karvon.Documents.IDocumentEngines>(new IOException("No document engines in this test."));
+        var window = new MainWindow { DataContext = vm, Width = 1500, Height = 1000 };
+        window.Show();
+        await vm.OpenSolutionAsync(folder);
+        vm.ShowToolWindow(PostmanModule.ToolWindowId);
+        var explorer = module.EnsureExplorer();
+        await WaitUntil(() => explorer.Roots.Count == 3, TimeSpan.FromSeconds(10));
+        explorer.Environment = explorer.Environments.Single(e => e.Name == "Local");
+        // Its values in the vault, its host the environment's: sent there without asking.
+        await module.Open(module.Library.Active!).MoveToVaultCommand.ExecuteAsync(null);
+        PostmanCollection Of(string name) => module.Library.Collections.Single(c => c.Name == name);
+        PostmanNode Root(string name) => explorer.Roots.Single(r => r.Title == name);
+
+        // A picture shows as itself in the response's Preview, saved where the user says as it came.
+        var picture = module.Open(Of("Files").Find("Picture")!)!;
+        await picture.SendCommand.ExecuteAsync(null);
+        Assert.Equal(("200 OK", "preview"), (picture.StatusText, picture.BodyView));
+        var image = Assert.IsAssignableFrom<Karvon.ViewModels.DocumentTab>(picture.Preview);
+        Assert.Equal("MachineFileDocument", image.GetType().Name);
+        Assert.Equal("response.png", Path.GetFileName(image.Key));
+        Assert.Equal(EchoServer.Picture, File.ReadAllBytes(image.Key));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(window.GetVisualDescendants().OfType<ContentControl>(), c => c is { Name: "PreviewHost", IsEffectivelyVisible: true } && c.Content == image);
+        Snapshot(window, "postman-preview");
+        var saved = Path.Combine(folder, "saved.png");
+        picture.AskSavePath = name => Task.FromResult<string?>(name == "response.png" ? saved : null);
+        await picture.SaveResponseCommand.ExecuteAsync(null);
+        Assert.Equal(EchoServer.Picture, File.ReadAllBytes(saved));
+
+        // A PDF in the Documents module's pages, by the name its server gave it.
+        var report = module.Open(Of("Files").Find("Report")!)!;
+        await report.SendCommand.ExecuteAsync(null);
+        var pdf = Assert.IsType<Karvon.Documents.DocumentPreviewTab>(report.Preview);
+        Assert.Equal("report.pdf", Path.GetFileName(pdf.Key));
+        Assert.Equal(EchoServer.Report, File.ReadAllBytes(pdf.Key));
+
+        // An HTML page is text (pretty, raw), and its Preview opens it in the browser.
+        var page = module.Open(Of("Files").Find("Page")!)!;
+        await page.SendCommand.ExecuteAsync(null);
+        Assert.Equal("pretty", page.BodyView);
+        page.ShowBodyViewCommand.Execute("raw");
+        Assert.Equal("<html><body><h1>Hello</h1></body></html>", page.RawText);
+        page.ShowBodyViewCommand.Execute("preview");
+        Assert.Null(page.Preview);
+        Assert.True(page.CanOpenOutside);
+        page.OpenOutsideCommand.Execute(null);
+        Assert.Equal("response.html", Path.GetFileName(Assert.Single(opened).LocalPath));
+
+        // Sent again, the earlier file is deleted; closed, the last one.
+        var first = Path.GetDirectoryName(pdf.Key)!;
+        await report.SendCommand.ExecuteAsync(null);
+        Assert.False(Directory.Exists(first));
+        var second = Path.GetDirectoryName(((Karvon.ViewModels.DocumentTab)report.Preview!).Key)!;
+        ((IPostmanHost)module).CloseDocument(report);
+        Assert.False(Directory.Exists(second));
+
+        // Code: the request as cURL with the environment's values in it, as Python, copied; it follows the request's changes.
+        var signIn = module.Open(Of("Shop").Find("Sign in")!)!;
+        await signIn.SendCommand.ExecuteAsync(null);
+        signIn.IsCodeOpen = true;
+        await WaitUntil(() => signIn.CodeText.Length > 0, TimeSpan.FromSeconds(5));
+        Assert.Equal($$"""
+            curl --location '{{server.Url}}/login' \
+            --header 'Content-Type: application/json' \
+            --data-raw '{"user": "ada"}'
+            """, signIn.CodeText);
+        signIn.CodeLanguage = PostmanCode.Python;
+        await WaitUntil(() => signIn.CodeText.StartsWith("import requests", StringComparison.Ordinal), TimeSpan.FromSeconds(5));
+        Assert.Contains("response = requests.request(\"POST\", url, headers=headers, data=payload)", signIn.CodeText);
+        string? copied = null;
+        signIn.Copy = text =>
+        {
+            copied = text;
+            return Task.CompletedTask;
+        };
+        await signIn.CopyCodeCommand.ExecuteAsync(null);
+        Assert.Equal(signIn.CodeText, copied);
+        signIn.Method = "PUT";
+        await WaitUntil(() => signIn.CodeText.Contains("requests.request(\"PUT\"", StringComparison.Ordinal), TimeSpan.FromSeconds(5));
+        Dispatcher.UIThread.RunJobs();
+        Snapshot(window, "postman-code");
+        signIn.Method = "POST";
+
+        // From the tree: List as cURL, with its folder's bearer token (the one Sign in kept).
+        string? clipboard = null;
+        explorer.CopyText = text =>
+        {
+            clipboard = text;
+            return Task.CompletedTask;
+        };
+        await explorer.CopyAsCurlCommand.ExecuteAsync(Root("Shop").Children.Single(c => c.Title == "Orders").Children.Single());
+        Assert.StartsWith($"curl --location '{server.Url}/orders/7?day=today&limit=5'", clipboard);
+        Assert.Contains("--header 'Authorization: Bearer abc123'", clipboard);
+
+        // Copied, pasted in another folder and in another collection: each a request of its own, in its file.
+        explorer.CopyCommand.Execute(Root("Shop").Children.Single(c => c.Title == "Sign in"));
+        explorer.PasteCommand.Execute(Root("Shop").Children.Single(c => c.Title == "Orders"));
+        Assert.Equal(["Sign in", "Orders/List", "Orders/Sign in"], PostmanCollection.Load(file).Requests.Select(r => r.Path));
+        explorer.PasteCommand.Execute(Root("Files"));
+        Assert.Equal(["Picture", "Report", "Page", "Sign in"], Of("Files").Requests.Select(r => r.Path));
+        Assert.Equal("POST Sign in", vm.ActiveDocument!.Title);
+        Assert.Equal("{\"user\": \"{{user}}\"}", Of("Files").Find("Sign in")!.Read().Body.Raw);
+
+        await vm.CloseSolutionCoreAsync();
+        window.Close();
+    }
+
+    [Fact]
+    public void A_curl_command_is_read_as_its_request()
+    {
+        // A browser's Copy as cURL (bash): $'...' with its escapes, a line continued, a cookie, a JSON body.
+        var chrome = PostmanCurl.Parse("""
+            curl 'https://api.example.com/v1/orders?day=today' \
+              -H 'accept: application/json' \
+              -H 'content-type: application/json' \
+              -b 'sid=42' \
+              --data-raw $'{"note":"it\'s \u00e9"}' \
+              --compressed
+            """)!;
+        Assert.Equal(("POST", "https://api.example.com/v1/orders?day=today"), (chrome.Method, chrome.Url));
+        Assert.Equal([("day", "today")], chrome.Query.Select(q => (q.Key, q.Value)));
+        Assert.Equal([("accept", "application/json"), ("Cookie", "sid=42")], chrome.Headers.Select(h => (h.Key, h.Value)));
+        Assert.Equal((PostmanBody.RawMode, "json", "{\"note\":\"it's é\"}"), (chrome.Body.Mode, chrome.Body.Language, chrome.Body.Raw));
+        Assert.Null(chrome.Auth);
+
+        // A form with a file, the method given, a basic sign-in; x-www-form-urlencoded; a file as the body; -G's query.
+        var form = PostmanCurl.Parse("curl -X PUT -u ada:pw -F name=Ada -F 'photo=@/tmp/a b.png' http://localhost:5000/people/1")!;
+        Assert.Equal(("PUT", "http://localhost:5000/people/1"), (form.Method, form.Url));
+        Assert.Equal([("name", "Ada", false), ("photo", "/tmp/a b.png", true)], form.Body.Pairs.Select(p => (p.Key, p.Value, p.IsFile)));
+        Assert.Equal((PostmanAuth.Basic, "ada", "pw"), (form.Auth!.Type, form.Auth["username"], form.Auth["password"]));
+        var urlencoded = PostmanCurl.Parse("curl https://x.test/login -d 'user=ada&pass=a%20b' --data-urlencode 'q=x y'")!;
+        Assert.Equal(PostmanBody.UrlEncoded, urlencoded.Body.Mode);
+        Assert.Equal([("user", "ada"), ("pass", "a b"), ("q", "x y")], urlencoded.Body.Pairs.Select(p => (p.Key, p.Value)));
+        Assert.Equal((PostmanBody.FileMode, "/tmp/data.bin"), (PostmanCurl.Parse("curl --data-binary @/tmp/data.bin x.test/up")!.Body.Mode, PostmanCurl.Parse("curl --data-binary @/tmp/data.bin x.test/up")!.Body.File));
+        Assert.Equal("http://x.test/find?q=1&page=2", PostmanCurl.Parse("curl -G x.test/find -d q=1 -d page=2")!.Url);
+        Assert.Equal("HEAD", PostmanCurl.Parse("curl -I https://x.test")!.Method);
+        Assert.Null(PostmanCurl.Parse("curl -v"));
+        Assert.Null(PostmanCurl.Parse("https://x.test"));
+    }
+
+    [AvaloniaFact]
+    public async Task Collections_are_imported_rows_bulk_edited_a_curl_pasted_and_what_was_sent_kept_in_history_and_examples()
+    {
+        using var server = new EchoServer();
+        var folder = Folder();
+        var file = Shop(folder);
+        Local(folder, server.Url);
+        var karvon = Folder();
+        var vm = NewViewModel();
+        var module = vm.Module<PostmanModule>()!;
+        module.Store = Sealed(out _);
+        module.ListFile = Path.Combine(karvon, "postman.json");
+        var window = new MainWindow { DataContext = vm, Width = 1500, Height = 1000 };
+        window.Show();
+        await vm.OpenSolutionAsync(folder);
+        vm.ShowToolWindow(PostmanModule.ToolWindowId);
+        var explorer = module.EnsureExplorer();
+        await WaitUntil(() => explorer.Roots.Count == 2, TimeSpan.FromSeconds(10));
+        explorer.Environment = explorer.Environments.Single(e => e.Name == "Local");
+        await module.Open(module.Library.Active!).MoveToVaultCommand.ExecuteAsync(null);
+        PostmanNode Root(string name) => explorer.Roots.Single(r => r.Title == name);
+
+        // Imported: a copy in Karvon's own folder, there when the file it came from is gone.
+        var elsewhere = Folder();
+        var other = Write(elsewhere, "people.postman_collection.json", """
+            { "info": { "name": "People", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" }, "item": [{ "name": "All", "request": { "method": "GET", "url": "{{baseUrl}}/people" } }] }
+            """);
+        Assert.Equal((1, (string?)null), await module.Library.ImportAsync([other]));
+        File.Delete(other);
+        await module.Library.RefreshAsync();
+        var people = module.Library.Collections.Single(c => c.Name == "People");
+        Assert.Equal(Path.Combine(karvon, "postman", "People" + PostmanCollection.Extension), people.File);
+        Assert.True(module.Library.IsOwn(people.File));
+        Assert.True(Root("People").CanDelete);
+        // One opened where it is: imported from its row, it is listed from Karvon's copy, and its own file let go.
+        var linked = Write(elsewhere, "jobs.postman_collection.json", """
+            { "info": { "name": "Jobs", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" }, "item": [] }
+            """);
+        Assert.Null(await module.Library.OpenAsync([linked]));
+        Assert.True(Root("Jobs").IsOpened);
+        await explorer.ImportOpenedCommand.ExecuteAsync(Root("Jobs"));
+        Assert.False(Root("Jobs").IsOpened);
+        Assert.Equal(Path.Combine(karvon, "postman", "Jobs" + PostmanCollection.Extension), Root("Jobs").File);
+        File.Delete(linked);
+        await module.Library.RefreshAsync();
+        Assert.Equal(["Jobs", "People", "Shop"], module.Library.Collections.Select(c => c.Name));
+
+        // Bulk Edit: the rows as "key:value" lines, "//" for one that is off; the query's follow the URL.
+        var list = module.Open(module.Library.Collections.Single(c => c.Name == "Shop").Find("Orders/List")!)!;
+        list.Headers.ToggleBulkCommand.Execute(null);
+        Assert.Equal("X-Trace:{{$guid}}\n//X-Off:1", list.Headers.BulkText);
+        list.Headers.BulkText = "X-Trace:{{$guid}}\n//X-Off:2\nX-New: yes";
+        Assert.Equal([("X-Trace", "{{$guid}}", true), ("X-Off", "2", false), ("X-New", "yes", true)], list.Headers.Pairs.Select(p => (p.Key, p.Value, p.Enabled)));
+        list.Headers.ToggleBulkCommand.Execute(null);
+        Assert.False(list.Headers.IsBulk);
+        list.Params.ToggleBulkCommand.Execute(null);
+        list.Params.BulkText = "day:monday\n//all:1";
+        Assert.Equal("{{baseUrl}}/orders/:id?day=monday", list.Url);
+        list.Url = "{{baseUrl}}/orders/:id?day=friday";
+        Assert.Equal("day:friday\n//all:1", list.Params.BulkText);
+        Dispatcher.UIThread.RunJobs();
+        Snapshot(window, "postman-bulk-edit");
+        list.Params.ToggleBulkCommand.Execute(null);
+
+        // A cURL command pasted in the URL is the request: its method, URL, headers, body and sign-in; its tests stay.
+        var all = module.Open(people.Find("All")!)!;
+        all.Url = """curl 'https://api.example.com/v1/people?team=7' -X PUT -H 'Content-Type: application/json' -H 'X-Key: k' --data-raw '{"name":"Ada"}' -u ada:pw""";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(("PUT", "https://api.example.com/v1/people?team=7"), (all.Method, all.Url));
+        Assert.Equal([("team", "7")], all.Params.Pairs.Select(p => (p.Key, p.Value)));
+        Assert.Equal([("X-Key", "k")], all.Headers.Pairs.Select(p => (p.Key, p.Value)));
+        Assert.Equal((true, "json", "{\"name\":\"Ada\"}"), (all.IsRaw, all.Language, all.Raw));
+        Assert.Equal((PostmanAuth.Basic, "ada", "pw"), (all.Current().Auth!.Type, all.Username, all.Password));
+        Assert.True(all.IsDirty);
+
+        // What the user sends is in the History, as it is written (no value of the environment's in its file).
+        var signIn = module.Open(module.Library.Collections.Single(c => c.Name == "Shop").Find("Sign in")!)!;
+        await signIn.SendCommand.ExecuteAsync(null);
+        await list.SendCommand.ExecuteAsync(null);
+        Assert.Equal(["List", "Sign in"], explorer.HistoryRows.Select(r => r.Name));
+        Assert.Equal(("{{baseUrl}}/login", "200", true), (explorer.HistoryRows[1].Url, explorer.HistoryRows[1].StatusText, explorer.HistoryRows[1].IsSuccess));
+        var history = File.ReadAllText(Path.Combine(karvon, "postman-history.json"));
+        Assert.Contains("{{baseUrl}}/orders/:id?day=friday", history);
+        Assert.DoesNotContain("127.0.0.1", history);
+        explorer.ShowPaneCommand.Execute("history");
+        Dispatcher.UIThread.RunJobs();
+        Snapshot(window, "postman-history");
+        // Opened from it, the request shows the response it had.
+        var earlier = explorer.HistoryRows[1].Entry.Result;
+        list.ShowTabCommand.Execute("params");
+        explorer.OpenHistory(explorer.HistoryRows[1]);
+        Assert.Same(signIn, vm.ActiveDocument);
+        Assert.Same(earlier, signIn.Result);
+        explorer.RemoveHistoryCommand.Execute(explorer.HistoryRows[0]);
+        Assert.Equal(["Sign in"], explorer.HistoryRows.Select(r => r.Name));
+        Assert.Single(new PostmanHistory(Path.Combine(karvon, "postman-history.json")).Entries);
+        explorer.ShowPaneCommand.Execute("collections");
+
+        // Save as Example: what came back, with the request as written, in the collection's file; listed and shown under it.
+        var saving = signIn.SaveExampleCommand.ExecuteAsync(null);
+        var naming = Assert.IsType<Karvon.Ui.InputDialog>(explorer.Dialog);
+        Assert.Equal("Sign in", naming.Text);
+        naming.Text = "Signed in";
+        naming.Confirm();
+        await saving;
+        var saved = PostmanCollection.Load(file).Find("Sign in")!.Node.Objects("response").ToList();
+        Assert.Equal(["An example", "Signed in"], saved.Select(e => e.Text("name")));
+        Assert.Equal((200, "{{baseUrl}}/login"), ((int)saved[1]["code"]!, saved[1]["originalRequest"]!["url"]!.Text("raw")));
+        Assert.Contains("abc123", saved[1].Text("body"));
+        var examples = Root("Shop").Children.Single(c => c.Title == "Sign in").Children;
+        Assert.Equal(["An example", "Signed in"], examples.Select(e => e.Title));
+        explorer.Open(examples[1]);
+        Assert.Equal(("Signed in", "200 OK", false), (signIn.Result!.Example, signIn.StatusText, signIn.CanSaveExample));
+        Assert.Equal("Example: Signed in", signIn.Summary);
+        var deleting = explorer.DeleteCommand.ExecuteAsync(examples[0]);
+        Assert.IsType<Karvon.Ui.ConfirmDialog>(explorer.Dialog).Confirm();
+        await deleting;
+        Assert.Equal(["Signed in"], PostmanCollection.Load(file).Find("Sign in")!.Node.Objects("response").Select(e => e.Text("name")));
+
+        // The pasted request and the rows edited in bulk, saved.
+        Assert.True(all.Save());
+        Assert.True(list.Save());
+        Assert.Equal(("PUT", "https://api.example.com/v1/people?team=7"), (PostmanCollection.Load(people.File).Find("All")!.Read().Method, PostmanCollection.Load(people.File).Find("All")!.Read().Url));
+        Assert.Equal(["X-Trace", "X-Off", "X-New"], PostmanCollection.Load(file).Find("Orders/List")!.Read().Headers.Select(h => h.Key));
+        await vm.CloseSolutionCoreAsync();
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task Files_opened_from_elsewhere_are_listed_until_they_are_removed_from_the_list()
     {
         var elsewhere = Folder();

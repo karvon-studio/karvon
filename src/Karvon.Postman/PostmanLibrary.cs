@@ -134,7 +134,7 @@ public sealed class PostmanLibrary(Func<string?> workspace, string listFile, Sea
         var collections = new List<PostmanCollection>();
         var environments = new List<PostmanEnvironment>();
         var problems = new List<(string, string)>();
-        foreach (var file in Files(root).Concat(Opened()).Distinct())
+        foreach (var file in Files(root).Concat(Files(Own)).Concat(Opened()).Distinct())
             try
             {
                 if (knownCollections.GetValueOrDefault(file) is { IsStale: false } collection && File.Exists(file))
@@ -228,8 +228,48 @@ public sealed class PostmanLibrary(Func<string?> workspace, string listFile, Sea
         File.WriteAllText(listFile, new JsonObject { ["files"] = new JsonArray([.. files.Distinct().Select(f => (JsonNode)f)]) }.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    /// <summary>Whether a file is listed because it was opened, not because it is in the folder.</summary>
-    public bool IsOpened(string file) => Opened().Contains(file) && !InWorkspace(file);
+    /// <summary>Whether a file is listed because it was opened, not because it is in the folder or Karvon's own.</summary>
+    public bool IsOpened(string file) => Opened().Contains(file) && !InWorkspace(file) && !IsOwn(file);
+
+    /// <summary>Karvon's own folder of collections and environments: those imported, and those made without a folder open.</summary>
+    string Own => Path.Combine(Path.GetDirectoryName(listFile)!, "postman");
+
+    /// <summary>Whether a file is Karvon's own (imported, or made without a folder open): listed wherever Karvon is.</summary>
+    public bool IsOwn(string file) => Path.GetFullPath(file).StartsWith(Path.GetFullPath(Own) + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Files imported, as Postman imports them: each a copy in Karvon's own folder (by its name), listed wherever Karvon is,
+    /// whatever becomes of the file it came from. Those that are not Postman's are why they are not.
+    /// </summary>
+    public async Task<(int Imported, string? Problem)> ImportAsync(IEnumerable<string> files)
+    {
+        var (imported, problem) = (0, (string?)null);
+        foreach (var file in files.Select(Path.GetFullPath))
+            try
+            {
+                if (IsOwn(file))
+                    continue;
+                var root = PostmanJson.Read(file);
+                string name, extension;
+                if (PostmanEnvironment.Is(root))
+                {
+                    var environment = PostmanEnvironment.Load(file, store);
+                    (name, extension) = (environment.Name, environment.IsGlobals ? PostmanEnvironment.GlobalsExtension : PostmanEnvironment.Extension);
+                }
+                else
+                    (name, extension) = (PostmanCollection.Load(file).Name, PostmanCollection.Extension);
+                var copy = NewFile(name, extension, own: true);
+                Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+                File.Copy(file, copy);
+                imported++;
+            }
+            catch (Exception ex) when (ex is PostmanException or IOException or UnauthorizedAccessException)
+            {
+                problem = $"{Path.GetFileName(file)}: {ex.Message}";
+            }
+        await RefreshAsync();
+        return (imported, problem);
+    }
 
     bool InWorkspace(string file) => workspace() is { } root && Path.GetFullPath(file).StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)) + Path.DirectorySeparatorChar, StringComparison.Ordinal);
 
@@ -266,9 +306,9 @@ public sealed class PostmanLibrary(Func<string?> workspace, string listFile, Sea
     }
 
     /// <summary>A file for a new collection or environment: the folder's postman folder (Karvon's own without one), by its name.</summary>
-    string NewFile(string name, string extension)
+    string NewFile(string name, string extension, bool own = false)
     {
-        var folder = workspace() is { } root ? Path.Combine(root, "postman") : Path.Combine(Path.GetDirectoryName(listFile)!, "postman");
+        var folder = !own && workspace() is { } root ? Path.Combine(root, "postman") : Own;
         var plain = string.Concat(name.Trim().Select(c => Path.GetInvalidFileNameChars().Contains(c) || c is '/' or '\\' or ':' ? '-' : c));
         for (var i = 1; ; i++)
         {

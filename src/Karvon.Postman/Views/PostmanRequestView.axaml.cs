@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using AvaloniaEdit;
 using Karvon.Editor;
@@ -40,7 +41,7 @@ public partial class PostmanRequestView : UserControl
                     set(vm, editor.Text);
             };
         }
-        foreach (var editor in new[] { BodyEditor, HeadersEditor, CookiesEditor, ConsoleEditor, RequestEditor })
+        foreach (var editor in new[] { BodyEditor, HeadersEditor, CookiesEditor, ConsoleEditor, RequestEditor, CodeEditor })
             ExplorerViews.SetUpReadOnly(editor);
         BodyEditor.ShowLineNumbers = true;
         Grammar(PreRequestEditor, "script.js");
@@ -78,15 +79,20 @@ public partial class PostmanRequestView : UserControl
         {
             _vm.PropertyChanged += OnVmChanged;
             _vm.Loaded += LoadTexts;
+            _vm.AskSavePath ??= SaveAsAsync;
+            _vm.Copy ??= CopyAsync;
         }
         LoadTexts();
         ShowResult();
+        ShowCode();
     }
 
     void OnVmChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(PostmanRequestDocument.Result))
+        if (e.PropertyName is nameof(PostmanRequestDocument.Result) or nameof(PostmanRequestDocument.BodyView))
             ShowResult();
+        else if (e.PropertyName is nameof(PostmanRequestDocument.CodeText) or nameof(PostmanRequestDocument.CodeLanguage))
+            ShowCode();
         else if (e.PropertyName == nameof(PostmanRequestDocument.CookiesText) && _vm is { HasResult: true } shown)
             CookiesEditor.Text = shown.CookiesText;
         else if (e.PropertyName == nameof(PostmanRequestDocument.Language))
@@ -111,12 +117,49 @@ public partial class PostmanRequestView : UserControl
     {
         if (_vm is not { HasResult: true } vm)
             return;
-        Grammar(BodyEditor, vm.BodyPath);
-        BodyEditor.Text = vm.BodyText;
+        Grammar(BodyEditor, vm.IsBodyRaw ? "response.txt" : vm.BodyPath);
+        BodyEditor.Text = vm.IsBodyRaw ? vm.RawText : vm.BodyText;
         HeadersEditor.Text = vm.HeadersText;
         CookiesEditor.Text = vm.CookiesText;
         ConsoleEditor.Text = vm.ConsoleText;
         RequestEditor.Text = vm.RequestText;
+    }
+
+    void ShowCode()
+    {
+        if (_vm is not { } vm)
+            return;
+        Grammar(CodeEditor, vm.CodeLanguage switch
+        {
+            Karvon.Postman.PostmanCode.CSharp => "code.cs",
+            Karvon.Postman.PostmanCode.Python => "code.py",
+            Karvon.Postman.PostmanCode.JavaScript => "code.js",
+            Karvon.Postman.PostmanCode.Http => "code.txt",
+            _ => "code.sh",
+        });
+        if (CodeEditor.Text != vm.CodeText)
+            CodeEditor.Text = vm.CodeText;
+    }
+
+    async void OnCopyBody(object? sender, RoutedEventArgs e)
+    {
+        if (BodyEditor.Text.Length > 0)
+            await CopyAsync(BodyEditor.Text);
+    }
+
+    async Task CopyAsync(string text)
+    {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(text);
+    }
+
+    /// <summary>Where to save a response: asked in the window it is in.</summary>
+    async Task<string?> SaveAsAsync(string suggestedName)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+            return null;
+        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions { SuggestedFileName = suggestedName, ShowOverwritePrompt = true });
+        return file is null ? null : Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(file);
     }
 
     /// <summary>The editor highlighted as a file of this name is.</summary>

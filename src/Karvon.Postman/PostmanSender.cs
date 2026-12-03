@@ -9,6 +9,9 @@ namespace Karvon.Postman;
 /// <summary>What a request sent got back: the exchange, its tests, what its scripts printed, and what it lacked.</summary>
 public sealed record PostmanResult(string Path, HttpExchange Exchange)
 {
+    /// <summary>The example's name, when it is one saved with the request (not a response that came now).</summary>
+    public string? Example { get; init; }
+
     public IReadOnlyList<PostmanTest> Tests { get; init; } = [];
 
     public IReadOnlyList<string> Console { get; init; } = [];
@@ -191,7 +194,7 @@ public sealed class PostmanSender(PostmanEnvironment? environment, PostmanEnviro
 
     /// <summary>What came back as the caller may have it: an agent gets the request as it was written, and none of the user's values in the answer.</summary>
     HttpExchange Seen(HttpExchange exchange, PostmanOutgoing shown, PostmanScope scope, IEnumerable<string> derived) => Agent is null ? exchange
-        : PostmanMasks.Hide(exchange, scope.Used, derived) with { Url = shown.Url, RequestHeaders = shown.Headers, RequestBody = shown.Body };
+        : PostmanMasks.Hide(exchange, scope.Used, derived) with { Url = shown.Url, RequestHeaders = shown.Headers, RequestBody = shown.Body, Bytes = null };
 
     /// <summary>Requests run in their order (or as setNextRequest says), as many times as asked; each result as it comes.</summary>
     public async Task<IReadOnlyList<PostmanResult>> RunAsync(IReadOnlyList<PostmanItem> requests, PostmanRunOptions options, Action<PostmanResult>? done = null, CancellationToken ct = default)
@@ -206,6 +209,8 @@ public sealed class PostmanSender(PostmanEnvironment? environment, PostmanEnviro
                 if (results.Count == MaxRequests)
                     return results;
                 var result = await SendAsync(requests[i], ct: ct, iteration: iteration, iterations: options.Iterations, data: at == 0 ? null : options.Data[at - 1], row: at);
+                // A run keeps its responses as text: their bytes (a PDF each time) would fill the memory over 2000 requests.
+                result = result with { Exchange = result.Exchange with { Bytes = null } };
                 results.Add(result);
                 done?.Invoke(result);
                 if (!result.Succeeded && options.StopOnFailure)
@@ -477,7 +482,8 @@ public sealed class PostmanSender(PostmanEnvironment? environment, PostmanEnviro
         ?? (item.Parent is { } folder ? folder.EffectiveAuth() : PostmanAuth.Read(item.Collection.Root["auth"]));
 
     /// <summary>The sign-in, as a header (or the query); the URL with it. A digest's and NTLM's wait for the server's challenge.</summary>
-    async Task<string> SignInAsync(PostmanAuth? auth, PostmanScope scope, Func<string, string> put, string method, List<(string Name, string Value)> headers, Func<string, bool> has, string url, byte[] body, CancellationToken ct)
+    async Task<string> SignInAsync(PostmanAuth? auth, PostmanScope scope, Func<string, string> put, string method, List<(string Name, string Value)> headers, Func<string, bool> has, string url, byte[] body, CancellationToken ct,
+        bool ask = true)
     {
         switch (auth?.Type)
         {
@@ -512,9 +518,11 @@ public sealed class PostmanSender(PostmanEnvironment? environment, PostmanEnviro
                     if (OAuth is null)
                         throw new PostmanException("Its OAuth 2.0 sign-in has no access token.");
                     // An agent's call sends with the token there is: what asks the server for one is the user's.
-                    access = Agent is null ? await OAuth.ForAsync(auth, put, to => RefusedAsync(to, scope), ct)
+                    access = Agent is null && ask ? await OAuth.ForAsync(auth, put, to => RefusedAsync(to, scope), ct)
                         : OAuth.Token(auth, put) is { IsExpired: false } kept ? kept.AccessToken
-                        : throw new PostmanException("Its OAuth 2.0 sign-in has no access token (or it ended): the user gets one in Karvon.");
+                        : throw new PostmanException(Agent is null
+                            ? "Its OAuth 2.0 sign-in has no access token yet: send the request once to get one."
+                            : "Its OAuth 2.0 sign-in has no access token (or it ended): the user gets one in Karvon.");
                     scope.Use(AccessToken, access);
                 }
                 if (auth["addTokenTo"] == "queryParams")
@@ -532,6 +540,83 @@ public sealed class PostmanSender(PostmanEnvironment? environment, PostmanEnviro
             default:
                 throw new PostmanException($"Its sign-in ({auth.Type}) is not one Karvon sends: bearer, basic, API key, OAuth 2.0, AWS, digest and NTLM are.");
         }
+    }
+
+    /// <summary>
+    /// The request as Postman's Code writes it (the user's, never an agent's): the variables' values put in, its sign-in as a
+    /// header (an OAuth 2.0 token there is, never one asked for), its body as text and a form's files by their paths. No
+    /// script runs and nothing is sent.
+    /// </summary>
+    public async Task<PostmanSnippet> SnippetAsync(PostmanItem item, PostmanRequest request, CancellationToken ct = default)
+    {
+        if (Agent is not null)
+            throw new InvalidOperationException("An agent gets no request with the user's values.");
+        var scope = new PostmanScope(item.Collection, environment, globals, Local, null, null);
+        string Put(string text) => scope.Put(text);
+        var url = UrlOf(request, Put);
+        var headers = request.Headers.Where(h => h.Enabled && h.Key.Trim().Length > 0).Select(h => (Name: Put(h.Key).Trim(), Value: Put(h.Value))).ToList();
+        bool Has(string name) => headers.Any(h => h.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        void Type(string type)
+        {
+            if (!Has("Content-Type"))
+                headers.Add(("Content-Type", type));
+        }
+        string Full(string path) => Path.GetFullPath(path.Length == 0 ? "." : path, Folder ?? Directory.GetCurrentDirectory());
+        var body = request.Body;
+        string? text = null, file = null;
+        List<PostmanSnippetPart> form = [];
+        switch (body.Mode)
+        {
+            case PostmanBody.RawMode:
+                text = Put(body.Raw);
+                Type(body.Language switch { "json" => "application/json", "xml" => "application/xml", "html" => "text/html", "javascript" => "application/javascript", _ => "text/plain" });
+                break;
+            case PostmanBody.UrlEncoded or PostmanBody.FormData:
+                form = [.. body.Pairs.Where(p => p.Enabled && p.Key.Length > 0).Select(p => new PostmanSnippetPart(Put(p.Key), p.IsFile ? Full(Put(p.Value)) : Put(p.Value), p.IsFile))];
+                if (body.Mode == PostmanBody.UrlEncoded)
+                {
+                    text = string.Join('&', form.Select(p => $"{Encode(p.Name)}={Encode(p.Value)}"));
+                    Type("application/x-www-form-urlencoded");
+                }
+                else
+                    // Its own Content-Type has the boundary.
+                    headers.RemoveAll(h => h.Name.Equals("Content-Type", StringComparison.OrdinalIgnoreCase));
+                break;
+            case PostmanBody.GraphQl:
+                var query = new JsonObject { ["query"] = Put(body.Query) };
+                if (Put(body.Variables).Trim() is { Length: > 0 } variables)
+                    try
+                    {
+                        query["variables"] = JsonNode.Parse(variables);
+                    }
+                    catch (System.Text.Json.JsonException)
+                    {
+                        query["variables"] = variables;
+                    }
+                text = query.ToJsonString();
+                Type("application/json");
+                break;
+            case PostmanBody.FileMode:
+                file = Full(Put(body.File));
+                Type("application/octet-stream");
+                break;
+        }
+        var auth = request.Auth ?? Inherited(item);
+        string? note = auth?.Type switch
+        {
+            PostmanAuth.Digest => "Its digest sign-in is answered when the server asks for it: it is not in the code.",
+            PostmanAuth.Ntlm => "Its NTLM sign-in is answered when the server asks for it: it is not in the code.",
+            _ => null,
+        };
+        try
+        {
+            url = await SignInAsync(auth, scope, Put, request.Method, headers, Has, url, text is null ? [] : Encoding.UTF8.GetBytes(text), ct, ask: false);
+        }
+        catch (PostmanException ex)
+        {
+            note = ex.Message;
+        }
+        return new PostmanSnippet(request.Method, url, headers, body.Mode, text, form, file) { Note = note };
     }
 
     (HttpContent? Content, string? Text) Content(PostmanBody body, Func<string, string> put, List<(string Name, string Value)> headers, Func<string, bool> has)

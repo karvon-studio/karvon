@@ -25,6 +25,9 @@ public interface IPostmanHost
 
     Task<bool?> ConfirmAsync(string title, string message);
 
+    /// <summary>A text asked of the user (a name), over the window; null when they cancel.</summary>
+    Task<string?> AskAsync(string title, string label, string initial);
+
     /// <summary>The vault made ready for environments' values: the user is asked for its passphrase, or to set one.</summary>
     Task<bool> OpenSealedAsync();
 
@@ -33,6 +36,9 @@ public interface IPostmanHost
 
     PostmanCookies Cookies { get; }
 
+    /// <summary>The requests the user sent (Postman's History).</summary>
+    PostmanHistory History { get; }
+
     PostmanOAuth OAuth { get; }
 
     void ShowCookies();
@@ -40,6 +46,12 @@ public interface IPostmanHost
     Task<IReadOnlyList<string>> PickFilesAsync(string title);
 
     void OpenFile(string path);
+
+    /// <summary>The page a module shows such a file in (a PDF, a picture), for a response's preview; null when none shows it.</summary>
+    DocumentTab? ViewOf(string path);
+
+    /// <summary>A file opened with the system's program for it: a response's HTML page in the browser.</summary>
+    void OpenOutside(string path);
 
     void Status(string text);
 }
@@ -159,6 +171,61 @@ public sealed partial class PostmanRows(bool fixedKeys = false, bool canBeFiles 
         AddEmpty();
         _loading = false;
         Counted();
+        if (IsBulk && !_bulking)
+            ShowBulk();
+    }
+
+    // ---- Bulk Edit, as Postman's: a "key:value" line each, "//" before one that is off ----------------------------
+
+    bool _bulking;
+
+    [ObservableProperty]
+    public partial bool IsBulk { get; private set; }
+
+    [ObservableProperty]
+    public partial string BulkText { get; set; } = "";
+
+    [RelayCommand]
+    void ToggleBulk()
+    {
+        if (fixedKeys)
+            return;
+        if (!IsBulk)
+            ShowBulk();
+        IsBulk = !IsBulk;
+    }
+
+    void ShowBulk()
+    {
+        _bulking = true;
+        BulkText = string.Join('\n', Pairs.Select(p => (p.Enabled ? "" : "//") + p.Key + ":" + p.Value));
+        _bulking = false;
+    }
+
+    /// <summary>The text typed is the rows at once: a row's description and kind (a file) stay with its key.</summary>
+    partial void OnBulkTextChanged(string value)
+    {
+        if (_bulking || !IsBulk)
+            return;
+        var before = Pairs.GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.First());
+        var pairs = new List<PostmanPair>();
+        foreach (var line in value.Split('\n'))
+        {
+            var text = line.TrimEnd('\r');
+            if (text.Trim().Length == 0)
+                continue;
+            var enabled = !text.TrimStart().StartsWith("//", StringComparison.Ordinal);
+            if (!enabled)
+                text = text.TrimStart()[2..];
+            var colon = text.IndexOf(':');
+            var (key, item) = colon < 0 ? (text.Trim(), "") : (text[..colon].Trim(), text[(colon + 1)..].TrimStart());
+            var was = before.GetValueOrDefault(key);
+            pairs.Add(new PostmanPair(key, item) { Enabled = enabled, Description = was?.Description ?? "", IsFile = was?.IsFile ?? false });
+        }
+        _bulking = true;
+        Load(pairs);
+        _bulking = false;
+        Edited?.Invoke();
     }
 
     void AddEmpty()

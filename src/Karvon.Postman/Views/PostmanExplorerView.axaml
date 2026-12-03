@@ -28,22 +28,61 @@
       <StackPanel Orientation="Horizontal" Spacing="2">
         <Button Name="NewCollectionButton" Classes="tbi" Command="{Binding NewCollectionCommand}" v:Loc.Tip="New Collection…"><v:VsIcon Kind="Plus" /></Button>
         <Button Classes="tbi" Command="{Binding NewEnvironmentCommand}" v:Loc.Tip="New Environment…"><v:VsIcon Kind="Globe" /></Button>
-        <Button Classes="tbi" Command="{Binding OpenFilesCommand}" v:Loc.Tip="Open Collections and Environments…"><v:VsIcon Kind="Open" /></Button>
+        <Button Name="ImportButton" Classes="tbi" Command="{Binding ImportCommand}" v:Loc.Tip="Import Collections and Environments… (copies kept in Karvon)"><v:VsIcon Kind="Download" /></Button>
+        <Button Classes="tbi" Command="{Binding OpenFilesCommand}" v:Loc.Tip="Open Collections and Environments where they are…"><v:VsIcon Kind="Open" /></Button>
         <Button Classes="tbi" Command="{Binding CookiesCommand}" v:Loc.Tip="Cookies"><v:VsIcon Kind="History" /></Button>
         <Button Classes="tbi" Command="{Binding RefreshCommand}" v:Loc.Tip="Refresh"><v:VsIcon Kind="Refresh" /></Button>
       </StackPanel>
     </Border>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,4,4">
+      <Button Name="CollectionsTab" Classes="dkTab" Classes.selected="{Binding !IsHistory}" Command="{Binding ShowPaneCommand}" CommandParameter="collections" v:Loc.Content="Collections" />
+      <Button Name="HistoryTab" Classes="dkTab" Classes.selected="{Binding IsHistory}" Command="{Binding ShowPaneCommand}" CommandParameter="history" v:Loc.Content="History" />
+    </StackPanel>
     <ComboBox Name="EnvironmentBox" DockPanel.Dock="Top" Margin="4,0,4,4" HorizontalAlignment="Stretch" ItemsSource="{Binding Environments}" SelectedItem="{Binding Environment}"
               v:Loc.Tip="The environment requests are sent with" IsVisible="{Binding !IsEmpty}" />
     <TextBox Name="FilterBox" DockPanel.Dock="Top" Classes="search" Margin="4,0,4,4" Text="{Binding Filter}" v:Loc.PlaceholderText="Search requests" IsVisible="{Binding !IsEmpty}" />
 
     <Panel>
+      <DockPanel IsVisible="{Binding IsHistory}">
+        <Button DockPanel.Dock="Top" Name="ClearHistoryButton" Classes="dkTab" HorizontalAlignment="Right" Padding="6,2" FontSize="11.5" Command="{Binding ClearHistoryCommand}"
+                IsVisible="{Binding HasHistory}" v:Loc.Content="Clear History" />
+        <Panel>
+          <TextBlock v:Loc.Text="The requests you send are listed here, the latest first." Classes="dkMuted" Margin="12,10" TextWrapping="Wrap" IsVisible="{Binding !HasHistory}" />
+          <ListBox Name="HistoryList" ItemsSource="{Binding HistoryRows}" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pvm:PostmanHistoryRow">
+                <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent" ToolTip.Tip="{Binding Detail}">
+                  <Grid.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem v:Loc.Header="Open" Command="{Binding $parent[ListBox].((pvm:PostmanExplorerViewModel)DataContext).OpenHistoryCommand}" CommandParameter="{Binding}" />
+                      <MenuItem v:Loc.Header="Remove from History" Command="{Binding $parent[ListBox].((pvm:PostmanExplorerViewModel)DataContext).RemoveHistoryCommand}" CommandParameter="{Binding}" />
+                    </ContextMenu>
+                  </Grid.ContextMenu>
+                  <TextBlock Text="{Binding MethodText}" Width="42" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"
+                             Foreground="{Binding Method, Converter={x:Static hvm:HttpConverters.MethodBrush}}" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Url}" Classes="dkMuted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Spacing="1">
+                    <Border Classes="pill" Classes.green="{Binding IsSuccess}" Classes.red="{Binding IsFailure}" HorizontalAlignment="Right">
+                      <TextBlock Text="{Binding StatusText}" FontSize="10.5" />
+                    </Border>
+                    <TextBlock Text="{Binding When}" Classes="dkMuted" FontSize="10.5" HorizontalAlignment="Right" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+      <Panel IsVisible="{Binding !IsHistory}">
       <StackPanel IsVisible="{Binding IsEmpty}" Margin="12,10" Spacing="8">
         <TextBlock v:Loc.Text="No Postman collections here" FontWeight="SemiBold" />
         <TextBlock Classes="dkMuted" TextWrapping="Wrap"
-                   v:Loc.Text="Collections and environments are found in the open folder (*.postman_collection.json, *.postman_environment.json, as Postman exports them). Open others, or make a new one: it is a Postman v2.1 file, which Postman imports." />
+                   v:Loc.Text="Collections and environments are found in the open folder (*.postman_collection.json, *.postman_environment.json, as Postman exports them). Import others (Karvon keeps a copy), or make a new one: it is a Postman v2.1 file, which Postman imports." />
         <Button Classes="dkPrimary" HorizontalAlignment="Left" Command="{Binding NewCollectionCommand}" v:Loc.Content="New Collection…" />
-        <Button Classes="dkOutline" HorizontalAlignment="Left" Command="{Binding OpenFilesCommand}" v:Loc.Content="Open Files…" />
+        <Button Classes="dkOutline" HorizontalAlignment="Left" Command="{Binding ImportCommand}" v:Loc.Content="Import…" />
       </StackPanel>
 
       <TreeView Name="Tree" ItemsSource="{Binding Roots}" SelectedItem="{Binding Selected}" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -60,7 +99,11 @@
                   <MenuItem v:Loc.Header="New Folder…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).NewFolderCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsContainer}" />
                   <MenuItem v:Loc.Header="Rename…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanRename}" />
                   <MenuItem v:Loc.Header="Duplicate" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DuplicateCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsItem}" />
+                  <MenuItem v:Loc.Header="Copy" InputGesture="Ctrl+C" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).CopyCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsItem}" />
+                  <MenuItem v:Loc.Header="Paste" InputGesture="Ctrl+V" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).PasteCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanPasteIn}" />
+                  <MenuItem v:Loc.Header="Copy as cURL" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).CopyAsCurlCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsRequest}" />
                   <MenuItem v:Loc.Header="Open JSON" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).OpenFileCommand}" CommandParameter="{Binding}" IsVisible="{Binding HasFile}" />
+                  <MenuItem v:Loc.Header="Import into Karvon" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).ImportOpenedCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsOpened}" />
                   <MenuItem v:Loc.Header="Remove from the List" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsOpened}" />
                   <MenuItem v:Loc.Header="Delete…" Command="{Binding $parent[TreeView].((pvm:PostmanExplorerViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanDelete}" />
                 </ContextMenu>
@@ -75,6 +118,7 @@
           </TreeDataTemplate>
         </TreeView.DataTemplates>
       </TreeView>
+      </Panel>
     </Panel>
   </DockPanel>
 </UserControl>

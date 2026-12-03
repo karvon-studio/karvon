@@ -79,6 +79,11 @@ public sealed partial class PostmanModule : KarvonModule, IPostmanHost
     /// <summary>The user's cookies.</summary>
     public PostmanCookies Cookies => _cookies ??= new PostmanCookies(Store);
 
+    PostmanHistory? _history;
+
+    /// <summary>The requests the user sent, kept beside the list of files opened (Karvon's own folder).</summary>
+    public PostmanHistory History => _history ??= new PostmanHistory(Path.Combine(Path.GetDirectoryName(ListFile)!, "postman-history.json"));
+
     PostmanOAuth? _oauth;
 
     public PostmanOAuth OAuth => _oauth ??= new PostmanOAuth(Store, OpenBrowser ?? (uri => Workbench.OpenUrl(uri.AbsoluteUri)), (title, label) => EnsureExplorer().AskAsync(title, label));
@@ -258,9 +263,22 @@ public sealed partial class PostmanModule : KarvonModule, IPostmanHost
 
     Task<bool?> IPostmanHost.ConfirmAsync(string title, string message) => Workbench.ConfirmAsync(title, message);
 
+    Task<string?> IPostmanHost.AskAsync(string title, string label, string initial) => EnsureExplorer().AskAsync(title, label, initial);
+
     Task<IReadOnlyList<string>> IPostmanHost.PickFilesAsync(string title) => Workbench.PickFilesAsync(title);
 
     void IPostmanHost.OpenFile(string path) => Workbench.OpenFile(path);
+
+    DocumentTab? IPostmanHost.ViewOf(string path) => Workbench.ViewOf(path);
+
+    void IPostmanHost.OpenOutside(string path)
+    {
+        var uri = new Uri(path);
+        if (OpenBrowser is { } open)
+            open(uri);
+        else
+            Workbench.OpenUrl(uri.AbsoluteUri);
+    }
 
     void IPostmanHost.Status(string text) => Workbench.Status(text);
 

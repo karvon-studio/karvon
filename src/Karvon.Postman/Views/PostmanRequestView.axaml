@@ -28,6 +28,31 @@
     </Style>
   </UserControl.Styles>
 
+  <DockPanel>
+  <!-- Code, as Postman's </> panel -->
+  <Border DockPanel.Dock="Right" Width="440" IsVisible="{Binding IsCodeOpen}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1,0,0,0" Padding="12,10,12,8">
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top">
+        <Button DockPanel.Dock="Right" Classes="tbi" Command="{Binding ToggleCodeCommand}" v:Loc.Tip="Close"><v:VsIcon Kind="Close" /></Button>
+        <TextBlock v:Loc.Text="Code snippet" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,8,0,6">
+        <ComboBox Name="CodeLanguageBox" ItemsSource="{x:Static pvm:PostmanRequestDocument.CodeLanguages}" SelectedItem="{Binding CodeLanguage}" HorizontalAlignment="Stretch" />
+        <Button Grid.Column="1" Name="CopyCodeButton" Classes="dkOutline" Margin="6,0,0,0" Command="{Binding CopyCodeCommand}" v:Loc.Tip="Copy the code">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <v:VsIcon Kind="Copy" Width="13" Height="13" />
+            <TextBlock v:Loc.Text="Copy" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <TextBlock DockPanel.Dock="Top" Text="{Binding CodeNote}" Foreground="{kt:ThemeBrush '#E2C08D'}" TextWrapping="Wrap" Margin="0,0,0,6"
+                 IsVisible="{Binding CodeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock DockPanel.Dock="Bottom" Classes="dkMuted" FontSize="11.5" TextWrapping="Wrap" Margin="0,6,0,0"
+                 v:Loc.Text="The environment's values are in it, as Postman's code has them: whoever gets it, gets them." />
+      <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ae:TextEditor Name="CodeEditor" WordWrap="True" /></Border>
+    </DockPanel>
+  </Border>
+
   <Grid RowDefinitions="Auto,Auto,*,4,*" Margin="17,10,17,8">
     <!-- Where it is, the environment, saved -->
     <DockPanel>
@@ -36,6 +61,12 @@
           <v:VsIcon Kind="Globe" Width="13" Height="13" />
           <TextBlock Text="{Binding EnvironmentText}" Classes="dkMuted" VerticalAlignment="Center" />
         </StackPanel>
+        <Button Name="CodeButton" Classes="dkOutline" Classes.selected="{Binding IsCodeOpen}" Command="{Binding ToggleCodeCommand}" v:Loc.Tip="Code: the request as cURL, C#, Python or JavaScript">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <v:VsIcon Kind="CodeBrackets" Width="13" Height="13" />
+            <TextBlock v:Loc.Text="Code" />
+          </StackPanel>
+        </Button>
         <Button Name="SaveButton" Classes="dkOutline" Command="{Binding SaveRequestCommand}" IsEnabled="{Binding IsDirty}" v:Loc.Tip="Save to the collection (Ctrl+S)">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock v:Loc.Text="Save" />
@@ -187,6 +218,13 @@
         <TextBlock v:Loc.Text="Send the request to see what comes back." Classes="dkMuted" IsVisible="{Binding !IsSending}" />
       </StackPanel>
       <DockPanel IsVisible="{Binding HasResult}" Margin="0,4,0,0">
+        <Button DockPanel.Dock="Top" Name="SaveExampleButton" Classes="dkOutline" HorizontalAlignment="Right" Margin="0,-2,0,-26" Padding="8,3" FontSize="12"
+                Command="{Binding SaveExampleCommand}" IsVisible="{Binding CanSaveExample}" v:Loc.Tip="Save what came back with the request, in its collection (Postman's examples)">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <v:VsIcon Kind="PlanDoc" Width="12" Height="12" />
+            <TextBlock v:Loc.Text="Save as Example" />
+          </StackPanel>
+        </Button>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8">
           <Border Classes="pill" Classes.green="{Binding IsSuccess}" Classes.red="{Binding IsFailure}">
             <TextBlock Name="Status" Text="{Binding StatusText}" MaxWidth="700" TextTrimming="CharacterEllipsis" />
@@ -210,7 +248,35 @@
         <TextBlock DockPanel.Dock="Top" Text="{Binding ScriptError}" Foreground="{kt:ThemeBrush '#F48771'}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding ScriptError, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <TextBlock DockPanel.Dock="Top" Text="{Binding MissingText}" Foreground="{kt:ThemeBrush '#E2C08D'}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding MissingText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Panel Margin="0,6,0,0">
-          <ae:TextEditor Name="BodyEditor" IsVisible="{Binding IsResponseBody}" WordWrap="True" />
+          <DockPanel IsVisible="{Binding IsResponseBody}">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                <Button Name="CopyBodyButton" Classes="tbi" Click="OnCopyBody" IsVisible="{Binding !IsBodyPreview}" v:Loc.Tip="Copy the body"><v:VsIcon Kind="Copy" /></Button>
+                <Button Name="SaveResponseButton" Classes="tbi" Command="{Binding SaveResponseCommand}" IsEnabled="{Binding CanSaveResponse}" v:Loc.Tip="Save Response to a File…"><v:VsIcon Kind="Save" /></Button>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <Button Name="PrettyButton" Classes="dkTab" Classes.selected="{Binding IsBodyPretty}" Command="{Binding ShowBodyViewCommand}" CommandParameter="pretty" v:Loc.Content="Pretty" />
+                <Button Name="RawButton" Classes="dkTab" Classes.selected="{Binding IsBodyRaw}" Command="{Binding ShowBodyViewCommand}" CommandParameter="raw" v:Loc.Content="Raw" />
+                <Button Name="PreviewButton" Classes="dkTab" Classes.selected="{Binding IsBodyPreview}" Command="{Binding ShowBodyViewCommand}" CommandParameter="preview" v:Loc.Content="Preview" />
+              </StackPanel>
+            </DockPanel>
+            <Panel>
+              <ae:TextEditor Name="BodyEditor" IsVisible="{Binding !IsBodyPreview}" WordWrap="True" />
+              <Panel IsVisible="{Binding IsBodyPreview}">
+                <ContentControl Name="PreviewHost" Content="{Binding Preview}" />
+                <StackPanel IsVisible="{Binding PreviewText, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="480">
+                  <TextBlock Name="PreviewMessage" Text="{Binding PreviewText}" Classes="dkMuted" TextWrapping="Wrap" TextAlignment="Center" />
+                  <Button Name="OpenOutsideButton" Classes="dkOutline" HorizontalAlignment="Center" Command="{Binding OpenOutsideCommand}" IsVisible="{Binding CanOpenOutside}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <v:VsIcon Kind="OpenExternal" Width="13" Height="13" />
+                      <TextBlock v:Loc.Text="Open in Browser" IsVisible="{Binding IsHtml}" />
+                      <TextBlock v:Loc.Text="Open with Its Program" IsVisible="{Binding !IsHtml}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Panel>
+            </Panel>
+          </DockPanel>
           <ae:TextEditor Name="HeadersEditor" IsVisible="{Binding IsResponseHeaders}" />
           <DockPanel IsVisible="{Binding IsResponseCookies}">
             <Button DockPanel.Dock="Bottom" Classes="dkOutline" HorizontalAlignment="Left" Margin="0,6,0,0" Command="{Binding ShowCookiesCommand}" v:Loc.Content="All Cookies" />
@@ -240,4 +306,5 @@
       </DockPanel>
     </Panel>
   </Grid>
+  </DockPanel>
 </UserControl>
