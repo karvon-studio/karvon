@@ -113,7 +113,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
     /// <summary>A pane on the document, with everything the editor does: the first one, and the second after Window > Split.</summary>
     TextEditor CreateView(double fontSize, out TextMate.Installation? textMate)
     {
-        var editor = new TextEditor
+        var editor = new KarvonTextEditor
         {
             Document = Document,
             ShowLineNumbers = true,

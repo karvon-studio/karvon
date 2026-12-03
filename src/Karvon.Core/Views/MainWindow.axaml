@@ -7,7 +7,7 @@
         xmlns:v="using:Karvon.Views"
         xmlns:mod="using:Karvon.Modules"
         xmlns:diag="using:Karvon.Diagnostics"
-        xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
+        xmlns:ae="https://github.com/avaloniaui/avaloniaedit" xmlns:ke="using:Karvon.Editor"
         x:Class="Karvon.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="{Binding WindowTitle}"
@@ -719,7 +719,7 @@
                       <Button Classes="tbi" Click="OnClearOutput" v:Loc.Tip="Clear All"><v:VsIcon Kind="ClearAll" /></Button>
                     </StackPanel>
                   </Border>
-                  <ae:TextEditor Name="OutputEditor"
+                  <ke:KarvonTextEditor Name="OutputEditor"
                                  Document="{Binding SelectedOutput.Document}"
                                  IsReadOnly="True"
                                  FontFamily="{StaticResource VsCodeFont}"

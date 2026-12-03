@@ -2,7 +2,7 @@
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
-             xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
+             xmlns:ae="https://github.com/avaloniaui/avaloniaedit" xmlns:ke="using:Karvon.Editor"
              xmlns:kvm="using:Karvon.Kubernetes.ViewModels"
              x:Class="Karvon.Kubernetes.Views.KubePageView"
              x:DataType="kvm:KubePageViewModel">
@@ -208,14 +208,14 @@
           <Button Classes="dkLink" v:Loc.Content="Clear" Command="{Binding ClearLogsCommand}" VerticalAlignment="Center" />
         </StackPanel>
         <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-          <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+          <ke:KarvonTextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                          Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="False" />
         </Border>
       </DockPanel>
 
       <!-- Its YAML (a secret described) -->
       <Border IsVisible="{Binding IsYaml}" Margin="11,8" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="YamlEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+        <ke:KarvonTextEditor Name="YamlEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                        Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ShowLineNumbers="True" />
       </Border>
 

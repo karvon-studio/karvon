@@ -188,7 +188,7 @@ public sealed class DiffView : DockPanel
 
     TextEditor CreateSide(string filePath, IReadOnlyList<string> lines, IReadOnlyList<(int Start, int Length)> spans, bool left)
     {
-        var editor = new TextEditor
+        var editor = new KarvonTextEditor
         {
             Document = new TextDocument(string.Join("\n", lines)),
             IsReadOnly = true,

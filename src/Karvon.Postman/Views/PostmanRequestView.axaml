@@ -2,7 +2,7 @@
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
-             xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
+             xmlns:ae="https://github.com/avaloniaui/avaloniaedit" xmlns:ke="using:Karvon.Editor"
              xmlns:hvm="using:Karvon.Http.ViewModels"
              xmlns:p="using:Karvon.Postman"
              xmlns:pv="using:Karvon.Postman.Views"
@@ -49,7 +49,7 @@
                  IsVisible="{Binding CodeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock DockPanel.Dock="Bottom" Classes="dkMuted" FontSize="11.5" TextWrapping="Wrap" Margin="0,6,0,0"
                  v:Loc.Text="The environment's values are in it, as Postman's code has them: whoever gets it, gets them." />
-      <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ae:TextEditor Name="CodeEditor" WordWrap="True" /></Border>
+      <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ke:KarvonTextEditor Name="CodeEditor" WordWrap="True" /></Border>
     </DockPanel>
   </Border>
 
@@ -183,7 +183,7 @@
             <TextBlock v:Loc.Text="This request has no body." Classes="dkMuted" IsVisible="{Binding IsNoBody}" />
             <ScrollViewer IsVisible="{Binding IsFormData}"><pv:PostmanRowsView DataContext="{Binding FormData}" /></ScrollViewer>
             <ScrollViewer IsVisible="{Binding IsUrlEncoded}"><pv:PostmanRowsView DataContext="{Binding Form}" /></ScrollViewer>
-            <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1" IsVisible="{Binding IsRaw}"><ae:TextEditor Name="RawEditor" ShowLineNumbers="True" /></Border>
+            <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1" IsVisible="{Binding IsRaw}"><ke:KarvonTextEditor Name="RawEditor" ShowLineNumbers="True" /></Border>
             <StackPanel IsVisible="{Binding IsBinary}" Spacing="4">
               <TextBlock v:Loc.Text="The file's path (from the open folder, or a full one)" Classes="dkMuted" />
               <TextBox Classes="dkField" Text="{Binding BodyFile}" />
@@ -191,19 +191,19 @@
             <Grid ColumnDefinitions="3*,8,2*" RowDefinitions="Auto,*" IsVisible="{Binding IsGraphQl}">
               <TextBlock v:Loc.Text="Query" Classes="dkMuted" />
               <TextBlock Grid.Column="2" v:Loc.Text="Variables" Classes="dkMuted" />
-              <Border Grid.Row="1" BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ae:TextEditor Name="QueryEditor" ShowLineNumbers="True" /></Border>
-              <Border Grid.Row="1" Grid.Column="2" BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ae:TextEditor Name="VariablesEditor" /></Border>
+              <Border Grid.Row="1" BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ke:KarvonTextEditor Name="QueryEditor" ShowLineNumbers="True" /></Border>
+              <Border Grid.Row="1" Grid.Column="2" BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ke:KarvonTextEditor Name="VariablesEditor" /></Border>
             </Grid>
           </Panel>
         </DockPanel>
 
         <DockPanel IsVisible="{Binding IsPreRequest}">
           <TextBlock DockPanel.Dock="Bottom" Classes="dkMuted" FontSize="11.5" Margin="0,4,0,0" v:Loc.Text="Runs before the request is sent: pm.environment.set(&quot;name&quot;, value), pm.request.headers.add({ key, value }), pm.sendRequest(…)." TextWrapping="Wrap" />
-          <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ae:TextEditor Name="PreRequestEditor" ShowLineNumbers="True" /></Border>
+          <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ke:KarvonTextEditor Name="PreRequestEditor" ShowLineNumbers="True" /></Border>
         </DockPanel>
         <DockPanel IsVisible="{Binding IsTests}">
           <TextBlock DockPanel.Dock="Bottom" Classes="dkMuted" FontSize="11.5" Margin="0,4,0,0" v:Loc.Text="Runs on what came back: pm.test(&quot;it is OK&quot;, () => pm.response.to.have.status(200)); pm.expect(pm.response.json().id).to.be.above(0)." TextWrapping="Wrap" />
-          <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ae:TextEditor Name="TestsEditor" ShowLineNumbers="True" /></Border>
+          <Border BorderBrush="{kt:ThemeBrush '#2B2B2F'}" BorderThickness="1"><ke:KarvonTextEditor Name="TestsEditor" ShowLineNumbers="True" /></Border>
         </DockPanel>
         <TextBox IsVisible="{Binding IsDocs}" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" />
       </Panel>
@@ -261,7 +261,7 @@
               </StackPanel>
             </DockPanel>
             <Panel>
-              <ae:TextEditor Name="BodyEditor" IsVisible="{Binding !IsBodyPreview}" WordWrap="True" />
+              <ke:KarvonTextEditor Name="BodyEditor" IsVisible="{Binding !IsBodyPreview}" WordWrap="True" />
               <Panel IsVisible="{Binding IsBodyPreview}">
                 <ContentControl Name="PreviewHost" Content="{Binding Preview}" />
                 <StackPanel IsVisible="{Binding PreviewText, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="480">
@@ -277,13 +277,13 @@
               </Panel>
             </Panel>
           </DockPanel>
-          <ae:TextEditor Name="HeadersEditor" IsVisible="{Binding IsResponseHeaders}" />
+          <ke:KarvonTextEditor Name="HeadersEditor" IsVisible="{Binding IsResponseHeaders}" />
           <DockPanel IsVisible="{Binding IsResponseCookies}">
             <Button DockPanel.Dock="Bottom" Classes="dkOutline" HorizontalAlignment="Left" Margin="0,6,0,0" Command="{Binding ShowCookiesCommand}" v:Loc.Content="All Cookies" />
-            <ae:TextEditor Name="CookiesEditor" WordWrap="True" />
+            <ke:KarvonTextEditor Name="CookiesEditor" WordWrap="True" />
           </DockPanel>
-          <ae:TextEditor Name="ConsoleEditor" IsVisible="{Binding IsResponseConsole}" WordWrap="True" />
-          <ae:TextEditor Name="RequestEditor" IsVisible="{Binding IsResponseRequest}" WordWrap="True" />
+          <ke:KarvonTextEditor Name="ConsoleEditor" IsVisible="{Binding IsResponseConsole}" WordWrap="True" />
+          <ke:KarvonTextEditor Name="RequestEditor" IsVisible="{Binding IsResponseRequest}" WordWrap="True" />
           <ScrollViewer IsVisible="{Binding IsResponseTests}">
             <StackPanel Spacing="4">
               <TextBlock v:Loc.Text="No tests ran." Classes="dkMuted" IsVisible="{Binding !TestRows.Count}" />

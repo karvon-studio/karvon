@@ -2,7 +2,7 @@
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
-             xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
+             xmlns:ae="https://github.com/avaloniaui/avaloniaedit" xmlns:ke="using:Karvon.Editor"
              xmlns:git="using:Karvon.Git"
              x:Class="Karvon.Git.MergeEditorView"
              x:DataType="git:MergeEditorViewModel">
@@ -66,20 +66,20 @@
       <Grid ColumnDefinitions="*,5,*">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Classes="paneTitle" Text="{Binding IncomingLabel}" Foreground="{kt:ThemeBrush '#75BEFF'}" />
-          <ae:TextEditor Name="IncomingEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#E6E6E8'}"
+          <ke:KarvonTextEditor Name="IncomingEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#E6E6E8'}"
                          ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
         </DockPanel>
         <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{StaticResource VsBorderBrush}" />
         <DockPanel Grid.Column="2">
           <TextBlock DockPanel.Dock="Top" Classes="paneTitle" Text="{Binding CurrentLabel}" Foreground="{kt:ThemeBrush '#89D185'}" />
-          <ae:TextEditor Name="CurrentEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#E6E6E8'}"
+          <ke:KarvonTextEditor Name="CurrentEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#E6E6E8'}"
                          ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
         </DockPanel>
       </Grid>
       <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="{StaticResource VsBorderBrush}" />
       <DockPanel Grid.Row="2">
         <TextBlock DockPanel.Dock="Top" Classes="paneTitle" v:Loc.Text="Result" />
-        <ae:TextEditor Name="ResultEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#E6E6E8'}"
+        <ke:KarvonTextEditor Name="ResultEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="13" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#E6E6E8'}"
                        ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
       </DockPanel>
     </Grid>

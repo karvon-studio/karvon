@@ -2,7 +2,7 @@
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
-             xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
+             xmlns:ae="https://github.com/avaloniaui/avaloniaedit" xmlns:ke="using:Karvon.Editor"
              xmlns:pvm="using:Karvon.Pipelines.ViewModels"
              x:Class="Karvon.Pipelines.Views.PipelinePageView"
              x:DataType="pvm:PipelinePageViewModel">
@@ -123,7 +123,7 @@
       <TextBlock DockPanel.Dock="Top" Name="LogNote" Text="{Binding LogNote}" Classes="dkMuted" TextWrapping="Wrap" Margin="0,0,0,8"
                  IsVisible="{Binding LogNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
-        <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+        <ke:KarvonTextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12.5" Background="{kt:ThemeBrush '#1C1C1F'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                        Padding="8,8" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="False" />
       </Border>
     </DockPanel>

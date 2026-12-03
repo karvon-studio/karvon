@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
              xmlns:dvm="using:Karvon.Docker.ViewModels"
-             xmlns:ae="using:AvaloniaEdit"
+             xmlns:ae="using:AvaloniaEdit" xmlns:ke="using:Karvon.Editor"
              x:Class="Karvon.Docker.Views.DockerNetworkView"
              x:DataType="dvm:NetworkDetailViewModel">
   <DockPanel Margin="20,14,20,0">
@@ -53,7 +53,7 @@
         <TextBlock v:Loc.Text="No container is on this network." Classes="dkMuted" Margin="8,14" IsVisible="{Binding HasNoMembers}" />
       </StackPanel>
       <Border IsVisible="{Binding IsInspect}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="InspectEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Padding="8,6"
+        <ke:KarvonTextEditor Name="InspectEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Padding="8,6"
                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
       </Border>
     </Panel>

@@ -4,7 +4,7 @@
              xmlns:v="using:Karvon.Views"
              xmlns:m="using:Karvon.Mcp"
              xmlns:mvm="using:Karvon.Mcp.ViewModels"
-             xmlns:ae="using:AvaloniaEdit"
+             xmlns:ae="using:AvaloniaEdit" xmlns:ke="using:Karvon.Editor"
              x:Class="Karvon.Mcp.Views.McpServerPageView"
              x:DataType="mvm:McpServerPageViewModel"
              Background="{kt:ThemeBrush '#222225'}">
@@ -252,7 +252,7 @@
 
       <!-- ===== Log: requests (→), responses (←), the server's stderr, errors ===== -->
       <Border IsVisible="{Binding IsLog}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-        <ae:TextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+        <ke:KarvonTextEditor Name="LogEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                        Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="True" />
       </Border>
     </Panel>

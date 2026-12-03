@@ -4,7 +4,7 @@
              xmlns:v="using:Karvon.Views"
              xmlns:s="using:Karvon.Servers"
              xmlns:svm="using:Karvon.Servers.ViewModels"
-             xmlns:ae="using:AvaloniaEdit"
+             xmlns:ae="using:AvaloniaEdit" xmlns:ke="using:Karvon.Editor"
              x:Class="Karvon.Servers.Views.ServerPageView"
              x:DataType="svm:ServerPageViewModel"
              Background="{kt:ThemeBrush '#222225'}">
@@ -343,7 +343,7 @@
           </Button>
         </Grid>
         <Border BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-          <ae:TextEditor Name="LogsEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+          <ke:KarvonTextEditor Name="LogsEditor" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#1B1B1D'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                          Padding="10,6" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="True" />
         </Border>
       </DockPanel>

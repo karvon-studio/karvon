@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
 using Karvon.Editor;
 using Karvon.Modules;
 using Karvon.ViewModels;
@@ -83,6 +84,54 @@ public class EditorFeaturesTests
         Assert.Equal("qux bar qux baz qux\n", host.Document.Text);
         Click(close);
         Assert.True(panel.IsClosed);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_selection_dragged_to_the_end_of_a_long_line_does_not_freeze_the_window()
+    {
+        var row = "| `2026-12-03_10-10-29` | 61.3 | longform | " + string.Join(" ", Enumerable.Repeat("so'z o'zbekcha matn, yana bir so'z", 20)) + " | — |";
+        var (vm, window, file) = await OpenFolderAsync("report.md", "# Report\n\n| A | B | C | D | E |\n|---|---|---|---|---|\n" + row + "\n");
+        var host = vm.OpenDocument(file)!.Host;
+        await WaitUntil(() => host.Editor.TextArea.IsEffectivelyVisible && TopLevel.GetTopLevel(host.Editor) is not null, TimeSpan.FromSeconds(5));
+        host.SetZoom(1.3);
+        Dispatcher.UIThread.RunJobs();
+        window.CaptureRenderedFrame();
+        var view = host.Editor.TextArea.TextView;
+        var line = host.Editor.Document.GetLineByNumber(5);
+        var y = view.GetVisualPosition(new TextViewPosition(5, 1), VisualYPosition.LineMiddle).Y - view.VerticalOffset;
+        var right = view.TranslatePoint(new Point(view.Bounds.Width + 30, y), window)!.Value;
+
+        // Frozen, it scrolls back and forth for ever: past this many, the button is let go so that the test ends.
+        var scrolls = 0;
+        var released = false;
+        view.ScrollOffsetChanged += (_, _) =>
+        {
+            if (++scrolls > 2000 && !released)
+            {
+                released = true;
+                window.MouseUp(right, MouseButton.Left);
+            }
+        };
+        window.MouseDown(view.TranslatePoint(new Point(10, y), window)!.Value, MouseButton.Left);
+        for (var i = 0; i < 1000 && host.Editor.CaretOffset < line.EndOffset; i++)
+        {
+            window.MouseMove(right + new Point(i % 2, 0));
+            Dispatcher.UIThread.RunJobs();
+            window.CaptureRenderedFrame();
+        }
+        Assert.Equal(line.EndOffset, host.Editor.CaretOffset);
+        // At the end, the caret brought into view with its border, as a drag does.
+        window.MouseMove(right + new Point(2, 0));
+        host.Editor.TextArea.Caret.BringCaretToView(5.0);
+        Dispatcher.UIThread.RunJobs();
+        window.CaptureRenderedFrame();
+        Assert.False(released, $"The view scrolled {scrolls} times by itself (viewport {((Avalonia.Controls.Primitives.IScrollable)view).Viewport}, bounds {view.Bounds.Size}, extent {((Avalonia.Controls.Primitives.IScrollable)view).Extent}, offset {view.ScrollOffset}).");
+        var settled = scrolls;
+        window.CaptureRenderedFrame();
+        Assert.Equal(settled, scrolls);
+        window.MouseUp(right, MouseButton.Left);
+        Assert.Equal(line.EndOffset, host.Editor.SelectionStart + host.Editor.SelectionLength);
         window.Close();
     }
 

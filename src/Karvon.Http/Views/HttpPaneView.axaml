@@ -2,7 +2,7 @@
              xmlns:kt="using:Karvon.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:Karvon.Views"
-             xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
+             xmlns:ae="https://github.com/avaloniaui/avaloniaedit" xmlns:ke="using:Karvon.Editor"
              xmlns:http="using:Karvon.Http"
              xmlns:hvm="using:Karvon.Http.ViewModels"
              x:Class="Karvon.Http.Views.HttpPaneView"
@@ -99,11 +99,11 @@
     </Border>
 
     <Panel Margin="8,8" IsVisible="{Binding HasExchange}">
-      <ae:TextEditor Name="BodyEditor" IsVisible="{Binding IsBody}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+      <ke:KarvonTextEditor Name="BodyEditor" IsVisible="{Binding IsBody}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                      ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="True" />
-      <ae:TextEditor Name="HeadersEditor" IsVisible="{Binding IsHeaders}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+      <ke:KarvonTextEditor Name="HeadersEditor" IsVisible="{Binding IsHeaders}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-      <ae:TextEditor Name="RequestEditor" IsVisible="{Binding IsRequest}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
+      <ke:KarvonTextEditor Name="RequestEditor" IsVisible="{Binding IsRequest}" FontFamily="{StaticResource VsCodeFont}" FontSize="12" Background="{kt:ThemeBrush '#222225'}" Foreground="{kt:ThemeBrush '#D4D4D4'}"
                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" WordWrap="True" />
     </Panel>
   </DockPanel>
