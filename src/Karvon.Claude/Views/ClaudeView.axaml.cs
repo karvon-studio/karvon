@@ -201,6 +201,7 @@ public partial class ClaudeView : UserControl
             _vm.Items.CollectionChanged -= OnItemsChanged;
             _vm.FocusInputRequested -= FocusPrompt;
             _vm.PickAgentRequested -= PickAgent;
+            _vm.ShowInChatRequested -= ShowInChat;
         }
         _vm = vm;
         _wanted = ShownStep;
@@ -210,6 +211,33 @@ public partial class ClaudeView : UserControl
         vm.Items.CollectionChanged += OnItemsChanged;
         vm.FocusInputRequested += FocusPrompt;
         vm.PickAgentRequested += PickAgent;
+        vm.ShowInChatRequested += ShowInChat;
+    }
+
+    /// <summary>
+    /// A subagent's call at the top of the conversation (the call of the conversation's own it is under): shown first if it
+    /// is among the earlier messages, and the conversation no longer follows its end.
+    /// </summary>
+    void ShowInChat(ToolChatItem tool)
+    {
+        if (_vm is not { } vm)
+            return;
+        var row = tool;
+        while (row.ParentTool is { } parent)
+            row = parent;
+        var index = vm.Items.IndexOf(row);
+        if (index < 0)
+            return;
+        _stickToBottom = false;
+        UserScrolls();
+        _wanted = Math.Max(_wanted, vm.Items.Count - index);
+        SyncShown();
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (ChatItems.ContainerFromItem(row) is { } container && ChatScroll.Content is Avalonia.Visual content
+                && Avalonia.VisualExtensions.TranslatePoint(container, default, content) is { } at)
+                ChatScroll.Offset = ChatScroll.Offset.WithY(Math.Max(0, at.Y - 8));
+        }, DispatcherPriority.Background);
     }
 
     /// <summary>Choose Agent and Model, over the window; what it chose goes to the panel.</summary>

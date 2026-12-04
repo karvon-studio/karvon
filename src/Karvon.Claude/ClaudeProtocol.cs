@@ -25,8 +25,22 @@ public sealed record ClaudeTokens(int OutputTokens) : ClaudeEvent;
 /// <summary>A complete assistant message (the CLI sends one per content block).</summary>
 public sealed record ClaudeAssistant(string MessageId, IReadOnlyList<ClaudeBlock> Blocks, string? ParentToolUseId) : ClaudeEvent;
 
-/// <summary>Results of tool calls, as the user turn that follows them.</summary>
-public sealed record ClaudeToolResults(IReadOnlyList<ClaudeToolResult> Results, string? ParentToolUseId) : ClaudeEvent;
+/// <summary>
+/// Results of tool calls, as the user turn that follows them; <paramref name="Subagent"/> is what an Agent / Task call's
+/// result says of its subagent (the CLI's tool_use_result).
+/// </summary>
+public sealed record ClaudeToolResults(IReadOnlyList<ClaudeToolResult> Results, string? ParentToolUseId, ClaudeSubagentOutcome? Subagent = null) : ClaudeEvent;
+
+/// <summary>A subagent as its call's result tells of it: "completed", or "async_launched" for one gone to the background.</summary>
+public sealed record ClaudeSubagentOutcome(string? Status, long? DurationMs, int? Tokens, int? ToolUses, string? Model);
+
+/// <summary>
+/// system/task_started, task_progress and task_notification: a task the CLI runs (a subagent, a command in the background)
+/// began (<paramref name="Kind"/> "started"), how far it is ("progress": its tokens, tool uses and time so far), or how it
+/// ended ("notification", <paramref name="Status"/> "completed", "failed" or "stopped").
+/// </summary>
+public sealed record ClaudeTask(string Kind, string TaskId, string? ToolUseId, string? Description, bool? IsBackgrounded,
+    int? Tokens, int? ToolUses, long? DurationMs, string? Status, string? Summary, string? LastTool) : ClaudeEvent;
 
 /// <summary>
 /// A prompt: the user's (in saved transcripts; live prompts are shown when sent), or the prompt a subagent was
@@ -143,6 +157,14 @@ public static partial class ClaudeProtocol
                 }
                 else if (Str(root, "subtype") is "bridge_state" && Str(root, "state") is { Length: > 0 } state)
                     yield return new ClaudeBridgeState(state, Str(root, "detail"));
+                else if (Str(root, "subtype") is "task_started" or "task_progress" or "task_notification" && Str(root, "task_id") is { Length: > 0 } taskId)
+                {
+                    var taskUsage = root.TryGetProperty("usage", out var tu) && tu.ValueKind == JsonValueKind.Object ? tu : default;
+                    yield return new ClaudeTask(Str(root, "subtype")!["task_".Length..], taskId, Str(root, "tool_use_id"), Str(root, "description"),
+                        root.TryGetProperty("is_backgrounded", out var bg) && bg.ValueKind is JsonValueKind.True or JsonValueKind.False ? bg.GetBoolean() : null,
+                        Int(taskUsage, "total_tokens"), Int(taskUsage, "tool_uses"), Long(taskUsage, "duration_ms") ?? Long(root, "duration_ms"),
+                        Str(root, "status"), Str(root, "summary"), Str(root, "last_tool_name"));
+                }
                 else if (Str(root, "subtype") is "background_tasks_changed" && root.TryGetProperty("tasks", out var tasks) && tasks.ValueKind == JsonValueKind.Array)
                     yield return new ClaudeBackgroundTasks([.. tasks.EnumerateArray().Where(t => !Bool(t, "ambient")).Select(t => Str(t, "description") ?? "")]);
                 break;
@@ -230,7 +252,7 @@ public static partial class ClaudeProtocol
                         images.Add(new ClaudeImage(Str(source, "media_type") ?? "image/png", data));
                 }
                 if (results.Count > 0)
-                    yield return new ClaudeToolResults(results, ParentToolUseId(root));
+                    yield return new ClaudeToolResults(results, ParentToolUseId(root), SubagentOutcome(root));
                 else if (text.Length > 0 || images.Count > 0)
                     yield return new ClaudeUserText(text.ToString(), images, ParentToolUseId(root));
                 break;
@@ -302,6 +324,40 @@ public static partial class ClaudeProtocol
             .FirstOrDefault();
         return main.ValueKind == JsonValueKind.Object ? Count(main, "contextWindow") : null;
     }
+
+    /// <summary>
+    /// What an Agent / Task call's result says of its subagent: the CLI's tool_use_result (toolUseResult in a saved
+    /// transcript), when it is one of a subagent's; null for any other tool's.
+    /// </summary>
+    static ClaudeSubagentOutcome? SubagentOutcome(JsonElement root)
+    {
+        if (!root.TryGetProperty("tool_use_result", out var result) && !root.TryGetProperty("toolUseResult", out result) || result.ValueKind != JsonValueKind.Object
+            || !result.TryGetProperty("agentId", out _) && !result.TryGetProperty("totalDurationMs", out _))
+            return null;
+        return new ClaudeSubagentOutcome(Str(result, "status"), Long(result, "totalDurationMs"), Int(result, "totalTokens"), Int(result, "totalToolUseCount"),
+            Str(result, "resolvedModel"));
+    }
+
+    /// <summary>
+    /// How Claude Code tells Claude that a task in the background ended (a user turn of
+    /// &lt;task-notification&gt;...&lt;tool-use-id&gt;...&lt;status&gt;completed&lt;/status&gt;): the task's end, for a saved
+    /// conversation, where the CLI's own task events are not; null for any other text.
+    /// </summary>
+    public static ClaudeTask? TaskNotificationOf(string text)
+    {
+        if (!text.Contains("<task-notification>", StringComparison.Ordinal) || TaskNotification().Match(text) is not { Success: true } m)
+            return null;
+        return new ClaudeTask("notification", m.Groups["task"].Value, m.Groups["tool"].Value, null, null, null, null, null, m.Groups["status"].Value, null, null);
+    }
+
+    [GeneratedRegex(@"(?:<task-id>\s*(?<task>[^<\s]*)\s*</task-id>.*?)?<tool-use-id>\s*(?<tool>[^<\s]+)\s*</tool-use-id>.*?<status>\s*(?<status>\w+)\s*</status>", RegexOptions.Singleline)]
+    private static partial Regex TaskNotification();
+
+    static int? Int(JsonElement e, string name) =>
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : null;
+
+    static long? Long(JsonElement e, string name) =>
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt64(out var n) ? n : null;
 
     /// <summary>A tool result's text: a plain string, or the text parts of a content array.</summary>
     static string ResultText(JsonElement block)

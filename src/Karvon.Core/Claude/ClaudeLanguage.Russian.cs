@@ -31,6 +31,11 @@ public sealed partial class ClaudeLanguage
 
     static readonly (Regex Pattern, Func<Match, string> Replace)[] RussianPatterns =
     [
+        // The agent map: a subagent's time and tokens, the conversation's context.
+        (new(@"^(\d+h \d+m|\d+m \d+s|\d+s)(?: · ([\d.]+[kM]?) tokens)?$"), m =>
+            DurationIn(m.Groups[1].Value, "ч", "мин", "с") + (m.Groups[2].Success ? $" · {m.Groups[2].Value} токенов" : "")),
+        (new(@"^([\d.]+[kM]?) tokens$"), m => $"{m.Groups[1].Value} токенов"),
+        (new(@"^([\d.]+[kM]?) tokens in context$"), m => $"{m.Groups[1].Value} токенов в контексте"),
         (new(@"^(Waiting for you|Compacting the conversation|Thinking|Working)\.\.\. \((\d+)s(?: · (.+) tokens)?\)$"), m =>
             (m.Groups[1].Value switch
             {

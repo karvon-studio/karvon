@@ -474,6 +474,53 @@
     <Style Selector="TextBlock.active">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <!-- The agent map: a box for the conversation and each subagent, joined by lines -->
+    <Style Selector="Border.agentRoot">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1C1C1F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="MinWidth" Value="220" />
+      <Setter Property="MaxWidth" Value="380" />
+    </Style>
+    <Style Selector="Button.agentNode">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#1C1C1F'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#333338'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="MinWidth" Value="220" />
+      <Setter Property="MaxWidth" Value="380" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.agentNode:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#26262A'}" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#45454C'}" />
+    </Style>
+    <Style Selector="Button.agentNode.selected /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#D97757'}" />
+    </Style>
+    <Style Selector="Border.agentLine">
+      <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
+    </Style>
+    <Style Selector="Ellipse.agentState">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#75757D'}" />
+    </Style>
+    <Style Selector="Ellipse.agentState.running">
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#4FB97F'}" />
+    </Style>
+    <Style Selector="Ellipse.agentState.failed">
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#E5636E'}" />
+    </Style>
+    <Style Selector="Ellipse.agentState.stopped">
+      <Setter Property="Fill" Value="{kt:ThemeBrush '#CCA700'}" />
+    </Style>
   </UserControl.Styles>
 
   <Panel>
@@ -511,6 +558,9 @@
           </Button>
           <Button Name="McpButton" Classes="tbi" IsVisible="{Binding IsClaude}" Command="{Binding OpenMcpCommand}" ToolTip.Tip="{v:L 'MCP servers (/mcp)'}">
             <v:VsIcon Kind="Plug" />
+          </Button>
+          <Button Name="AgentMapButton" Classes="tbi" IsVisible="{Binding HasSubagents}" Command="{Binding OpenAgentMapCommand}" ToolTip.Tip="{v:L 'Agent map'}">
+            <v:VsIcon Kind="AgentMap" />
           </Button>
           <Button Name="HistoryButton" Classes="tbi" Command="{Binding ToggleHistoryCommand}" ToolTip.Tip="{v:L 'Past conversations'}">
             <Panel>
@@ -1418,6 +1468,98 @@
                   </StackPanel>
                 </StackPanel>
               </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Panel>
+
+    <!-- ===== Agent map ===== -->
+    <Panel IsVisible="{Binding IsAgentMapOpen}">
+      <Border Classes="backdrop" PointerPressed="OnBackdropPressed" />
+      <Border Name="AgentMapDialog" Classes="dialog" MaxWidth="640">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="18,14,12,0">
+            <TextBlock Text="{v:L 'Agent map'}" FontSize="16" FontWeight="SemiBold" />
+            <Button Grid.Column="1" Classes="tbi" Command="{Binding CloseDialogsCommand}" ToolTip.Tip="{v:L 'Close'}"><v:VsIcon Kind="Close" /></Button>
+          </Grid>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="18,0,18,10">
+            <TextBlock Name="SubagentCountText" Text="{Binding SubagentCount}" Classes="muted" FontSize="12" />
+            <TextBlock Text="{v:L 'subagents · choose one for its details'}" Classes="muted" FontSize="12" />
+          </StackPanel>
+          <!-- The one chosen: what it was asked and what it answered -->
+          <Border DockPanel.Dock="Bottom" Name="SubagentDetails" IsVisible="{Binding HasSelectedSubagent}" BorderBrush="{kt:ThemeBrush '#3A3A40'}" BorderThickness="0,1,0,0">
+            <ScrollViewer MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="18,10,18,14" Spacing="6" DataContext="{Binding SelectedSubagent}" x:DataType="vm:ToolChatItem">
+                <TextBlock Text="{Binding Subagent.Description}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <WrapPanel>
+                  <TextBlock Name="SubagentStatusText" Text="{v:Tr Subagent.StatusText}" Classes="muted" FontSize="12" />
+                  <TextBlock Text="{Binding Subagent.KindText}" IsVisible="{Binding Subagent.HasKind}" Classes="muted" FontSize="12" />
+                </WrapPanel>
+                <WrapPanel>
+                  <TextBlock Name="SubagentStatsText" Text="{v:Tr Subagent.StatsText}" Classes="muted" FontSize="12" />
+                  <TextBlock Text=" · " IsVisible="{Binding Subagent.HasToolUses}" Classes="muted" FontSize="12" />
+                  <TextBlock Text="{v:Tr Subagent.ToolUsesText}" IsVisible="{Binding Subagent.HasToolUses}" Classes="muted" FontSize="12" />
+                </WrapPanel>
+                <TextBlock Text="{v:Tr Subagent.Activity}" IsVisible="{Binding Subagent.HasActivity}" FontSize="12" FontStyle="Italic" TextWrapping="Wrap" />
+                <TextBlock Text="{v:L 'Asked'}" Classes="section" IsVisible="{Binding Subagent.HasPrompt}" />
+                <Border Classes="box" IsVisible="{Binding Subagent.HasPrompt}">
+                  <ScrollViewer MaxHeight="140" HorizontalScrollBarVisibility="Disabled">
+                    <SelectableTextBlock Text="{Binding Subagent.Prompt}" Classes="mono" TextWrapping="Wrap" Margin="8,6" />
+                  </ScrollViewer>
+                </Border>
+                <TextBlock Text="{v:L 'Answered'}" Classes="section" IsVisible="{Binding Result, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Border Classes="box" IsVisible="{Binding Result, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+                    <SelectableTextBlock Text="{Binding Result}" Classes="mono muted" TextWrapping="Wrap" Margin="8,6" />
+                  </ScrollViewer>
+                </Border>
+                <Button Name="ShowSubagentInChatButton" Classes="pill" HorizontalAlignment="Left" v:Loc.Content="Show in the conversation"
+                        Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ShowSubagentInChatCommand}" CommandParameter="{Binding}" />
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto">
+            <StackPanel Margin="18,0,18,14">
+              <StackPanel.DataTemplates>
+                <!-- A subagent: the line to it, its box, and those it started under it -->
+                <DataTemplate DataType="vm:ToolChatItem" x:DataType="vm:ToolChatItem">
+                  <Grid ColumnDefinitions="18,*">
+                    <Border Classes="agentLine" Width="1" HorizontalAlignment="Left" VerticalAlignment="Top" Height="25" />
+                    <Border Classes="agentLine" Width="1" HorizontalAlignment="Left" Margin="0,25,0,0" IsVisible="{Binding !IsLastSubagent}" />
+                    <Border Classes="agentLine" Height="1" VerticalAlignment="Top" Margin="0,24,0,0" />
+                    <StackPanel Grid.Column="1" Margin="0,6,0,0">
+                      <Button Classes="agentNode" Classes.selected="{Binding Subagent.IsSelected}"
+                              Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).SelectSubagentCommand}" CommandParameter="{Binding}">
+                        <StackPanel Spacing="2">
+                          <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Ellipse Classes="agentState" Classes.running="{Binding Subagent.IsRunning}" Classes.failed="{Binding Subagent.IsFailed}"
+                                     Classes.stopped="{Binding Subagent.IsStopped}" />
+                            <TextBlock Text="{Binding Subagent.Description}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxWidth="330" />
+                          </StackPanel>
+                          <TextBlock Text="{v:Tr Subagent.StatsText}" Classes="muted" FontSize="11" Margin="15,0,0,0" />
+                        </StackPanel>
+                      </Button>
+                      <ItemsControl ItemsSource="{Binding SubagentChildren}" Margin="14,0,0,0" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </StackPanel.DataTemplates>
+              <!-- The conversation -->
+              <Border Classes="agentRoot">
+                <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse Classes="agentState" Classes.running="{Binding IsRunning}" />
+                    <TextBlock Text="{Binding AgentMapTitle}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxWidth="330" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="15,0,0,0">
+                    <TextBlock Text="{Binding AgentMapModel}" Classes="muted" FontSize="11" />
+                    <TextBlock Text=" · " IsVisible="{Binding HasAgentMapContext}" Classes="muted" FontSize="11" />
+                    <TextBlock Text="{v:Tr AgentMapContextText}" IsVisible="{Binding HasAgentMapContext}" Classes="muted" FontSize="11" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <ItemsControl Name="SubagentTree" ItemsSource="{Binding Subagents}" Margin="14,0,0,0" />
             </StackPanel>
           </ScrollViewer>
         </DockPanel>

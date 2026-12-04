@@ -48,7 +48,7 @@ public sealed class VsIcon : Control
         "ToolExplorer", "ToolTests", "ToolGit", "ToolDatabase", "ToolErrors", "ToolOutput", "ToolFind", "ToolLocals", "ToolCallStack", "ToolImmediate", "ToolCoverage", "ToolTerminal",
         "ToolServers", "ToolMcp", "ToolSkills", "ToolJira", "ToolPorts", "ToolMachine", "Processes", "Activity", "Disk", "FileImage", "FileVideo", "FileAudio", "MiniPlayer", "Expand", "ToolPipelines", "ToolPullRequests", "ToolKubernetes", "ToolEndpoints", "ToolPostman",
         "PullRequest", "PullRequestDraft", "PullRequestMerged", "PullRequestClosed", "Comment",
-        "Download", "AddBox", "FolderLine", "FolderOpenLine", "More", "ErrorLine", "WarningLine", "CheckCircle", "Table", "Diagram", "PageFirst", "PagePrevious", "PageNext", "PageLast",
+        "Download", "AddBox", "FolderLine", "FolderOpenLine", "More", "ErrorLine", "WarningLine", "CheckCircle", "Table", "Diagram", "AgentMap", "PageFirst", "PagePrevious", "PageNext", "PageLast",
         "Key", "Chip", "InlineCompletions", "OpenExternal", "InfoLine", "Phone", "Moon", "ArrowLeft", "Filter",
         "WindowMinimize", "WindowMaximize", "WindowRestore", "WindowClose",
     ];
@@ -748,6 +748,10 @@ public sealed class VsIcon : Control
                 break;
             case "Diagram":
                 Line(dc, "M3.5 3.5h7v5h-7z M13.5 15.5h7v5h-7z M7 8.5v6h6.5 M3.5 15.5", fg, 1.7);
+                break;
+            case "AgentMap":
+                // A box and the three it started, joined.
+                Line(dc, "M2.5 9.5h6v5h-6z M15.5 3h6v4h-6z M15.5 10h6v4h-6z M15.5 17h6v4h-6z M8.5 12h3.5 M12 5v14 M12 5h3.5 M12 19h3.5 M12 12h3.5", fg, 1.6);
                 break;
             case "ErrorLine":
                 Line(dc, "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 7.8v5.2 M12 16.3v.2", fg, 1.9);

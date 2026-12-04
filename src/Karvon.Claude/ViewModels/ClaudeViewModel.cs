@@ -74,6 +74,7 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
             // A card says it of the panel's agent.
             foreach (var item in e.NewItems?.OfType<ChatItem>() ?? [])
                 item.Agent = AgentName;
+            TrackSubagents(e);
         };
         Attachments.CollectionChanged += (_, _) =>
         {
@@ -84,6 +85,9 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
     }
 
     public ObservableCollection<ChatItem> Items { get; } = [];
+
+    /// <summary>The model the CLI said the session runs on.</summary>
+    string? _sessionModel;
 
     public ObservableCollection<ClaudeConversation> History { get; } = [];
 
@@ -620,6 +624,7 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
         {
             case ClaudeInit init:
                 _resumeId = init.SessionId;
+                _sessionModel = init.Model;
                 OnPropertyChanged(nameof(SessionId));
                 break;
 
@@ -720,6 +725,9 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                 {
                     if (!_tools.TryGetValue(result.ToolUseId, out var tool))
                         continue;
+                    // What the result says of a subagent: how long it took, its tokens; one gone to the background runs on.
+                    if (results.Subagent is { } outcome && results.Results.Count == 1 && tool.Subagent is { } run)
+                        run.Apply(outcome);
                     var redirect = result.IsError ? ClaudeSession.RedirectOf(result.Content) : null;
                     tool.State = redirect is not null ? ToolState.Redirected : result.IsError ? ToolState.Error : ToolState.Done;
                     // What others wrote, as Claude got it marked: the text shown, and what in it reads as instructions to Claude.
@@ -735,6 +743,8 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                     tool.Summary = tool.WasDenied ? "Denied by you" : redirect is not null ? "Not run: Karvon has a tool for this" : Summarize(tool, content, result.IsError);
                     foreach (var step in tool.Children.Where(c => c.IsRunning))
                         step.State = ToolState.Done;
+                    if (tool.Subagent is { IsBackground: false } stopped && result.IsError && result.Content.StartsWith("[Request interrupted", StringComparison.Ordinal))
+                        stopped.Status = SubagentStatus.Stopped;
                     changed |= !result.IsError && FileChangingTools.Contains(tool.Name);
                 }
                 if (changed && live)
@@ -772,6 +782,10 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
 
             case ClaudeRateLimits limits when live:
                 ApplyRateLimits(limits);
+                break;
+
+            case ClaudeTask task when task.ToolUseId is { } taskTool && _tools.TryGetValue(taskTool, out var owner) && owner.Subagent is { } subagentRun:
+                subagentRun.Apply(task);
                 break;
 
             case ClaudeBackgroundTasks tasks when live:
@@ -829,12 +843,20 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                 _interrupting = false;
                 _pendingModelCommand = null;
                 foreach (var tool in _tools.Values.Where(t => t.IsRunning))
+                {
                     tool.State = ToolState.Error;
+                    // The turn ended under it (interrupted): stopped, not failed.
+                    if (tool.Subagent is { IsBackground: false } cut)
+                        cut.Status = SubagentStatus.Stopped;
+                }
                 EndTurn();
                 break;
 
             case ClaudeExited exited:
                 _session = null;
+                // Its background subagents ended with it.
+                foreach (var run in _tools.Values.Select(t => t.Subagent).OfType<SubagentRun>().Where(r => r.IsRunning))
+                    run.Status = SubagentStatus.Stopped;
                 OnPropertyChanged(nameof(AuditFile));
                 _backgroundTasks = 0;
                 ClearRemoteControl();
@@ -994,7 +1016,11 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
             case "Task" or "Agent":
             {
                 var kind = Str("subagent_type") is { Length: > 0 } type && type != "general-purpose" ? $" ({type})" : "";
-                return new ToolChatItem(tool.Id, tool.Name, tool.Name, Str("description") + kind, null) { Code = Str("prompt") };
+                return new ToolChatItem(tool.Id, tool.Name, tool.Name, Str("description") + kind, null)
+                {
+                    Code = Str("prompt"),
+                    Subagent = new SubagentRun(Str("description") ?? "", Str("subagent_type"), Str("prompt"), live ? DateTimeOffset.Now : null),
+                };
             }
             case "TodoWrite":
             {
@@ -1603,6 +1629,9 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
         // Calls that never got a result in the transcript are shown as finished, not as still running.
         foreach (var tool in _tools.Values.Where(t => t.IsRunning))
             tool.State = ToolState.Done;
+        // So are subagents gone to the background whose end it does not tell: the session that ran them is over.
+        foreach (var run in _tools.Values.Select(t => t.Subagent).OfType<SubagentRun>().Where(r => r.IsRunning))
+            run.Status = SubagentStatus.Completed;
         AnswerChatItem.AddTo(Items);
         _resumeId = conversation.SessionId;
         OnPropertyChanged(nameof(SessionId));

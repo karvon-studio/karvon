@@ -25,7 +25,7 @@ public sealed partial class ClaudeViewModel
     /// <summary>Context the conversation used at its last answer; null before the first answer or after /compact.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ContextTokensText), nameof(HasContextTokens), nameof(ContextLimit), nameof(HasContextMeter), nameof(ContextSweep),
-        nameof(ContextMeterText), nameof(ContextMeterTip), nameof(IsContextWarning), nameof(IsContextFull))]
+        nameof(ContextMeterText), nameof(ContextMeterTip), nameof(IsContextWarning), nameof(IsContextFull), nameof(AgentMapContextText), nameof(HasAgentMapContext))]
     public partial int? ContextTokens { get; set; }
 
     /// <summary>The model's context window as its last answer said it (Claude Code's 200k or 1M, Codex's); null until one says.</summary>

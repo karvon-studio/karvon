@@ -3170,5 +3170,15 @@
   "{0} is no longer in its collection.": "{0} больше нет в его коллекции.",
   "Forget the {0} requests sent?": "Забыть {0} отправленных запросов?",
   "Claude Code's own sandbox (bubblewrap on Linux, Seatbelt on macOS; on Windows Claude Code starts in WSL2, where it has one): what holds secrets cannot be read, no command runs outside it. On Linux no Unix socket is reached from it: not the keyring, not ssh-agent. For the sessions started after.": "Собственная песочница Claude Code (bubblewrap в Linux, Seatbelt в macOS; в Windows Claude Code запускается в WSL2, где она есть): то, что хранит секреты, прочитать нельзя, ни одна команда не выполняется вне её. В Linux из неё недоступен ни один Unix-сокет: ни связка ключей, ни ssh-agent. Для сессий, запущенных после.",
-  "WSL2 is not installed, and on Windows Claude Code's sandbox runs in it: wsl --install (then restart Windows).": "WSL2 не установлен, а в Windows песочница Claude Code работает в нём: wsl --install (затем перезапустите Windows)."
+  "WSL2 is not installed, and on Windows Claude Code's sandbox runs in it: wsl --install (then restart Windows).": "WSL2 не установлен, а в Windows песочница Claude Code работает в нём: wsl --install (затем перезапустите Windows).",
+  "Agent map": "Карта агентов",
+  "subagents · choose one for its details": "субагентов · выберите один, чтобы увидеть подробности",
+  "Asked": "Задание",
+  "Answered": "Ответ",
+  "Show in the conversation": "Показать в беседе",
+  "Running in the background": "Работает в фоне",
+  "Running": "Работает",
+  "Completed": "Завершён",
+  "Ended with an error": "Завершён с ошибкой",
+  "Stopped": "Остановлен"
 }

@@ -370,6 +370,16 @@ public sealed partial class ClaudeLanguage : INotifyPropertyChanged
 
         // Usage dialog
         ["Account & Usage"] = "Akkaunt va limitlar",
+        ["Agent map"] = "Agentlar xaritasi",
+        ["subagents · choose one for its details"] = "ta yordamchi agent · tafsilotlari uchun birini tanlang",
+        ["Asked"] = "Topshiriq",
+        ["Answered"] = "Javob",
+        ["Show in the conversation"] = "Suhbatda ko‘rsatish",
+        ["Running in the background"] = "Fonda ishlayapti",
+        ["Running"] = "Ishlayapti",
+        ["Completed"] = "Tugadi",
+        ["Ended with an error"] = "Xato bilan tugadi",
+        ["Stopped"] = "To‘xtatildi",
         ["Close"] = "Yopish",
         ["Loading..."] = "Yuklanmoqda...",
         ["ACCOUNT"] = "AKKAUNT",
@@ -502,6 +512,10 @@ public sealed partial class ClaudeLanguage : INotifyPropertyChanged
         ("a password in a URL", "URL ichidagi parol"), ("a bearer token", "bearer token"), ("a secret Karvon keeps", "Karvon saqlaydigan sir"),
     ];
 
+    /// <summary>"9m 48s" in a language's units ("9 daq 48 s").</summary>
+    static string DurationIn(string duration, string hours, string minutes, string seconds) =>
+        Regex.Replace(duration, @"(\d+)([hms])", m => $"{m.Groups[1].Value} {(m.Groups[2].Value switch { "h" => hours, "m" => minutes, _ => seconds })}");
+
     static string SecretKindsInUzbek(string text)
     {
         foreach (var (english, uzbek) in SecretKinds)
@@ -511,6 +525,11 @@ public sealed partial class ClaudeLanguage : INotifyPropertyChanged
 
     static readonly (Regex Pattern, Func<Match, string> Replace)[] UzbekPatterns =
     [
+        // The agent map: a subagent's time and tokens, the conversation's context.
+        (new(@"^(\d+h \d+m|\d+m \d+s|\d+s)(?: · ([\d.]+[kM]?) tokens)?$"), m =>
+            DurationIn(m.Groups[1].Value, "soat", "daq", "s") + (m.Groups[2].Success ? $" · {m.Groups[2].Value} token" : "")),
+        (new(@"^([\d.]+[kM]?) tokens$"), m => $"{m.Groups[1].Value} token"),
+        (new(@"^([\d.]+[kM]?) tokens in context$"), m => $"kontekstda {m.Groups[1].Value} token"),
         (new(@"^(Waiting for you|Compacting the conversation|Thinking|Working)\.\.\. \((\d+)s(?: · (.+) tokens)?\)$"), m =>
             (m.Groups[1].Value switch
             {

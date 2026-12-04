@@ -64,7 +64,12 @@ public static partial class ClaudeHistory
             foreach (var ev in ClaudeProtocol.Parse(doc.RootElement))
             {
                 if (ev is ClaudeUserText user && !IsPrompt(user.Text))
+                {
+                    // Not the user's, but a background subagent's end, which the agent map shows.
+                    if (ClaudeProtocol.TaskNotificationOf(user.Text) is { } ended)
+                        events.Add(ended);
                     continue;
+                }
                 events.Add(ev);
             }
         }

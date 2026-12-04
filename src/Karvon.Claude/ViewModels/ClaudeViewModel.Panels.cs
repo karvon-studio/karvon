@@ -189,6 +189,7 @@ public sealed partial class ClaudeViewModel
         IsMcpOpen = false;
         IsModesOpen = false;
         IsAccountsOpen = false;
+        IsAgentMapOpen = false;
         McpDraft = null;
     }
 
