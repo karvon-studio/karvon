@@ -7,6 +7,7 @@ static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
         // The window's watchdog reading a dump of Karvon's threads: here, out of the process it reads (UiWatchdog).
         if (args is ["--read-stack", var dump, var thread] && int.TryParse(thread, System.Globalization.CultureInfo.InvariantCulture, out var id))
         {

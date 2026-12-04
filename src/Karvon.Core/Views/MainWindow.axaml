@@ -60,6 +60,8 @@
         <Separator />
         <MenuItem v:Loc.Header="_Save" InputGesture="Ctrl+S" Command="{Binding SaveCommand}" />
         <MenuItem v:Loc.Header="Save A_ll" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAllCommand}" />
+        <MenuItem v:Loc.Header="Reopen with E_ncoding..." Command="{Binding ReopenWithEncodingCommand}" IsEnabled="{Binding HasActiveEditor}" />
+        <MenuItem v:Loc.Header="Save with Enco_ding..." Command="{Binding SaveWithEncodingCommand}" IsEnabled="{Binding HasActiveEditor}" />
         <MenuItem v:Loc.Header="Close _Document" InputGesture="Ctrl+F4" Command="{Binding CloseDocumentCommand}" />
         <Separator />
         <MenuItem v:Loc.Header="E_xit" Click="OnExit" />
@@ -533,7 +535,13 @@
         </StackPanel>
         <TextBlock Grid.Column="3" Classes="sb" Text="{v:Tr ServerStatus}" Margin="0,0,13,0" />
         <TextBlock Grid.Column="4" Classes="sb" Text="{Binding CaretText}" Margin="0,0,13,0" />
-        <TextBlock Grid.Column="5" Classes="sb" Text="{Binding EditorInfoText}" Margin="0,0,10,0" xml:space="preserve" />
+        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0" IsVisible="{Binding HasActiveEditor}">
+          <TextBlock Classes="sb" Text="{Binding IndentationText}" Margin="0,0,4,0" />
+          <Button Name="EncodingButton" Classes="tb sb" Click="OnEncodingButtonClick" v:Loc.Tip="Select Encoding">
+            <TextBlock Text="{Binding EncodingText}" />
+          </Button>
+          <TextBlock Classes="sb" Text="{Binding LanguageText}" Margin="4,0,0,0" />
+        </StackPanel>
         <!-- The update, as Visual Studio's notification: a click opens Karvon Studio Installer -->
         <Button Name="UpdateBadge" Grid.Column="6" Classes="tb sb" Margin="0,0,4,0" IsVisible="{Binding HasUpdateBadge}" Click="OnUpdateBadgeClick"
                 v:Loc.Tip="Karvon Studio Installer">

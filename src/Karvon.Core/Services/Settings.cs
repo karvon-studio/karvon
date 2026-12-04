@@ -228,6 +228,27 @@ public sealed class Settings
     /// <summary>The caret line's commit after its text (Git > Show Line Blame).</summary>
     public bool LineBlame { get; set; } = true;
 
+    /// <summary>Global default file encoding id ("utf-8", "utf-8-bom", "windows-1251", "cp866", "iso-8859-1", "utf-16-le", "utf-16-be").</summary>
+    public string DefaultFileEncoding { get; set; } = "utf-8";
+
+    /// <summary>Checks BOM and falls back when a file is not valid UTF-8.</summary>
+    public bool AutoDetectFileEncoding { get; set; } = true;
+
+    /// <summary>Fallback encoding id when bytes are not valid UTF-8.</summary>
+    public string FallbackFileEncoding { get; set; } = "windows-1251";
+
+    /// <summary>Remembers the last explicitly selected encoding per file.</summary>
+    public bool RememberFileEncodings { get; set; } = true;
+
+    /// <summary>Default encoding id by file extension (e.g. ".pck" -> "windows-1251").</summary>
+    public Dictionary<string, string> FileEncodingByExtension { get; set; } = [];
+
+    /// <summary>Default encoding id by folder prefix (not synced across machines).</summary>
+    public Dictionary<string, string> FileEncodingByFolder { get; set; } = [];
+
+    /// <summary>Last explicitly selected encoding id by normalized file path (not synced across machines).</summary>
+    public Dictionary<string, string> FileEncodings { get; set; } = [];
+
     /// <summary>Exception Settings: the exceptions each debugger (by its type) breaks on, as chosen.</summary>
     public Dictionary<string, List<string>> ExceptionBreakpoints { get; set; } = [];
 
@@ -307,6 +328,19 @@ public sealed class Settings
         RecentTemplates.Insert(0, identity);
         if (RecentTemplates.Count > 5)
             RecentTemplates.RemoveRange(5, RecentTemplates.Count - 5);
+    }
+
+    const int MaxRememberedFileEncodings = 500;
+
+    public void RememberFileEncoding(string path, string encodingId)
+    {
+        var full = Editor.FileEncodingPreferences.NormalizePath(path);
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        foreach (var existing in FileEncodings.Keys.Where(k => string.Equals(Editor.FileEncodingPreferences.NormalizePath(k), full, comparison)).ToList())
+            FileEncodings.Remove(existing);
+        FileEncodings[full] = encodingId;
+        while (FileEncodings.Count > MaxRememberedFileEncodings && FileEncodings.Keys.FirstOrDefault() is { } oldest)
+            FileEncodings.Remove(oldest);
     }
 
     /// <summary>The settings file (the configuration folder's, or a test's own).</summary>

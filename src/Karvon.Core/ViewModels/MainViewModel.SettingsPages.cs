@@ -114,6 +114,65 @@ public partial class MainViewModel
                     ShownWhen = () => MarkdownPreview,
                 },
             ]),
+            new("Encoding",
+            [
+                new ChoiceSetting("Default encoding", "Encoding used for files without a BOM or a specific rule.",
+                    [.. FileEncodings.All.Select(e => new SettingChoice(e.Id, e.DisplayName))],
+                    () => FileEncodings.Resolve(Settings.DefaultFileEncoding).Id,
+                    id =>
+                    {
+                        Settings.DefaultFileEncoding = id;
+                        Settings.Save();
+                    }) { Keywords = nameof(Settings.DefaultFileEncoding) + " encoding utf-8 windows-1251 cp866" },
+                Switch("Auto-detect file encoding", "Detect BOM and fall back when a file is not valid UTF-8.",
+                    nameof(Settings.AutoDetectFileEncoding) + " encoding", () => Settings.AutoDetectFileEncoding, on => Settings.AutoDetectFileEncoding = on),
+                new ChoiceSetting("Fallback encoding", "Encoding used when auto-detection sees invalid UTF-8 bytes.",
+                    [.. FileEncodings.All.Select(e => new SettingChoice(e.Id, e.DisplayName))],
+                    () => FileEncodings.Resolve(Settings.FallbackFileEncoding, FileEncodings.Windows1251).Id,
+                    id =>
+                    {
+                        Settings.FallbackFileEncoding = id;
+                        Settings.Save();
+                    })
+                {
+                    Keywords = nameof(Settings.FallbackFileEncoding) + " encoding windows-1251 cp866",
+                    ShownWhen = () => Settings.AutoDetectFileEncoding,
+                },
+                Switch("Remember encoding per file", "Remember the encoding you chose when reopening or saving a file.",
+                    nameof(Settings.RememberFileEncodings) + " encoding", () => Settings.RememberFileEncodings, on => Settings.RememberFileEncodings = on),
+                new TextSetting("Encoding by extension", "One rule per line (e.g. .pck=windows-1251, .sql=windows-1251, .jsp=windows-1251).",
+                    () => FileEncodings.FormatRuleLines(Settings.FileEncodingByExtension),
+                    text =>
+                    {
+                        if (FileEncodings.ParseRuleLines(text, extensionRules: true, out var rules, out _))
+                        {
+                            Settings.FileEncodingByExtension = rules;
+                            Settings.Save();
+                        }
+                    })
+                {
+                    IsList = true,
+                    Placeholder = ".pck=windows-1251\n.sql=windows-1251",
+                    Keywords = nameof(Settings.FileEncodingByExtension) + " extension pck sql jsp",
+                    Check = text => FileEncodings.ValidateRuleLines(text, extensionRules: true),
+                },
+                new TextSetting("Encoding by folder", "One rule per line (folder=encoding).",
+                    () => FileEncodings.FormatRuleLines(Settings.FileEncodingByFolder),
+                    text =>
+                    {
+                        if (FileEncodings.ParseRuleLines(text, extensionRules: false, out var rules, out _))
+                        {
+                            Settings.FileEncodingByFolder = rules;
+                            Settings.Save();
+                        }
+                    })
+                {
+                    IsList = true,
+                    Placeholder = "C:\\legacy=windows-1251",
+                    Keywords = nameof(Settings.FileEncodingByFolder) + " folder directory",
+                    Check = text => FileEncodings.ValidateRuleLines(text, extensionRules: false),
+                },
+            ]),
         ]);
         yield return new SettingsPage("debugging", "Run and Debug", "Start",
         [

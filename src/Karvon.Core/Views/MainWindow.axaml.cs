@@ -528,6 +528,79 @@ public partial class MainWindow : Window, IDialogService
         menu.ShowAt(button);
     }
 
+    void OnEncodingButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not { ActiveEditor: not null } vm || sender is not Button button)
+            return;
+        BuildEncodingMenu(vm).ShowAt(button);
+    }
+
+    internal static MenuFlyout BuildEncodingMenu(MainViewModel vm)
+    {
+        var menu = new MenuFlyout();
+        var active = vm.ActiveEditor;
+        var current = active?.Host.CurrentEncoding;
+
+        var reopen = new MenuItem { Header = L.T("Reopen with Encoding") };
+        foreach (var enc in Editor.FileEncodings.All)
+            reopen.Items.Add(new MenuItem
+            {
+                Header = (enc == current ? "✓ " : "   ") + enc.DisplayName,
+                Command = vm.ReopenWithEncodingCommand,
+                CommandParameter = enc.Id,
+            });
+        menu.Items.Add(reopen);
+
+        var save = new MenuItem { Header = L.T("Save with Encoding") };
+        foreach (var enc in Editor.FileEncodings.All)
+            save.Items.Add(new MenuItem
+            {
+                Header = (enc == current ? "✓ " : "   ") + enc.DisplayName,
+                Command = vm.SaveWithEncodingCommand,
+                CommandParameter = enc.Id,
+            });
+        menu.Items.Add(save);
+
+        if (active is not null)
+        {
+            var ext = Path.GetExtension(active.FilePath);
+            if (!string.IsNullOrEmpty(ext))
+            {
+                menu.Items.Add(new Separator());
+                var prefs = vm.EncodingPreferences();
+                var extRule = prefs.ByExtension?.FirstOrDefault(kv => string.Equals(kv.Key.TrimStart('.'), ext.TrimStart('.'), StringComparison.OrdinalIgnoreCase)).Value;
+                var extMenu = new MenuItem { Header = L.F("Default for {0}", ext) };
+                foreach (var enc in Editor.FileEncodings.All)
+                    extMenu.Items.Add(new MenuItem
+                    {
+                        Header = (string.Equals(extRule, enc.Id, StringComparison.OrdinalIgnoreCase) ? "✓ " : "   ") + enc.DisplayName,
+                        Command = vm.SetExtensionEncodingCommand,
+                        CommandParameter = enc.Id,
+                    });
+                menu.Items.Add(extMenu);
+            }
+        }
+
+        if (vm.HasSolution)
+        {
+            var solMenu = new MenuItem { Header = L.T("Solution Default Encoding") };
+            solMenu.Items.Add(new MenuItem { Header = L.T("Use Global Default"), Command = vm.SetSolutionEncodingCommand, CommandParameter = null });
+            solMenu.Items.Add(new Separator());
+            foreach (var enc in Editor.FileEncodings.All)
+                solMenu.Items.Add(new MenuItem
+                {
+                    Header = enc.DisplayName,
+                    Command = vm.SetSolutionEncodingCommand,
+                    CommandParameter = enc.Id,
+                });
+            menu.Items.Add(solMenu);
+        }
+
+        menu.Items.Add(new Separator());
+        menu.Items.Add(new MenuItem { Header = L.T("Encoding Settings..."), Command = vm.ShowSettingsCommand, CommandParameter = "editor" });
+        return menu;
+    }
+
     void OnRunTaskMenuOpened(object? sender, RoutedEventArgs e)
     {
         if (Vm is not { } vm)

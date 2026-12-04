@@ -39,6 +39,18 @@ public sealed class SolutionState
     /// <summary>What the modules keep of the solution, by their own keys ("claude.conversation": the conversation that was open).</summary>
     public Dictionary<string, string> Modules { get; set; } = [];
 
+    /// <summary>Solution-level default encoding id ("utf-8", "windows-1251"...); null uses global setting.</summary>
+    public string? DefaultEncoding { get; set; }
+
+    /// <summary>Per-solution extension to encoding id rules (e.g. ".pck" -> "windows-1251").</summary>
+    public Dictionary<string, string> FileEncodingByExtension { get; set; } = [];
+
+    /// <summary>Per-solution folder to encoding id rules.</summary>
+    public Dictionary<string, string> FileEncodingByFolder { get; set; } = [];
+
+    /// <summary>Per-file remembered encodings in this solution (relative paths on disk, full paths in memory).</summary>
+    public Dictionary<string, string> FileEncodings { get; set; } = [];
+
     /// <summary>Before modules: the Claude Code conversation that was open. Read once, into <see cref="Modules"/>.</summary>
     public string? ClaudeConversation { get; set; }
 
@@ -58,6 +70,9 @@ public sealed class SolutionState
 
         /// <summary>First lines of the blocks that were collapsed.</summary>
         public List<int> Collapsed { get; set; } = [];
+
+        /// <summary>Encoding id active when the document was saved into state.</summary>
+        public string? Encoding { get; set; }
     }
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
@@ -145,6 +160,8 @@ public sealed class SolutionState
         ActiveDocument = Convert(ActiveDocument);
         StartupProject = Convert(StartupProject);
         Breakpoints = Breakpoints.ToDictionary(kv => Convert(kv.Key)!, kv => kv.Value);
+        FileEncodings = FileEncodings.ToDictionary(kv => Convert(kv.Key)!, kv => kv.Value);
+        FileEncodingByFolder = FileEncodingByFolder.ToDictionary(kv => Convert(kv.Key)!, kv => kv.Value);
         ExpandedNodes = ExpandedNodes.Select(n => Convert(n)!).ToList();
         SelectedNode = Convert(SelectedNode);
         StartWith = StartWith.Select(p => Convert(p)!).ToList();

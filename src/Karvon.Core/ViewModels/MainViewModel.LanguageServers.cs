@@ -78,7 +78,8 @@ public partial class MainViewModel
         else
         {
             _openedForRequests[key] = 1;
-            await lsp.DidOpenAsync(file, await File.ReadAllTextAsync(file, cancellationToken));
+            cancellationToken.ThrowIfCancellationRequested();
+            await lsp.DidOpenAsync(file, DecodeFileText(file));
         }
         try
         {

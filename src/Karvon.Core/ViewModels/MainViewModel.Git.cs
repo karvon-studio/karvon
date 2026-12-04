@@ -605,7 +605,7 @@ public partial class MainViewModel
         {
             // Working-tree change: the file on disk against the index (HEAD when nothing is staged).
             left = change.Kind == GitChangeKind.Untracked ? "" : await git.ShowIndexAsync(change.Path) ?? await git.ShowHeadAsync(change.Path) ?? "";
-            right = change.Kind == GitChangeKind.Deleted || !File.Exists(change.Path) ? "" : await File.ReadAllTextAsync(change.Path);
+            right = change.Kind == GitChangeKind.Deleted || !File.Exists(change.Path) ? "" : DecodeFileText(change.Path);
             (leftLabel, rightLabel, key) = (L.F("{0};Index", item.FileName), L.F("{0};Working Tree", item.FileName), "working");
         }
         ShowDiff(new DiffViewModel(change.Path, left, right, leftLabel, rightLabel, key));

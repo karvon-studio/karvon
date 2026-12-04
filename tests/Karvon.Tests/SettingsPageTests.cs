@@ -40,7 +40,7 @@ public class SettingsPageTests
         Assert.Equal("claude", settings.SelectedPage!.Id);
         Assert.Equal(["General", "Editor", "Run and Debug", "Claude and Agents", "Tool Windows", "Languages"], settings.Pages.Select(p => p.Title));
         // The modules' groups are in Karvon's pages, and their settings in its groups.
-        Assert.Equal(["View", "Markdown", "Inline Completions"], settings.Pages.Single(p => p.Id == "editor").Groups.Select(g => g.Title));
+        Assert.Equal(["View", "Markdown", "Encoding", "Inline Completions"], settings.Pages.Single(p => p.Id == "editor").Groups.Select(g => g.Title));
         Assert.Equal(["Give Claude Karvon's tools", "Before the shell", "Show what Claude does in Karvon", "Docker: every container", "Tools and their rules"],
             settings.Pages.Single(p => p.Id == "claude").Groups.Single(g => g.Title == "Karvon's tools").Settings.Select(s => s.Title).Order().OrderBy(t => t switch
             {

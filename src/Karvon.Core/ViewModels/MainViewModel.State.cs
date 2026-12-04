@@ -38,8 +38,9 @@ public partial class MainViewModel
             // Groups of the main window come back in order; each floating window as a window of its own.
             var group = saved.Group >= 0 ? DocumentGroupAt(Math.Min(saved.Group, 8)) : floating.GetValueOrDefault(saved.Group);
             DocumentViewModel? doc;
+            var savedEncoding = FileEncodings.TryParse(saved.Encoding, out var restoredEnc) ? restoredEnc : null;
             using (PlaceNewDocuments(group ?? DocumentGroups[0], int.MaxValue))
-                doc = OpenDocument(saved.Path, activate: false);
+                doc = OpenDocument(saved.Path, activate: false, explicitEncoding: savedEncoding);
             if (doc is null)
                 continue;
             if (saved.Group < 0 && group is null)
@@ -89,6 +90,7 @@ public partial class MainViewModel
                 FirstVisibleLine = view.FirstVisibleLine,
                 Pinned = d.IsPinned,
                 Collapsed = [.. view.Collapsed],
+                Encoding = d.Host.CurrentEncoding.Id,
                 Group = group is null ? 0 : group.IsFloating ? -1 - FloatingGroups.IndexOf(group) : DocumentGroups.IndexOf(group),
                 Front = group?.Active == d,
             };

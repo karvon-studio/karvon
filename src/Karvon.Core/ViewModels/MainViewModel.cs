@@ -474,14 +474,18 @@ public partial class MainViewModel : ObservableObject
             OpenDocument(node.Path);
     }
 
-    public DocumentViewModel? OpenDocument(string path, bool activate = true)
+    public DocumentViewModel? OpenDocument(string path, bool activate = true) =>
+        OpenDocument(path, activate, explicitEncoding: null);
+
+    internal DocumentViewModel? OpenDocument(string path, bool activate, FileEncoding? explicitEncoding)
     {
         var existing = Editors.FirstOrDefault(d => d.FilePath == path);
         if (existing is null)
         {
             if (!File.Exists(path) || activate && OpenModuleFile(path))
                 return null;
-            if (IsBinary(path))
+            var preferences = EncodingPreferences();
+            if (IsBinaryFile(path, preferences, explicitEncoding))
             {
                 if (activate)
                     OpenOutside(path);
@@ -490,7 +494,7 @@ public partial class MainViewModel : ObservableObject
             EditorHost host;
             try
             {
-                host = new EditorHost(path);
+                host = new EditorHost(path, preferences, explicitEncoding);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -506,6 +510,8 @@ public partial class MainViewModel : ObservableObject
                 host.DataTipProvider = EvaluateDataTipAsync;
             Documents.Add(existing);
             AttachModuleLanguageServer(existing);
+            if (activate && host.UsedEncodingFallback)
+                SetStatus(L.F("Opened {0} as {1} (not valid UTF-8).", existing.FileName, host.EncodingName));
         }
         if (activate)
             ActiveDocument = existing;
@@ -592,6 +598,11 @@ public partial class MainViewModel : ObservableObject
         host.BreakpointEditRequested += (line, logpoint) => EditBreakpoint(doc.FilePath, line, logpoint);
         host.AskClaudeRequested += ShowClaude;
         host.ZoomChanged += () => Settings.EditorZoom = host.Zoom;
+        host.EncodingChanged += () =>
+        {
+            if (ActiveDocument == doc)
+                UpdateCaretText();
+        };
         host.PromptRequested += initial => Dialogs?.PromptAsync(L.T("Rename"), L.T("New name:"), initial) ?? Task.FromResult<string?>(null);
     }
 
@@ -599,23 +610,35 @@ public partial class MainViewModel : ObservableObject
     {
         if (ActiveEditor is null)
         {
-            CaretText = EditorInfoText = "";
+            CaretText = IndentationText = EncodingText = LanguageText = EditorInfoText = "";
+            HasActiveEditor = false;
             return;
         }
+        HasActiveEditor = true;
         var (line, col) = ActiveEditor.Host.CaretPosition;
         CaretText = L.F("Ln {0}, Col {1}", line, col);
         var options = ActiveEditor.Host.Editor.Options;
-        EditorInfoText = string.Join("   ", new[]
-        {
-            options.ConvertTabsToSpaces ? L.F("Spaces: {0}", options.IndentationSize) : L.F("Tab Size: {0}", options.IndentationSize),
-            ActiveEditor.Host.EncodingName,
-            Claude.Tools.EditorSelectionTool.Language(ActiveEditor.FilePath),
-        }.Where(t => t.Length > 0));
+        IndentationText = options.ConvertTabsToSpaces ? L.F("Spaces: {0}", options.IndentationSize) : L.F("Tab Size: {0}", options.IndentationSize);
+        EncodingText = ActiveEditor.Host.EncodingName;
+        LanguageText = Claude.Tools.EditorSelectionTool.Language(ActiveEditor.FilePath);
+        EditorInfoText = string.Join("   ", new[] { IndentationText, EncodingText, LanguageText }.Where(t => t.Length > 0));
     }
 
     /// <summary>The status bar's indentation, encoding and language of the document the caret is in.</summary>
     [ObservableProperty]
     public partial string EditorInfoText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string IndentationText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string EncodingText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string LanguageText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial bool HasActiveEditor { get; set; }
 
     /// <summary>The status bar's Error List counts: a click shows it.</summary>
     [RelayCommand]

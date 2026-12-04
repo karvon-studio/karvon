@@ -38,10 +38,19 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
     readonly Grid _viewGrid;
     TextEditor _active;
     readonly List<LspContentChange> _pendingChanges = [];
-    readonly Encoding _encoding;
+    FileEncoding _encoding;
+
+    /// <summary>The file's active encoding.</summary>
+    public FileEncoding CurrentEncoding => _encoding;
 
     /// <summary>The file's encoding as the status bar says it.</summary>
-    public string EncodingName => _encoding.GetPreamble().Length > 0 ? "UTF-8 with BOM" : "UTF-8";
+    public string EncodingName => _encoding.DisplayName;
+
+    /// <summary>True when opening the file fell back from invalid UTF-8 to the fallback encoding.</summary>
+    public bool UsedEncodingFallback { get; private set; }
+
+    /// <summary>Raised when the active encoding changes (reopen, save with encoding, external BOM change).</summary>
+    public event Action? EncodingChanged;
     LspClient? _lsp;
     /// <summary>The linters on the file beside its server (ESLint beside TypeScript's): its text and their diagnostics only.</summary>
     readonly List<LspClient> _linters = [];
@@ -74,13 +83,24 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
     /// <summary>Zoom applied to newly opened documents; follows the last zoom the user picked.</summary>
     public static double DefaultZoom { get; set; } = 1.0;
 
-    public EditorHost(string filePath)
+    public EditorHost(string filePath, FileEncodingPreferences? encodingPreferences = null, FileEncoding? explicitEncoding = null)
     {
         FilePath = filePath;
         var bytes = File.ReadAllBytes(filePath);
-        var hasBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
-        _encoding = new UTF8Encoding(hasBom);
-        var text = Encoding.UTF8.GetString(bytes, hasBom ? 3 : 0, bytes.Length - (hasBom ? 3 : 0));
+        string text;
+        if (explicitEncoding is not null)
+        {
+            _encoding = explicitEncoding;
+            UsedEncodingFallback = false;
+            text = FileEncodings.DecodeWith(bytes, explicitEncoding);
+        }
+        else
+        {
+            var decoded = FileEncodings.Decode(filePath, bytes, encodingPreferences);
+            _encoding = decoded.Encoding;
+            UsedEncodingFallback = decoded.UsedFallback;
+            text = decoded.Text;
+        }
         LastWriteTimeUtc = File.GetLastWriteTimeUtc(filePath);
 
         Document = new TextDocument(text) { FileName = filePath };
@@ -1411,7 +1431,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
 
     public void Save()
     {
-        File.WriteAllText(FilePath, Document.Text, _encoding);
+        File.WriteAllText(FilePath, Document.Text, _encoding.CreateEncoding());
         LastWriteTimeUtc = File.GetLastWriteTimeUtc(FilePath);
         Document.UndoStack.MarkAsOriginalFile();
         if (_lsp is { } lsp)
@@ -1420,6 +1440,35 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
             _ = lsp.DidSaveAsync(FilePath);
         }
         Saved?.Invoke();
+    }
+
+    /// <summary>Reopens the file from disk using <paramref name="encoding"/> without modifying disk bytes.</summary>
+    public void ReopenWithEncoding(FileEncoding encoding)
+    {
+        var bytes = File.ReadAllBytes(FilePath);
+        var text = FileEncodings.DecodeWith(bytes, encoding);
+        var (line, column) = CaretPosition;
+        _encoding = encoding;
+        UsedEncodingFallback = false;
+        LastWriteTimeUtc = File.GetLastWriteTimeUtc(FilePath);
+        if (text != Document.Text)
+            Document.Replace(0, Document.TextLength, text);
+        Document.UndoStack.ClearAll();
+        Document.UndoStack.MarkAsOriginalFile();
+        DirtyChanged?.Invoke();
+        var clampedLine = Math.Clamp(line, 1, Document.LineCount);
+        var lineLen = Document.GetLineByNumber(clampedLine).Length;
+        Editor.TextArea.Caret.Position = new TextViewPosition(clampedLine, Math.Clamp(column, 1, lineLen + 1));
+        EncodingChanged?.Invoke();
+    }
+
+    /// <summary>Converts and writes the buffer to disk using <paramref name="encoding"/>.</summary>
+    public void SaveWithEncoding(FileEncoding encoding)
+    {
+        _encoding = encoding;
+        UsedEncodingFallback = false;
+        Save();
+        EncodingChanged?.Invoke();
     }
 
     /// <summary>Reloads from disk when another tool (git, a formatter) changed the file and we have no edits.</summary>
@@ -1431,7 +1480,20 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
         if (stamp == LastWriteTimeUtc)
             return false;
         LastWriteTimeUtc = stamp;
-        var text = File.ReadAllText(FilePath);
+        var bytes = File.ReadAllBytes(FilePath);
+        var previousEncoding = _encoding;
+        string text;
+        if (FileEncodings.DetectBom(bytes, out var preambleLength) is { } bomEncoding)
+        {
+            _encoding = bomEncoding;
+            text = bomEncoding.CreateEncoding().GetString(bytes.AsSpan(preambleLength));
+        }
+        else
+        {
+            text = FileEncodings.DecodeWith(bytes, _encoding);
+        }
+        if (previousEncoding != _encoding)
+            EncodingChanged?.Invoke();
         if (text == Document.Text)
             return false;
         var caret = Editor.CaretOffset;
