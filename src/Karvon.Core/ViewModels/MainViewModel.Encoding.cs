@@ -7,6 +7,8 @@ namespace Karvon.ViewModels;
 /// <summary>File encoding detection, status bar commands, per-file memory and workspace/extension rules.</summary>
 public partial class MainViewModel
 {
+    FileEncodingPreferences Modules.IWorkbench.FileEncodingPreferences => EncodingPreferences();
+
     internal FileEncodingPreferences EncodingPreferences()
     {
         var defaultId = Solution is not null && !string.IsNullOrWhiteSpace(_state.DefaultEncoding)
@@ -49,10 +51,10 @@ public partial class MainViewModel
         try
         {
             var sample = ReadSample(path, 8192);
-            if (FileEncodings.DetectBom(sample, out _) is { IsUtf16: true })
+            if (FileEncodings.DetectBom(sample, out _) is { IsWide: true })
                 return false;
             var configured = explicitEncoding ?? preferences?.GetRemembered(path) ?? preferences?.GetConfiguredRule(path) ?? preferences?.Default;
-            if (configured?.IsUtf16 == true)
+            if (configured?.IsWide == true)
                 return false;
             return FileEncodings.IsBinaryContent(sample);
         }
@@ -150,7 +152,7 @@ public partial class MainViewModel
             SetStatus(L.F("File not found: {0}", doc.FileName));
             return false;
         }
-        if (IsBinary(doc.FilePath) || (!encoding.IsUtf16 && IsBinaryContentOnDisk(doc.FilePath)))
+        if (IsBinary(doc.FilePath) || (!encoding.IsWide && IsBinaryContentOnDisk(doc.FilePath)))
         {
             SetStatus(L.F("Cannot change encoding of binary file {0}.", doc.FileName));
             return false;
@@ -182,7 +184,7 @@ public partial class MainViewModel
 
     public async Task<bool> SaveWithEncodingAsync(DocumentViewModel doc, FileEncoding encoding)
     {
-        if (IsBinary(doc.FilePath) || (!encoding.IsUtf16 && File.Exists(doc.FilePath) && IsBinaryContentOnDisk(doc.FilePath)))
+        if (IsBinary(doc.FilePath) || (!encoding.IsWide && File.Exists(doc.FilePath) && IsBinaryContentOnDisk(doc.FilePath)))
         {
             SetStatus(L.F("Cannot change encoding of binary file {0}.", doc.FileName));
             return false;
@@ -210,15 +212,45 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>
+    /// Saves a document with its characters kept. Its encoding may have no bytes for some of them (Windows-1251 has no
+    /// "ʻ"): written so, they would become "?". The user is asked first whether it goes to UTF-8; if not, it is not saved
+    /// (Save with Encoding writes it in its own encoding all the same, when that is what they want).
+    /// </summary>
+    internal async Task<bool> SaveKeepingCharactersAsync(DocumentViewModel doc)
+    {
+        var encoding = doc.Host.CurrentEncoding;
+        if (FileEncodings.Unrepresentable(doc.Host.Document.Text, encoding) is { Count: > 0 } lost)
+        {
+            var characters = string.Join(" ", lost);
+            if (Dialogs is not null && await Dialogs.ConfirmAsync(L.T("Save"),
+                    L.F("{0} is in {1}, which has no {2}: saved so, they would become \"?\". Save it in UTF-8?", doc.FileName, encoding.DisplayName, characters)) == true)
+                return await SaveWithEncodingAsync(doc, FileEncodings.Utf8);
+            SetStatus(L.F("{0} is not saved: {1} has no {2}.", doc.FileName, encoding.DisplayName, characters));
+            return false;
+        }
+        try
+        {
+            doc.Host.Save();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus(L.F("Save failed: {0}", ex.Message));
+            return false;
+        }
+    }
+
     async Task<FileEncoding?> ResolveTargetEncodingAsync(string? encodingId, string title, string currentDisplayName)
     {
         if (!string.IsNullOrWhiteSpace(encodingId))
             return FileEncodings.TryParse(encodingId, out var parsed) ? parsed : null;
         if (Dialogs is null)
             return null;
-        var options = FileEncodings.All.Select(e => e.DisplayName).ToList();
-        var picked = await Dialogs.PickAsync(title, "Choose encoding:", options, currentDisplayName);
-        return picked is not null && FileEncodings.TryParse(picked, out var chosen) ? chosen : null;
+        var options = FileEncodings.All.Select(FileEncodings.MenuName).ToList();
+        var current = FileEncodings.All.FirstOrDefault(e => e.DisplayName == currentDisplayName) is { } shown ? FileEncodings.MenuName(shown) : null;
+        var picked = await Dialogs.PickAsync(title, "Choose encoding:", options, current);
+        return picked is not null && options.IndexOf(picked) is >= 0 and var index ? FileEncodings.All[index] : null;
     }
 
     static bool IsBinaryContentOnDisk(string path)

@@ -117,7 +117,7 @@ public partial class MainViewModel
             new("Encoding",
             [
                 new ChoiceSetting("Default encoding", "Encoding used for files without a BOM or a specific rule.",
-                    [.. FileEncodings.All.Select(e => new SettingChoice(e.Id, e.DisplayName))],
+                    [.. FileEncodings.All.Select(e => new SettingChoice(e.Id, FileEncodings.MenuName(e)))],
                     () => FileEncodings.Resolve(Settings.DefaultFileEncoding).Id,
                     id =>
                     {
@@ -127,7 +127,7 @@ public partial class MainViewModel
                 Switch("Auto-detect file encoding", "Detect BOM and fall back when a file is not valid UTF-8.",
                     nameof(Settings.AutoDetectFileEncoding) + " encoding", () => Settings.AutoDetectFileEncoding, on => Settings.AutoDetectFileEncoding = on),
                 new ChoiceSetting("Fallback encoding", "Encoding used when auto-detection sees invalid UTF-8 bytes.",
-                    [.. FileEncodings.All.Select(e => new SettingChoice(e.Id, e.DisplayName))],
+                    [.. FileEncodings.All.Select(e => new SettingChoice(e.Id, FileEncodings.MenuName(e)))],
                     () => FileEncodings.Resolve(Settings.FallbackFileEncoding, FileEncodings.Windows1251).Id,
                     id =>
                     {

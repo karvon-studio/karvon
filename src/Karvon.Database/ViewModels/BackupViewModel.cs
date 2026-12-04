@@ -361,7 +361,7 @@ public sealed partial class BackupViewModel : ObservableObject
 
             default:
             {
-                var script = await File.ReadAllTextAsync(Path, cancellationToken);
+                var (script, _) = await SqlFileText.ReadAsync(Path, cancellationToken);
                 await using var session = await _openSession();
                 var progress = new Progress<ScriptProgress>(p =>
                 {

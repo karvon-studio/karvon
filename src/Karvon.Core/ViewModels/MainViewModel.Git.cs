@@ -597,18 +597,21 @@ public partial class MainViewModel
         if (change.Staged)
         {
             // Staged change: what the commit would record (index) against HEAD.
-            left = await git.ShowHeadAsync(change.Path) ?? "";
-            right = await git.ShowIndexAsync(change.Path) ?? "";
+            left = Decoded(await git.ShowHeadBytesAsync(change.Path));
+            right = Decoded(await git.ShowIndexBytesAsync(change.Path));
             (leftLabel, rightLabel, key) = ($"{item.FileName};HEAD", L.F("{0};Staged", item.FileName), "staged");
         }
         else
         {
             // Working-tree change: the file on disk against the index (HEAD when nothing is staged).
-            left = change.Kind == GitChangeKind.Untracked ? "" : await git.ShowIndexAsync(change.Path) ?? await git.ShowHeadAsync(change.Path) ?? "";
+            left = change.Kind == GitChangeKind.Untracked ? "" : Decoded(await git.ShowIndexBytesAsync(change.Path) ?? await git.ShowHeadBytesAsync(change.Path));
             right = change.Kind == GitChangeKind.Deleted || !File.Exists(change.Path) ? "" : DecodeFileText(change.Path);
             (leftLabel, rightLabel, key) = (L.F("{0};Index", item.FileName), L.F("{0};Working Tree", item.FileName), "working");
         }
         ShowDiff(new DiffViewModel(change.Path, left, right, leftLabel, rightLabel, key));
+
+        // What git keeps, read as the file on disk is (in its encoding, Windows-1251's as Windows-1251).
+        string Decoded(byte[]? bytes) => bytes is null ? "" : Karvon.Editor.FileEncodings.Decode(change.Path, bytes, EncodingPreferences()).Text;
     }
 
     /// <summary>Compare with Unmodified: the editor's current text against HEAD.</summary>

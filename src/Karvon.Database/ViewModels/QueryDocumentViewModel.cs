@@ -146,6 +146,9 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
     /// <summary>Gets a value indicating whether the tab edits a file.</summary>
     public bool HasFile => FilePath is not null;
 
+    /// <summary>The encoding its file is read and written in (a Windows-1251 PL/SQL package stays Windows-1251).</summary>
+    public Karvon.Editor.FileEncoding FileEncoding { get; set; } = Karvon.Editor.FileEncodings.Utf8;
+
     /// <inheritdoc />
     public override string? AccentColor => Server.Color;
 
@@ -380,10 +383,27 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
             return await SaveAsAsync();
         }
 
+        var text = QueryText;
+        var encoding = FileEncoding;
+        // Characters its encoding has no bytes for (Windows-1251 has no "ʻ") would become "?": UTF-8 instead, or not saved.
+        if (Karvon.Editor.FileEncodings.Unrepresentable(text, encoding) is { Count: > 0 } lost)
+        {
+            var characters = string.Join(" ", lost);
+            if (_context.Dialogs is not { } ask || !await ask.ConfirmAsync(L.T("Save"),
+                    L.F("{0} is in {1}, which has no {2}: saved so, they would become \"?\". Save it in UTF-8?", Path.GetFileName(FilePath), encoding.DisplayName, characters)))
+            {
+                Status = L.F("{0} is not saved: {1} has no {2}.", Path.GetFileName(FilePath), encoding.DisplayName, characters);
+                IsError = true;
+                return false;
+            }
+
+            encoding = Karvon.Editor.FileEncodings.Utf8;
+        }
+
         try
         {
-            var text = QueryText;
-            (_context.Files ?? new Bengine.Introspection.Projects.SqlFiles()).Save(FilePath, text);
+            SqlFileText.Save(_context.Files ?? new Bengine.Introspection.Projects.SqlFiles(), FilePath, text, encoding);
+            FileEncoding = encoding;
             _savedText = text;
             Attach();
             OnFileStateChanged();
@@ -408,6 +428,12 @@ public sealed partial class QueryDocumentViewModel : DocumentViewModel, IAsyncDi
             || await dialogs.SaveFileAsync(FilePath is { } current ? Path.GetFileName(current) : $"{Database ?? Server.Name}.sql") is not { } path)
         {
             return false;
+        }
+
+        // A console's text goes to a new file in the encoding its kind's rule says; a file's keeps its own.
+        if (FilePath is null)
+        {
+            FileEncoding = SqlFileText.ForNewFile(path);
         }
 
         FilePath = Path.GetFullPath(path);

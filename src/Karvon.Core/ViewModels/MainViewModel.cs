@@ -399,8 +399,8 @@ public partial class MainViewModel : ObservableObject
             var answer = await Dialogs.ConfirmSaveAsync(doc.FileName);
             if (answer is null)
                 return false;
-            if (answer == true)
-                doc.Host.Save();
+            if (answer == true && !await SaveKeepingCharactersAsync(doc))
+                return false;
         }
         SaveSession();
         // What the modules keep of the solution closes with it (the Database Explorer: a console's open transaction asks first).
@@ -657,8 +657,8 @@ public partial class MainViewModel : ObservableObject
             var answer = await Dialogs.ConfirmSaveAsync(editor.FileName);
             if (answer is null)
                 return;
-            if (answer == true)
-                editor.Host.Save();
+            if (answer == true && !await SaveKeepingCharactersAsync(editor))
+                return;
         }
         var index = Documents.IndexOf(doc);
         Documents.Remove(doc);
@@ -758,21 +758,14 @@ public partial class MainViewModel : ObservableObject
         ActiveDocument = active;
     }
 
-    public void SaveDocument(DocumentViewModel doc)
+    public async void SaveDocument(DocumentViewModel doc)
     {
-        try
-        {
-            doc.Host.Save();
+        if (await SaveKeepingCharactersAsync(doc))
             SetStatus("Item(s) Saved");
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            SetStatus(L.F("Save failed: {0}", ex.Message));
-        }
     }
 
     [RelayCommand]
-    void Save()
+    async Task Save()
     {
         if (ActiveEditor is not { } doc)
         {
@@ -780,23 +773,28 @@ public partial class MainViewModel : ObservableObject
                 SetStatus("Item(s) Saved");
             return;
         }
-        try
-        {
-            doc.Host.Save();
+        if (await SaveKeepingCharactersAsync(doc))
             SetStatus("Item(s) Saved");
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            SetStatus(L.F("Save failed: {0}", ex.Message));
-        }
     }
 
+    /// <summary>
+    /// Every changed document saved (before a build, a run): one whose encoding has no bytes for some of its characters is
+    /// left unsaved, and the status bar says so (Save asks what to do with it), rather than written with them lost.
+    /// </summary>
     [RelayCommand]
     internal void SaveAll()
     {
+        string? unsaved = null;
         foreach (var doc in Editors.Where(d => d.IsDirty))
+        {
+            if (FileEncodings.Unrepresentable(doc.Host.Document.Text, doc.Host.CurrentEncoding) is { Count: > 0 } lost)
+            {
+                unsaved = L.F("{0} is not saved: {1} has no {2}.", doc.FileName, doc.Host.CurrentEncoding.DisplayName, string.Join(" ", lost));
+                continue;
+            }
             doc.Host.Save();
-        SetStatus("Item(s) Saved");
+        }
+        SetStatus(unsaved ?? "Item(s) Saved");
     }
 
     public void NavigateTo(LspLocation location) => NavigateTo(location.FilePath, location.Range);
@@ -867,8 +865,8 @@ public partial class MainViewModel : ObservableObject
                 case "rename" when op.NewPath is not null:
                     if (Editors.FirstOrDefault(d => d.FilePath == op.Path) is { } open)
                     {
-                        if (open.IsDirty)
-                            open.Host.Save();
+                        if (open.IsDirty && !await SaveKeepingCharactersAsync(open))
+                            continue;
                         Documents.Remove(open);
                         open.Dispose();
                     }

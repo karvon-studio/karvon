@@ -545,7 +545,7 @@ public partial class MainWindow : Window, IDialogService
         foreach (var enc in Editor.FileEncodings.All)
             reopen.Items.Add(new MenuItem
             {
-                Header = (enc == current ? "✓ " : "   ") + enc.DisplayName,
+                Header = (enc == current ? "✓ " : "   ") + Editor.FileEncodings.MenuName(enc),
                 Command = vm.ReopenWithEncodingCommand,
                 CommandParameter = enc.Id,
             });
@@ -555,7 +555,7 @@ public partial class MainWindow : Window, IDialogService
         foreach (var enc in Editor.FileEncodings.All)
             save.Items.Add(new MenuItem
             {
-                Header = (enc == current ? "✓ " : "   ") + enc.DisplayName,
+                Header = (enc == current ? "✓ " : "   ") + Editor.FileEncodings.MenuName(enc),
                 Command = vm.SaveWithEncodingCommand,
                 CommandParameter = enc.Id,
             });
@@ -573,7 +573,7 @@ public partial class MainWindow : Window, IDialogService
                 foreach (var enc in Editor.FileEncodings.All)
                     extMenu.Items.Add(new MenuItem
                     {
-                        Header = (string.Equals(extRule, enc.Id, StringComparison.OrdinalIgnoreCase) ? "✓ " : "   ") + enc.DisplayName,
+                        Header = (string.Equals(extRule, enc.Id, StringComparison.OrdinalIgnoreCase) ? "✓ " : "   ") + Editor.FileEncodings.MenuName(enc),
                         Command = vm.SetExtensionEncodingCommand,
                         CommandParameter = enc.Id,
                     });
@@ -589,7 +589,7 @@ public partial class MainWindow : Window, IDialogService
             foreach (var enc in Editor.FileEncodings.All)
                 solMenu.Items.Add(new MenuItem
                 {
-                    Header = enc.DisplayName,
+                    Header = Editor.FileEncodings.MenuName(enc),
                     Command = vm.SetSolutionEncodingCommand,
                     CommandParameter = enc.Id,
                 });

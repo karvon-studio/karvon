@@ -257,10 +257,11 @@ public sealed partial class ExplorerViewModel
                 {
                     try
                     {
-                        var saved = File.ReadAllText(path);
+                        var (saved, encoding) = SqlFileText.Read(path);
                         file = path;
                         text = tab.Unsaved && tab.Text is not null ? tab.Text : saved;
                         var fileQuery = CreateQuery(server, tab.Database, saved, file);
+                        fileQuery.FileEncoding = encoding;
                         if (text != saved)
                         {
                             // Edits made after the last save come back unsaved.

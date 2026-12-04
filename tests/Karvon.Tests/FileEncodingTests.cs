@@ -50,9 +50,8 @@ public class FileEncodingTests
     public void Registers_all_required_encodings_and_resolves_aliases()
     {
         FileEncodings.EnsureRegistered();
-        Assert.Equal(7, FileEncodings.All.Count);
-        Assert.Equal(["UTF-8", "UTF-8 with BOM", "Windows-1251", "CP866", "ISO-8859-1", "UTF-16 LE", "UTF-16 BE"],
-            FileEncodings.All.Select(e => e.DisplayName));
+        Assert.Subset(FileEncodings.All.Select(e => e.DisplayName).ToHashSet(),
+            new HashSet<string> { "UTF-8", "UTF-8 with BOM", "Windows-1251", "CP866", "ISO-8859-1", "UTF-16 LE", "UTF-16 BE" });
 
         Assert.Same(FileEncodings.Windows1251, FileEncodings.Resolve("cp1251"));
         Assert.Same(FileEncodings.Windows1251, FileEncodings.Resolve("Windows-1251"));
@@ -374,6 +373,172 @@ public class FileEncodingTests
             Assert.Equal("windows-1251", vm.Settings.FileEncodingByExtension[".jsp"]);
 
             window.Close();
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public void Koi8_r_utf_32_and_the_other_encodings_read_and_write_and_say_which_characters_they_have_not()
+    {
+        var koi8 = FileEncodings.Resolve("koi8-r");
+        Assert.Equal((20866, "KOI8-R  (Cyrillic)"), (koi8.CodePage, FileEncodings.MenuName(koi8)));
+        Assert.Equal("Привет", FileEncodings.DecodeWith(FileEncodings.EncodeToBytes("Привет", koi8), koi8));
+        // By its code page, as "cpNNN", or by a name .NET knows it by.
+        Assert.Same(koi8, FileEncodings.Resolve("20866"));
+        Assert.Equal(1252, FileEncodings.Resolve("cp1252").CodePage);
+        Assert.Equal(437, FileEncodings.Resolve("cp437").CodePage);
+        Assert.Equal(866, FileEncodings.Resolve("ibm866").CodePage);
+        Assert.Equal(28592, FileEncodings.Resolve("iso-8859-2").CodePage);
+        // Every one of them writes and reads.
+        foreach (var encoding in FileEncodings.All)
+            Assert.Equal("SELECT 1 FROM dual;", FileEncodings.DecodeWith(FileEncodings.EncodeToBytes("SELECT 1 FROM dual;", encoding), encoding));
+
+        // UTF-32's BOM is told from UTF-16's, which it begins as.
+        const string text = "Oʻzbek 😀 Привет";
+        var utf32 = FileEncodings.Decode("a.txt", FileEncodings.EncodeToBytes(text, FileEncodings.Utf32Le));
+        Assert.Equal((FileEncodings.Utf32Le, text), (utf32.Encoding, utf32.Text));
+
+        // What Windows-1251 has no bytes for, each once.
+        Assert.Equal(["ʻ", "😀"], FileEncodings.Unrepresentable(text + " ʻ", FileEncodings.Windows1251));
+        Assert.Empty(FileEncodings.Unrepresentable(text, FileEncodings.Utf8));
+        Assert.Empty(FileEncodings.Unrepresentable("Привет", FileEncodings.Windows1251));
+    }
+
+    [Fact]
+    public void A_legacy_encoding_rule_still_opens_utf_8_text_as_utf_8_and_takes_plain_ascii()
+    {
+        var preferences = new FileEncodingPreferences(FileEncodings.Utf8, true, FileEncodings.Windows1251, false,
+            new Dictionary<string, string> { [".sql"] = "windows-1251" });
+        const string cyrillic = "SELECT 'Привет' FROM dual;";
+
+        // UTF-8 beyond ASCII: UTF-8 (read as Windows-1251 it would be "РџСЂРёРІРµС‚").
+        var utf8 = FileEncodings.Decode("q.sql", Encoding.UTF8.GetBytes(cyrillic), preferences);
+        Assert.Equal((FileEncodings.Utf8, cyrillic), (utf8.Encoding, utf8.Text));
+        // Windows-1251 as the rule says.
+        var legacy = FileEncodings.Decode("q.sql", FileEncodings.EncodeToBytes(cyrillic, FileEncodings.Windows1251), preferences);
+        Assert.Equal((FileEncodings.Windows1251, cyrillic), (legacy.Encoding, legacy.Text));
+        // Plain ASCII takes the rule, so what is typed in it later is saved as the rule says.
+        Assert.Same(FileEncodings.Windows1251, FileEncodings.Decode("q.sql", "SELECT 1 FROM dual;"u8.ToArray(), preferences).Encoding);
+    }
+
+    [AvaloniaFact]
+    public async Task Saving_characters_the_file_s_encoding_has_no_bytes_for_asks_and_never_writes_them_as_question_marks()
+    {
+        var dir = TempDir();
+        try
+        {
+            var file = Path.Combine(dir, "legacy.pkb");
+            File.WriteAllBytes(file, FileEncodings.EncodeToBytes("-- Привет\n", FileEncodings.Windows1251));
+            var dialogs = new FakeDialogs { ConfirmAnswer = false };
+            var vm = NewViewModel(s => s.InMemory = true);
+            vm.Dialogs = dialogs;
+            var doc = vm.OpenDocument(file)!;
+            Assert.Same(FileEncodings.Windows1251, doc.Host.CurrentEncoding);
+            doc.Host.Document.Insert(doc.Host.Document.TextLength, "-- Oʻzbek\n");
+            var before = File.ReadAllBytes(file);
+
+            // Save All (before a build) leaves it unsaved, and says why.
+            vm.SaveAll();
+            Assert.Equal(before, File.ReadAllBytes(file));
+            Assert.True(doc.IsDirty);
+            Assert.Contains("ʻ", vm.StatusText);
+
+            // Save asks: not in UTF-8, so not saved (Save with Encoding writes it in Windows-1251 when that is wanted).
+            await vm.SaveCommand.ExecuteAsync(null);
+            Assert.Contains("ʻ", Assert.Single(dialogs.ConfirmMessages));
+            Assert.Equal(before, File.ReadAllBytes(file));
+            Assert.True(doc.IsDirty);
+
+            // In UTF-8: every character kept.
+            dialogs.ConfirmAnswer = true;
+            await vm.SaveCommand.ExecuteAsync(null);
+            Assert.Equal("-- Привет\n-- Oʻzbek\n", File.ReadAllText(file, Encoding.UTF8));
+            Assert.Same(FileEncodings.Utf8, doc.Host.CurrentEncoding);
+            Assert.False(doc.IsDirty);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_file_another_program_rewrites_in_another_encoding_is_read_as_it_now_is()
+    {
+        var dir = TempDir();
+        try
+        {
+            var file = Path.Combine(dir, "notes.txt");
+            File.WriteAllText(file, "-- Привет\n", new UTF8Encoding(false));
+            var vm = NewViewModel(s => s.InMemory = true);
+            var doc = vm.OpenDocument(file)!;
+            Assert.Same(FileEncodings.Utf8, doc.Host.CurrentEncoding);
+
+            // A checkout brings it in Windows-1251: no longer UTF-8, so the fallback.
+            File.WriteAllBytes(file, FileEncodings.EncodeToBytes("-- Пока\n", FileEncodings.Windows1251));
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(5));
+            Assert.True(doc.Host.ReloadIfChangedOnDisk());
+            Assert.Equal(("-- Пока\n", FileEncodings.Windows1251), (doc.Host.Document.Text, doc.Host.CurrentEncoding));
+
+            // And back in UTF-8.
+            File.WriteAllText(file, "-- Снова\n", new UTF8Encoding(false));
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(10));
+            Assert.True(doc.Host.ReloadIfChangedOnDisk());
+            Assert.Equal(("-- Снова\n", FileEncodings.Utf8), (doc.Host.Document.Text, doc.Host.CurrentEncoding));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task A_windows_1251_file_s_diff_reads_what_git_keeps_in_windows_1251_too()
+    {
+        var repo = await TempRepo.CreateAsync();
+        var dir = repo.Root;
+        try
+        {
+            var file = Path.Combine(dir, "pkg.pkb");
+            File.WriteAllBytes(file, FileEncodings.EncodeToBytes("-- Привет\nBEGIN NULL; END;\n", FileEncodings.Windows1251));
+            TempRepo.Git(dir, "add", "-A");
+            TempRepo.Git(dir, "commit", "-q", "-m", "Package");
+            File.WriteAllBytes(file, FileEncodings.EncodeToBytes("-- Привет\nBEGIN RETURN; END;\n", FileEncodings.Windows1251));
+
+            var vm = NewViewModel(s => s.InMemory = true);
+            await vm.OpenSolutionAsync(dir);
+            await WaitUntil(() => vm.UnstagedChanges.Count == 1, TimeSpan.FromSeconds(10));
+            await vm.OpenDiffCommand.ExecuteAsync(vm.UnstagedChanges[0]);
+            var diff = Assert.IsType<DiffViewModel>(vm.ActiveDocument);
+            // Both sides in Windows-1251: the line that changed is the one, not every line with a letter beyond ASCII.
+            Assert.StartsWith("-- Привет\n", diff.View.LeftText);
+            Assert.Equal(1, diff.View.ChangeCount);
+            await vm.CloseSolutionCoreAsync();
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public void The_database_explorer_s_sql_files_keep_their_encoding_and_their_history()
+    {
+        var dir = TempDir();
+        try
+        {
+            var file = Path.Combine(dir, "pkg.pkb");
+            File.WriteAllBytes(file, FileEncodings.EncodeToBytes("-- Привет\n", FileEncodings.Windows1251));
+            var (text, encoding) = Karvon.Database.SqlFileText.Read(file);
+            Assert.Equal(("-- Привет\n", FileEncodings.Windows1251), (text, encoding));
+
+            var files = new Bengine.Introspection.Projects.SqlFiles(Path.Combine(dir, "config"));
+            Karvon.Database.SqlFileText.Save(files, file, text + "-- Пока\n", encoding);
+            Assert.Equal(FileEncodings.EncodeToBytes("-- Привет\n-- Пока\n", FileEncodings.Windows1251), File.ReadAllBytes(file));
+            Assert.Single(files.History(file));
         }
         finally
         {

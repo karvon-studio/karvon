@@ -116,6 +116,8 @@ public sealed class DatabaseModule : KarvonModule, IDatabaseService, IDatabaseTo
 
     protected override void Started()
     {
+        // SQL files in their encoding, by the editor's rules.
+        SqlFileText.Preferences = () => Workbench.FileEncodingPreferences;
         Workbench.ActiveDocumentChanged += SyncActiveTab;
         // The explorer that shows from now on is this solution's (or no solution's).
         Workbench.WorkspaceChanged += () =>

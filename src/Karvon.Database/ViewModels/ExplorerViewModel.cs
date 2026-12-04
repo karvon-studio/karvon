@@ -359,9 +359,10 @@ public sealed partial class ExplorerViewModel : ObservableObject
         var database = target?.ServerId == server.Id ? target.Database
             : SelectedItem?.Server?.Id == server.Id ? SelectedItem.Node?.Ref.Database : null;
         string text;
+        Karvon.Editor.FileEncoding encoding;
         try
         {
-            text = await File.ReadAllTextAsync(path);
+            (text, encoding) = await SqlFileText.ReadAsync(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -370,6 +371,11 @@ public sealed partial class ExplorerViewModel : ObservableObject
         }
 
         var doc = await OpenQueryAsync(server, database, text, path);
+        if (doc is not null)
+        {
+            doc.FileEncoding = encoding;
+        }
+
         if (doc is not null && target is null)
         {
             Files.Attach(path, new Bengine.Introspection.Projects.FileTarget(server.Id, doc.Database));
@@ -622,7 +628,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
 
         foreach (var file in ProjectFiles(server).Where(f => open.All(q => q.FilePath != f)))
         {
-            var text = await File.ReadAllTextAsync(file);
+            var (text, _) = await SqlFileText.ReadAsync(file);
             if (text.Contains(name, StringComparison.OrdinalIgnoreCase))
             {
                 usages.AddRange(ObjectUsages.InText("File", file, text, name, server.Provider));
@@ -691,10 +697,11 @@ public sealed partial class ExplorerViewModel : ObservableObject
 
         foreach (var file in ProjectFiles(server).Where(f => open.All(q => q.FilePath != f)))
         {
-            var (text, n) = ObjectUsages.RenameInText(File.ReadAllText(file), oldName, newName, server.Provider);
+            var (original, encoding) = SqlFileText.Read(file);
+            var (text, n) = ObjectUsages.RenameInText(original, oldName, newName, server.Provider);
             if (n > 0)
             {
-                Files.Save(file, text);
+                SqlFileText.Save(Files, file, text, encoding);
                 count += n;
             }
         }

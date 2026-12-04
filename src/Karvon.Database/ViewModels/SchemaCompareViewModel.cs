@@ -74,7 +74,7 @@ public sealed partial class CompareEndpoint : ObservableObject
                 throw new IntrospectionException("Choose a schema.json or .sql file.");
             }
 
-            var text = await File.ReadAllTextAsync(FilePath);
+            var (text, _) = await SqlFileText.ReadAsync(FilePath);
             if (FilePath.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
             {
                 Provider = Server?.Provider ?? DatabaseProvider.PostgreSql;

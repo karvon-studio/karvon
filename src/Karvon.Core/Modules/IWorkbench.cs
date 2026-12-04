@@ -15,6 +15,9 @@ public interface IWorkbench
 {
     Settings Settings { get; }
 
+    /// <summary>How files are read and written: their encodings by the settings' and the solution's rules, and those chosen for a file.</summary>
+    Editor.FileEncodingPreferences FileEncodingPreferences => new(Editor.FileEncodings.Utf8, true, Editor.FileEncodings.Windows1251, false);
+
     void SaveSettings();
 
     /// <summary>Settings (Tools > Settings), on a page when its id is given ("claude").</summary>

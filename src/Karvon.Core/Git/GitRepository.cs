@@ -538,6 +538,39 @@ public sealed class GitRepository
     /// <summary>The operation on to its next step, its commit message as git wrote it (no editor is opened).</summary>
     public Task<GitResult> ContinueAsync(GitOperation operation) => RunAsync(Root, ["-c", "core.editor=true", operation.Command(), "--continue"]);
 
+    /// <summary>
+    /// The file's bytes at HEAD or in the index as git keeps them, or null when it is not there: for the caller to read in
+    /// the file's own encoding (a Windows-1251 file's are no UTF-8).
+    /// </summary>
+    public Task<byte[]?> ShowHeadBytesAsync(string path) => ShowBytesAsync($"HEAD:{Relative(path).Replace('\\', '/')}");
+
+    /// <inheritdoc cref="ShowHeadBytesAsync"/>
+    public Task<byte[]?> ShowIndexBytesAsync(string path) => ShowBytesAsync($":{Relative(path).Replace('\\', '/')}");
+
+    async Task<byte[]?> ShowBytesAsync(string spec)
+    {
+        var psi = new ProcessStartInfo("git")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Root,
+        };
+        psi.ArgumentList.Add("show");
+        psi.ArgumentList.Add(spec);
+        psi.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        psi.Environment["LC_ALL"] = "C";
+        psi.Environment["GIT_OPTIONAL_LOCKS"] = "0";
+        using var process = Process.Start(psi) ?? throw new InvalidOperationException("git could not be started.");
+        var stderr = process.StandardError.ReadToEndAsync();
+        using var bytes = new MemoryStream();
+        await process.StandardOutput.BaseStream.CopyToAsync(bytes);
+        await stderr;
+        await process.WaitForExitAsync();
+        return process.ExitCode == 0 ? bytes.ToArray() : null;
+    }
+
     /// <summary>The file's staged content (the index), or null when it is not in the index.</summary>
     public async Task<string?> ShowIndexAsync(string path)
     {

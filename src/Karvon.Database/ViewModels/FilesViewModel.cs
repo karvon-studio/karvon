@@ -99,10 +99,10 @@ public sealed partial class FilesViewModel : ObservableObject
             return;
         }
 
-        var current = File.Exists(item.Path) ? await File.ReadAllTextAsync(item.Path) : string.Empty;
+        var (current, encoding) = File.Exists(item.Path) ? await SqlFileText.ReadAsync(item.Path) : (string.Empty, SqlFileText.ForNewFile(item.Path));
         if (await dialogs.ShowLocalHistoryAsync(L.F("Local History — {0}", item.Name), _explorer.Files.History(item.Path), current) is { } restored)
         {
-            _explorer.Files.Save(item.Path, restored);
+            SqlFileText.Save(_explorer.Files, item.Path, restored, encoding);
             _explorer.Status = L.F("Restored {0} from local history.", item.Name);
         }
     }

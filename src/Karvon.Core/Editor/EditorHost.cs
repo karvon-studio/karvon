@@ -40,6 +40,9 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
     readonly List<LspContentChange> _pendingChanges = [];
     FileEncoding _encoding;
 
+    /// <summary>What a file that is no longer valid UTF-8 is read in when another program changed it (the settings' fallback).</summary>
+    readonly FileEncoding _fallbackEncoding;
+
     /// <summary>The file's active encoding.</summary>
     public FileEncoding CurrentEncoding => _encoding;
 
@@ -86,6 +89,7 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
     public EditorHost(string filePath, FileEncodingPreferences? encodingPreferences = null, FileEncoding? explicitEncoding = null)
     {
         FilePath = filePath;
+        _fallbackEncoding = encodingPreferences?.Fallback ?? FileEncodings.Windows1251;
         var bytes = File.ReadAllBytes(filePath);
         string text;
         if (explicitEncoding is not null)
@@ -1482,16 +1486,11 @@ public sealed partial class EditorHost : IDisposable, IDebugLineSource
         LastWriteTimeUtc = stamp;
         var bytes = File.ReadAllBytes(FilePath);
         var previousEncoding = _encoding;
-        string text;
-        if (FileEncodings.DetectBom(bytes, out var preambleLength) is { } bomEncoding)
-        {
-            _encoding = bomEncoding;
-            text = bomEncoding.CreateEncoding().GetString(bytes.AsSpan(preambleLength));
-        }
-        else
-        {
-            text = FileEncodings.DecodeWith(bytes, _encoding);
-        }
+        // Read again as the new bytes are (a checkout may bring the file in another encoding): one read wrongly would be
+        // written back so.
+        var decoded = FileEncodings.Redecode(bytes, _encoding, _fallbackEncoding);
+        _encoding = decoded.Encoding;
+        var text = decoded.Text;
         if (previousEncoding != _encoding)
             EncodingChanged?.Invoke();
         if (text == Document.Text)
