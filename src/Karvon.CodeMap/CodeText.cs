@@ -139,6 +139,7 @@ public static partial class CodeText
             ".rb" => "Ruby",
             ".php" => "PHP",
             ".sql" => "SQL",
+            ".pks" or ".pkb" or ".pck" or ".pkg" or ".pls" or ".plsql" or ".plb" or ".prc" or ".fnc" or ".trg" or ".tps" or ".tpb" or ".typ" or ".spc" or ".bdy" => "PL/SQL",
             ".sh" or ".bash" => "Shell",
             ".ps1" => "PowerShell",
             ".html" or ".htm" => "HTML",

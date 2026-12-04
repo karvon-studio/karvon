@@ -4,6 +4,10 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <RootNamespace>Karvon.Database</RootNamespace>
   </PropertyGroup>
+  <!-- Karvon's own PL/SQL grammar (Oracle's packages, procedures, triggers, SQL*Plus scripts): the editor colors their files. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Grammars\plsql.tmLanguage.json" LogicalName="Grammars/plsql.tmLanguage.json" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Karvon.Tests" />
   </ItemGroup>

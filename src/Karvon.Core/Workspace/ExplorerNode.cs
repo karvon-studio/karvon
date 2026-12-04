@@ -110,6 +110,7 @@ public partial class ExplorerNode : ObservableObject
             ".json" => "json",
             ".xml" or ".csproj" or ".props" or ".targets" or ".resx" or ".config" => "xml",
             ".sql" => "sql",
+            ".pks" or ".pkb" or ".pck" or ".pkg" or ".pls" or ".plsql" or ".plb" or ".prc" or ".fnc" or ".trg" or ".tps" or ".tpb" or ".typ" or ".spc" or ".bdy" => "sql",
             ".md" => "md",
             ".png" or ".jpg" or ".jpeg" or ".gif" or ".svg" or ".ico" or ".webp" => "image",
             ".html" or ".htm" => "html",

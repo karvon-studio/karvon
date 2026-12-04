@@ -241,6 +241,7 @@ public sealed partial class EditorHost
                 or ".pl" or ".cmake" or ".tf" or ".nix" or ".jl" or ".ex" or ".exs" or ".mk" or ".properties" or ".editorconfig"
                 or ".gitignore" or ".gitattributes" or ".dockerignore" or ".env" or ".conf" => ("#", ""),
             ".sql" or ".lua" or ".hs" => ("--", ""),
+            ".pks" or ".pkb" or ".pck" or ".pkg" or ".pls" or ".plsql" or ".plb" or ".prc" or ".fnc" or ".trg" or ".tps" or ".tpb" or ".typ" or ".spc" or ".bdy" => ("--", ""),
             ".xml" or ".xaml" or ".axaml" or ".html" or ".htm" or ".csproj" or ".fsproj" or ".vbproj" or ".props" or ".targets"
                 or ".config" or ".resx" or ".svg" or ".md" => ("<!--", "-->"),
             ".css" => ("/*", "*/"),

@@ -43,7 +43,6 @@ public sealed partial class FileItem : ObservableObject
 /// </summary>
 public sealed partial class FilesViewModel : ObservableObject
 {
-    private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase) { ".sql", ".ddl", ".psql", ".mysql", ".tsql" };
     private readonly ExplorerViewModel _explorer;
 
     [ObservableProperty] private string _folder;
@@ -218,7 +217,7 @@ public sealed partial class FilesViewModel : ObservableObject
                 item.Children.Add(Load(directory, depth + 1));
             }
 
-            foreach (var file in Directory.GetFiles(folder).Where(f => Extensions.Contains(Path.GetExtension(f))).Order(StringComparer.OrdinalIgnoreCase))
+            foreach (var file in Directory.GetFiles(folder).Where(DatabaseModule.IsSqlFile).Order(StringComparer.OrdinalIgnoreCase))
             {
                 item.Children.Add(new FileItem(file, isDirectory: false));
             }

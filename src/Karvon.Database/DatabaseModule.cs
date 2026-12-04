@@ -50,6 +50,28 @@ public sealed class DatabaseModule : KarvonModule, IDatabaseService, IDatabaseTo
         "Bengine Data Studio in Karvon: the solution's data sources (PostgreSQL, MySQL, SQL Server, Oracle, SQLite, MongoDB…), "
         + "consoles, tables' data, diagrams and comparisons; Claude Code's database tools.";
 
+    /// <summary>Oracle's PL/SQL source files: packages (spec, body, both), procedures, functions, triggers, types.</summary>
+    public static IReadOnlyList<string> PlSqlExtensions { get; } =
+        [".pks", ".pkb", ".pck", ".pkg", ".pls", ".plsql", ".plb", ".prc", ".fnc", ".trg", ".tps", ".tpb", ".typ", ".spc", ".bdy"];
+
+    /// <summary>The files a Query Tool opens and runs: SQL's and PL/SQL's.</summary>
+    public static bool IsSqlFile(string path) =>
+        Path.GetExtension(path).ToLowerInvariant() is ".sql" or ".ddl" or ".psql" or ".mysql" or ".tsql"
+        || PlSqlExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+    public override IReadOnlyList<Editor.SyntaxGrammar> Grammars =>
+        [new("source.plsql", PlSqlExtensions, () => typeof(DatabaseModule).Assembly.GetManifestResourceStream("Grammars/plsql.tmLanguage.json")!)];
+
+    /// <summary>A SQL or PL/SQL file of the solution, opened in a Query Tool: run on a data source (an Oracle one's PL/SQL units to their "/").</summary>
+    public override IReadOnlyList<ModuleMenuItem> ExplorerMenu(Workspace.ExplorerNode node) =>
+        node.Path is { } path && File.Exists(path) && IsSqlFile(path)
+            ? [new("Open in Query Tool", async () =>
+            {
+                Workbench.ShowToolWindow(ToolWindowId);
+                await Explorer.OpenFileAsync(path);
+            }) { After = "Open" }]
+            : [];
+
     public override IReadOnlyList<ToolWindowInfo> ToolWindows =>
         [new(ToolWindowId, "Database Explorer", "_Database Explorer", "ToolDatabase", DockSide.Right, CreateView) { Gesture = "Ctrl+Alt+S" }];
 

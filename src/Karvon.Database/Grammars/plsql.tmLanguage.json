@@ -1,0 +1,302 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "PL/SQL",
+  "scopeName": "source.plsql",
+  "comment": "Karvon Studio's own PL/SQL grammar: Oracle's packages, procedures, functions, triggers and types, and SQL*Plus scripts.",
+  "fileTypes": [
+    "pks",
+    "pkb",
+    "pck",
+    "pkg",
+    "pls",
+    "plsql",
+    "plb",
+    "prc",
+    "fnc",
+    "trg",
+    "tps",
+    "tpb",
+    "typ",
+    "spc",
+    "bdy"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#sqlplus"
+    },
+    {
+      "include": "#units"
+    },
+    {
+      "include": "#labels"
+    },
+    {
+      "include": "#attributes"
+    },
+    {
+      "include": "#variables"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#packages"
+    },
+    {
+      "include": "#functions"
+    },
+    {
+      "include": "#niladic"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#control"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-dash.plsql",
+          "match": "(--).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.plsql"
+            }
+          }
+        },
+        {
+          "name": "comment.block.plsql",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.plsql"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.plsql"
+            }
+          }
+        },
+        {
+          "name": "comment.line.remark.plsql",
+          "match": "(?i)^\\s*rem(?:ark)?(?:\\s.*)?$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.other.q.plsql",
+          "begin": "(?i)(?<![\\w$#])n?q'\\[",
+          "end": "\\]'"
+        },
+        {
+          "name": "string.quoted.other.q.plsql",
+          "begin": "(?i)(?<![\\w$#])n?q'\\{",
+          "end": "\\}'"
+        },
+        {
+          "name": "string.quoted.other.q.plsql",
+          "begin": "(?i)(?<![\\w$#])n?q'\\(",
+          "end": "\\)'"
+        },
+        {
+          "name": "string.quoted.other.q.plsql",
+          "begin": "(?i)(?<![\\w$#])n?q'<",
+          "end": ">'"
+        },
+        {
+          "name": "string.quoted.other.q.plsql",
+          "begin": "(?i)(?<![\\w$#])n?q'([^\\s\\[\\{\\(<])",
+          "end": "\\1'"
+        },
+        {
+          "name": "string.quoted.single.plsql",
+          "begin": "(?i)(?<![\\w$#])n?'",
+          "end": "'",
+          "applyEndPatternLast": 1,
+          "patterns": [
+            {
+              "name": "constant.character.escape.plsql",
+              "match": "''"
+            }
+          ]
+        },
+        {
+          "name": "variable.other.quoted.plsql",
+          "begin": "\"",
+          "end": "\""
+        }
+      ]
+    },
+    "sqlplus": {
+      "patterns": [
+        {
+          "name": "keyword.other.terminator.plsql",
+          "match": "^\\s*/\\s*$"
+        },
+        {
+          "name": "meta.sqlplus.plsql",
+          "match": "(?i)^\\s*(prompt|pro|spool|whenever|define|undefine|accept|pause|set\\s+(?:serveroutput|define|echo|feedback|verify|timing|linesize|pagesize|sqlblanklines|termout|heading|trimspool))\\b.*$",
+          "captures": {
+            "1": {
+              "name": "keyword.other.sqlplus.plsql"
+            }
+          }
+        },
+        {
+          "name": "keyword.other.sqlplus.plsql",
+          "match": "^\\s*@@?\\S+"
+        }
+      ]
+    },
+    "units": {
+      "patterns": [
+        {
+          "match": "(?i)(?<![\\w$#])(create)\\s+(?:(or)\\s+(replace)\\s+)?(?:(editionable|noneditionable)\\s+)?(procedure|function|trigger)\\s+((?:\"[^\"]+\"|[A-Za-z][\\w$#]*)(?:\\s*\\.\\s*(?:\"[^\"]+\"|[A-Za-z][\\w$#]*))?)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.create.plsql"
+            },
+            "2": {
+              "name": "keyword.other.plsql"
+            },
+            "3": {
+              "name": "keyword.other.plsql"
+            },
+            "4": {
+              "name": "keyword.other.plsql"
+            },
+            "5": {
+              "name": "storage.type.plsql"
+            },
+            "6": {
+              "name": "entity.name.function.plsql"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\w$#])(create)\\s+(?:(or)\\s+(replace)\\s+)?(?:(editionable|noneditionable|force|global\\s+temporary)\\s+)?(package\\s+body|package|type\\s+body|type|materialized\\s+view|view|table|sequence|synonym|unique\\s+index|index)\\s+((?:\"[^\"]+\"|[A-Za-z][\\w$#]*)(?:\\s*\\.\\s*(?:\"[^\"]+\"|[A-Za-z][\\w$#]*))?)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.create.plsql"
+            },
+            "2": {
+              "name": "keyword.other.plsql"
+            },
+            "3": {
+              "name": "keyword.other.plsql"
+            },
+            "4": {
+              "name": "keyword.other.plsql"
+            },
+            "5": {
+              "name": "storage.type.plsql"
+            },
+            "6": {
+              "name": "entity.name.type.plsql"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\w$#])(procedure|function)\\s+((?:\"[^\"]+\"|[A-Za-z][\\w$#]*))",
+          "captures": {
+            "1": {
+              "name": "storage.type.plsql"
+            },
+            "2": {
+              "name": "entity.name.function.plsql"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\w$#])(end)\\s+(?!(?:if|loop|case)(?![\\w$#]))((?:\"[^\"]+\"|[A-Za-z][\\w$#]*))\\s*(?=;)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.plsql"
+            },
+            "2": {
+              "name": "entity.name.function.plsql"
+            }
+          }
+        }
+      ]
+    },
+    "labels": {
+      "name": "entity.name.label.plsql",
+      "match": "<<\\s*[A-Za-z][\\w$#]*\\s*>>"
+    },
+    "attributes": {
+      "name": "storage.modifier.attribute.plsql",
+      "match": "(?i)%(?:type|rowtype|rowcount|found|notfound|isopen|bulk_rowcount|bulk_exceptions)(?![\\w$#])"
+    },
+    "variables": {
+      "patterns": [
+        {
+          "name": "variable.parameter.bind.plsql",
+          "match": "(?<![\\w$#:]):[A-Za-z][\\w$#]*"
+        },
+        {
+          "name": "variable.parameter.substitution.plsql",
+          "match": "&&?[A-Za-z][\\w$#]*\\.?"
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.plsql",
+      "match": "(?<![\\w$#.])(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?[fFdD]?(?![\\w$#])"
+    },
+    "constants": {
+      "name": "constant.language.plsql",
+      "match": "(?i)(?<![\\w$#])(?:subscript_outside_limit|subscript_beyond_count|cursor_already_open|timeout_on_resource|collection_is_null|sys_invalid_rowid|access_into_null|dup_val_on_index|rowtype_mismatch|case_not_found|invalid_cursor|invalid_number|no_data_found|not_logged_on|program_error|storage_error|too_many_rows|login_denied|self_is_null|value_error|zero_divide|others|false|null|true)(?![\\w$#])"
+    },
+    "packages": {
+      "name": "support.class.package.plsql",
+      "match": "(?i)(?<![\\w$#])(?:dbms_\\w+|utl_\\w+|apex_\\w+|owa_\\w+|htp|htf|ctx_\\w+|sdo_\\w+)(?![\\w$#])"
+    },
+    "functions": {
+      "name": "support.function.builtin.plsql",
+      "match": "(?i)(?<![\\w$#])(?:raise_application_error|current_timestamp|numtodsinterval|numtoyminterval|localtimestamp|months_between|regexp_replace|json_arrayagg|regexp_substr|to_multi_byte|current_date|percent_rank|regexp_count|regexp_instr|systimestamp|to_timestamp|first_value|json_object|regexp_like|sys_context|add_months|empty_blob|empty_clob|json_query|json_table|json_value|last_value|row_number|xmlelement|cume_dist|nls_lower|nls_upper|to_number|translate|coalesce|greatest|hextoraw|last_day|next_day|rawtohex|sys_guid|to_nchar|variance|extract|initcap|lengthb|listagg|replace|sqlcode|sqlerrm|substrb|sysdate|to_blob|to_char|to_clob|to_date|concat|decode|instrb|length|median|nullif|stddev|substr|xmlagg|ascii|count|floor|instr|least|lower|ltrim|ntile|power|round|rtrim|treat|trunc|upper|vsize|cast|ceil|dump|lead|lpad|nvl2|rpad|sign|sqrt|trim|user|abs|avg|chr|exp|lag|log|max|min|mod|nvl|sum|uid|ln)(?![\\w$#])(?=\\s*\\()"
+    },
+    "types": {
+      "name": "storage.type.plsql",
+      "match": "(?i)(?<![\\w$#])(?:binary_integer|simple_integer|binary_double|sys_refcursor|binary_float|pls_integer|character|nvarchar2|positiven|precision|timestamp|interval|naturaln|positive|signtype|smallint|varchar2|anydata|boolean|decimal|integer|natural|numeric|varchar|xmltype|double|number|second|string|urowid|bfile|float|local|month|nchar|nclob|rowid|blob|char|clob|date|json|long|real|time|with|year|zone|day|dec|int|raw)(?![\\w$#])"
+    },
+    "control": {
+      "name": "keyword.control.plsql",
+      "match": "(?i)(?<![\\w$#])(?:exception|continue|declare|reverse|forall|pragma|return|begin|elsif|raise|while|case|else|exit|goto|loop|then|when|end|for|if)(?![\\w$#])"
+    },
+    "keywords": {
+      "name": "keyword.other.plsql",
+      "match": "(?i)(?<![\\w$#])(?:autonomous_transaction|restrict_references|serially_reusable|bulk_exceptions|parallel_enable|exception_init|noneditionable|deterministic|current_user|instantiable|materialized|result_cache|timestamp_tz|constructor|editionable|referencing|transaction|accessible|constraint|dense_rank|exceptions|novalidate|overriding|references|tablespace|dimension|exclusive|flashback|immediate|intersect|partition|pipelined|procedure|returning|savepoint|statement|temporary|compound|constant|distinct|external|function|language|measures|preserve|rollback|sequence|siblings|truncate|validate|versions|between|cascade|collect|comment|connect|default|definer|disable|execute|foreign|instead|iterate|library|matched|natural|nocycle|package|percent|primary|private|replace|storage|subtype|synonym|trigger|unpivot|authid|before|column|commit|create|cursor|delete|enable|escape|exists|global|having|inline|insert|locked|member|modify|nocopy|nowait|object|offset|parent|public|record|rename|result|revoke|sample|select|static|unique|update|upsert|values|varray|within|after|alter|array|as_of|check|close|cross|fetch|final|first|force|grant|group|index|inner|label|level|limit|merge|minus|model|nulls|order|outer|pivot|prior|purge|right|rules|share|start|table|under|union|using|where|body|bulk|call|desc|drop|each|from|full|goto|into|join|keep|last|left|like|lock|mode|next|only|open|over|rank|rows|save|seed|self|skip|some|ties|type|view|wait|work|add|all|and|any|asc|key|map|new|not|old|out|ref|row|set|udf|as|by|in|is|of|on|or|to)(?![\\w$#])"
+    },
+    "operators": {
+      "name": "keyword.operator.plsql",
+      "match": ":=|=>|\\|\\||\\*\\*|<>|!=|~=|\\^=|<=|>=|\\.\\.|[-+*/=<>]"
+    },
+    "niladic": {
+      "name": "support.function.builtin.plsql",
+      "match": "(?i)(?<![\\w$#])(?:current_timestamp|localtimestamp|current_date|systimestamp|sqlcode|sqlerrm|sysdate|rownum|level|rowid|user|uid)(?![\\w$#])"
+    }
+  }
+}

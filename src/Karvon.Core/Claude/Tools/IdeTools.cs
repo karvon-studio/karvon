@@ -802,6 +802,7 @@ sealed class EditorSelectionTool(MainViewModel vm) : IdeTool(vm)
         ".css" => "CSS",
         ".html" => "HTML",
         ".sql" => "SQL",
+        ".pks" or ".pkb" or ".pck" or ".pkg" or ".pls" or ".plsql" or ".plb" or ".prc" or ".fnc" or ".trg" or ".tps" or ".tpb" or ".typ" or ".spc" or ".bdy" => "PL/SQL",
         ".md" => "Markdown",
         ".yml" or ".yaml" => "YAML",
         _ => "plain text",
