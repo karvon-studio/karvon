@@ -1187,6 +1187,7 @@ public partial class MainViewModel : ObservableObject
         if (Solution is not { } solution)
             return;
         SetStatus(L.F("Find all \"{0}\"...", text), StatusKind.Busy);
+        var encodingPreferences = EncodingPreferences();
         var hits = await Task.Run(() =>
         {
             var results = new List<FindResultItem>();
@@ -1194,9 +1195,9 @@ public partial class MainViewModel : ObservableObject
             {
                 if (file.Contains("/bin/", StringComparison.Ordinal) || file.Contains("/obj/", StringComparison.Ordinal)
                     || file.Contains("/.", StringComparison.Ordinal) || file.Contains("/node_modules/", StringComparison.Ordinal)
-                    || IsBinary(file) || new FileInfo(file).Length > 2_000_000)
+                    || new FileInfo(file).Length > 2_000_000 || IsBinaryFile(file, encodingPreferences))
                     continue;
-                var lines = File.ReadAllLines(file);
+                var lines = FileEncodings.Decode(file, File.ReadAllBytes(file), encodingPreferences).Text.Split(["\r\n", "\n"], StringSplitOptions.None);
                 for (var i = 0; i < lines.Length && results.Count < 5000; i++)
                 {
                     var col = lines[i].IndexOf(text, StringComparison.OrdinalIgnoreCase);

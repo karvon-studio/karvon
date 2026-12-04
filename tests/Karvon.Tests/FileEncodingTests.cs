@@ -259,6 +259,31 @@ public class FileEncodingTests
     }
 
     [AvaloniaFact]
+    public async Task Find_in_files_searches_windows_1251_and_cp866_files()
+    {
+        var dir = TempDir();
+        try
+        {
+            var pck = Path.Combine(dir, "proc.pck");
+            File.WriteAllBytes(pck, FileEncodings.EncodeToBytes("-- Поиск кириллицы\nSELECT 1;", FileEncodings.Windows1251));
+            var vm = NewViewModel(s =>
+            {
+                s.InMemory = true;
+                s.FileEncodingByExtension[".pck"] = "windows-1251";
+            });
+            await vm.OpenSolutionAsync(dir);
+            await vm.FindInFilesAsync("кириллицы");
+            Assert.Single(vm.FindResults);
+            Assert.Equal(pck, vm.FindResults[0].FilePath);
+            await vm.CloseSolutionCoreAsync();
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [AvaloniaFact]
     public async Task Persists_solution_encoding_state_and_restores_tab_encoding()
     {
         var sln = SolutionExplorerTests.CopySample();
