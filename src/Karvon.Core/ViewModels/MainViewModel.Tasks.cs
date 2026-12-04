@@ -499,7 +499,7 @@ public partial class MainViewModel
         SelectedOutput = BuildOutput;
         ShowToolWindow(ToolWindows.Output);
         BuildOutput.Clear();
-        _buildErrors.Clear();
+        ClearBuildErrors();
         RefreshErrorList();
         SetStatus("Build started...", StatusKind.Busy);
         var sw = Stopwatch.StartNew();

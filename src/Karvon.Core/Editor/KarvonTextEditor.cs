@@ -1,7 +1,13 @@
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
@@ -24,16 +30,56 @@ public class KarvonTextEditor : TextEditor
     protected override Type StyleKeyOverride => typeof(TextEditor);
 }
 
-/// <summary>AvaloniaEdit's text area with <see cref="BoundedTextView"/>.</summary>
+/// <summary>
+/// AvaloniaEdit's text area with <see cref="BoundedTextView"/>, and its template with the watermark shown by the text's
+/// length: 12.0.0's read the whole text (a copy of it) at each change, and a build's Output of tens of thousands of lines
+/// took minutes to write.
+/// </summary>
 public class KarvonTextArea : TextArea
 {
+    static readonly IValueConverter IsEmpty = new FuncValueConverter<int, bool>(length => length == 0);
+
     public KarvonTextArea()
         : base(new BoundedTextView())
     {
+        Template = new FuncControlTemplate<KarvonTextArea>(Build);
         // As TextArea's own constructor does (its protected one does not): the stacked input handlers (a snippet's
         // Tab through its fields) see the keys first.
         AddHandler(KeyDownEvent, (_, e) => Preview(e, (h, k) => h.OnPreviewKeyDown(k)), RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, (_, e) => Preview(e, (h, k) => h.OnPreviewKeyUp(k)), RoutingStrategies.Tunnel);
+    }
+
+    /// <summary>AvaloniaEdit 12.0.0's TextArea template, but for the watermark's binding.</summary>
+    static Control Build(KarvonTextArea area, INameScope scope)
+    {
+        var margins = new ItemsControl
+        {
+            Focusable = false,
+            ItemsSource = area.LeftMargins,
+            ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel { Orientation = Orientation.Horizontal }),
+        };
+        DockPanel.SetDock(margins, Dock.Left);
+        var presenter = new ContentPresenter
+        {
+            Name = "PART_CP",
+            Cursor = new Cursor(StandardCursorType.Ibeam),
+            Focusable = false,
+            [!ContentPresenter.BackgroundProperty] = area[!BackgroundProperty],
+        }.RegisterInNameScope(scope);
+        var watermark = new TextBlock
+        {
+            Name = "PART_Watermark",
+            Opacity = 0.5,
+            [!TextBlock.TextProperty] = area[!WatermarkProperty],
+            [!TextBlock.ForegroundProperty] = area[!ForegroundProperty],
+        }.RegisterInNameScope(scope);
+        watermark.Bind(IsVisibleProperty, new Binding("Document.TextLength") { Source = area, Converter = IsEmpty, FallbackValue = false });
+        return new DockPanel
+        {
+            Focusable = false,
+            [!Panel.BackgroundProperty] = area[!BackgroundProperty],
+            Children = { margins, new Panel { Children = { presenter, watermark } } },
+        };
     }
 
     void Preview(KeyEventArgs e, Action<TextAreaStackedInputHandler, KeyEventArgs> handle)

@@ -82,6 +82,8 @@ public interface IDialogService
 public partial class MainViewModel : ObservableObject
 {
     readonly List<ErrorItem> _buildErrors = [];
+    readonly HashSet<(string? File, int Line, string Code, string Description)> _buildErrorKeys = [];
+    bool _errorListRefreshPending;
     (string Verb, string Target, bool Succeeded, TimeSpan Took)? _lastBuild;
     CancellationTokenSource? _buildCts;
     ProcessRunner? _runProcess;
@@ -124,7 +126,7 @@ public partial class MainViewModel : ObservableObject
     public IEnumerable<DocumentViewModel> Editors => Documents.OfType<DocumentViewModel>();
 
     public DocumentViewModel? ActiveEditor => ActiveDocument as DocumentViewModel;
-    public ObservableCollection<ErrorItem> Errors { get; } = [];
+    public ErrorItems Errors { get; } = [];
     public ObservableCollection<FindResultItem> FindResults { get; } = [];
     public ObservableCollection<ProjectInfo> StartupProjects { get; } = [];
     public ObservableCollection<string> LaunchProfiles { get; } = [];
@@ -422,7 +424,7 @@ public partial class MainViewModel : ObservableObject
         ExplorerRoots.Clear();
         StartupProjects.Clear();
         LaunchProfiles.Clear();
-        _buildErrors.Clear();
+        ClearBuildErrors();
         FindResults.Clear();
         RefreshErrorList();
         Breakpoints.Load(new Dictionary<string, List<int>>());
@@ -908,18 +910,38 @@ public partial class MainViewModel : ObservableObject
         ErrorCount = all.Count(e => e.Severity == DiagnosticSeverity.Error);
         WarningCount = all.Count(e => e.Severity == DiagnosticSeverity.Warning);
         MessageCount = all.Count(e => e.Severity >= DiagnosticSeverity.Information);
-        Errors.Clear();
-        foreach (var e in all
-                     .Where(e => e.Severity switch
-                     {
-                         DiagnosticSeverity.Error => ShowErrors,
-                         DiagnosticSeverity.Warning => ShowWarnings,
-                         _ => ShowMessages,
-                     })
-                     .OrderBy(e => e.Severity)
-                     .ThenBy(e => e.File, StringComparer.OrdinalIgnoreCase)
-                     .ThenBy(e => e.Line))
-            Errors.Add(e);
+        Errors.ReplaceAll(all
+            .Where(e => e.Severity switch
+            {
+                DiagnosticSeverity.Error => ShowErrors,
+                DiagnosticSeverity.Warning => ShowWarnings,
+                _ => ShowMessages,
+            })
+            .OrderBy(e => e.Severity)
+            .ThenBy(e => e.File, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(e => e.Line));
+    }
+
+    /// <summary>
+    /// The Error List brought up to date in a moment, once for all the problems a build reports meanwhile: a build of tens of
+    /// thousands of warnings made it again for each, and took minutes after its program had ended.
+    /// </summary>
+    void RefreshErrorListSoon()
+    {
+        if (_errorListRefreshPending)
+            return;
+        _errorListRefreshPending = true;
+        DispatcherTimer.RunOnce(() =>
+        {
+            _errorListRefreshPending = false;
+            RefreshErrorList();
+        }, TimeSpan.FromMilliseconds(250), DispatcherPriority.Background);
+    }
+
+    void ClearBuildErrors()
+    {
+        _buildErrors.Clear();
+        _buildErrorKeys.Clear();
     }
 
     string ProjectNameFor(string? path)
@@ -979,7 +1001,7 @@ public partial class MainViewModel : ObservableObject
         SelectedOutput = BuildOutput;
         ShowToolWindow(ToolWindows.Output);
         BuildOutput.Clear();
-        _buildErrors.Clear();
+        ClearBuildErrors();
         RefreshErrorList();
         SetStatus(L.F("{0} started...", L.T(title)), StatusKind.Busy);
         var sw = Stopwatch.StartNew();
@@ -1026,6 +1048,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>A build's last lines in Output, the status bar, and the Error List when it failed with errors.</summary>
     bool ReportBuild(string verbLabel, string target, bool ok, TimeSpan took, int? projectsBuilt)
     {
+        // All its problems are in the Error List when it has ended (they go in a moment after each other while it runs).
+        RefreshErrorList();
         var errors = _buildErrors.Count(e => e.Severity == DiagnosticSeverity.Error);
         var warnings = _buildErrors.Count(e => e.Severity == DiagnosticSeverity.Warning);
         var built = projectsBuilt is { } count ? L.F(", {0} project(s) built", count) : "";
@@ -1042,10 +1066,10 @@ public partial class MainViewModel : ObservableObject
     {
         var project = d.Project is null ? "" : Path.GetFileNameWithoutExtension(d.Project);
         var item = new ErrorItem(d.Severity, d.Code, d.Message, project, d.File is null ? null : Path.GetFullPath(d.File, Solution?.Directory ?? "/"), d.Line, d.Column, "Build");
-        if (_buildErrors.Any(e => e.FilePath == item.FilePath && e.Line == item.Line && e.Code == item.Code && e.Description == item.Description))
+        if (!_buildErrorKeys.Add((item.FilePath, item.Line, item.Code, item.Description)))
             return;
         _buildErrors.Add(item);
-        RefreshErrorList();
+        RefreshErrorListSoon();
     }
 
     // ---- Run ---------------------------------------------------------------------------------------------------

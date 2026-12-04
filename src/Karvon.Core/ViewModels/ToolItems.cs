@@ -1,3 +1,6 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -29,6 +32,21 @@ public sealed record ErrorItem(
     };
 }
 
+/// <summary>The Error List's rows, given anew at once (a list of thousands is not told of each row it gets).</summary>
+public sealed class ErrorItems : ObservableCollection<ErrorItem>
+{
+    public void ReplaceAll(IEnumerable<ErrorItem> items)
+    {
+        CheckReentrancy();
+        Items.Clear();
+        foreach (var item in items)
+            Items.Add(item);
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+        OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+    }
+}
+
 /// <summary>A row in the Find Symbol Results / Find References window.</summary>
 public sealed record FindResultItem(string FilePath, int Line, int Column, string Preview, LspRange Range)
 {
@@ -45,7 +63,11 @@ public sealed partial class OutputChannel : ObservableObject
 
     readonly AnsiText _ansi = new();
     readonly List<OutputSpan> _spans = [];
+    readonly Lock _gate = new();
     TextDocument? _document;
+
+    /// <summary>Text from other threads that the UI thread has yet to write.</summary>
+    System.Text.StringBuilder? _pending;
 
     public OutputChannel(string name) => Name = name;
 
@@ -62,35 +84,67 @@ public sealed partial class OutputChannel : ObservableObject
     /// <summary>The text was emptied (a new run).</summary>
     public event Action? Cleared;
 
-    public void Append(string line)
-    {
-        if (Dispatcher.UIThread.CheckAccess())
-            AppendCore(line);
-        else
-            Dispatcher.UIThread.Post(() => AppendCore(line));
-    }
+    public void Append(string line) => Write(line + "\n");
 
     /// <summary>Appends text as-is (debuggee output already carries its own newlines).</summary>
-    public void AppendRaw(string text)
+    public void AppendRaw(string text) => Write(text);
+
+    /// <summary>
+    /// From the UI thread at once; from another, with what else comes before the UI thread takes it, in one go: a line at a
+    /// time a build's tens of thousands of warnings kept the window busy for long after it had ended.
+    /// </summary>
+    void Write(string text)
     {
         if (Dispatcher.UIThread.CheckAccess())
+        {
+            lock (_gate)
+            {
+                if (_pending is { } pending)
+                {
+                    text = pending.Append(text).ToString();
+                    _pending = null;
+                }
+            }
             AppendText(text);
-        else
-            Dispatcher.UIThread.Post(() => AppendText(text));
+            return;
+        }
+        System.Text.StringBuilder batch;
+        lock (_gate)
+        {
+            if (_pending is not null)
+            {
+                _pending.Append(text);
+                return;
+            }
+            batch = _pending = new System.Text.StringBuilder(text);
+        }
+        Dispatcher.UIThread.Post(() => Flush(batch));
     }
 
-    void AppendCore(string line) => AppendText(line + "\n");
+    /// <summary>What came since the batch began, unless the UI thread wrote it already or the channel was cleared meanwhile.</summary>
+    void Flush(System.Text.StringBuilder batch)
+    {
+        string text;
+        lock (_gate)
+        {
+            if (_pending != batch)
+                return;
+            _pending = null;
+            text = batch.ToString();
+        }
+        AppendText(text);
+    }
 
     void AppendText(string text)
     {
-        if (Document.TextLength > MaxLength)
-            Trim(Document.TextLength / 2);
         var (plain, spans) = _ansi.Parse(text);
         var at = Document.TextLength;
         // The runs go in before the text so the editor colors the new lines when it draws them.
         foreach (var span in spans)
             _spans.Add(span with { Start = span.Start + at });
         Document.Insert(at, plain);
+        if (Document.TextLength > MaxLength)
+            Trim(Document.TextLength - MaxLength / 2);
         Appended?.Invoke();
     }
 
@@ -110,6 +164,9 @@ public sealed partial class OutputChannel : ObservableObject
 
     public void Clear()
     {
+        // What waits to be written goes too.
+        lock (_gate)
+            _pending = null;
         if (Dispatcher.UIThread.CheckAccess())
             ClearCore();
         else

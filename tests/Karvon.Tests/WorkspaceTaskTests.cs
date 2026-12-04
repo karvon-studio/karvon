@@ -191,6 +191,42 @@ public class WorkspaceTaskTests
     }
 
     [AvaloniaFact]
+    public async Task A_build_with_tens_of_thousands_of_warnings_ends_when_its_program_does()
+    {
+        // A Blazor solution's build: each component used without its @using is a warning (RZ10012), each in its own place.
+        const int count = 24_000;
+        var dir = NewFolder();
+        var output = new System.Text.StringBuilder();
+        for (var i = 0; i < count; i++)
+            output.Append($"{dir}/Pages/Page{i / 40}.razor({i % 40 + 1},13): warning RZ10012: Found markup element with unexpected name 'CountUp'. If this is intended to be a component, add a @using directive for its namespace. [{dir}/Client/Client.csproj]\n");
+        File.WriteAllText(Path.Combine(dir, "build.txt"), output.ToString());
+        File.WriteAllText(VsCodeTasks.FileOf(dir), """
+            { "version": "2.0.0", "tasks": [
+              { "label": "build", "type": "process", "command": "cat", "args": ["build.txt"], "group": "build" }
+            ] }
+            """);
+        var vm = NewViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
+        window.Show();
+        await vm.OpenSolutionAsync(dir);
+        var rebuilt = 0;
+        vm.Errors.CollectionChanged += (_, _) => rebuilt++;
+
+        // The Error List was made again for each warning, and the Output copied its whole text at each line: minutes.
+        var took = System.Diagnostics.Stopwatch.StartNew();
+        await vm.BuildSolutionCommand.ExecuteAsync(null);
+        took.Stop();
+        Assert.True(took.Elapsed < TimeSpan.FromSeconds(20), $"The build of {count} warnings took {took.Elapsed.TotalSeconds:0.0} s.");
+        Assert.True(rebuilt < 100, $"The Error List was made {rebuilt} times.");
+        Assert.Equal(count, vm.WarningCount);
+        Assert.Equal(count, vm.Errors.Count);
+        Assert.EndsWith("Pages/Page0.razor", vm.Errors[0].FilePath!.Replace('\\', '/'));
+        Assert.Contains($"========== Build: succeeded, 0 error(s), {count} warning(s) ==========", vm.BuildOutput.Document.Text);
+        Assert.True(await vm.CloseSolutionCoreAsync());
+        Directory.Delete(dir, recursive: true);
+    }
+
+    [AvaloniaFact]
     public async Task Depends_on_runs_first_in_sequence_or_together()
     {
         TestTools.SkipOnWindows();
