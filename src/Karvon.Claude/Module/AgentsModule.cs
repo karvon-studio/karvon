@@ -43,6 +43,26 @@ public sealed class AgentsModule : AgentPanelModule
         UseTelegram("agents", () => Agents);
     }
 
+    /// <summary>In Settings' Claude and Agents page: the window Ollama loads a model with (chosen beside the prompt too).</summary>
+    public override IReadOnlyList<SettingsPage> SettingsPages() =>
+    [
+        new("claude", "Claude and Agents", "Claude",
+        [
+            new("Ollama",
+            [
+                new ChoiceSetting("Context window",
+                    "What Ollama loads a model with: a larger window holds more of the conversation, and takes more memory. A model whose own window is smaller gets its own.",
+                    [.. Karvon.Claude.OllamaChat.Choices.Select(n => new SettingChoice(n.ToString(System.Globalization.CultureInfo.InvariantCulture), ClaudeViewModel.WindowTokens(n)))],
+                    () => (Workbench.Settings.OllamaContextWindow ?? Karvon.Claude.OllamaChat.DefaultContext).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    value =>
+                    {
+                        Workbench.Settings.OllamaContextWindow = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+                        Workbench.SaveSettings();
+                    }) { Keywords = "ollama num_ctx context window tokens local model" },
+            ]),
+        ]),
+    ];
+
     /// <summary>The agents the panel can talk to: those Karvon knows, then the user's own ACP agents.</summary>
     public static IReadOnlyList<IAgentBackend> Backends(Settings settings) =>
     [
@@ -53,7 +73,7 @@ public sealed class AgentsModule : AgentPanelModule
         new ModelBackend(ModelProvider.DeepSeek, Keyring.System),
         new ModelBackend(ModelProvider.Groq, Keyring.System),
         new ModelBackend(ModelProvider.Mistral, Keyring.System),
-        new ModelBackend(ModelProvider.Ollama),
+        new ModelBackend(ModelProvider.Ollama) { ContextWindow = () => settings.OllamaContextWindow },
         new ModelBackend(ModelProvider.LmStudio),
         new AcpBackend(AcpAgent.GeminiCli),
         .. settings.AcpAgents.Where(a => a.Name.Length > 0 && a.Command.Length > 0).Select(a => new AcpBackend(

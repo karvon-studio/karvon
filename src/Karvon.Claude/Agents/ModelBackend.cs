@@ -74,6 +74,12 @@ public sealed record ModelProvider(string Id, string Name, string Description, s
 /// </summary>
 public sealed class ModelBackend(ModelProvider provider, ICredentialStore? keyring = null, HttpClient? http = null) : IAgentBackend
 {
+    /// <summary>The context window the user chose for Ollama's models (Settings' OllamaContextWindow); null for Karvon's own.</summary>
+    public Func<int?>? ContextWindow { get; init; }
+
+    /// <summary>Its models' windows are the user's to choose (Ollama loads a model with the window it is asked for).</summary>
+    public bool ChoosesContextWindow => provider.Native;
+
     string? _key;
     bool _read;
 
@@ -161,7 +167,7 @@ public sealed class ModelBackend(ModelProvider provider, ICredentialStore? keyri
 
     /// <summary>Its endpoint at <paramref name="url"/>: Ollama's own API, Anthropic's Messages API, or Chat Completions, with the key.</summary>
     IChatEndpoint Endpoint(string url, string? effort = null) =>
-        provider.Native ? new OllamaChat(http ?? ModelSession.Client, url)
+        provider.Native ? new OllamaChat(http ?? ModelSession.Client, url, ContextWindow)
         : provider.MessagesApi ? new AnthropicChat(url, Key(), effort)
         : new ChatCompletions(http ?? ModelSession.Client, url, Key(), provider.StreamOptions);
 }

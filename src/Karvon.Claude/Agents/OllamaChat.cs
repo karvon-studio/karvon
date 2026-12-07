@@ -9,15 +9,29 @@ namespace Karvon.Claude;
 /// <summary>
 /// Ollama through its own API (/api/chat, /api/tags, /api/show), not its OpenAI-compatible one: only its own takes the
 /// context window a request needs (options.num_ctx). Loaded the usual way a model gets a few thousand tokens, and Ollama
-/// cuts the start of what does not fit (the system prompt and the tools first): Karvon asks for <paramref name="context"/>
-/// tokens (the model's own window when smaller). Only the models that call tools are listed; those that think are asked to.
+/// cuts the start of what does not fit (the system prompt and the tools first): Karvon asks for the window the user chose
+/// (<paramref name="context"/>, asked at each request, so a new choice holds from the next one; the model's own window when
+/// smaller). Only the models that call tools are listed; those that think are asked to.
 /// </summary>
-public sealed class OllamaChat(HttpClient http, string baseUrl, int context = OllamaChat.DefaultContext) : IChatEndpoint
+public sealed class OllamaChat(HttpClient http, string baseUrl, Func<int?>? context = null) : IChatEndpoint
 {
-    /// <summary>What Karvon's prompt, its tools and a coding conversation need, on a computer a 7–14B model runs on.</summary>
-    public const int DefaultContext = 32768;
+    /// <summary>The window when the user chose none: what Karvon's prompt, its tools and a coding conversation need.</summary>
+    public const int DefaultContext = 131072;
 
-    readonly ConcurrentDictionary<string, (int Context, bool Thinks)> _models = new(StringComparer.Ordinal);
+    /// <summary>The windows offered beside the prompt and in Settings.</summary>
+    public static IReadOnlyList<int> Choices { get; } = [8192, 16384, 32768, 65536, 131072, 262144];
+
+    /// <summary>The model's own window (0 when Ollama does not say) and whether it thinks.</summary>
+    readonly ConcurrentDictionary<string, (int Own, bool Thinks)> _models = new(StringComparer.Ordinal);
+
+    int Chosen => context?.Invoke() is > 0 and var chosen ? chosen : DefaultContext;
+
+    /// <summary>The window a model is loaded with: the one chosen, the model's own when smaller.</summary>
+    int WindowFor(int own) => own > 0 ? Math.Min(own, Chosen) : Chosen;
+
+    public int? WindowOf(string model) => _models.TryGetValue(model, out var known) ? WindowFor(known.Own) : null;
+
+    public int? MaxWindowOf(string model) => _models.TryGetValue(model, out var known) && known.Own > 0 ? known.Own : null;
 
     public string BaseUrl { get; } = baseUrl.TrimEnd('/');
 
@@ -32,17 +46,17 @@ public sealed class OllamaChat(HttpClient http, string baseUrl, int context = Ol
         var listed = new List<(string, string, string?, int?)>();
         foreach (var name in names.Order(StringComparer.OrdinalIgnoreCase))
         {
-            var (tools, window, thinks, size) = await ShowAsync(name, cancellationToken);
+            var (tools, own, thinks, size) = await ShowAsync(name, cancellationToken);
             if (!tools)
                 continue;
-            _models[name] = (window, thinks);
-            listed.Add((name, name, size is null ? null : $"{size} parameters{(thinks ? ", thinks" : "")}", window));
+            _models[name] = (own, thinks);
+            listed.Add((name, name, size is null ? null : $"{size} parameters{(thinks ? ", thinks" : "")}", WindowFor(own)));
         }
         return listed;
     }
 
-    /// <summary>What Ollama says of a model: whether it calls tools, the window Karvon gives it, whether it thinks, its size.</summary>
-    async Task<(bool Tools, int Window, bool Thinks, string? Size)> ShowAsync(string model, CancellationToken cancellationToken)
+    /// <summary>What Ollama says of a model: whether it calls tools, its own window (0 when it does not say), whether it thinks, its size.</summary>
+    async Task<(bool Tools, int Own, bool Thinks, string? Size)> ShowAsync(string model, CancellationToken cancellationToken)
     {
         using var response = await http.PostAsync(BaseUrl + "/api/show",
             new StringContent(new JsonObject { ["model"] = model }.ToJsonString(), Encoding.UTF8, "application/json"), cancellationToken);
@@ -57,7 +71,7 @@ public sealed class OllamaChat(HttpClient http, string baseUrl, int context = Ol
                 .Select(p => p.Value.GetInt32()).FirstOrDefault()
             : 0;
         var size = root.TryGetProperty("details", out var details) ? ClaudeJson.Str(details, "parameter_size") : null;
-        return (capabilities.Contains("tools"), own > 0 ? Math.Min(own, context) : context, capabilities.Contains("thinking"), size);
+        return (capabilities.Contains("tools"), own, capabilities.Contains("thinking"), size);
     }
 
     public async Task<ModelReply> StreamAsync(JsonObject body, Action<string> onText, Action<string> onThinking, CancellationToken cancellationToken)
@@ -65,15 +79,15 @@ public sealed class OllamaChat(HttpClient http, string baseUrl, int context = Ol
         var model = body["model"]?.GetValue<string>() ?? "";
         if (!_models.TryGetValue(model, out var known))
         {
-            var (_, window, thinks, _) = await ShowAsync(model, cancellationToken);
-            _models[model] = known = (window, thinks);
+            var (_, own, thinks, _) = await ShowAsync(model, cancellationToken);
+            _models[model] = known = (own, thinks);
         }
         var request = new JsonObject
         {
             ["model"] = model,
             ["messages"] = Messages(body["messages"] as JsonArray ?? []),
             ["stream"] = true,
-            ["options"] = new JsonObject { ["num_ctx"] = known.Context },
+            ["options"] = new JsonObject { ["num_ctx"] = WindowFor(known.Own) },
         };
         if (body["tools"] is JsonArray { Count: > 0 } tools)
             request["tools"] = tools.DeepClone();

@@ -3180,5 +3180,9 @@
   "Running": "Работает",
   "Completed": "Завершён",
   "Ended with an error": "Завершён с ошибкой",
-  "Stopped": "Остановлен"
+  "Stopped": "Остановлен",
+  "Context window Ollama loads the model with": "Окно контекста, с которым Ollama загружает модель",
+  "larger than the model's own": "больше, чем у модели",
+  "Context window": "Окно контекста",
+  "What Ollama loads a model with: a larger window holds more of the conversation, and takes more memory. A model whose own window is smaller gets its own.": "С каким окном Ollama загружает модель: в большее окно помещается больше беседы, и оно занимает больше памяти. Модель с меньшим собственным окном получает своё."
 }

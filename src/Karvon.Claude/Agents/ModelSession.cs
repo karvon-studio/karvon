@@ -106,6 +106,7 @@ public sealed class ModelSession : IAgentSession
                 ["displayName"] = m.Name,
                 ["description"] = m.Description,
                 ["contextWindow"] = m.Context,
+                ["maxContextWindow"] = api.MaxWindowOf(m.Id),
             })]),
         }.ToJsonString()).RootElement.Clone();
         session.Initialization = CodexSession.WithCurrentModel(session.Initialization, session._model);
@@ -703,7 +704,7 @@ public sealed class ModelSession : IAgentSession
     // ---- Compaction -----------------------------------------------------------------------------------------
 
     /// <summary>The model's context window, when its provider says it.</summary>
-    int? Window() => _model is { } model && _contexts.TryGetValue(model, out var window) ? window : null;
+    int? Window() => _model is { } model ? _api.WindowOf(model) ?? (_contexts.TryGetValue(model, out var window) ? window : null) : null;
 
     /// <summary>The context nears the model's window (when its provider says how big it is).</summary>
     bool TooLong() =>

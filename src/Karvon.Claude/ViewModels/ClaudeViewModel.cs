@@ -318,6 +318,8 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                     ClaudeJson.Bool(m, "supportsAutoMode"))
                 {
                     ContextWindow = m.TryGetProperty("contextWindow", out var window) && window.TryGetInt32(out var size) && size > 0 ? size : null,
+                    // Null for a provider whose windows are not the user's to choose.
+                    MaxContextWindow = m.TryGetProperty("maxContextWindow", out var most) && most.ValueKind == JsonValueKind.Number && most.TryGetInt32(out var largest) && largest > 0 ? largest : null,
                 })
                 .Where(m => m.Value.Length > 0)
                 .ToList();

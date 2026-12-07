@@ -30,6 +30,12 @@ public interface IChatEndpoint
     /// </summary>
     Task<ModelReply> StreamAsync(JsonObject body, Action<string> onText, Action<string> onThinking, CancellationToken cancellationToken);
 
+    /// <summary>The window a model answers in now, when it is the endpoint's to choose (Ollama's); null otherwise.</summary>
+    int? WindowOf(string model) => null;
+
+    /// <summary>The largest window a model takes, when the user chooses its window (Ollama's); null otherwise.</summary>
+    int? MaxWindowOf(string model) => null;
+
     /// <summary>A whole answer at once (no tools): a compaction's summary.</summary>
     async Task<string> CompleteAsync(JsonObject body, CancellationToken cancellationToken) =>
         (await StreamAsync(body, _ => { }, _ => { }, cancellationToken)).Text;

@@ -4,10 +4,14 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using Karvon.Claude;
 using Karvon.Claude.Tools;
 using Karvon.ViewModels;
+using Karvon.Views;
 using static Karvon.Tests.UiTests;
 
 namespace Karvon.Tests;
@@ -580,14 +584,17 @@ public class ModelAgentTests
         server.Reply(FakeModelServer.Thinking("Let me read it."), FakeModelServer.Call(0, "x", "Read", "{\"file_path\":"), FakeModelServer.MoreArguments(0, JsonSerializer.Serialize(file) + "}"),
             FakeModelServer.Usage(9000, 40));
         server.Reply(FakeModelServer.Text("It says Hello."), FakeModelServer.Usage(9100, 6));
-        var backend = new ModelBackend(ModelProvider.Ollama with { Url = server.Root });
+        int? chosen = null;
+        var backend = new ModelBackend(ModelProvider.Ollama with { Url = server.Root }) { ContextWindow = () => chosen };
         Assert.Equal(server.Root, backend.Find());
+        Assert.True(backend.ChoosesContextWindow);
 
-        // Only the models that call tools; their window is Karvon's ask, or theirs when smaller.
+        // Only the models that call tools; their window is the one chosen (Karvon's 128k when none), theirs (64k) when smaller.
         var models = await backend.ModelsAsync(server.Root, dir, TestContext.Current.CancellationToken);
         Assert.Equal(["fake-coder:7b"], models.Select(m => m.Id));
         await using var session = (ModelSession)await backend.StartAsync(new AgentStartOptions(server.Root, dir), TestContext.Current.CancellationToken);
-        Assert.Equal(32768, session.Initialization.GetProperty("models")[0].GetProperty("contextWindow").GetInt32());
+        var listed = session.Initialization.GetProperty("models")[0];
+        Assert.Equal((65536, 65536), (listed.GetProperty("contextWindow").GetInt32(), listed.GetProperty("maxContextWindow").GetInt32()));
 
         var events = await TurnAsync(session, "What does it say?");
 
@@ -595,18 +602,66 @@ public class ModelAgentTests
         Assert.Equal("     1\tConsole.WriteLine(\"Hello\");", Assert.Single(events.OfType<ClaudeToolResults>().SelectMany(r => r.Results)).Content);
         Assert.Equal("It says Hello.", string.Concat(events.OfType<ClaudeBlockDelta>().Where(d => d.Kind == "text").Select(d => d.Text)));
         // The meter's numbers: each step's context, and the window.
-        Assert.Equal([new ClaudeContextUsage(9040, 32768), new ClaudeContextUsage(9106, 32768)], events.OfType<ClaudeContextUsage>());
+        Assert.Equal([new ClaudeContextUsage(9040, 65536), new ClaudeContextUsage(9106, 65536)], events.OfType<ClaudeContextUsage>());
         var end = Assert.Single(events.OfType<ClaudeResult>());
-        Assert.Equal((9106, 32768), (end.ContextTokens, end.ContextWindow));
+        Assert.Equal((9106, 65536), (end.ContextTokens, end.ContextWindow));
 
         var first = server.Requests[0];
-        Assert.Equal(32768, first.GetProperty("options").GetProperty("num_ctx").GetInt32());
+        Assert.Equal(65536, first.GetProperty("options").GetProperty("num_ctx").GetInt32());
         Assert.True(first.GetProperty("think").GetBoolean());
         Assert.Contains("Read", FakeModelServer.Functions(first));
         // The call and its result in Ollama's words: arguments as an object, the result named by its tool.
         var second = server.Requests[1].GetProperty("messages");
         Assert.Equal(file, second[2].GetProperty("tool_calls")[0].GetProperty("function").GetProperty("arguments").GetProperty("file_path").GetString());
         Assert.Equal(("tool", "Read"), (second[3].GetProperty("role").GetString(), second[3].GetProperty("tool_name").GetString()));
+
+        // A window the user chooses holds from the next request: Ollama loads the model with it.
+        chosen = 16384;
+        server.Reply(FakeModelServer.Text("Still Hello."), FakeModelServer.Usage(9200, 4));
+        var again = await TurnAsync(session, "And now?");
+        Assert.Equal(16384, server.Requests[2].GetProperty("options").GetProperty("num_ctx").GetInt32());
+        Assert.Equal(16384, Assert.Single(again.OfType<ClaudeResult>()).ContextWindow);
+    }
+
+    [AvaloniaFact]
+    public async Task Ollama_s_window_is_chosen_with_a_click_on_the_meter_and_holds_from_the_next_request()
+    {
+        await using var server = new FakeModelServer();
+        var (dir, _) = Workspace();
+        var settings = new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false };
+        var backend = new ModelBackend(ModelProvider.Ollama with { Url = server.Root }) { ContextWindow = () => settings.OllamaContextWindow };
+        var vm = new ClaudeViewModel(settings, () => dir, () => null, () => [], () => null) { Backends = [backend] };
+        var window = new Window { Width = 560, Height = 820, Content = new ClaudeView { DataContext = vm } };
+        window.Show();
+        await vm.UseAgentAsync(backend, null);
+        await WaitUntil(() => vm.SelectedModel?.MaxContextWindow is not null, TimeSpan.FromSeconds(10));
+        Assert.True(vm.CanChooseContextWindow);
+        // Karvon's own window, the model's own (64k) when smaller: the larger ones are more than it takes.
+        Assert.Equal("0 / 64k", vm.ContextMeterText);
+        Assert.Equal([true, true, true, true, false, false], vm.ContextWindowChoices().Select(c => c.Fits));
+
+        // The meter clicked: the windows Ollama can load the model with.
+        var meter = window.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "ContextMeter");
+        var at = Avalonia.VisualExtensions.TranslatePoint(meter, new Avalonia.Point(4, 7), window)!.Value;
+        window.MouseDown(at, Avalonia.Input.MouseButton.Left);
+        window.MouseUp(at, Avalonia.Input.MouseButton.Left);
+        var menu = Assert.IsType<MenuFlyout>(Avalonia.Controls.Primitives.FlyoutBase.GetAttachedFlyout(meter));
+        var items = menu.Items.OfType<MenuItem>().Skip(1).ToList();
+        Assert.Equal(["   8k", "   16k", "   32k", "   64k"], items.Where(i => i.IsEnabled).Select(i => (string)i.Header!));
+        Assert.StartsWith("✓ 128k", (string)items[4].Header!);
+        Assert.False(items[4].IsEnabled);
+
+        // 16k chosen: kept in Settings, the meter says it, and the next request asks Ollama for it.
+        items[1].Command!.Execute(items[1].CommandParameter);
+        Assert.Equal(16384, settings.OllamaContextWindow);
+        Assert.Equal("0 / 16k", vm.ContextMeterText);
+        server.Reply(FakeModelServer.Text("Hi."));
+        vm.Prompt = "hi";
+        vm.SendCommand.Execute(null);
+        await WaitUntil(() => vm.Items.OfType<TextChatItem>().Any(t => t.Text == "Hi.") && !vm.IsRunning, TimeSpan.FromSeconds(10));
+        Assert.Equal(16384, server.Requests.Last().GetProperty("options").GetProperty("num_ctx").GetInt32());
+        window.Close();
+        await vm.DisposeAsync();
     }
 
     [Fact]

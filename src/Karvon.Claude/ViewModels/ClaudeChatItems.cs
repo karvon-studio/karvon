@@ -711,6 +711,9 @@ public sealed record ClaudeModelChoice(
     /// <summary>How much context the model has, when its agent says (a model of OpenRouter's, of Ollama's).</summary>
     public int? ContextWindow { get; init; }
 
+    /// <summary>The largest window it takes, when its window is the user's to choose (an Ollama model's own).</summary>
+    public int? MaxContextWindow { get; init; }
+
     public IReadOnlyList<string> EffortLevels => SupportedEffortLevels ?? [];
 
     /// <summary>The label without its note ("Default (recommended)" → "Default"), for the compact picker.</summary>

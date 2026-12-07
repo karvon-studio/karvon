@@ -264,6 +264,12 @@ public sealed class Settings
     /// <summary>The Agents panel's permission mode (Claude Code's panel keeps its own).</summary>
     public string? AgentPermissionMode { get; set; }
 
+    /// <summary>
+    /// The context window Karvon asks Ollama to load a model with (its options.num_ctx), in tokens: chosen beside the Agents
+    /// panel's prompt or in Settings > Claude and Agents; null for Karvon's own (the model's own window when smaller).
+    /// </summary>
+    public int? OllamaContextWindow { get; set; }
+
     /// <summary>The Agents panel's reasoning effort.</summary>
     public string? AgentEffort { get; set; }
 

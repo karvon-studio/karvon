@@ -370,6 +370,10 @@ public sealed partial class ClaudeLanguage : INotifyPropertyChanged
 
         // Usage dialog
         ["Account & Usage"] = "Akkaunt va limitlar",
+        ["Context window Ollama loads the model with"] = "Ollama modelni yuklaydigan kontekst oynasi",
+        ["larger than the model's own"] = "modelnikidan katta",
+        ["Context window"] = "Kontekst oynasi",
+        ["What Ollama loads a model with: a larger window holds more of the conversation, and takes more memory. A model whose own window is smaller gets its own."] = "Ollama modelni shu oyna bilan yuklaydi: kattaroq oynaga suhbatning ko‘proq qismi sig‘adi, lekin u ko‘proq xotira oladi. O‘z oynasi kichikroq model o‘zinikini oladi.",
         ["Agent map"] = "Agentlar xaritasi",
         ["subagents · choose one for its details"] = "ta yordamchi agent · tafsilotlari uchun birini tanlang",
         ["Asked"] = "Topshiriq",

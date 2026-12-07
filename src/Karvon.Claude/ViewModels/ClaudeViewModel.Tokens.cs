@@ -57,6 +57,26 @@ public sealed partial class ClaudeViewModel
             ? $"Context: {used:N0} of {limit:N0} tokens ({Math.Round(ContextFraction * 100)}%) at the last answer. When it fills up, the conversation is compacted."
             : $"Context window: {limit:N0} tokens. What the conversation uses shows after the first answer.";
 
+    /// <summary>The window is the user's to choose: Ollama loads a model with the one it is asked for (a click on the meter).</summary>
+    public bool CanChooseContextWindow => _backend is ModelBackend { ChoosesContextWindow: true };
+
+    /// <summary>The windows offered for the model: whether the model takes each, and which is chosen.</summary>
+    public IReadOnlyList<(int Tokens, bool Fits, bool Chosen)> ContextWindowChoices()
+    {
+        var chosen = _settings.OllamaContextWindow ?? OllamaChat.DefaultContext;
+        return [.. OllamaChat.Choices.Select(n => (n, SelectedModel?.MaxContextWindow is not { } most || n <= most, n == chosen))];
+    }
+
+    /// <summary>The window Ollama loads the model with from the next request on (Settings > Claude and Agents has it too).</summary>
+    [RelayCommand]
+    void ChooseContextWindow(int tokens)
+    {
+        _settings.OllamaContextWindow = tokens;
+        _settings.Save();
+        // The meter says it at once (the model's own window when smaller).
+        ContextWindow = SelectedModel?.MaxContextWindow is { } most ? Math.Min(tokens, most) : tokens;
+    }
+
     /// <summary>Another model: its own window applies until an answer says it; the meter follows.</summary>
     partial void OnSelectedModelChanged(ClaudeModelChoice? oldValue, ClaudeModelChoice? newValue)
     {

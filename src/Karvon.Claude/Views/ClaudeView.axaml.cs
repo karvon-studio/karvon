@@ -250,6 +250,27 @@ public partial class ClaudeView : UserControl
             await vm.UseAgentAsync(backend, model);
     }
 
+    /// <summary>Ollama's meter clicked: the windows it can load the model with, those larger than the model's own disabled.</summary>
+    void OnContextMeterPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is not { CanChooseContextWindow: true } vm || sender is not Control meter)
+            return;
+        var language = ClaudeLanguage.Instance;
+        var menu = new MenuFlyout();
+        menu.Items.Add(new MenuItem { Header = language.Translate("Context window Ollama loads the model with"), IsEnabled = false });
+        foreach (var (tokens, fits, chosen) in vm.ContextWindowChoices())
+            menu.Items.Add(new MenuItem
+            {
+                Header = (chosen ? "✓ " : "   ") + ClaudeViewModel.WindowTokens(tokens) + (fits ? "" : "   " + language.Translate("larger than the model's own")),
+                IsEnabled = fits,
+                Command = vm.ChooseContextWindowCommand,
+                CommandParameter = tokens,
+            });
+        Avalonia.Controls.Primitives.FlyoutBase.SetAttachedFlyout(meter, menu);
+        menu.ShowAt(meter);
+        e.Handled = true;
+    }
+
     /// <summary>A click outside a menu or dialog closes it.</summary>
     void OnBackdropPressed(object? sender, PointerPressedEventArgs e)
     {

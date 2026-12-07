@@ -503,6 +503,9 @@
     <Style Selector="Button.agentNode.selected /template/ ContentPresenter">
       <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#D97757'}" />
     </Style>
+    <Style Selector="StackPanel.choosable">
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
     <Style Selector="Border.agentLine">
       <Setter Property="Background" Value="{kt:ThemeBrush '#3A3A40'}" />
     </Style>
@@ -682,8 +685,10 @@
                model name uses the free space before it and is cut short only when there is none. -->
           <DockPanel Grid.Column="3" HorizontalAlignment="Right">
             <!-- How full the context is, as lolo shows it: a ring, then what is used of the model's window. -->
+            <!-- Ollama's window is the user's to choose: a click on the meter. -->
             <StackPanel Name="ContextMeter" DockPanel.Dock="Left" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="6,0,8,0"
-                        IsVisible="{Binding HasContextMeter}" Background="Transparent" ToolTip.Tip="{v:Tr ContextMeterTip}">
+                        IsVisible="{Binding HasContextMeter}" Background="Transparent" ToolTip.Tip="{v:Tr ContextMeterTip}"
+                        Classes.choosable="{Binding CanChooseContextWindow}" PointerPressed="OnContextMeterPressed">
               <Panel Width="14" Height="14" VerticalAlignment="Center">
                 <Ellipse Width="12" Height="12" Stroke="{kt:ThemeBrush '#333338'}" StrokeThickness="2" />
                 <Arc Width="12" Height="12" StartAngle="-90" SweepAngle="{Binding ContextSweep}" StrokeThickness="2" StrokeLineCap="Round"

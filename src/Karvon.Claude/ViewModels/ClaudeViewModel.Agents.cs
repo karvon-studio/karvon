@@ -145,6 +145,7 @@ public sealed partial class ClaudeViewModel
     void UseAgent(IAgentBackend backend, AgentModel? model = null)
     {
         _backend = backend;
+        OnPropertyChanged(nameof(CanChooseContextWindow));
         Commands.Clear();
         Account = null;
         _changingModeFromCli = true;
