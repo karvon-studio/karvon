@@ -127,6 +127,14 @@ public class LanguageServerTests
         Assert.Equal(["fakeAlpha", "fakeBeta"], completion.Items.Select(i => i.Label));
         Assert.Equal("Fake hover", await server.HoverAsync(file, new LspPosition(0, 0), CancellationToken.None));
 
+        // It does not fold (it answers MethodNotFound): the editor's own scan folds, the error not left unobserved.
+        var outlined = false;
+        doc.Host.OutliningUpdated += () => outlined = true;
+        doc.Host.ScheduleOutlining(0);
+        await WaitUntil(() => outlined, TimeSpan.FromSeconds(10));
+        Assert.True(outlined);
+        Assert.False(doc.Host.OutlinesFromServer);
+
         // The workspace closes (the edit saved, so nothing asks): the server stops.
         doc.Host.Save();
         Assert.True(await vm.CloseSolutionCoreAsync());

@@ -83,11 +83,18 @@ public sealed partial class EditorHost
             if (_lsp is { } lsp)
             {
                 FlushChanges();
-                var ranges = await lsp.FoldingRangesAsync(FilePath, ct);
-                if (ct.IsCancellationRequested)
-                    return;
-                if (ranges.Count > 0)
-                    foldings = Outlining.FromLsp(Document, ranges);
+                try
+                {
+                    var ranges = await lsp.FoldingRangesAsync(FilePath, ct);
+                    if (ct.IsCancellationRequested)
+                        return;
+                    if (ranges.Count > 0)
+                        foldings = Outlining.FromLsp(Document, ranges);
+                }
+                catch (Karvon.Lsp.LspException)
+                {
+                    // A server that does not fold ("Unhandled method", MethodNotFound) or failed this once: the scan's blocks.
+                }
             }
             OutlinesFromServer = foldings is not null;
             ApplyOutlines(foldings ?? Outlining.Scan(Document, FilePath));
