@@ -8,7 +8,7 @@
 # file builds the same snap from a published Karvon with snapd's own snap pack.
 name: karvon-studio
 title: Karvon Studio
-version: '0.17.0'
+version: '0.17.1'
 summary: An IDE with Visual Studio's look and workflow, with Claude Code built in
 description: |
   Karvon Studio is a native IDE for Linux with Visual Studio's look and workflow.
@@ -42,8 +42,8 @@ apps:
 parts:
   karvon:
     plugin: nil
-    source: https://github.com/karvon-studio/karvon/releases/download/v0.17.0/karvon-studio-0.17.0-linux-x64.tar.gz
-    source-checksum: sha256/72a87826dc252f3c9802027221a3e01913579012d6a8489ba1915f8095b69623
+    source: https://github.com/karvon-studio/karvon/releases/download/v0.17.1/karvon-studio-0.17.1-linux-x64.tar.gz
+    source-checksum: sha256/0578c40e5fe813fe0a3758b201f9b61ca554b49215d27ddcbc9a0bf83f006c86
     override-build: |
       mkdir -p "$CRAFT_PART_INSTALL/app"
       cp -a . "$CRAFT_PART_INSTALL/app/"
