@@ -115,6 +115,16 @@ public sealed class TerminalSession : IAsyncDisposable
 
     public int? ProcessId => _adapter.Pid;
 
+    /// <summary>The folder its program last started in (null before it started).</summary>
+    public string? StartedIn { get; private set; }
+
+    /// <summary>
+    /// Its shell waits at its prompt: no program runs in it (its process has none under it). Not known on Windows, nor
+    /// for a shell on another machine (its program here is ssh's or docker's): never idle there.
+    /// </summary>
+    public bool IsIdle => _program is null && !OperatingSystem.IsWindows() && _adapter.IsAlive && _adapter.Pid is { } pid
+        && Services.ProcessTree.Descendants(pid).Count == 0;
+
     /// <summary>Raised on the UI thread when the title or running state changes.</summary>
     public event Action? StateChanged;
 
@@ -150,6 +160,7 @@ public sealed class TerminalSession : IAsyncDisposable
                     env.Remove(name);
                 else
                     env[name] = value;
+            var folder = Directory.Exists(WorkingDirectory) ? WorkingDirectory : System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
             await _adapter.StartAsync(new PtyOptions
             {
                 Name = "xterm-256color",
@@ -157,7 +168,7 @@ public sealed class TerminalSession : IAsyncDisposable
                 // "staircase" because LF is not turned into CR LF. Reset the line discipline, then become the shell.
                 // Windows's console (ConPTY) has none of that: the program starts as it is.
                 App = OperatingSystem.IsWindows() ? _program ?? Shell : "/bin/sh",
-                Cwd = Directory.Exists(WorkingDirectory) ? WorkingDirectory : System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile),
+                Cwd = folder,
                 Cols = cols,
                 Rows = rows,
                 CommandLine = OperatingSystem.IsWindows()
@@ -167,6 +178,7 @@ public sealed class TerminalSession : IAsyncDisposable
                         : ["-c", "stty sane 2>/dev/null; exec \"$0\" \"$@\"", _program, .. _arguments],
                 Environment = env,
             }, CancellationToken.None);
+            StartedIn = folder;
             _exited = false;
         }
         catch (Exception ex)

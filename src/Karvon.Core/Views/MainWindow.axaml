@@ -909,7 +909,16 @@
                 <DockPanel>
                   <Border DockPanel.Dock="Top" Background="{StaticResource VsEnvironmentBrush}" Padding="6,2">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock Text="{Binding TerminalTitle}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding TerminalTitle}" VerticalAlignment="Center" IsVisible="{Binding !ShowsTerminalList}" />
+                      <!-- More than one shell: the one shown chosen here -->
+                      <ComboBox Name="TerminalList" Classes="tb" MinWidth="220" MaxWidth="520" ItemsSource="{Binding Terminals}" SelectedItem="{Binding SelectedTerminal}"
+                                IsVisible="{Binding ShowsTerminalList}" v:Loc.Tip="Terminals">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TerminalItem">
+                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
                       <!-- A program's console (a console app run or debugged) beside the shell: one of them shown -->
                       <Button Name="SwitchTerminalButton" Classes="tb" Command="{Binding SwitchTerminalCommand}" IsVisible="{Binding HasProgramConsole}"
                               v:Loc.Tip="Switch between the program's console and the shell"><v:VsIcon Kind="Sync" Width="14" Height="14" /></Button>

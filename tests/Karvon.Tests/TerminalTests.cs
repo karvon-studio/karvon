@@ -1,6 +1,10 @@
 using System.Diagnostics;
+using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Karvon.Terminal;
+using Karvon.Views;
 using static Karvon.Tests.UiTests;
 
 namespace Karvon.Tests;
@@ -8,6 +12,76 @@ namespace Karvon.Tests;
 /// <summary>The terminal on its pseudo-terminal.</summary>
 public class TerminalTests
 {
+    [AvaloniaFact]
+    public async Task Shells_run_side_by_side_and_an_idle_one_follows_the_solution_to_its_folder()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux() || OperatingSystem.IsMacOS(), "A POSIX shell's processes.");
+        var first = Directory.CreateTempSubdirectory("karvon-term-a-").FullName;
+        var second = Directory.CreateTempSubdirectory("karvon-term-b-").FullName;
+        var vm = NewViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1400, Height = 900 };
+        window.Show();
+        try
+        {
+            await vm.OpenSolutionAsync(first);
+            await vm.ShowTerminalCommand.ExecuteAsync(null);
+            var idle = vm.Terminal;
+            await WaitUntil(() => idle.IsAlive, TimeSpan.FromSeconds(15));
+            Assert.Equal(first, idle.StartedIn);
+            var list = window.FindControl<ComboBox>("TerminalList")!;
+            Assert.False(list.IsVisible);
+
+            // +: a second shell beside the first, shown; the first runs on, and the list shows both.
+            await vm.NewTerminalCommand.ExecuteAsync(null);
+            var busy = vm.Terminal;
+            Assert.NotSame(idle, busy);
+            Assert.Same(busy, vm.ShownTerminal);
+            await WaitUntil(() => busy.IsAlive && busy.Control.IsFocused, TimeSpan.FromSeconds(15));
+            Assert.True(idle.IsAlive);
+            Assert.True(list.IsVisible);
+            Assert.Equal(["1: ", "2: "], vm.Terminals.Select(t => t.Label[..3]));
+            Assert.Equal(first, busy.StartedIn);
+
+            // A program runs in the second.
+            window.KeyTextInput("sleep 300");
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
+            await WaitUntil(() => !busy.IsIdle, TimeSpan.FromSeconds(10));
+            Assert.False(busy.IsIdle);
+            var pid = busy.ProcessId;
+
+            // The first chosen in the list: it is shown.
+            list.SelectedIndex = 0;
+            Assert.Same(idle, vm.ShownTerminal);
+            Assert.True(idle.IsIdle);
+
+            // Another solution: the idle shell starts again in its folder; the busy one runs on where it was.
+            await vm.OpenSolutionAsync(second);
+            await WaitUntil(() => idle.IsAlive && idle.StartedIn == second, TimeSpan.FromSeconds(15));
+            Assert.Equal(second, idle.StartedIn);
+            Assert.Equal((first, pid, true), (busy.StartedIn, busy.ProcessId, busy.IsAlive));
+
+            // The bin on the second: it closes, its program ended; the first is shown, alone, and the list goes.
+            list.SelectedIndex = 1;
+            Assert.Same(busy, vm.ShownTerminal);
+            await vm.KillTerminalCommand.ExecuteAsync(null);
+            await WaitUntil(() => !busy.IsAlive, TimeSpan.FromSeconds(10));
+            Assert.False(busy.IsAlive);
+            Assert.Same(idle, Assert.Single(vm.Terminals).Session);
+            Assert.Same(idle, vm.ShownTerminal);
+            Assert.Equal("1: ", vm.Terminals[0].Label[..3]);
+            Assert.False(list.IsVisible);
+            Assert.True(idle.IsAlive);
+        }
+        finally
+        {
+            await vm.ShutdownTerminalAsync();
+            await vm.CloseSolutionCoreAsync();
+            window.Close();
+            Directory.Delete(first, recursive: true);
+            Directory.Delete(second, recursive: true);
+        }
+    }
+
     [AvaloniaFact]
     public async Task A_program_that_writes_faster_than_the_terminal_shows_waits_for_it()
     {

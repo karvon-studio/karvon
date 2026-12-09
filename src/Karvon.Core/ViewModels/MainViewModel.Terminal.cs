@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -5,16 +6,38 @@ using Karvon.Terminal;
 
 namespace Karvon.ViewModels;
 
-/// <summary>The integrated terminal tool window (View > Terminal, Ctrl+`).</summary>
+/// <summary>The integrated terminal tool window (View > Terminal, Ctrl+`): its shells, one shown at a time.</summary>
 public partial class MainViewModel
 {
-    TerminalSession? _terminal;
+    /// <summary>The shells (the Terminal window's +), numbered as their list shows them.</summary>
+    public ObservableCollection<TerminalItem> Terminals { get; } = [];
 
-    /// <summary>The machine the terminal's shell is on (null: here).</summary>
-    string? _terminalRemote;
+    /// <summary>The shell shown, chosen in the Terminal window's list.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Terminal), nameof(ShownTerminal), nameof(TerminalTitle))]
+    public partial TerminalItem? SelectedTerminal { get; set; }
 
-    /// <summary>Created on first use; the shell itself starts when the terminal is first laid out.</summary>
-    public TerminalSession Terminal => _terminal ??= CreateTerminal();
+    /// <summary>More than one shell: the Terminal window lists them, to choose the one shown.</summary>
+    public bool HasManyTerminals => Terminals.Count > 1;
+
+    /// <summary>The list in place of the title, while a shell (not a program's console) is shown.</summary>
+    public bool ShowsTerminalList => HasManyTerminals && (ProgramConsole is null || IsShellShown);
+
+    /// <summary>The shell chosen. The first is created on first use; a shell starts when it is first laid out.</summary>
+    public TerminalSession Terminal
+    {
+        get
+        {
+            if (SelectedTerminal is null)
+            {
+                if (Terminals.Count > 0)
+                    SelectedTerminal = Terminals[0];
+                else
+                    AddTerminal();
+            }
+            return SelectedTerminal!.Session;
+        }
+    }
 
     /// <summary>
     /// A program's own console, as Visual Studio's console window: a console app run (Ctrl+F5) or debugged (F5) in a
@@ -27,7 +50,7 @@ public partial class MainViewModel
 
     /// <summary>The shell shown while there is a program's console.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShownTerminal), nameof(TerminalTitle))]
+    [NotifyPropertyChangedFor(nameof(ShownTerminal), nameof(TerminalTitle), nameof(ShowsTerminalList))]
     public partial bool IsShellShown { get; set; }
 
     /// <summary>What the Terminal window shows: the program's console, else the shell.</summary>
@@ -37,18 +60,49 @@ public partial class MainViewModel
 
     TaskCompletionSource<int>? _consoleExited;
 
-    TerminalSession CreateTerminal(string? folder = null)
+    /// <summary>A shell more, in <paramref name="folder"/> (else the solution's), and shown.</summary>
+    TerminalItem AddTerminal(string? folder = null)
     {
         // A copy of a machine's folder: the shell is on the machine, in the folder.
         var remote = Remote;
-        _terminalRemote = remote?.Name;
         var terminal = remote is not null && remote.Terminal(folder ?? Solution!.Directory) is var (program, arguments)
             ? new TerminalSession(program, arguments)
             : new TerminalSession();
-        if (Solution is not null)
-            terminal.WorkingDirectory = Solution.Directory;
+        if ((folder ?? Solution?.Directory) is { } start)
+            terminal.WorkingDirectory = start;
         terminal.StateChanged += () => OnPropertyChanged(nameof(TerminalTitle));
-        return terminal;
+        var item = new TerminalItem(terminal, remote?.Name);
+        Terminals.Add(item);
+        Renumber();
+        SelectedTerminal = item;
+        return item;
+    }
+
+    /// <summary>A shell closed, its process tree ended; the one beside it shown (none left: a new one, when one is asked for).</summary>
+    async Task CloseTerminalAsync(TerminalItem item)
+    {
+        var at = Terminals.IndexOf(item);
+        // The one shown next chosen before it goes: its list would choose none.
+        if (SelectedTerminal == item)
+            SelectedTerminal = Terminals.Count > 1 ? Terminals[at == Terminals.Count - 1 ? at - 1 : at + 1] : null;
+        Terminals.Remove(item);
+        Renumber();
+        await item.Session.DisposeAsync();
+    }
+
+    void Renumber()
+    {
+        for (var i = 0; i < Terminals.Count; i++)
+            Terminals[i].Number = i + 1;
+        OnPropertyChanged(nameof(HasManyTerminals));
+        OnPropertyChanged(nameof(ShowsTerminalList));
+    }
+
+    /// <summary>A shell chosen while a program's console is shown: the shell shown.</summary>
+    partial void OnSelectedTerminalChanged(TerminalItem? value)
+    {
+        if (value is not null && ProgramConsole is not null)
+            IsShellShown = true;
     }
 
     /// <summary>A program in a console of its own (the one there before closed): started, its exit to come.</summary>
@@ -73,6 +127,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(HasProgramConsole));
         OnPropertyChanged(nameof(ShownTerminal));
         OnPropertyChanged(nameof(TerminalTitle));
+        OnPropertyChanged(nameof(ShowsTerminalList));
         ShowToolWindow(ToolWindows.Terminal);
         await console.EnsureStartedAsync();
         if (console.ProcessId is null)
@@ -94,6 +149,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(HasProgramConsole));
         OnPropertyChanged(nameof(ShownTerminal));
         OnPropertyChanged(nameof(TerminalTitle));
+        OnPropertyChanged(nameof(ShowsTerminalList));
         _consoleExited?.TrySetResult(-1);
         await console.DisposeAsync();
     }
@@ -118,22 +174,30 @@ public partial class MainViewModel
     [RelayCommand]
     void SwitchTerminal() => IsShellShown = !IsShellShown;
 
-    /// <summary>The workspace's machine is another than the shell's (a remote folder opened or closed): a shell where it is now.</summary>
+    /// <summary>The workspace's machine is another than shells' (a remote folder opened or closed): theirs closed, a shell where it is now.</summary>
     async Task FollowRemoteTerminalAsync()
     {
-        if (_terminal is { } && _terminalRemote != Remote?.Name)
-            await ReplaceTerminalAsync(null);
+        foreach (var item in Terminals.Where(t => t.Remote != Remote?.Name).ToList())
+            await CloseTerminalAsync(item);
     }
 
-    async Task ReplaceTerminalAsync(string? folder)
+    /// <summary>
+    /// A solution opened: shells start in its folder from now on, and one started in another folder (before the solution
+    /// opened, or for the one before) that waits at its prompt starts again there. One a program runs in (a server, a
+    /// build) is left running where it is; one started in this folder is left too, wherever the user went in it.
+    /// </summary>
+    async Task FollowSolutionTerminalsAsync(string folder)
     {
-        var old = _terminal;
-        _terminal = folder is null ? null : CreateTerminal(folder);
-        OnPropertyChanged(nameof(Terminal));
-        OnPropertyChanged(nameof(ShownTerminal));
-        OnPropertyChanged(nameof(TerminalTitle));
-        if (old is not null)
-            await old.DisposeAsync();
+        foreach (var item in Terminals.ToList())
+        {
+            var shell = item.Session;
+            shell.WorkingDirectory = folder;
+            if (shell.StartedIn is { } started && !SameFolder(started, folder) && shell.IsIdle)
+                await shell.RestartAsync();
+        }
+
+        static bool SameFolder(string a, string b) => string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)),
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)), OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
     }
 
     [RelayCommand]
@@ -144,23 +208,60 @@ public partial class MainViewModel
         Dispatcher.UIThread.Post(() => ShownTerminal.Control.Focus(), DispatcherPriority.Loaded);
     }
 
+    /// <summary>A shell more, in the solution folder, shown; those there run on.</summary>
     [RelayCommand]
     async Task NewTerminal()
     {
         await FollowRemoteTerminalAsync();
-        Terminal.WorkingDirectory = Solution?.Directory ?? Terminal.WorkingDirectory;
+        AddTerminal();
         IsShellShown = true;
         await ShowTerminal();
-        await Terminal.RestartAsync();
     }
 
+    /// <summary>The one shown ended: a program's console's program; a shell closed, the last one killed (Enter starts it again).</summary>
     [RelayCommand]
-    Task KillTerminal() => ProgramConsole is { } console && !IsShellShown ? console.KillAsync() : _terminal?.KillAsync() ?? Task.CompletedTask;
+    async Task KillTerminal()
+    {
+        if (ProgramConsole is { } console && !IsShellShown)
+            await console.KillAsync();
+        else if (SelectedTerminal is { } shell)
+        {
+            if (Terminals.Count > 1)
+            {
+                await CloseTerminalAsync(shell);
+                Dispatcher.UIThread.Post(() => ShownTerminal.Control.Focus(), DispatcherPriority.Loaded);
+            }
+            else
+                await shell.Session.KillAsync();
+        }
+    }
 
     public async Task ShutdownTerminalAsync()
     {
         await CloseProgramConsoleAsync();
-        if (_terminal is { } terminal)
-            await terminal.DisposeAsync();
+        foreach (var item in Terminals.ToList())
+            await item.Session.DisposeAsync();
     }
+}
+
+/// <summary>One of the Terminal window's shells, as its list shows it: "2: user@host: ~/src/app".</summary>
+public sealed partial class TerminalItem : ObservableObject
+{
+    public TerminalItem(TerminalSession session, string? remote)
+    {
+        Session = session;
+        Remote = remote;
+        session.StateChanged += () => OnPropertyChanged(nameof(Label));
+    }
+
+    public TerminalSession Session { get; }
+
+    /// <summary>The machine its shell is on (null: here).</summary>
+    public string? Remote { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Label))]
+    public partial int Number { get; set; }
+
+    public string Label => $"{Number}: {Session.Title}";
 }

@@ -375,10 +375,9 @@ public partial class MainViewModel : ObservableObject
         SetStatus("Ready", StatusKind.Ready);
         await OpenGitAsync(solution);
         await OnModulesWorkspaceChangedAsync();
-        // New shells start in the solution folder, like VS's Developer terminal (on its machine, a remote folder's).
+        // Shells start in the solution folder, like VS's Developer terminal (on its machine, a remote folder's).
         await FollowRemoteTerminalAsync();
-        if (_terminal is { } terminal)
-            terminal.WorkingDirectory = solution.Directory;
+        await FollowSolutionTerminalsAsync(solution.Directory);
         await StartWorkspaceLanguageServersAsync();
     }
 
@@ -687,15 +686,13 @@ public partial class MainViewModel : ObservableObject
             StartupProject = match;
     }
 
-    /// <summary>Starts a new terminal in the given folder (Solution Explorer > Open in Terminal).</summary>
+    /// <summary>A shell more, in the given folder (Solution Explorer > Open in Terminal); on a remote folder's machine, there.</summary>
     public async Task OpenTerminalAtAsync(string folder)
     {
-        // On a remote folder's machine: a shell of its own, in that folder there.
-        if (Remote is not null)
-            await ReplaceTerminalAsync(folder);
-        Terminal.WorkingDirectory = folder;
+        await FollowRemoteTerminalAsync();
+        AddTerminal(folder);
+        IsShellShown = true;
         await ShowTerminal();
-        await Terminal.RestartAsync();
     }
 
     // ---- Document tab commands (tab context menu) -----------------------------------------------------------
