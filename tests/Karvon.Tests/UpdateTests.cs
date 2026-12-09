@@ -74,6 +74,11 @@ public class UpdateTests
         Assert.Equal(UpdateState.UpToDate, source.State);
         Assert.Contains("git pull", source.Message);
         Assert.False(await source.DownloadAsync());
+        // A snap says the Snap Store brings it, and does not update itself either.
+        var snap = new Updater(new AppInstall(Distribution.Snap, "0.1.0", Path.Combine(dir, "app")), new UpdateFeed(feed), Path.Combine(dir, "cache"));
+        await snap.CheckAsync();
+        Assert.Equal((UpdateState.UpToDate, "Karvon Studio 0.2.1 is out: the Snap Store brings it (snap refresh karvon-studio)."), (snap.State, snap.Message));
+        Assert.False(await snap.DownloadAsync());
 
         // No feed to read: it says why.
         var broken = new Updater(new AppInstall(Distribution.Tar, "0.1.0", dir), new UpdateFeed(Path.Combine(dir, "nowhere.json")), dir);
@@ -107,6 +112,10 @@ public class UpdateTests
         Assert.Equal((Distribution.AppImage, "/home/me/Karvon.AppImage", "Karvon-Studio-1.1.0-x86_64.AppImage"), (appImage.Distribution, appImage.Program, appImage.AssetName("1.1.0")));
         File.WriteAllText(Path.Combine(dir, AppInstall.MarkerFile), "dmg");
         Assert.Matches(@"^Karvon-Studio-1\.1\.0-(arm64|x64)\.dmg$", AppInstall.Of(dir, "1.0.0").AssetName("1.1.0"));
+        // A snap updates from the Snap Store, never by itself.
+        File.WriteAllText(Path.Combine(dir, AppInstall.MarkerFile), "snap\n");
+        var snap = AppInstall.Of(dir, "1.0.0");
+        Assert.Equal((Distribution.Snap, false, null, "Snap package"), (snap.Distribution, snap.CanUpdate, snap.AssetName("1.1.0"), snap.Description));
         Assert.Matches(@"^\d+\.\d+\.\d+", AppInstall.CurrentVersion);
         Assert.DoesNotContain('+', AppInstall.CurrentVersion);
         Directory.Delete(dir, recursive: true);

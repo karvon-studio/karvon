@@ -1,0 +1,65 @@
+# The snap of Karvon Studio, for the Snap Store and Ubuntu's App Center. Classic confinement: an IDE runs the user's
+# own toolchains (dotnet, node, go, docker, ssh), reads the whole home folder and starts shells, so it runs on the
+# host's own libraries and programs, as VS Code's and JetBrains' snaps do.
+#
+# It is the release's .tar.gz (built and published already), put in app/ and marked a snap: Karvon then leaves its
+# updates to the store. At each release, set version and the .tar.gz's sha256 (its line in SHA256SUMS), then build
+# with snapcraft (LXD or Multipass) or snapcraft remote-build (Launchpad). Without snapcraft, package.sh beside this
+# file builds the same snap from a published Karvon with snapd's own snap pack.
+name: karvon-studio
+title: Karvon Studio
+version: '0.17.0'
+summary: An IDE with Visual Studio's look and workflow, with Claude Code built in
+description: |
+  Karvon Studio is a native IDE for Linux with Visual Studio's look and workflow.
+
+  - C#, ASP.NET Core and Blazor with Roslyn IntelliSense, build and run, the
+    debugger, Test Explorer and NuGet.
+  - TypeScript, Python, Go, Rust, C and C++, Java and Kotlin, each through its
+    own language server and debugger.
+  - Git, a terminal, Docker and Kubernetes windows, and a Database Explorer.
+  - Claude Code in a panel of its own, and other agents (Codex, OpenRouter,
+    Ollama) beside it.
+
+  To work on .NET solutions you need the .NET 10 SDK, and each language needs
+  its own toolchain.
+license: MIT
+website: https://github.com/karvon-studio/karvon
+source-code: https://github.com/karvon-studio/karvon
+issues: https://github.com/karvon-studio/karvon/issues
+contact: https://github.com/karvon-studio/karvon/issues
+base: core24
+grade: stable
+confinement: classic
+platforms:
+  amd64:
+
+apps:
+  karvon-studio:
+    command: bin/karvon
+    desktop: usr/share/applications/karvon-studio.desktop
+
+parts:
+  karvon:
+    plugin: nil
+    source: https://github.com/karvon-studio/karvon/releases/download/v0.17.0/karvon-studio-0.17.0-linux-x64.tar.gz
+    source-checksum: sha256/72a87826dc252f3c9802027221a3e01913579012d6a8489ba1915f8095b69623
+    override-build: |
+      mkdir -p "$CRAFT_PART_INSTALL/app"
+      cp -a . "$CRAFT_PART_INSTALL/app/"
+      echo snap > "$CRAFT_PART_INSTALL/app/karvon-distribution"
+  launcher:
+    plugin: dump
+    source: .
+    organize:
+      karvon: bin/karvon
+      karvon-studio.desktop: usr/share/applications/karvon-studio.desktop
+    stage:
+      - bin/karvon
+      - usr/share/applications/karvon-studio.desktop
+
+lint:
+  ignore:
+    # Classic: Karvon is linked against the host's libraries, as it is meant to be.
+    - classic
+    - library

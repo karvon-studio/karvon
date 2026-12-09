@@ -21,6 +21,8 @@ public enum Distribution
     Setup,
     /// <summary>Windows' .zip, unpacked anywhere: its files are copied over.</summary>
     Zip,
+    /// <summary>The snap (Ubuntu's App Center, the Snap Store): the store updates it, never Karvon Studio itself.</summary>
+    Snap,
 }
 
 /// <summary>
@@ -31,7 +33,7 @@ public enum Distribution
 /// <param name="AppImage">The AppImage's own file, when it runs from one.</param>
 public sealed record AppInstall(Distribution Distribution, string Version, string Directory, string? AppImage = null)
 {
-    /// <summary>The file a package writes beside the program, naming the package: deb, appimage, tar, dmg, setup, zip.</summary>
+    /// <summary>The file a package writes beside the program, naming the package: deb, appimage, tar, dmg, setup, zip, snap.</summary>
     public const string MarkerFile = "karvon-distribution";
 
     /// <summary>The Karvon Studio that runs.</summary>
@@ -56,14 +58,15 @@ public sealed record AppInstall(Distribution Distribution, string Version, strin
             "dmg" => Distribution.Dmg,
             "setup" => Distribution.Setup,
             "zip" => Distribution.Zip,
+            "snap" => Distribution.Snap,
             _ => Distribution.Source,
         };
         return new AppInstall(distribution, version, Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)),
             distribution == Distribution.AppImage ? appImage : null);
     }
 
-    /// <summary>Whether it updates itself (a build of the sources does not).</summary>
-    public bool CanUpdate => Distribution != Distribution.Source;
+    /// <summary>Whether it updates itself (a build of the sources does not, nor a snap: the Snap Store updates it).</summary>
+    public bool CanUpdate => Distribution is not (Distribution.Source or Distribution.Snap);
 
     /// <summary>What it is, as the installer says it.</summary>
     public string Description => Distribution switch
@@ -74,6 +77,7 @@ public sealed record AppInstall(Distribution Distribution, string Version, strin
         Distribution.Dmg => L.T("macOS app"),
         Distribution.Setup => L.T("Windows installer"),
         Distribution.Zip => L.T("Windows .zip"),
+        Distribution.Snap => L.T("Snap package"),
         _ => L.T("built from the sources"),
     };
 

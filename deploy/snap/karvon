@@ -1,0 +1,5 @@
+#!/bin/sh
+# Karvon Studio in its snap (classic: on the host's own libraries and programs).
+# Without ICU on the host, .NET runs in invariant-globalization mode instead of failing.
+if ! ldconfig -p 2>/dev/null | grep -q libicuuc; then export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1; fi
+exec "$SNAP/app/Karvon" "$@"

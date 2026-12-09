@@ -2862,5 +2862,7 @@
   "{0} is no longer in its collection.": "{0} endi o‘z kolleksiyasida yo‘q.",
   "Forget the {0} requests sent?": "Yuborilgan {0} ta so‘rov unutilsinmi?",
   "Claude Code's own sandbox (bubblewrap on Linux, Seatbelt on macOS; on Windows Claude Code starts in WSL2, where it has one): what holds secrets cannot be read, no command runs outside it. On Linux no Unix socket is reached from it: not the keyring, not ssh-agent. For the sessions started after.": "Claude Code'ning o‘z sandbox'i (Linux'da bubblewrap, macOS'da Seatbelt; Windows'da Claude Code WSL2'da ishga tushadi, sandbox o‘sha yerda bor): sir saqlovchi narsalarni o‘qib bo‘lmaydi, hech bir buyruq undan tashqarida ishlamaydi. Linux'da undan hech bir Unix soketiga yetib bo‘lmaydi: na keyring'ga, na ssh-agent'ga. Keyin boshlangan sessiyalar uchun.",
-  "WSL2 is not installed, and on Windows Claude Code's sandbox runs in it: wsl --install (then restart Windows).": "WSL2 o‘rnatilmagan, Windows'da esa Claude Code sandbox'i unda ishlaydi: wsl --install (keyin Windows'ni qayta ishga tushiring)."
+  "WSL2 is not installed, and on Windows Claude Code's sandbox runs in it: wsl --install (then restart Windows).": "WSL2 o‘rnatilmagan, Windows'da esa Claude Code sandbox'i unda ishlaydi: wsl --install (keyin Windows'ni qayta ishga tushiring).",
+  "Snap package": "Snap paketi",
+  "Karvon Studio {0} is out: the Snap Store brings it (snap refresh karvon-studio).": "Karvon Studio {0} chiqdi: uni Snap Store olib keladi (snap refresh karvon-studio)."
 }

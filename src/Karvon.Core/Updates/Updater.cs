@@ -80,7 +80,10 @@ public sealed partial class Updater(AppInstall install, UpdateFeed feed, string 
                 return Latest;
             (State, Message) = IsNewer && install.CanUpdate
                 ? (UpdateState.Available, L.F("Karvon Studio {0} is available.", Latest!.Version))
-                : (UpdateState.UpToDate, Latest is null ? L.T("No release yet.") : IsNewer ? L.F("Karvon Studio {0} is out (this build is of the sources: it updates with git pull).", Latest.Version) : L.T("Karvon Studio is up to date."));
+                : (UpdateState.UpToDate, Latest is null ? L.T("No release yet.")
+                    : !IsNewer ? L.T("Karvon Studio is up to date.")
+                    : install.Distribution == Distribution.Snap ? L.F("Karvon Studio {0} is out: the Snap Store brings it (snap refresh karvon-studio).", Latest.Version)
+                    : L.F("Karvon Studio {0} is out (this build is of the sources: it updates with git pull).", Latest.Version));
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException or JsonException or TaskCanceledException && !ct.IsCancellationRequested)
         {
