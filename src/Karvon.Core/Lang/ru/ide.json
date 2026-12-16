@@ -1189,7 +1189,6 @@
   "Karvon": "Karvon",
   "Karvon (built in)": "Karvon (встроенный)",
   "Karvon Studio": "Karvon Studio",
-  "Karvon Studio\n\nNative Avalonia IDE for C#, ASP.NET Core and Blazor.\nIntelliSense: Roslyn language server (MIT) with Razor cohosting.\nBuild/Run: .NET SDK.": "Karvon Studio\n\nНативная IDE на Avalonia для C#, ASP.NET Core и Blazor.\nIntelliSense: языковой сервер Roslyn (MIT) с поддержкой Razor.\nСборка/запуск: .NET SDK.",
   "Karvon Studio Installer": "Установщик Karvon Studio",
   "Karvon Studio asks for it each time it starts. The vault's key is then kept by it alone, not in the system keyring, where any program you run can ask for it; and the values of Postman's environments are kept from one session to the next.": "Karvon Studio запрашивает её при каждом запуске. Тогда ключ хранилища хранится только ею, а не в системной связке ключей, где его может запросить любая запущенная вами программа; и значения окружений Postman сохраняются между сеансами.",
   "Karvon Studio is paired with this group, and hears {0} alone here. Each conversation gets a topic of its own; a message in General begins a new one.": "Karvon Studio связан с этой группой и слушает здесь только {0}. Каждая беседа получает свою тему; сообщение в General начинает новую.",
@@ -3185,5 +3184,11 @@
   "Context window Ollama loads the model with": "Окно контекста, с которым Ollama загружает модель",
   "larger than the model's own": "больше, чем у модели",
   "Context window": "Окно контекста",
-  "What Ollama loads a model with: a larger window holds more of the conversation, and takes more memory. A model whose own window is smaller gets its own.": "С каким окном Ollama загружает модель: в большее окно помещается больше беседы, и оно занимает больше памяти. Модель с меньшим собственным окном получает своё."
+  "What Ollama loads a model with: a larger window holds more of the conversation, and takes more memory. A model whose own window is smaller gets its own.": "С каким окном Ollama загружает модель: в большее окно помещается больше беседы, и оно занимает больше памяти. Модель с меньшим собственным окном получает своё.",
+  "About Karvon Studio": "О Karvon Studio",
+  "Version {0}": "Версия {0}",
+  "An IDE with Visual Studio's look and workflow for C# and .NET, TypeScript, Python, Go, Rust, C and C++, Java and Kotlin, with Claude Code and other agents built in.": "IDE с внешним видом и рабочим процессом Visual Studio для C# и .NET, TypeScript, Python, Go, Rust, C и C++, Java и Kotlin, со встроенным Claude Code и другими агентами.",
+  "Report an issue": "Сообщить о проблеме",
+  "MIT License": "Лицензия MIT",
+  "Copy Info": "Копировать сведения"
 }

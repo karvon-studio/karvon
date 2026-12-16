@@ -1367,14 +1367,5 @@ public partial class MainWindow : Window, IDialogService
         await CreateDialog("Keyboard Shortcuts", body, ("OK", true)).ShowDialog<bool?>(this);
     }
 
-    async void OnAbout(object? sender, RoutedEventArgs e)
-    {
-        var body = new TextBlock
-        {
-            Text = L.T("Karvon Studio\n\nNative Avalonia IDE for C#, ASP.NET Core and Blazor.\nIntelliSense: Roslyn language server (MIT) with Razor cohosting.\nBuild/Run: .NET SDK."),
-            TextWrapping = TextWrapping.Wrap,
-            MaxWidth = 420,
-        };
-        await CreateDialog("About Karvon", body, ("OK", true)).ShowDialog<bool?>(this);
-    }
+    async void OnAbout(object? sender, RoutedEventArgs e) => await new AboutWindow().ShowDialog(this);
 }

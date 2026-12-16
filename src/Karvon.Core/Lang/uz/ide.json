@@ -1034,7 +1034,6 @@
   "Karvon": "Karvon",
   "Karvon (built in)": "Karvon (ichki)",
   "Karvon Studio": "Karvon Studio",
-  "Karvon Studio\n\nNative Avalonia IDE for C#, ASP.NET Core and Blazor.\nIntelliSense: Roslyn language server (MIT) with Razor cohosting.\nBuild/Run: .NET SDK.": "Karvon Studio\n\nC#, ASP.NET Core va Blazor uchun Avalonia’dagi native IDE.\nIntelliSense: Roslyn til serveri (MIT), Razor bilan.\nYig‘ish/ishga tushirish: .NET SDK.",
   "Karvon Studio Installer": "Karvon Studio o‘rnatuvchisi",
   "Karvon Studio asks for it each time it starts. The vault's key is then kept by it alone, not in the system keyring, where any program you run can ask for it; and the values of Postman's environments are kept from one session to the next.": "Karvon Studio uni har safar ishga tushganda so‘raydi. Shunda vault kaliti faqat unda saqlanadi, istalgan dasturingiz so‘ray oladigan tizim keyring’ida emas; Postman muhitlari qiymatlari esa sessiyadan sessiyaga saqlanadi.",
   "Karvon Studio is paired with this group, and hears {0} alone here. Each conversation gets a topic of its own; a message in General begins a new one.": "Karvon Studio shu guruhga ulandi va bu yerda faqat {0} ni eshitadi. Har bir suhbat o‘z topic’ini oladi; General’dagi xabar yangisini boshlaydi.",
@@ -2862,5 +2861,12 @@
   "{0} is no longer in its collection.": "{0} endi o‘z kolleksiyasida yo‘q.",
   "Forget the {0} requests sent?": "Yuborilgan {0} ta so‘rov unutilsinmi?",
   "Claude Code's own sandbox (bubblewrap on Linux, Seatbelt on macOS; on Windows Claude Code starts in WSL2, where it has one): what holds secrets cannot be read, no command runs outside it. On Linux no Unix socket is reached from it: not the keyring, not ssh-agent. For the sessions started after.": "Claude Code'ning o‘z sandbox'i (Linux'da bubblewrap, macOS'da Seatbelt; Windows'da Claude Code WSL2'da ishga tushadi, sandbox o‘sha yerda bor): sir saqlovchi narsalarni o‘qib bo‘lmaydi, hech bir buyruq undan tashqarida ishlamaydi. Linux'da undan hech bir Unix soketiga yetib bo‘lmaydi: na keyring'ga, na ssh-agent'ga. Keyin boshlangan sessiyalar uchun.",
-  "WSL2 is not installed, and on Windows Claude Code's sandbox runs in it: wsl --install (then restart Windows).": "WSL2 o‘rnatilmagan, Windows'da esa Claude Code sandbox'i unda ishlaydi: wsl --install (keyin Windows'ni qayta ishga tushiring)."
+  "WSL2 is not installed, and on Windows Claude Code's sandbox runs in it: wsl --install (then restart Windows).": "WSL2 o‘rnatilmagan, Windows'da esa Claude Code sandbox'i unda ishlaydi: wsl --install (keyin Windows'ni qayta ishga tushiring).",
+  "About Karvon Studio": "Karvon Studio haqida",
+  "Version {0}": "Versiya {0}",
+  "An IDE with Visual Studio's look and workflow for C# and .NET, TypeScript, Python, Go, Rust, C and C++, Java and Kotlin, with Claude Code and other agents built in.": "Visual Studio ko‘rinishi va ish uslubidagi IDE: C# va .NET, TypeScript, Python, Go, Rust, C va C++, Java va Kotlin uchun, ichida Claude Code va boshqa agentlar bilan.",
+  "Report an issue": "Muammo haqida xabar berish",
+  "MIT License": "MIT litsenziyasi",
+  "Copy Info": "Ma’lumotni nusxalash",
+  "Copied": "Nusxalandi"
 }
