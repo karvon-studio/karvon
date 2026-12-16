@@ -13,7 +13,11 @@ public enum GitChangeKind
     Conflicted,
 }
 
-public sealed record GitBranchStatus(string? Branch, string? Upstream, int Ahead, int Behind);
+/// <summary>A branch and how far it is from the remote branch it follows.</summary>
+/// <param name="Upstream">The remote branch it follows; null when it follows none, or one that is gone from the remote.</param>
+/// <param name="Ahead">Its commits that its upstream does not have; with no upstream, those that no remote has.</param>
+/// <param name="PublishTo">For a branch not published (no upstream): the remote to publish it to; null when there is none.</param>
+public sealed record GitBranchStatus(string? Branch, string? Upstream, int Ahead, int Behind, string? PublishTo = null);
 
 /// <summary>A stash: its ref (stash@{0}), its commit and parents (the commit it was made on first), when, what it says.</summary>
 public sealed record GitStash(string Ref, string Hash, IReadOnlyList<string> Parents, DateTimeOffset Date, string Message)
@@ -125,13 +129,30 @@ public sealed class GitRepository
     public async Task<GitStatus> StatusAsync()
     {
         var result = await RunAsync(Root, ["status", "--porcelain=v2", "--branch", "--untracked-files=all", "-z"], optionalLocks: false);
-        return Parse(result.Output);
+        var status = Parse(result.Output);
+        return status.Branch is { Branch: not null, Upstream: null } branch ? status with { Branch = await UnpublishedAsync(branch) } : status;
+    }
+
+    /// <summary>git counts nothing for a branch with no upstream: its commits that no remote has, and where it would be published.</summary>
+    async Task<GitBranchStatus> UnpublishedAsync(GitBranchStatus branch)
+    {
+        var remotes = (await RunAsync(Root, ["remote"], optionalLocks: false)).Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (remotes.Length == 0)
+            return branch;
+        var count = await RunAsync(Root, ["rev-list", "--count", "HEAD", "--not", "--remotes"], optionalLocks: false);
+        return branch with
+        {
+            // No commit yet: git fails, and there is none to count.
+            Ahead = count.Success && int.TryParse(count.Output, out var ahead) ? ahead : 0,
+            PublishTo = remotes.Contains("origin") ? "origin" : remotes[0],
+        };
     }
 
     internal GitStatus Parse(string porcelain)
     {
         string? branch = null, upstream = null;
         int ahead = 0, behind = 0;
+        var compared = false;
         var changes = new List<GitFileChange>();
         var tokens = porcelain.Split('\0');
         for (var i = 0; i < tokens.Length; i++)
@@ -154,6 +175,7 @@ public sealed class GitRepository
                 var parts = t["# branch.ab ".Length..].Split(' ');
                 ahead = int.Parse(parts[0].TrimStart('+'));
                 behind = int.Parse(parts[1].TrimStart('-'));
+                compared = true;
             }
             else if (t.StartsWith("? ", StringComparison.Ordinal))
             {
@@ -179,7 +201,8 @@ public sealed class GitRepository
                     Add(path, KindOf(xy[1]), staged: false, original);
             }
         }
-        return new GitStatus(new GitBranchStatus(branch, upstream, ahead, behind), changes);
+        // An upstream git does not compare with is gone from the remote (deleted once merged): the branch follows none.
+        return new GitStatus(new GitBranchStatus(branch, compared ? upstream : null, ahead, behind), changes);
 
         void Add(string relative, GitChangeKind kind, bool staged, string? original) =>
             changes.Add(new GitFileChange(System.IO.Path.GetFullPath(System.IO.Path.Combine(Root, relative)), relative, kind, staged,
@@ -239,7 +262,7 @@ public sealed class GitRepository
 
     public async Task<GitResult> PushAsync(GitBranchStatus branch, Action<string>? output = null) =>
         branch.Upstream is null && branch.Branch is { } name
-            ? await RunAsync(Root, ["push", "--set-upstream", "origin", name], output: output)
+            ? await RunAsync(Root, ["push", "--set-upstream", branch.PublishTo ?? "origin", name], output: output)
             : await RunAsync(Root, ["push"], output: output);
 
     /// <summary>A remote's URL as git has it, or null. It may carry a credential: never show it as it is.</summary>

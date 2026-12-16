@@ -89,10 +89,18 @@ public partial class MainViewModel
     /// <summary>Outgoing / incoming commits of the repositories in scope, as Git Changes shows them.</summary>
     public string GitScopeSync => $"{GitScope.Sum(r => r.Ahead)} / {GitScope.Sum(r => r.Behind)}";
 
+    IEnumerable<GitRepoItem> Unpublished => GitScope.Where(r => r.Status?.Branch.PublishTo is not null);
+
+    /// <summary>A branch in scope is on no remote yet: Git Changes says so, with Publish Branch.</summary>
+    public bool HasUnpublishedBranch => Unpublished.Any();
+
+    /// <summary>"Not published", with the repositories whose branch it is when there are several in scope.</summary>
+    public string UnpublishedText => GitScope.Count > 1 ? L.F("Not published: {0}", string.Join(", ", Unpublished.Select(r => r.Name))) : L.T("Not published");
+
     public bool HasNoGitChanges => HasGit && StagedChanges.Count == 0 && UnstagedChanges.Count == 0;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CommitCommand), nameof(FetchCommand), nameof(PullCommand), nameof(PushCommand), nameof(SyncCommand), nameof(NewBranchCommand), nameof(ShowHistoryCommand), nameof(ManageWorktreesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CommitCommand), nameof(FetchCommand), nameof(PullCommand), nameof(PushCommand), nameof(PublishBranchCommand), nameof(SyncCommand), nameof(NewBranchCommand), nameof(ShowHistoryCommand), nameof(ManageWorktreesCommand))]
     public partial bool HasGit { get; set; }
 
     [ObservableProperty]
@@ -109,7 +117,7 @@ public partial class MainViewModel
     public partial string CommitMessage { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CommitCommand), nameof(FetchCommand), nameof(PullCommand), nameof(PushCommand), nameof(SyncCommand), nameof(NewBranchCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CommitCommand), nameof(FetchCommand), nameof(PullCommand), nameof(PushCommand), nameof(PublishBranchCommand), nameof(SyncCommand), nameof(NewBranchCommand))]
     public partial bool IsGitBusy { get; set; }
 
     /// <summary>"Commit Staged" with something staged, else "Commit All" ("Commit All Repos" across repositories), like VS.</summary>
@@ -293,7 +301,12 @@ public partial class MainViewModel
     {
         var primary = GitRepositories.FirstOrDefault(r => r.Repository == _git);
         GitBranch = primary?.Branch ?? "";
-        GitSyncText = primary?.Status?.Branch.Upstream is null ? "" : $"↑{primary.Ahead} ↓{primary.Behind}";
+        GitSyncText = primary?.Status?.Branch switch
+        {
+            { Upstream: not null } => $"↑{primary.Ahead} ↓{primary.Behind}",
+            { PublishTo: not null } => $"↑{primary.Ahead} · {L.T("Not published")}",
+            _ => "",
+        };
         ShowGitScope();
         GitChanged?.Invoke();
         FollowHistories();
@@ -323,6 +336,7 @@ public partial class MainViewModel
             row.IsExpanded = !_collapsedGitRows.Contains(row.Key);
         ShowGitRows();
         foreach (var name in new[] { nameof(CommitButtonText), nameof(GitRepositoryLabel), nameof(GitScopeBranch), nameof(GitScopeSync),
+                     nameof(HasUnpublishedBranch), nameof(UnpublishedText),
                      nameof(IsMultiRepository), nameof(HasNoGitChanges) })
             OnPropertyChanged(name);
         CommitCommand.NotifyCanExecuteChanged();
@@ -504,6 +518,14 @@ public partial class MainViewModel
     Task Push() => InEachRepositoryAsync(L.T("Push"), async r => r.Status is { } status ? Pushed(r, await r.Repository.PushAsync(status.Branch, GitOutput.Append))
         : new GitResult(0, ""));
 
+    /// <summary>The branches in scope that no remote has, pushed with their upstream set; the other repositories are left alone.</summary>
+    [RelayCommand(CanExecute = nameof(CanSync))]
+    async Task PublishBranch()
+    {
+        foreach (var r in Unpublished.ToList())
+            await GitOperationAsync(L.T("Publish Branch"), async () => Pushed(r, await r.Repository.PushAsync(r.Status!.Branch, GitOutput.Append)));
+    }
+
     /// <summary>A push went through: the modules hear of it (its pipeline may start).</summary>
     GitResult Pushed(GitRepoItem repository, GitResult push)
     {
@@ -519,7 +541,8 @@ public partial class MainViewModel
         SaveAll();
         await InEachRepositoryAsync(L.T("Sync"), async r =>
         {
-            var pull = await r.Repository.PullAsync(GitOutput.Append);
+            // A branch not published yet has nothing to pull: git would fail before the push.
+            var pull = r.Status?.Branch.PublishTo is null ? await r.Repository.PullAsync(GitOutput.Append) : new GitResult(0, "");
             return pull.Success && r.Status is { } status ? Pushed(r, await r.Repository.PushAsync(status.Branch, GitOutput.Append)) : pull;
         });
         await AfterWorkingTreeChangedAsync();

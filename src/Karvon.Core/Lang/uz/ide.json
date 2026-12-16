@@ -2868,5 +2868,8 @@
   "Report an issue": "Muammo haqida xabar berish",
   "MIT License": "MIT litsenziyasi",
   "Copy Info": "Ma’lumotni nusxalash",
-  "Copied": "Nusxalandi"
+  "Copied": "Nusxalandi",
+  "Publish Branch": "Branch’ni publish qilish",
+  "Not published": "Publish qilinmagan",
+  "Not published: {0}": "Publish qilinmagan: {0}"
 }

@@ -1144,6 +1144,11 @@
                     <Run v:Loc.Text="Commits as" /><Run Text=" " /><Run Text="{Binding GitAuthor}" FontWeight="SemiBold" />
                   </TextBlock>
                 </DockPanel>
+                <!-- A branch no remote has yet: said, and published with a click (VS's and VS Code's Publish Branch) -->
+                <DockPanel Name="UnpublishedBranch" IsVisible="{Binding HasUnpublishedBranch}">
+                  <Button Name="PublishBranchButton" DockPanel.Dock="Right" v:Loc.Content="Publish Branch" Command="{Binding PublishBranchCommand}" Padding="8,2" Margin="8,0,0,0" />
+                  <TextBlock Text="{Binding UnpublishedText}" Foreground="{kt:ThemeBrush '#E2C08D'}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
                 <!-- A merge (a cherry-pick, a revert, a rebase) under way: how it stands, abort it or go on -->
                 <Border Name="GitInProgress" Background="{kt:ThemeBrush '#3A2E10'}" BorderBrush="{kt:ThemeBrush '#7A5F1A'}" BorderThickness="1" CornerRadius="3" Padding="8,6"
                         IsVisible="{Binding IsGitOperationInProgress}">

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Karvon.ViewModels;
 using Karvon.Views;
@@ -29,6 +30,67 @@ public class GitChangesTests
         TempRepo.Git(dir, "config", "commit.gpgsign", "false");
         TempRepo.Git(dir, "add", "-A");
         TempRepo.Git(dir, "commit", "-q", "-m", "initial");
+    }
+
+    [AvaloniaFact]
+    public async Task A_branch_not_published_says_so_and_is_published_with_a_click_or_by_Sync()
+    {
+        var dir = Directory.CreateTempSubdirectory("karvon-publish-").FullName;
+        var remote = Directory.CreateTempSubdirectory("karvon-publish-remote-").FullName;
+        File.WriteAllText(Path.Combine(dir, "a.txt"), "one\n");
+        Init(dir);
+        TempRepo.Git(remote, "init", "-q", "--bare", "-b", "main");
+        TempRepo.Git(dir, "remote", "add", "origin", remote);
+        TempRepo.Git(dir, "push", "-q", "-u", "origin", "main");
+        var vm = NewViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1400, Height = 900 };
+        window.Show();
+        await vm.OpenSolutionAsync(dir);
+        vm.ShowGitChangesCommand.Execute(null);
+        await WaitUntil(() => vm.GitRepositories.Any(r => r.Status is not null), TimeSpan.FromSeconds(10));
+        var row = window.FindControl<DockPanel>("UnpublishedBranch")!;
+        Assert.False(row.IsVisible);
+        Assert.Equal("↑0 ↓0", vm.GitSyncText);
+
+        async Task Branch(string name, int commits)
+        {
+            TempRepo.Git(dir, "checkout", "-q", "-b", name);
+            for (var i = 0; i < commits; i++)
+                TempRepo.Git(dir, "commit", "-q", "--allow-empty", "-m", $"{name} {i}");
+            // Twice: a read that was under way when git was done has the state before.
+            await vm.RefreshGitAsync();
+            await vm.RefreshGitAsync();
+        }
+
+        // Two commits on no remote: not "0 / 0".
+        await Branch("feature-x", 2);
+        Assert.Equal("2 / 0", vm.GitScopeSync);
+        Assert.Equal("Not published", vm.UnpublishedText);
+        Assert.Equal("↑2 · Not published", vm.GitSyncText);
+        Assert.True(row.IsVisible);
+        Snapshot(window, "git-publish-branch");
+
+        // Publish Branch: on the remote, followed from now on.
+        var publish = window.FindControl<Button>("PublishBranchButton")!;
+        Assert.True(publish.Command!.CanExecute(null));
+        await vm.PublishBranchCommand.ExecuteAsync(null);
+        await WaitUntil(() => !row.IsVisible, TimeSpan.FromSeconds(10));
+        Assert.False(row.IsVisible);
+        Assert.Equal("↑0 ↓0", vm.GitSyncText);
+        Assert.Equal(Output(dir, "rev-parse", "HEAD"), Output(remote, "rev-parse", "feature-x"));
+
+        // Sync publishes one too: there is nothing to pull yet.
+        await Branch("feature-y", 1);
+        Assert.Equal("↑1 · Not published", vm.GitSyncText);
+        await vm.SyncCommand.ExecuteAsync(null);
+        await WaitUntil(() => vm.GitSyncText == "↑0 ↓0", TimeSpan.FromSeconds(10));
+        Assert.Equal("↑0 ↓0", vm.GitSyncText);
+        Assert.Equal(Output(dir, "rev-parse", "HEAD"), Output(remote, "rev-parse", "feature-y"));
+
+        Assert.True(await vm.CloseSolutionCoreAsync());
+        window.Close();
+        Directory.Delete(dir, recursive: true);
+        Directory.Delete(remote, recursive: true);
     }
 
     [AvaloniaFact]

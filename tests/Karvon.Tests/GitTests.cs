@@ -88,6 +88,46 @@ public class GitRepositoryTests
     }
 
     [Fact]
+    public async Task A_branch_no_remote_has_counts_its_commits_and_is_published_with_its_upstream()
+    {
+        var repo = await TempRepo.CreateAsync();
+        var file = Path.Combine(repo.Root, "a.txt");
+        async Task Commit(string text)
+        {
+            await File.WriteAllTextAsync(file, text, TestContext.Current.CancellationToken);
+            Assert.True((await repo.CommitAsync(text, all: true)).Success);
+        }
+        await Commit("one");
+        // No remote: nothing to publish to.
+        Assert.Equal(new GitBranchStatus("main", null, 0, 0), (await repo.StatusAsync()).Branch);
+
+        // The only remote, not named origin: published there.
+        var remote = Path.Combine(repo.Root, ".git", "test-remote.git");
+        Directory.CreateDirectory(remote);
+        TempRepo.Git(remote, "init", "-q", "--bare", "-b", "main");
+        TempRepo.Git(repo.Root, "remote", "add", "company", remote);
+        var status = await repo.StatusAsync();
+        Assert.Equal(new GitBranchStatus("main", null, 1, 0, "company"), status.Branch);
+        Assert.True((await repo.PushAsync(status.Branch)).Success);
+        Assert.Equal(new GitBranchStatus("main", "company/main", 0, 0), (await repo.StatusAsync()).Branch);
+
+        // A new branch: its own commits, not main's that the remote has.
+        Assert.True((await repo.CreateBranchAsync("feature-x")).Success);
+        Assert.Equal(new GitBranchStatus("feature-x", null, 0, 0, "company"), (await repo.StatusAsync()).Branch);
+        await Commit("two");
+        await Commit("three");
+        status = await repo.StatusAsync();
+        Assert.Equal(new GitBranchStatus("feature-x", null, 2, 0, "company"), status.Branch);
+        Assert.True((await repo.PushAsync(status.Branch)).Success);
+        Assert.Equal(new GitBranchStatus("feature-x", "company/feature-x", 0, 0), (await repo.StatusAsync()).Branch);
+
+        // Deleted on the remote: on no remote again, not in sync with it.
+        await Commit("four");
+        TempRepo.Git(repo.Root, "push", "-q", "company", "--delete", "feature-x");
+        Assert.Equal(new GitBranchStatus("feature-x", null, 3, 0, "company"), (await repo.StatusAsync()).Branch);
+    }
+
+    [Fact]
     public void Watcher_treats_head_index_and_refs_as_repository_state()
     {
         foreach (var path in new[] { "HEAD", "index", "packed-refs", "MERGE_HEAD", "refs/heads/main", "refs/remotes/origin/main" })

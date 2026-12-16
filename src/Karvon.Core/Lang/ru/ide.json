@@ -3190,5 +3190,8 @@
   "An IDE with Visual Studio's look and workflow for C# and .NET, TypeScript, Python, Go, Rust, C and C++, Java and Kotlin, with Claude Code and other agents built in.": "IDE с внешним видом и рабочим процессом Visual Studio для C# и .NET, TypeScript, Python, Go, Rust, C и C++, Java и Kotlin, со встроенным Claude Code и другими агентами.",
   "Report an issue": "Сообщить о проблеме",
   "MIT License": "Лицензия MIT",
-  "Copy Info": "Копировать сведения"
+  "Copy Info": "Копировать сведения",
+  "Publish Branch": "Опубликовать ветку",
+  "Not published": "Не опубликована",
+  "Not published: {0}": "Не опубликованы: {0}"
 }
