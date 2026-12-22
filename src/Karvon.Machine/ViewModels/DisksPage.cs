@@ -60,9 +60,13 @@ public sealed partial class DiskCard(DisksPage page, string key) : ObservableObj
 public sealed record FolderCrumb(string Name, string Path);
 
 /// <summary>A file or folder, as its row shows it; a folder's size once it is measured.</summary>
-public sealed partial class FileRow(FileEntry entry) : ObservableObject
+/// <param name="isMount">Another file system is mounted there (a disk, or the kernel's /proc and /sys).</param>
+public sealed partial class FileRow(FileEntry entry, bool isMount = false) : ObservableObject
 {
     public FileEntry Entry { get; } = entry;
+
+    /// <summary>A folder measured with the one it is in: not a link, nor another file system (none of this disk's space).</summary>
+    public bool IsMeasured => IsFolder && !Entry.IsLink && !isMount;
 
     public string Name => Entry.Name;
 
@@ -79,7 +83,7 @@ public sealed partial class FileRow(FileEntry entry) : ObservableObject
 
     public string KindText => Entry.Kind switch
     {
-        FileKind.Folder => Entry.IsLink ? L.T("Folder (link)") : L.T("Folder"),
+        FileKind.Folder => Entry.IsLink ? L.T("Folder (link)") : isMount ? L.T("Folder (mounted)") : L.T("Folder"),
         FileKind.Image => L.T("Picture"),
         FileKind.Video => L.T("Video"),
         FileKind.Audio => L.T("Sound"),
@@ -274,7 +278,8 @@ public sealed partial class DisksPage : ObservableObject
         {
             var entries = Files.List(folder);
             Folder = Path.GetFullPath(folder);
-            _all = [.. entries.Select(e => new FileRow(e))];
+            var mounts = Files.MountPoints(Folder);
+            _all = [.. entries.Select(e => new FileRow(e, mounts.Contains(e.Path)))];
             Problem = null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
@@ -289,7 +294,7 @@ public sealed partial class DisksPage : ObservableObject
         // Within the folder measured, its folders' sizes are known (the largest first); elsewhere not yet (by name).
         Chart = _measured?.Find(Folder) is { IsListed: true } measured ? measured : null;
         if (Chart is { } known)
-            foreach (var row in _all.Where(r => r.IsFolder && !r.Entry.IsLink))
+            foreach (var row in _all.Where(r => r.IsMeasured))
                 row.Size = known.Folders.FirstOrDefault(f => f.Path == row.Entry.Path)?.Size;
         SortBy = Chart is null ? "name" : "size";
         Show();
@@ -384,8 +389,8 @@ public sealed partial class DisksPage : ObservableObject
         var ct = _measuring.Token;
         IsMeasuring = true;
         SortBy = "size";
-        var mounts = Files.MountPoints();
-        var folders = _all.Where(r => r.IsFolder && !r.Entry.IsLink).ToList();
+        var mounts = Files.MountPoints(Folder);
+        var folders = _all.Where(r => r.IsMeasured).ToList();
         foreach (var folder in folders)
             folder.IsMeasuring = true;
         // Its files first, then each folder as it is measured (its folders' folders kept for its rings).

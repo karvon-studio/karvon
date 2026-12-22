@@ -789,6 +789,7 @@
   "Flux reconciles it with its source now.": "Flux uni hozir manbasi bilan moslaydi.",
   "Folder": "Papka",
   "Folder (link)": "Papka (havola)",
+  "Folder (mounted)": "Papka (boshqa fayl tizimi)",
   "Folder of the client tools — empty searches the PATH": "Klient vositalari papkasi — bo‘sh bo‘lsa PATH’dan qidiriladi",
   "Folders Claude may change besides the project (one a line)": "Claude loyihadan tashqari o‘zgartira oladigan papkalar (har qatorda bittadan)",
   "Folders Claude may read besides the project (one a line)": "Claude loyihadan tashqari o‘qiy oladigan papkalar (har qatorda bittadan)",

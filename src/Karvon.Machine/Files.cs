@@ -104,19 +104,33 @@ public static class Files
         return [.. entries.OrderBy(e => e.Kind == FileKind.Folder ? 0 : 1).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
-    /// <summary>Where other file systems are mounted: a folder's size stops at them (and at /proc's, /sys's...).</summary>
-    public static HashSet<string> MountPoints()
+    /// <summary>Where file systems other than a folder's are mounted: its size stops at them (and at /proc's, /sys's...).</summary>
+    public static HashSet<string> MountPoints(string folder)
     {
         HashSet<string> mounts = new(StringComparer.Ordinal);
         try
         {
             foreach (var drive in DriveInfo.GetDrives())
                 mounts.Add(System.IO.Path.TrimEndingDirectorySeparator(drive.Name));
+            if (OperatingSystem.IsLinux())
+                mounts.ExceptWith(Subvolumes(File.ReadAllText("/proc/self/mounts"), folder));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
         }
         return mounts;
+    }
+
+    /// <summary>
+    /// The mounts (<c>/proc/self/mounts</c>) of the btrfs a folder is on: Fedora and openSUSE mount its subvolumes one by one
+    /// (/home, /var), and they are the same disk's, not another file system.
+    /// </summary>
+    internal static IEnumerable<string> Subvolumes(string mounts, string folder)
+    {
+        var btrfs = mounts.Split('\n').Select(line => line.Split(' ')).Where(f => f.Length > 2 && f[2] == "btrfs")
+            .Select(f => (Device: f[0], Mount: f[1].Replace("\\040", " ", StringComparison.Ordinal))).ToList();
+        var device = btrfs.Where(m => Services.FilePaths.IsSameOrUnder(folder, m.Mount)).OrderByDescending(m => m.Mount.Length).FirstOrDefault().Device;
+        return btrfs.Where(m => m.Device == device).Select(m => m.Mount);
     }
 
     /// <summary>

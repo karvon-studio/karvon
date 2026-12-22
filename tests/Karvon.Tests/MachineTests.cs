@@ -366,6 +366,36 @@ public class MachineTests
     static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
 
     [AvaloniaFact]
+    public async Task Another_file_system_mounted_in_the_folder_measured_is_not_counted_as_its_disk_s()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux() && Files.MountPoints("/").Contains("/dev/shm"), "Linux's mounts.");
+        using var explorer = new MachineExplorerViewModel(new Host());
+        var disks = explorer.Disks;
+        disks.ShowHidden = true;
+
+        // The root: the kernel's /proc (its kcore says 128 TB) and /sys are none of its disk's, its own folders are.
+        disks.Browse("/");
+        foreach (var name in new[] { "proc", "sys", "dev" })
+            Assert.Equal((name, "Folder (mounted)", false), (name, disks.Rows.Single(r => r.Name == name).KindText, disks.Rows.Single(r => r.Name == name).IsMeasured));
+        Assert.Equal(("Folder", true), (disks.Rows.Single(r => r.Name == "etc").KindText, disks.Rows.Single(r => r.Name == "etc").IsMeasured));
+
+        // Measured: the one mounted has no size, and no part of the rings.
+        disks.Browse("/dev");
+        await disks.MeasureCommand.ExecuteAsync(null);
+        Assert.Null(disks.Rows.Single(r => r.Name == "shm").Size);
+        Assert.DoesNotContain(disks.Chart!.Folders, f => f.Name == "shm");
+        Assert.Contains(disks.Rows, r => r is { IsMeasured: true, Size: not null });
+
+        // btrfs's subvolumes, mounted one by one, are the same disk's; another disk's btrfs is not.
+        const string mounts = "/dev/sda3 / btrfs rw,subvol=/root 0 0\nproc /proc proc rw 0 0\n/dev/sda3 /home btrfs rw,subvol=/home 0 0\n"
+            + "/dev/sdb1 /media/me/My\\040Disk btrfs rw 0 0\n/dev/sda1 /boot ext4 rw 0 0\n";
+        Assert.Equal(["/", "/home"], Files.Subvolumes(mounts, "/"));
+        Assert.Equal(["/", "/home"], Files.Subvolumes(mounts, "/home/me"));
+        Assert.Equal(["/media/me/My Disk"], Files.Subvolumes(mounts, "/media/me/My Disk/films"));
+        Assert.Empty(Files.Subvolumes("/dev/sda1 / ext4 rw 0 0\n", "/"));
+    }
+
+    [AvaloniaFact]
     public async Task The_disks_page_browses_a_folder_measures_what_takes_its_space_and_opens_its_files()
     {
         var root = Directory.CreateTempSubdirectory("karvon-disks-").FullName;
