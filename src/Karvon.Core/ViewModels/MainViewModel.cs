@@ -329,6 +329,28 @@ public partial class MainViewModel : ObservableObject
 
     public async Task OpenSolutionAsync(string path)
     {
+        try
+        {
+            await OpenSolutionCoreAsync(path);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// While a solution opens, until its git, its panels and its conversation are there: the window says it is getting
+    /// ready, over what is not yet, instead of a window half made that does not answer.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsLoading { get; set; }
+
+    [ObservableProperty]
+    public partial string LoadingText { get; set; } = "";
+
+    async Task OpenSolutionCoreAsync(string path)
+    {
         SolutionInfo solution;
         IsOpeningSolution = true;
         try
@@ -336,6 +358,10 @@ public partial class MainViewModel : ObservableObject
             if (!await CloseSolutionCoreAsync())
                 return;
             SetStatus(L.F("Opening {0}...", Path.GetFileName(path)), StatusKind.Busy);
+            LoadingText = L.F("Opening {0}...", Path.GetFileName(path.TrimEnd('/', '\\')));
+            IsLoading = true;
+            // Drawn before the work begins.
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(static () => { }, Avalonia.Threading.DispatcherPriority.Background);
             try
             {
                 solution = await LoadWorkspaceAsync(path);
@@ -375,6 +401,8 @@ public partial class MainViewModel : ObservableObject
         SetStatus("Ready", StatusKind.Ready);
         await OpenGitAsync(solution);
         await OnModulesWorkspaceChangedAsync();
+        // Ready: the shells and the language servers start behind it.
+        IsLoading = false;
         // Shells start in the solution folder, like VS's Developer terminal (on its machine, a remote folder's).
         await FollowRemoteTerminalAsync();
         await FollowSolutionTerminalsAsync(solution.Directory);

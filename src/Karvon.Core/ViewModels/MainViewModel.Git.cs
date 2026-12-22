@@ -135,7 +135,16 @@ public partial class MainViewModel
         // Watched with or without a repository: Solution Explorer and open editors follow files changed on disk.
         try
         {
-            var watcher = new GitWatcher(solution.Directory, _git?.GitDir, TimeSpan.FromMilliseconds(400));
+            // Beside the window: on Linux it watches each folder of the tree, found walking it (a folder with build output
+            // in it held the window for seconds).
+            var gitDir = _git?.GitDir;
+            var watcher = await Task.Run(() => new GitWatcher(solution.Directory, gitDir, TimeSpan.FromMilliseconds(400)));
+            if (Solution != solution || _gitWatcher is not null)
+            {
+                // Closed, or another opened, meanwhile.
+                watcher.Dispose();
+                return;
+            }
             watcher.Changed += (repository, files) => Dispatcher.UIThread.Post(() => _ = OnRepositoryChangedAsync(watcher, repository, files));
             _gitWatcher = watcher;
         }

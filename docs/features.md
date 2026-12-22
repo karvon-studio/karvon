@@ -81,7 +81,8 @@ Remove (Del) and Rename for projects (the project file and the references to it)
 and the solution itself; Run Tests, Restore NuGet Packages, Set Startup Project, Create Git Repository, Edit
 Solution File. On projects: Pack, Publish to Folder, Add > Project Reference (Reference Manager), Manage User
 Secrets; in Dependencies, Remove for packages and project references. A solution or project file changed elsewhere
-(an editor, git, `dotnet sln`) is read again, keeping what is expanded.
+(an editor, git, `dotnet sln`) is read again, keeping what is expanded. While a solution opens, a loader covers the
+window until its git, its panels and its conversation are ready.
 
 On Linux Karvon draws with EGL, then GLX, then without the graphics card (`KARVON_RENDERING=egl,glx,software` chooses).
 A window that stops drawing (its graphics context failed) is said in a desktop notification, and opens again with its
