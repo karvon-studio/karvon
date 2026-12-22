@@ -171,6 +171,16 @@ public sealed partial class ToolChatItem : ChatItem
     /// <summary>The file it reads or changes (clickable).</summary>
     public string? FilePath { get; }
 
+    /// <summary>It is about a file: its name is a link that opens it in Karvon.</summary>
+    public bool HasFile => FilePath is not null;
+
+    /// <summary>The images its result gave Claude (a picture it read): shown under it, as Claude saw them.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPictures))]
+    public partial IReadOnlyList<ClaudeAttachment> Pictures { get; set; } = [];
+
+    public bool HasPictures => Pictures.Count > 0;
+
     public bool HasTarget => Target is { Length: > 0 };
 
     public string? Code { get; init; }
@@ -637,6 +647,8 @@ public sealed class ClaudeAttachment(string name, string mediaType, byte[] data)
 
     Bitmap? _thumbnail;
     bool _thumbnailLoaded;
+    Bitmap? _preview;
+    bool _previewLoaded;
 
     public string Name { get; } = name;
 
@@ -652,20 +664,51 @@ public sealed class ClaudeAttachment(string name, string mediaType, byte[] data)
     {
         get
         {
-            if (_thumbnailLoaded)
-                return _thumbnail;
-            _thumbnailLoaded = true;
+            if (!_thumbnailLoaded)
+                (_thumbnail, _thumbnailLoaded) = (Decode(160), true);
+            return _thumbnail;
+        }
+    }
+
+    /// <summary>As a tool's result shows it: 480 pixels wide at most (a smaller one as it is).</summary>
+    public Bitmap? Preview
+    {
+        get
+        {
+            if (_previewLoaded)
+                return _preview;
+            _previewLoaded = true;
             try
             {
                 using var stream = new MemoryStream(Data);
-                _thumbnail = Bitmap.DecodeToWidth(stream, 160);
+                var whole = new Bitmap(stream);
+                PixelSize = whole.PixelSize;
+                if (whole.PixelSize.Width <= 480)
+                    return _preview = whole;
+                using (whole)
+                    return _preview = whole.CreateScaledBitmap(new Avalonia.PixelSize(480, Math.Max(1, whole.PixelSize.Height * 480 / whole.PixelSize.Width)));
             }
             catch (Exception)
             {
-                // Formats the decoder does not read (e.g. some WebP files) are sent without a preview.
-                _thumbnail = null;
+                return null;
             }
-            return _thumbnail;
+        }
+    }
+
+    /// <summary>Its size, once its <see cref="Preview"/> was made.</summary>
+    public Avalonia.PixelSize? PixelSize { get; private set; }
+
+    Bitmap? Decode(int width)
+    {
+        try
+        {
+            using var stream = new MemoryStream(Data);
+            return Bitmap.DecodeToWidth(stream, width);
+        }
+        catch (Exception)
+        {
+            // Formats the decoder does not read (e.g. some WebP files) are shown without a preview.
+            return null;
         }
     }
 
@@ -691,6 +734,40 @@ public sealed partial class CompactChatItem : ChatItem
 
     [ObservableProperty]
     public partial bool IsExpanded { get; set; }
+}
+
+/// <summary>The usage limit stopped Claude: it is told to go on when the limit resets, unless the user says not to.</summary>
+public sealed partial class LimitChatItem(DateTimeOffset resetsAt) : ChatItem
+{
+    public DateTimeOffset ResetsAt { get; } = resetsAt;
+
+    /// <summary>"The usage limit resets at 19:20: ...", the day said when it is not today's.</summary>
+    public string Text => L.F("The usage limit resets at {0}: Karvon tells Claude to go on then.",
+        ResetsAt.ToLocalTime().Date == DateTime.Today ? ResetsAt.ToLocalTime().ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+            : ResetsAt.ToLocalTime().ToString("MMM d, HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+
+    [ObservableProperty]
+    public partial bool IsWaiting { get; set; } = true;
+
+    [ObservableProperty]
+    public partial string? Outcome { get; set; }
+
+    internal Avalonia.Threading.DispatcherTimer? Timer { get; set; }
+
+    public void Stop(string outcome)
+    {
+        if (!IsWaiting)
+            return;
+        Timer?.Stop();
+        IsWaiting = false;
+        Outcome = outcome;
+    }
+}
+
+/// <summary>Atop a past conversation shown from its last compaction on: the messages before it are not shown.</summary>
+public sealed class EarlierChatItem(ClaudeConversation conversation) : ChatItem
+{
+    public ClaudeConversation Conversation { get; } = conversation;
 }
 
 public sealed class NoticeChatItem(string text, bool isError) : ChatItem

@@ -281,9 +281,131 @@ static class ShellCommand
         path.Equals(root, PathComparison) || path.StartsWith(root + Path.DirectorySeparatorChar, PathComparison)
         || Path.DirectorySeparatorChar != '/' && path.StartsWith(root + '/', PathComparison);
 
+    /// <summary>
+    /// The command without the text its here-documents only write: a quoted one's (&lt;&lt;'EOF') given to cat or tee and not
+    /// piped on, which goes into a file or is shown as it is, never run. An unquoted one's $(...) runs, and one given to a
+    /// shell or an interpreter is code: those are kept, as are the lines that end them (a newline stands for what is left out).
+    /// </summary>
+    public static string WithoutWrittenText(string command)
+    {
+        if (!command.Contains("<<", StringComparison.Ordinal))
+            return command;
+        var kept = new StringBuilder();
+        var at = 0;
+        while (at < command.Length)
+        {
+            var (lineStart, lineEnd) = (at, command.IndexOf('\n', at));
+            if (lineEnd < 0)
+                lineEnd = command.Length;
+            kept.Append(command, at, lineEnd - at);
+            at = lineEnd;
+            foreach (var (delimiter, tabs, written) in HereDocuments(command[lineStart..lineEnd]))
+            {
+                // Its text: the lines after this one, up to the one that is the delimiter.
+                var end = -1;
+                for (var line = at + 1; line <= command.Length;)
+                {
+                    var next = command.IndexOf('\n', line);
+                    if (next < 0)
+                        next = command.Length;
+                    var text = command[line..next];
+                    if ((tabs ? text.TrimStart('\t') : text) == delimiter)
+                    {
+                        end = next;
+                        break;
+                    }
+                    if (next == command.Length)
+                        break;
+                    line = next + 1;
+                }
+                if (end < 0)
+                {
+                    // Not ended: the shell would read the rest as its text; it is all kept, as before.
+                    kept.Append(command, at, command.Length - at);
+                    return kept.ToString();
+                }
+                if (written)
+                    kept.Append('\n');
+                else
+                    kept.Append(command, at, end - at);
+                at = end;
+            }
+            if (at < command.Length)
+            {
+                kept.Append('\n');
+                at++;
+            }
+        }
+        return kept.ToString();
+    }
+
+    /// <summary>The here-documents a line opens, in order: each one's delimiter, whether its lines may start with tabs (&lt;&lt;-), and whether it is only written.</summary>
+    static List<(string Delimiter, bool Tabs, bool Written)> HereDocuments(string line)
+    {
+        var found = new List<(string, bool, bool)>();
+        for (var i = 0; i < line.Length; i++)
+        {
+            var c = line[i];
+            if (c is '\'' or '"')
+            {
+                var close = line.IndexOf(c, i + 1);
+                if (close < 0)
+                    break;
+                i = close;
+                continue;
+            }
+            if (c == '\\')
+            {
+                i++;
+                continue;
+            }
+            if (c != '<' || i + 1 >= line.Length || line[i + 1] != '<' || i + 2 < line.Length && line[i + 2] == '<' || i > 0 && line[i - 1] == '<')
+                continue;
+            var j = i + 2;
+            var tabs = j < line.Length && line[j] == '-';
+            if (tabs)
+                j++;
+            while (j < line.Length && line[j] is ' ' or '\t')
+                j++;
+            var delimiter = new StringBuilder();
+            var quoted = false;
+            while (j < line.Length && !char.IsWhiteSpace(line[j]) && line[j] is not (';' or '|' or '&' or '<' or '>' or '(' or ')'))
+            {
+                if (line[j] is '\'' or '"')
+                {
+                    var close = line.IndexOf(line[j], j + 1);
+                    if (close < 0)
+                        close = line.Length;
+                    delimiter.Append(line, j + 1, close - j - 1);
+                    quoted = true;
+                    j = close + 1;
+                    continue;
+                }
+                if (line[j] == '\\')
+                {
+                    quoted = true;
+                    j++;
+                    continue;
+                }
+                delimiter.Append(line[j++]);
+            }
+            if (delimiter.Length == 0)
+                continue;
+            // The simple command it is given to: its program, and whether what it writes is piped on.
+            var start = line.LastIndexOfAny([';', '|', '&', '(', '\n'], i) + 1;
+            var stop = line.IndexOfAny([';', '|', '&', ')'], j);
+            var piped = stop >= 0 && line[stop] == '|' && !(stop + 1 < line.Length && line[stop + 1] == '|');
+            var program = Words(line[start..i]).FirstOrDefault()?.FirstOrDefault();
+            found.Add((delimiter.ToString(), tabs, quoted && !piped && program is "cat" or "tee"));
+            i = j - 1;
+        }
+        return found;
+    }
+
     /// <summary>The simple commands: each one's text as written (for the rules' patterns) and its words, unquoted.</summary>
     static IEnumerable<(string Text, List<string> Words)> Commands(string command)
     {
+        command = WithoutWrittenText(command);
         var words = new List<string>();
         var word = new StringBuilder();
         var inWord = false;

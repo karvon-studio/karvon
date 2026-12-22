@@ -41,11 +41,6 @@ public partial class MainViewModel
     List<GitTreeRow> _unstagedTree = [];
     readonly HashSet<string> _collapsedGitRows = [];
 
-    /// <summary>How deep the solution's folder is searched for repositories of its own.</summary>
-    const int GitSearchDepth = 3;
-
-    static readonly HashSet<string> GitSkippedFolders = new(StringComparer.Ordinal) { "bin", "obj", "node_modules", "packages", "TestResults" };
-
     public OutputChannel GitOutput { get; } = new("Source Control - Git");
 
     /// <summary>Every repository of the solution, as Git Changes lists them (the solution's own first).</summary>
@@ -182,12 +177,7 @@ public partial class MainViewModel
                 found.Add(repository);
         }
         await AddAsync(solution.Directory);
-        var nested = await Task.Run(() =>
-        {
-            var folders = new List<string>();
-            SearchRepositories(solution.Directory, 0, folders);
-            return folders;
-        });
+        var nested = await Task.Run(() => GitRepository.Nested(solution.Directory));
         var others = new List<GitRepository>();
         foreach (var folder in nested)
             if (await GitRepository.OpenAsync(folder) is { } repository && string.Equals(repository.Root, folder, Services.FilePaths.Comparison))
@@ -198,32 +188,6 @@ public partial class MainViewModel
             if (!Known(project.Directory))
                 await AddAsync(project.Directory);
         return [.. found.Take(1), .. found.Skip(1).OrderBy(r => Path.GetFileName(r.Root), StringComparer.OrdinalIgnoreCase)];
-    }
-
-    static void SearchRepositories(string directory, int depth, List<string> found)
-    {
-        if (depth >= GitSearchDepth)
-            return;
-        string[] children;
-        try
-        {
-            children = Directory.GetDirectories(directory);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return;
-        }
-        foreach (var child in children)
-        {
-            var name = Path.GetFileName(child);
-            if (name.StartsWith('.') || GitSkippedFolders.Contains(name))
-                continue;
-            // A .git folder, or a .git file (a submodule or a worktree).
-            var git = Path.Combine(child, ".git");
-            if (Directory.Exists(git) || File.Exists(git))
-                found.Add(child);
-            SearchRepositories(child, depth + 1, found);
-        }
     }
 
     /// <summary>The repository a file of the disk is in (the innermost one).</summary>

@@ -47,6 +47,7 @@ public sealed partial class ClaudeLanguage
             + $"... ({m.Groups[2].Value} с" + (m.Groups[3].Success ? $" · {m.Groups[3].Value} токенов)" : ")")),
         (new(@"^Effort \((.+)\)$"), m => $"Глубина размышлений ({T(m.Groups[1].Value)})"),
         (new(@"^Read (\d+) lines?$"), m => $"Прочитано строк: {m.Groups[1].Value}"),
+        (new(@"^Read the image \((\d+) × (\d+)\)$"), m => $"Прочитано изображение ({m.Groups[1].Value} × {m.Groups[2].Value})"),
         (new(@"^Wrote (\d+) lines?$"), m => $"Записано строк: {m.Groups[1].Value}"),
         (new(@"^(\d+) additions?, (\d+) removals?$"), m => $"добавлено: {m.Groups[1].Value}, удалено: {m.Groups[2].Value}"),
         (new(@"^Found (\d+) files?$"), m => $"Найдено файлов: {m.Groups[1].Value}"),

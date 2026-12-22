@@ -103,6 +103,45 @@ public sealed class GitRepository
     /// <summary>The repository's git directory (usually Root/.git; elsewhere for worktrees).</summary>
     public string GitDir { get; }
 
+    /// <summary>How deep a folder is searched for repositories of its own.</summary>
+    const int SearchDepth = 3;
+
+    static readonly HashSet<string> SkippedFolders = new(StringComparer.Ordinal) { "bin", "obj", "node_modules", "packages", "TestResults" };
+
+    /// <summary>The folders in <paramref name="directory"/> (a few levels down) that are repositories of their own: a .git folder, or a .git file (a submodule, a worktree).</summary>
+    public static List<string> Nested(string directory)
+    {
+        var found = new List<string>();
+        SearchRepositories(directory, 0, found);
+        return found;
+    }
+
+    static void SearchRepositories(string directory, int depth, List<string> found)
+    {
+        if (depth >= SearchDepth)
+            return;
+        string[] children;
+        try
+        {
+            children = Directory.GetDirectories(directory);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+        foreach (var child in children)
+        {
+            var name = System.IO.Path.GetFileName(child);
+            if (name.StartsWith('.') || SkippedFolders.Contains(name))
+                continue;
+            // A .git folder, or a .git file (a submodule or a worktree).
+            var git = System.IO.Path.Combine(child, ".git");
+            if (Directory.Exists(git) || File.Exists(git))
+                found.Add(child);
+            SearchRepositories(child, depth + 1, found);
+        }
+    }
+
     public static async Task<GitRepository?> OpenAsync(string directory)
     {
         if (!Directory.Exists(directory))

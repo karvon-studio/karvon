@@ -10,6 +10,7 @@ background, longjob (a command in the background, which ends later), slow, phone
 with Remote Control on), bridge (Remote Control drops),
 karvontools (Karvon's own MCP server: a query, a change, a destructive change); anything else gets a Markdown answer.
 """
+import base64
 import json
 import os
 import re
@@ -552,6 +553,12 @@ def turn(prompt, content, sent=None):
     if images:
         stream_text(f"I see {len(images)} image{'s' if len(images) != 1 else ''} ({images[0]['source']['media_type']}).")
         result("ok")
+    elif "hitlimit" in p:
+        # What Claude Code says when the plan's 5-hour limit is used up: a message of its own, and a turn that failed.
+        said = "You've hit your 5-hour limit · resets 7:20pm (Asia/Tashkent)"
+        out({"type": "assistant", "message": {"id": next_id(), "model": "<synthetic>", "role": "assistant", "content": [{"type": "text", "text": said}]},
+             "parent_tool_use_id": None, "session_id": SESSION})
+        result(said, "success", True)
     elif "endpoint" in p:
         demo()
     elif "agentmap" in p:
@@ -642,6 +649,15 @@ def turn(prompt, content, sent=None):
             decision = permission("Bash", tool_input, [], tool_id)
             tool_result(tool_id, "total 0" if allowed(decision) else decision.get("message", "denied"), not allowed(decision))
         stream_text("Done.")
+        result("ok")
+    elif "picture" in p:
+        # Read gives a picture back as an image block, as the real CLI does.
+        path = os.path.join(CWD, "picture.png")
+        tool_use("toolu_picture", "Read", {"file_path": path})
+        with open(path, "rb") as f:
+            data = base64.b64encode(f.read()).decode()
+        tool_result("toolu_picture", [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}}])
+        stream_text("A small picture.")
         result("ok")
     elif "olderstream" in p:
         STATE["older"] = True
@@ -838,6 +854,7 @@ log("argv", ARGS)
 log("config", CONFIG)
 # The names of the variables it was started with (never their values).
 log("env", sorted(os.environ))
+log("compact window", os.environ.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW"))
 while True:
     message = read()
     if message.get("type") == "control_request":

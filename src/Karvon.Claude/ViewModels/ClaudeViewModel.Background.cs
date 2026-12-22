@@ -146,10 +146,11 @@ public partial class ClaudeViewModel
             case ClaudeInit init:
                 conversation.SessionId = init.SessionId;
                 break;
-            case ClaudePermissionRequest:
+            case ClaudePermissionRequest asked:
                 conversation.IsWaiting = true;
                 BackgroundChanged();
                 AttentionRequested?.Invoke();
+                ExpireUnanswered(asked);
                 break;
             case ClaudePermissionCancelled:
                 // Answered on claude.ai (Remote Control): Claude goes on.

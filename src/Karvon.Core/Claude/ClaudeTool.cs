@@ -83,6 +83,8 @@ public sealed record ClaudeShellRule(string Name, Func<string, bool> Matches, st
     {
         if (powerShell)
             command = ShellCommand.AsBash(command);
+        // What a here-document only writes (a README's "git push") is no command of it.
+        command = ShellCommand.WithoutWrittenText(command);
         return Matches(command) && !ShellCommand.Polls(command) && !(InWorkspace && workspace is not null && ShellCommand.RunsElsewhere(command, workspace, Matches));
     }
 

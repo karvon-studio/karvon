@@ -74,11 +74,13 @@ public static partial class SecretGuard
             if (words.Skip(1).Append(program).FirstOrDefault(w => NamesSealed(w, workspace, powerShell)) is { } word)
                 return $"Karvon keeps secrets out of Claude's reach: this command reads {word}. {SealedFiles.Reason}";
         }
-        foreach (Match m in InputRedirection().Matches(command))
+        // What a here-document only writes into a file (a usage line's <ca.pem>) is not read.
+        var run = powerShell ? command : ShellCommand.WithoutWrittenText(command);
+        foreach (Match m in InputRedirection().Matches(run))
             if (NamesSealed(m.Groups[1].Value, workspace, powerShell))
                 return $"Karvon keeps secrets out of Claude's reach: this command reads {m.Groups[1].Value}. {SealedFiles.Reason}";
         // Names listed, then handed to what reads them.
-        return HandsOn().IsMatch(command) && SealedText().IsMatch(command) ? $"Karvon keeps secrets out of Claude's reach: this command reads a Postman environment. {SealedFiles.Reason}" : null;
+        return HandsOn().IsMatch(run) && SealedText().IsMatch(run) ? $"Karvon keeps secrets out of Claude's reach: this command reads a Postman environment. {SealedFiles.Reason}" : null;
     }
 
     [GeneratedRegex(@"\b(?:xargs|parallel|ForEach-Object)\b|-exec(?:dir)?\b|\bwhile\s+read\b|\bfor\s+\w+\s+in\b|%\s*\{")]
@@ -158,14 +160,74 @@ public static partial class SecretGuard
             var program = Path.GetFileName(words[0]);
             if (AsksSecretStore(program, words) is { } store)
                 return $"Karvon keeps secrets out of Claude's reach: this command asks {store} for what it keeps, so it does not run. {Advice}";
-            if (Readers.Contains(program) && words.Skip(1).Select(w => ShellCommand.PathOf(w, workspace)).FirstOrDefault(p => p is not null && SecretFiles.IsSecret(p)) is { } path)
+            if (Readers.Contains(program) && FilesRead(program, words).Select(w => ShellCommand.PathOf(w, workspace)).FirstOrDefault(p => p is not null && SecretFiles.IsSecret(p)) is { } path)
                 return $"Karvon keeps secrets out of Claude's reach: this command reads {path}, which holds secrets, so it does not run. {Advice}";
         }
-        foreach (Match m in InputRedirection().Matches(command))
+        foreach (Match m in InputRedirection().Matches(ShellCommand.WithoutWrittenText(command)))
             if (ShellCommand.PathOf(m.Groups[1].Value, workspace) is { } path && SecretFiles.IsSecret(path))
                 return $"Karvon keeps secrets out of Claude's reach: this command reads {path}, which holds secrets, so it does not run. {Advice}";
         return null;
     }
+
+    /// <summary>
+    /// The words of a reader's command that may name a file it reads: not grep's, sed's or awk's pattern or program (a
+    /// pattern like "evdev.KEY" is no key file), nor an option's value that is no file, nor where openssl writes a key it makes.
+    /// </summary>
+    static IEnumerable<string> FilesRead(string program, List<string> words)
+    {
+        if (program == "openssl")
+        {
+            for (var i = 1; i < words.Count; i++)
+                if (words[i] is "-out" or "-keyout")
+                    i++;
+                else
+                    yield return words[i];
+            yield break;
+        }
+        var (valued, given) = program switch
+        {
+            "grep" or "egrep" or "fgrep" or "rg" or "ag" => (GrepValues, (string[])["-e", "--regexp", "-f", "--file"]),
+            "sed" => (SedValues, ["-e", "--expression", "-f", "--file"]),
+            "awk" or "gawk" => (AwkValues, ["-f", "--file"]),
+            _ => (null, []),
+        };
+        if (valued is null)
+        {
+            foreach (var word in words.Skip(1))
+                yield return word;
+            yield break;
+        }
+        // The first word that is no option is the pattern (or the script), unless an option gave it.
+        var patternTaken = words.Skip(1).Any(w => given.Contains(w) || given.Any(g => g.StartsWith("--", StringComparison.Ordinal) && w.StartsWith(g + "=", StringComparison.Ordinal)));
+        for (var i = 1; i < words.Count; i++)
+        {
+            var word = words[i];
+            if (valued.Contains(word))
+            {
+                i++;
+                continue;
+            }
+            if (word.Length == 0 || word.Length > 1 && word[0] == '-')
+                continue;
+            if (!patternTaken)
+            {
+                patternTaken = true;
+                continue;
+            }
+            yield return word;
+        }
+    }
+
+    /// <summary>The options of grep (and rg, ag) whose value follows them and is no file: a pattern, a count, a glob, a type.</summary>
+    static readonly HashSet<string> GrepValues =
+    [
+        "-e", "--regexp", "-A", "-B", "-C", "-m", "-d", "-D", "--context", "--after-context", "--before-context", "--max-count", "--color", "--colour",
+        "--label", "-g", "--glob", "-t", "--type", "-T", "--type-not", "--include", "--exclude", "--exclude-dir", "-M", "--max-columns", "-j", "--threads",
+    ];
+
+    static readonly HashSet<string> SedValues = ["-e", "--expression", "-l", "--line-length"];
+
+    static readonly HashSet<string> AwkValues = ["-F", "--field-separator", "-v", "--assign"];
 
     /// <summary>The commands that show or copy what a file holds.</summary>
     static readonly HashSet<string> Readers =

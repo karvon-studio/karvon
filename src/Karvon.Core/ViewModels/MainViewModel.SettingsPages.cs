@@ -248,6 +248,29 @@ public partial class MainViewModel
             Switch("Show what Claude does in Karvon", "A query's results, a container's logs, the build, a search, where you would have done it.", nameof(Settings.ClaudeShowToolActivity),
                 () => Settings.ClaudeShowToolActivity, on => Settings.ClaudeShowToolActivity = on),
         ]),
+        new("Long work",
+        [
+            new ChoiceSetting("A call waits for your approval", "Not answered by then, it does not run, and Claude is told to go on with what needs no approval: you may be away. "
+                + "Telegram asks you too, when it is on.",
+                [new SettingChoice("5", "5 minutes"), new SettingChoice("10", "10 minutes"), new SettingChoice("30", "30 minutes"), new SettingChoice("60", "An hour"),
+                 new SettingChoice("0", "Until you answer")],
+                () => Settings.ClaudeApprovalWaitMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture), minutes =>
+                {
+                    Settings.ClaudeApprovalWaitMinutes = int.Parse(minutes, System.Globalization.CultureInfo.InvariantCulture);
+                    Settings.Save();
+                }) { Keywords = nameof(Settings.ClaudeApprovalWaitMinutes) + " approval permission away timeout" },
+            Switch("Go on when the usage limit resets", "A conversation the 5-hour or the weekly limit stopped is told to go on as the limit resets, while Karvon is open.",
+                nameof(Settings.ClaudeContinueAfterLimit), () => Settings.ClaudeContinueAfterLimit, on => Settings.ClaudeContinueAfterLimit = on),
+            new ChoiceSetting("Compact the conversation near", "Claude Code summarizes the conversation as its context nears this size. A smaller one answers faster and uses "
+                + "the limits up slower; a larger one keeps more of the conversation in view. For the sessions started after.",
+                [new SettingChoice("", "Claude Code's own size"), new SettingChoice("200000", "200K tokens"), new SettingChoice("400000", "400K tokens"),
+                 new SettingChoice("600000", "600K tokens")],
+                () => Settings.ClaudeCompactWindow?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "", size =>
+                {
+                    Settings.ClaudeCompactWindow = size.Length == 0 ? null : int.Parse(size, System.Globalization.CultureInfo.InvariantCulture);
+                    Settings.Save();
+                }) { Keywords = nameof(Settings.ClaudeCompactWindow) + " compact context tokens autocompact" },
+        ]),
     ]);
 
     /// <summary>Folders the strict sandbox lets the agents into, one a line, while it is on; those it does not are said.</summary>

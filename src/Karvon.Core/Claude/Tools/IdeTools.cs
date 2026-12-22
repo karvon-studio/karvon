@@ -1005,7 +1005,8 @@ sealed class FindInFilesTool(MainViewModel vm) : IdeTool(vm)
         try
         {
             var info = new FileInfo(file);
-            if (info.Length > 5_000_000)
+            // A named pipe, a socket or a device is 0 long, and opening one waits for a writer, forever; an empty file has no match.
+            if (info.Length is 0 or > 5_000_000)
                 return false;
             using var stream = info.OpenRead();
             var buffer = new byte[8192];

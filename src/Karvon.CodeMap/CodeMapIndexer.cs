@@ -216,7 +216,8 @@ public sealed class CodeMapIndexer(string root, CodeMapStore store, Func<string,
     async Task<bool> ReadAsync(string path, FileInfo info, MapFile? before)
     {
         var language = CodeText.Language(path);
-        var bytes = info.Length > MaxFileSize || IsSkippedFile(Path.GetFileName(path)) ? null : await File.ReadAllBytesAsync(info.FullName);
+        // 0 long: an empty file, or a named pipe, a socket or a device, which opening waits on forever.
+        var bytes = info.Length > MaxFileSize || IsSkippedFile(Path.GetFileName(path)) ? null : info.Length == 0 ? [] : await File.ReadAllBytesAsync(info.FullName);
         if (bytes is null || Array.IndexOf(bytes, (byte)0, 0, Math.Min(bytes.Length, 8000)) >= 0)
         {
             store.Put(new MapFile(path, info.Length, info.LastWriteTimeUtc.Ticks, "", language, 0, false), []);

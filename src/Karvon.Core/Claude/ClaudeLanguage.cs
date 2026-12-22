@@ -545,6 +545,7 @@ public sealed partial class ClaudeLanguage : INotifyPropertyChanged
             + $"... ({m.Groups[2].Value}s" + (m.Groups[3].Success ? $" · {m.Groups[3].Value} token)" : ")")),
         (new(@"^Effort \((.+)\)$"), m => $"Fikrlash darajasi ({T(m.Groups[1].Value)})"),
         (new(@"^Read (\d+) lines?$"), m => $"{m.Groups[1].Value} qator o‘qildi"),
+        (new(@"^Read the image \((\d+) × (\d+)\)$"), m => $"Rasm o‘qildi ({m.Groups[1].Value} × {m.Groups[2].Value})"),
         (new(@"^Wrote (\d+) lines?$"), m => $"{m.Groups[1].Value} qator yozildi"),
         (new(@"^(\d+) additions?, (\d+) removals?$"), m => $"{m.Groups[1].Value} qo‘shildi, {m.Groups[2].Value} o‘chirildi"),
         (new(@"^Found (\d+) files?$"), m => $"{m.Groups[1].Value} ta fayl topildi"),

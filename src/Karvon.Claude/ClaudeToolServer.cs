@@ -140,7 +140,17 @@ public sealed class ClaudeToolServer(IReadOnlyList<IClaudeTool> tools, string in
             return ClaudeToolOutput.Error("This call needs the user's yes, and Karvon could not ask them.");
         }
         audit?.Decided(null, name, "ask", "Karvon, as Claude Code did not ask");
-        var allowed = await ask(new ClaudeToolRequest(name, input, decision.Plan, decision.Target, caller), cancellationToken);
+        bool allowed;
+        try
+        {
+            allowed = await ask(new ClaudeToolRequest(name, input, decision.Plan, decision.Target, caller), cancellationToken);
+        }
+        catch (TimeoutException unanswered)
+        {
+            // The user is away: Claude goes on without the call.
+            audit?.Decided(null, name, "deny", "Karvon, as no one answered in time");
+            return ClaudeToolOutput.Error(unanswered.Message);
+        }
         audit?.Decided(null, name, allowed ? "allow" : "deny", "the user, on Karvon's card");
         return allowed ? null : ClaudeToolOutput.Error("The user said no to this call. Do not try it another way: wait for what they say.");
     }

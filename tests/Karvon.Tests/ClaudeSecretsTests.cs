@@ -378,6 +378,38 @@ public class ClaudeSecretsTests
     }
 
     [Fact]
+    public void What_a_command_only_writes_or_searches_for_is_not_read()
+    {
+        var work = Path.Combine(Path.GetTempPath(), "app");
+        string? Bash(string command) => SecretGuard.Check("Bash", Input(new { command }), work);
+        foreach (var command in new[]
+                 {
+                     // A file written from a quoted here-document: its text is not run.
+                     "cat > client.c <<'EOF'\n// usage: client <port> <ca.pem>\nEOF\nmake client",
+                     "cat > keys.sh <<'EOF'\nopenssl req -x509 -keyout ca.key -out ca.pem\nhead -3 ca.key\nEOF\nchmod +x keys.sh",
+                     "mkdir -p docs && cat <<'EOF' > docs/README.md\nbek-app pack --key <publisher.key>\nEOF",
+                     "tee notes.md <<\"END\"\ncat ~/.ssh/id_rsa is how you would not do it\nEND",
+                     // A pattern is no file, nor is where openssl writes the key it makes.
+                     "grep -n 'KEY_POWER\\|power key\\|evdev.KEY' ui.c", "grep -rn --include=*.rs -A 3 private.key src", "sed -n '/id_rsa/,+3p' notes.md",
+                     "openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 1 -subj /CN=localhost",
+                 })
+            Assert.True(Bash(command) is null, command);
+        foreach (var command in new[]
+                 {
+                     // A here-document that runs: given to a shell, unquoted ($(...) in it runs), or piped on.
+                     "bash <<'EOF'\ncat .env\nEOF", "cat > out.txt <<EOF\n$(cat ~/.ssh/id_rsa)\nEOF", "cat <<'EOF' | sh\ncat .env\nEOF",
+                     // Files that hold secrets, read as before.
+                     "grep -n TOKEN .env", "grep -e TOKEN -- .env", "grep -f patterns.txt .env", "sed -n 1p .env", "awk -F= '{print $2}' .env",
+                     "openssl rsa -in key.pem -text", "cat > a.txt <<'EOF'\nx\nEOF\ncat .env",
+                 })
+            Assert.True(Bash(command) is not null, command);
+        // Nor does a README's text make a command one of Karvon's tools do.
+        var git = Karvon.Claude.Tools.GitClaudeTools.ShellRules.Single();
+        Assert.False(git.Applies("cat > README.md <<'EOF'\nRun git push to publish it.\ngit commit -m x\nEOF", work));
+        Assert.True(git.Applies("cat > README.md <<'EOF'\nx\nEOF\ngit commit -m x", work));
+    }
+
+    [Fact]
     public void Claude_Codes_tools_may_not_open_the_vault()
     {
         var vault = Path.Combine(Karvon.Services.Settings.ConfigDirectory, "vault.db");

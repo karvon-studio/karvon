@@ -49,7 +49,8 @@ public partial class ClaudeViewModel
         return answer.Task.ContinueWith(t =>
         {
             registration.Dispose();
-            return t.Result;
+            // Not answered in time: the TimeoutException says so to the tool server.
+            return t.GetAwaiter().GetResult();
         }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
 

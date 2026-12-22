@@ -161,6 +161,18 @@ public sealed class Settings
     /// <summary>What Claude does with Karvon's tools shows in Karvon: a query's results, a container's logs, the build, a search...</summary>
     public bool ClaudeShowToolActivity { get; set; } = true;
 
+    /// <summary>
+    /// How many minutes an agent's call waits for the user's approval (0: until it is answered). Not answered by then, the
+    /// call does not run, and the agent is told to go on with what needs none: the user may be away.
+    /// </summary>
+    public int ClaudeApprovalWaitMinutes { get; set; } = 10;
+
+    /// <summary>A conversation that stopped at the usage limit is told to go on when the limit resets.</summary>
+    public bool ClaudeContinueAfterLimit { get; set; } = true;
+
+    /// <summary>The context size, in tokens, Claude Code compacts a conversation near (CLAUDE_CODE_AUTO_COMPACT_WINDOW); null for its own.</summary>
+    public int? ClaudeCompactWindow { get; set; }
+
     /// <summary>Updates: checked each time Karvon Studio starts, downloaded at once, installed as it closes.</summary>
     public bool UpdatesCheck { get; set; } = true;
 

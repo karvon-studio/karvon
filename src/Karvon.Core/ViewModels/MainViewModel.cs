@@ -1190,7 +1190,7 @@ public partial class MainViewModel : ObservableObject
             {
                 if (file.Contains("/bin/", StringComparison.Ordinal) || file.Contains("/obj/", StringComparison.Ordinal)
                     || file.Contains("/.", StringComparison.Ordinal) || file.Contains("/node_modules/", StringComparison.Ordinal)
-                    || new FileInfo(file).Length > 2_000_000 || IsBinaryFile(file, encodingPreferences))
+                    || new FileInfo(file).Length is 0 or > 2_000_000 || IsBinaryFile(file, encodingPreferences))
                     continue;
                 var lines = FileEncodings.Decode(file, File.ReadAllBytes(file), encodingPreferences).Text.Split(["\r\n", "\n"], StringSplitOptions.None);
                 for (var i = 0; i < lines.Length && results.Count < 5000; i++)

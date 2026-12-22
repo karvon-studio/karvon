@@ -21,7 +21,8 @@ public sealed record ClaudeStartOptions(
     string? AuditDirectory = null,
     bool Gateway = false,
     ProjectSandbox? Confine = null,
-    ClaudeWsl.Target? Wsl = null);
+    ClaudeWsl.Target? Wsl = null,
+    int? CompactWindow = null);
 
 /// <summary>
 /// One running Claude Code CLI in headless streaming mode (the interface the Agent SDK uses): JSON lines on
@@ -261,6 +262,9 @@ public sealed class ClaudeSession : IAgentSession
         psi.Environment.Remove("CLAUDECODE");
         psi.Environment["PWD"] = options.WorkingDirectory;
         options.Account?.Apply(psi.Environment);
+        // The context it compacts near, as the user chose in Karvon (a value of their own environment's stays).
+        if (options.CompactWindow is { } window && !psi.Environment.ContainsKey("CLAUDE_CODE_AUTO_COMPACT_WINDOW"))
+            psi.Environment["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = window.ToString(System.Globalization.CultureInfo.InvariantCulture);
         // What Claude Code sends the model goes through Karvon's gateway, which hides the secrets in it (not with Bedrock,
         // Vertex or Foundry, whose own base URLs Claude Code uses).
         ClaudeGateway? gateway = null;

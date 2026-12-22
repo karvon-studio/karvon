@@ -405,6 +405,29 @@
     <Style Selector="ProgressBar.usage.high">
       <Setter Property="Foreground" Value="{kt:ThemeBrush '#F28C4C'}" />
     </Style>
+    <Style Selector="Button.fileLink">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#6FA8F7'}" />
+    </Style>
+    <Style Selector="Button.fileLink:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{kt:ThemeBrush '#9CC3FF'}" />
+    </Style>
+    <Style Selector="Button.fileLink:pointerover TextBlock">
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+    <Style Selector="Button.picture">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{kt:ThemeBrush '#444447'}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
@@ -871,17 +894,45 @@
                     <v:VsIcon Kind="Close" Width="9" Height="9" Foreground="{kt:ThemeBrush '#E5636E'}" IsVisible="{Binding IsError}" />
                   </Panel>
                   <Button Grid.Column="1" Classes="row" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ToggleExpandCommand}"
-                          CommandParameter="{Binding}" ToolTip.Tip="{v:L 'Show details'}">
+                          CommandParameter="{Binding}" ToolTip.Tip="{v:L 'Show details'}" IsVisible="{Binding !HasFile}">
                     <TextBlock TextWrapping="Wrap" FontSize="12.5">
                       <Run Text="{Binding Title}" FontWeight="SemiBold" />
                       <Run Text=" " />
                       <Run Text="{Binding Target}" FontFamily="{StaticResource VsCodeFont}" FontSize="11.5" Foreground="{kt:ThemeBrush '#A7A7AE'}" />
                     </TextBlock>
                   </Button>
+                  <!-- A file's: its name opens it in Karvon (a picture in its viewer), as VS Code's Claude does -->
+                  <DockPanel Grid.Column="1" IsVisible="{Binding HasFile}">
+                    <Button Classes="row" DockPanel.Dock="Left" HorizontalAlignment="Left" Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ToggleExpandCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{v:L 'Show details'}">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,5,0" />
+                    </Button>
+                    <Button Name="ToolFileLink" Classes="fileLink" HorizontalAlignment="Left" ToolTip.Tip="{Binding FilePath}"
+                            Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).OpenFileCommand}" CommandParameter="{Binding}">
+                      <TextBlock Text="{Binding Target}" FontFamily="{StaticResource VsCodeFont}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                    </Button>
+                  </DockPanel>
                 </Grid>
                 <Grid ColumnDefinitions="24,*" IsVisible="{Binding HasSummary}" Margin="0,3,0,0">
                   <TextBlock Grid.Column="1" Text="{v:Tr Summary}" Classes="muted" Classes.error="{Binding IsError}" FontSize="12" TextWrapping="Wrap" />
                 </Grid>
+                <!-- The images its result gave Claude: a click opens the file in Karvon -->
+                <ItemsControl ItemsSource="{Binding Pictures}" IsVisible="{Binding HasPictures}" Margin="24,6,0,2">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ClaudeAttachment">
+                      <Button Name="ToolPicture" Classes="picture" Margin="0,0,6,4" ToolTip.Tip="{v:L 'Open in Karvon'}"
+                              Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).OpenFileCommand}"
+                              CommandParameter="{Binding $parent[ItemsControl].DataContext}">
+                        <Image Source="{Binding Preview}" MaxHeight="260" MaxWidth="420" Stretch="Uniform" StretchDirection="DownOnly" />
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <!-- What others wrote in the result reads as instructions to Claude -->
                 <Grid ColumnDefinitions="16,Auto,*" IsVisible="{Binding HasInstructions}" Margin="0,3,0,0">
                   <v:VsIcon Grid.Column="1" Kind="Warning" Width="12" Height="12" VerticalAlignment="Top" Margin="0,1,6,0" />
@@ -1101,6 +1152,24 @@
                 <Border IsVisible="{Binding IsExpanded}" BorderBrush="{kt:ThemeBrush '#333338'}" BorderThickness="1" CornerRadius="5" Padding="8,4,8,8" Background="{kt:ThemeBrush '#1F1F21'}">
                   <v:MarkdownView Markdown="{Binding Summary}" />
                 </Border>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:LimitChatItem" x:DataType="vm:LimitChatItem">
+              <StackPanel Margin="0,6,0,4" Spacing="6">
+                <TextBlock Text="{Binding Text}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+                <Button Classes="choice" HorizontalAlignment="Left" Content="{v:L 'Don’t go on'}" IsVisible="{Binding IsWaiting}"
+                        Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).StayStoppedCommand}" CommandParameter="{Binding}" />
+                <TextBlock Text="{v:Tr Outcome}" IsVisible="{Binding !IsWaiting}" Classes="muted" FontStyle="Italic" FontSize="12" />
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:EarlierChatItem" x:DataType="vm:EarlierChatItem">
+              <StackPanel Margin="0,4,0,4" Spacing="6">
+                <TextBlock Text="{v:L 'The messages before the last compaction are not shown: Claude, too, works from their summary below.'}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+                <Button Classes="choice first" HorizontalAlignment="Left" Content="{v:L 'Show the whole conversation'}"
+                        IsEnabled="{Binding !$parent[UserControl].((vm:ClaudeViewModel)DataContext).IsRunning}"
+                        Command="{Binding $parent[UserControl].((vm:ClaudeViewModel)DataContext).ShowWholeConversationCommand}" CommandParameter="{Binding}" />
               </StackPanel>
             </DataTemplate>
 

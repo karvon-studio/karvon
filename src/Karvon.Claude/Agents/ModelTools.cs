@@ -219,7 +219,8 @@ public static class ModelTools
             string[] lines;
             try
             {
-                if (new FileInfo(file).Length > 2_000_000 || SealedFiles.Is(file))
+                // 0 long: nothing to find, or a named pipe, a socket or a device, which opening waits on forever.
+                if (new FileInfo(file).Length is 0 or > 2_000_000 || SealedFiles.Is(file))
                     continue;
                 lines = File.ReadAllLines(file);
             }

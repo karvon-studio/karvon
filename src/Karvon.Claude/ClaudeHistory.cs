@@ -53,10 +53,40 @@ public static partial class ClaudeHistory
     }
 
     /// <summary>The conversation's events in order, for showing a resumed conversation.</summary>
-    public static IReadOnlyList<ClaudeEvent> Load(string transcriptPath)
+    public static IReadOnlyList<ClaudeEvent> Load(string transcriptPath) => Load(transcriptPath, 0);
+
+    /// <summary>
+    /// The conversation's events from its last compaction on, which is what Claude works from too (a long conversation's
+    /// whole transcript runs to hundreds of megabytes); <c>Earlier</c> says whether it has messages before them.
+    /// </summary>
+    public static (IReadOnlyList<ClaudeEvent> Events, bool Earlier) LoadRecent(string transcriptPath)
+    {
+        var from = LastCompaction(transcriptPath);
+        return (Load(transcriptPath, from), from > 0);
+    }
+
+    /// <summary>The line of the transcript's last compaction (of its main conversation, not a subagent's), or 0.</summary>
+    static int LastCompaction(string path)
+    {
+        var (last, number) = (0, 0);
+        foreach (var line in ReadLines(path))
+        {
+            if (line.Contains("\"compact_boundary\"", StringComparison.Ordinal) && TryParse(line) is { } doc)
+                using (doc)
+                {
+                    var root = doc.RootElement;
+                    if (ClaudeProtocol.Str(root, "type") == "system" && ClaudeProtocol.Str(root, "subtype") == "compact_boundary" && !IsSideChainOrMeta(root))
+                        last = number;
+                }
+            number++;
+        }
+        return last;
+    }
+
+    static IReadOnlyList<ClaudeEvent> Load(string transcriptPath, int fromLine)
     {
         var events = new List<ClaudeEvent>();
-        foreach (var line in ReadLines(transcriptPath))
+        foreach (var line in ReadLines(transcriptPath).Skip(fromLine))
         {
             using var doc = TryParse(line);
             if (doc is null || IsSideChainOrMeta(doc.RootElement))
@@ -110,15 +140,38 @@ public static partial class ClaudeHistory
         return line.Length > 120 ? line[..117] + "..." : line;
     }
 
+    /// <summary>
+    /// The transcript's lines, read as they are taken: a long session's transcript runs to hundreds of megabytes, and its title
+    /// is in its first lines. The CLI may be writing it meanwhile; what cannot be read ends it.
+    /// </summary>
     static IEnumerable<string> ReadLines(string path)
     {
+        StreamReader reader;
         try
         {
-            return File.ReadLines(path).ToList();
+            reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return [];
+            yield break;
+        }
+        using (reader)
+        {
+            while (true)
+            {
+                string? line;
+                try
+                {
+                    line = reader.ReadLine();
+                }
+                catch (IOException)
+                {
+                    line = null;
+                }
+                if (line is null)
+                    yield break;
+                yield return line;
+            }
         }
     }
 

@@ -101,6 +101,51 @@ public class ClaudeChatViewTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task A_compacted_conversation_opens_from_its_last_compaction_and_shows_the_rest_when_asked()
+    {
+        var (dir, _) = FakeClaude.Workspace();
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var view = new ClaudeView { DataContext = vm };
+        var window = new Window { Width = 520, Height = 760, Content = view };
+        window.Show();
+        await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
+        var path = Path.Combine(Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "karvon-chat-" + Guid.NewGuid().ToString("N"))).FullName, "weeks.jsonl");
+        File.WriteAllLines(path,
+        [
+            Json(new { type = "user", message = new { role = "user", content = "The first week's question" } }),
+            Json(new { type = "assistant", message = new { id = "a1", role = "assistant", content = new[] { new { type = "text", text = "The first week's answer." } } } }),
+            // A subagent's compaction is not the conversation's.
+            Json(new { type = "system", subtype = "compact_boundary", isSidechain = true, content = "Conversation compacted" }),
+            Json(new { type = "system", subtype = "compact_boundary", content = "Conversation compacted" }),
+            Json(new { type = "user", isCompactSummary = true, message = new { role = "user", content = "This session is being continued from a previous conversation.\n\n## Summary\n- The first week." } }),
+            Json(new { type = "user", message = new { role = "user", content = "This week's question" } }),
+            Json(new { type = "assistant", message = new { id = "a2", role = "assistant", content = new[] { new { type = "text", text = "This week's answer." } } } }),
+        ]);
+
+        // What Claude works from: the last compaction on, the rest said to be there.
+        var (recent, earlier) = ClaudeHistory.LoadRecent(path);
+        Assert.True(earlier);
+        Assert.DoesNotContain(recent, e => e is ClaudeUserText u && u.Text.Contains("first week's question", StringComparison.Ordinal));
+        Assert.Contains(ClaudeHistory.Load(path), e => e is ClaudeUserText u && u.Text.Contains("first week's question", StringComparison.Ordinal));
+        await vm.ResumeConversationAsync(new ClaudeConversation("weeks", "", DateTime.Now, path));
+        Assert.IsType<EarlierChatItem>(vm.Items[0]);
+        Assert.IsType<CompactChatItem>(vm.Items[1]);
+        Assert.DoesNotContain(vm.Items.OfType<UserChatItem>(), u => u.Text.Contains("first week", StringComparison.Ordinal));
+        Assert.Contains(vm.Items.OfType<UserChatItem>(), u => u.Text == "This week's question");
+
+        // Its button: the whole conversation.
+        await WaitUntil(() => view.GetVisualDescendants().OfType<Button>().Any(b => b.Command == vm.ShowWholeConversationCommand), TimeSpan.FromSeconds(5));
+        var show = view.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.ShowWholeConversationCommand);
+        Assert.True(show.IsEnabled);
+        show.Command!.Execute(show.CommandParameter);
+        await WaitUntil(() => vm.Items.OfType<UserChatItem>().Any(u => u.Text == "The first week's question"), TimeSpan.FromSeconds(5));
+        Assert.Contains(vm.Items.OfType<UserChatItem>(), u => u.Text == "The first week's question");
+        Assert.DoesNotContain(vm.Items, i => i is EarlierChatItem);
+        Assert.Contains(vm.Items.OfType<UserChatItem>(), u => u.Text == "This week's question");
+        window.Close();
+    }
+
     /// <summary>The layout's warnings of a control measured again and again in one pass.</summary>
     sealed class LayoutCycles : Avalonia.Logging.ILogSink
     {

@@ -77,6 +77,44 @@ public class GitPackageToolsTests
     }
 
     [Fact]
+    public async Task A_folder_of_several_repositories_names_the_one_to_work_on()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var folder = Directory.CreateTempSubdirectory("karvon-repos-").FullName;
+        foreach (var name in new[] { "os", "store" })
+        {
+            var repo = Directory.CreateDirectory(Path.Combine(folder, name)).FullName;
+            Git(repo, "init", "--initial-branch=main");
+            Git(repo, "config", "user.name", "Dev");
+            Git(repo, "config", "user.email", "dev@example.test");
+            Git(repo, "config", "commit.gpgsign", "false");
+            File.WriteAllText(Path.Combine(repo, name + ".txt"), name + "\n");
+        }
+        var tools = GitClaudeTools.Create(() => folder).ToDictionary(t => t.Name);
+        async Task<ClaudeToolOutput> Call(string tool, object input) => await tools[tool].CallAsync(Input(input), ct);
+
+        // Each tool takes repo; without it, the folder's repositories are said.
+        Assert.All(tools.Values, t => Assert.True(t.InputSchema["properties"]!.AsObject().ContainsKey("repo"), t.Name));
+        var none = await Call("git_status", new { });
+        Assert.True(none.IsError);
+        Assert.Equal("The folder open in Karvon holds several repositories: give the one to work on as repo (os, store).", none.Text);
+        Assert.Equal("Branch main (no remote branch yet)\nU store.txt", (await Call("git_status", new { repo = "store" })).Text);
+        Assert.Equal("Branch main (no remote branch yet)\nU os.txt", (await Call("git_status", new { repo = Path.Combine(folder, "os") })).Text);
+
+        // A commit in one, its card saying which.
+        var plan = tools["git_commit"].Plan(Input(new { repo = "os", message = "First", all = true }));
+        Assert.Equal(("os: First", "Make this commit?"), (plan.Subject, plan.Question));
+        Assert.StartsWith("Committed.", (await Call("git_commit", new { repo = "os", message = "First", all = true })).Text);
+        Assert.EndsWith("Dev: First", (await Call("git_log", new { repo = "os" })).Text);
+        Assert.Equal("Branch main (no remote branch yet)\nU store.txt", (await Call("git_status", new { repo = "store" })).Text);
+
+        // Nothing outside the folder, nor a folder that is no repository.
+        Assert.StartsWith("../ is not in the folder open in Karvon", (await Call("git_status", new { repo = "../" })).Text);
+        Directory.CreateDirectory(Path.Combine(folder, "notes"));
+        Assert.Equal("notes is not in a git repository.", (await Call("git_log", new { repo = "notes" })).Text);
+    }
+
+    [Fact]
     public async Task Branches_ranges_a_commit_and_a_merge_are_done_without_the_shell()
     {
         var ct = TestContext.Current.CancellationToken;

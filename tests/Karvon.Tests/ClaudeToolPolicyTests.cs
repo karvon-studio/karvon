@@ -117,6 +117,13 @@ public class ClaudeToolPolicyTests
         Assert.Equal(("done", false), await Call(server, "write", new { a = 1 }));
         Assert.Equal(1, write.Calls);
 
+        // Not answered in time: Claude is told why, and to go on.
+        var ask = server.Ask;
+        server.Ask = (_, _) => Task.FromException<bool>(new TimeoutException("The user did not answer this request in 10 minutes."));
+        Assert.Equal(("The user did not answer this request in 10 minutes.", true), await Call(server, "write", new { a = 1 }));
+        Assert.Equal(1, write.Calls);
+        server.Ask = ask;
+
         // Allowed on Claude Code's prompt: that call runs once without being asked again (its JSON in any order).
         server.Approve("mcp__karvon__write", JsonSerializer.SerializeToElement(new { b = "é", a = 1 }));
         Assert.Equal(("done", false), await Call(server, "write", new { a = 1, b = "é" }));

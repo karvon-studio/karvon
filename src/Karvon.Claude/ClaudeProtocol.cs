@@ -128,7 +128,8 @@ public sealed record ClaudeThinkingBlock(string Text) : ClaudeBlock;
 
 public sealed record ClaudeToolUseBlock(string Id, string Name, JsonElement Input) : ClaudeBlock;
 
-public sealed record ClaudeToolResult(string ToolUseId, string Content, bool IsError);
+/// <summary>A tool's result: its text, and the images in it (a picture Read gives back), when it has some.</summary>
+public sealed record ClaudeToolResult(string ToolUseId, string Content, bool IsError, IReadOnlyList<ClaudeImage>? Images = null);
 
 /// <summary>Turns stream-json lines into <see cref="ClaudeEvent"/>s.</summary>
 public static partial class ClaudeProtocol
@@ -244,7 +245,7 @@ public static partial class ClaudeProtocol
                 foreach (var b in userContent.EnumerateArray())
                 {
                     if (Str(b, "type") == "tool_result")
-                        results.Add(new ClaudeToolResult(Str(b, "tool_use_id") ?? "", ResultText(b), Bool(b, "is_error")));
+                        results.Add(new ClaudeToolResult(Str(b, "tool_use_id") ?? "", ResultText(b), Bool(b, "is_error"), ResultImages(b)));
                     else if (Str(b, "type") == "text")
                         text.Append(text.Length > 0 ? "\n" : "").Append(Str(b, "text"));
                     else if (Str(b, "type") == "image" && b.TryGetProperty("source", out var source) && Str(source, "type") == "base64"
@@ -360,6 +361,18 @@ public static partial class ClaudeProtocol
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt64(out var n) ? n : null;
 
     /// <summary>A tool result's text: a plain string, or the text parts of a content array.</summary>
+    /// <summary>A tool result's images (base64, as in the Messages API); null when it has none.</summary>
+    static List<ClaudeImage>? ResultImages(JsonElement block)
+    {
+        if (!block.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.Array)
+            return null;
+        List<ClaudeImage> images = [.. content.EnumerateArray()
+            .Where(part => Str(part, "type") == "image" && part.TryGetProperty("source", out var source) && Str(source, "type") == "base64")
+            .Select(part => new ClaudeImage(Str(part.GetProperty("source"), "media_type") ?? "image/png", Str(part.GetProperty("source"), "data") ?? ""))
+            .Where(image => image.Base64.Length > 0)];
+        return images.Count > 0 ? images : null;
+    }
+
     static string ResultText(JsonElement block)
     {
         if (!block.TryGetProperty("content", out var content))

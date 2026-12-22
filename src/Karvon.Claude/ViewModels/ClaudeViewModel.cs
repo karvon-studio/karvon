@@ -255,7 +255,7 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                 _settings.ClaudeKeepSecretsAway, _settings.ClaudeSandbox, WorkspaceTrust.IsTrusted(_settings.TrustedFolders, cwd),
                 Path.Combine(Settings.ConfigDirectory, "audit"), _settings.ClaudeScanRequests,
                 _settings.SandboxFor(cwd, ClaudeSandbox.ShellSnapshots(SelectedAccount?.ConfigDirectory ?? ClaudeCli.ConfigDirectory),
-                    wsl is null ? null : [wsl.Unc(wsl.Home)]), wsl));
+                    wsl is null ? null : [wsl.Unc(wsl.Home)]), wsl, _settings.ClaudeCompactWindow));
             session.Event += ev => Dispatcher.UIThread.Post(() => Handle(session, ev));
             _session = session;
             _sessionCwd = cwd;
@@ -742,6 +742,9 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                                 + string.Join("; ", found.Select(f => $"«{f}»"));
                     }
                     tool.Result = content;
+                    if (result.Images is { Count: > 0 } pictures)
+                        tool.Pictures = [.. pictures.Select((picture, i) => new ClaudeAttachment(
+                            pictures.Count == 1 ? Path.GetFileName(tool.FilePath ?? "image") : $"image {i + 1}", picture.MediaType, SafeBase64(picture.Base64)))];
                     tool.Summary = tool.WasDenied ? "Denied by you" : redirect is not null ? "Not run: Karvon has a tool for this" : Summarize(tool, content, result.IsError);
                     foreach (var step in tool.Children.Where(c => c.IsRunning))
                         step.State = ToolState.Done;
@@ -763,6 +766,8 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                 AddPermissionCard(request);
                 UpdateStatus();
                 AttentionRequested?.Invoke();
+                if (live)
+                    ExpireUnanswered(request);
                 break;
 
             case ClaudeNotice { Text: "Conversation compacted" }:
@@ -844,6 +849,8 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                 AnswerChatItem.AddTo(Items, Math.Max(0, Items.Count - 1));
                 _interrupting = false;
                 _pendingModelCommand = null;
+                if (live)
+                    ContinueAfterLimit(result);
                 foreach (var tool in _tools.Values.Where(t => t.IsRunning))
                 {
                     tool.State = ToolState.Error;
@@ -1054,6 +1061,7 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
         var lines = content.Split('\n').Count(l => l.Trim().Length > 0);
         return tool.Name switch
         {
+            "Read" when tool.HasPictures => tool.Pictures[0] is { Preview: not null, PixelSize: { } size } ? $"Read the image ({size.Width} × {size.Height})" : "Read the image",
             "Read" => $"Read {lines} line{(lines == 1 ? "" : "s")}",
             "Write" or "Edit" or "MultiEdit" or "Patch" => ChangeSummary(tool),
             "Glob" => lines == 0 || content.StartsWith("No files", StringComparison.Ordinal) ? "No files found" : $"Found {lines} file{(lines == 1 ? "" : "s")}",
@@ -1582,6 +1590,15 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
         RefreshHistory();
     }
 
+    /// <summary>The messages before its last compaction too: the conversation read again whole, once Claude is not at work in it.</summary>
+    [RelayCommand]
+    async Task ShowWholeConversation(EarlierChatItem? item)
+    {
+        if (item is null || IsRunning || _backgroundTasks > 0)
+            return;
+        await LoadConversationAsync(item.Conversation, whole: true);
+    }
+
     [RelayCommand]
     public async Task ResumeConversationAsync(ClaudeConversation? conversation)
     {
@@ -1607,7 +1624,8 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
         return true;
     }
 
-    async Task LoadConversationAsync(ClaudeConversation conversation)
+    /// <summary>A past conversation shown again (from its last compaction on, unless <paramref name="whole"/>), to go on with.</summary>
+    async Task LoadConversationAsync(ClaudeConversation conversation, bool whole = false)
     {
         await SettleStartingAsync();
         // A conversation Claude is working on keeps working in the background.
@@ -1625,7 +1643,12 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
         // Another agent's: the panel talks to that agent again, and shows what Karvon's transcript kept.
         if (conversation.AgentId is { } agentId && _backends.FirstOrDefault(b => b.Id == agentId) is { } backend && backend != _backend)
             UseAgent(backend);
-        var events = conversation.AgentId is null ? ClaudeHistory.Load(conversation.FilePath) : AgentTranscripts.Load(conversation.FilePath);
+        // Read beside the window: a long conversation's transcript takes seconds.
+        var (events, earlier) = await Task.Run(() => conversation.AgentId is not null ? (AgentTranscripts.Load(conversation.FilePath), false)
+            : whole ? (ClaudeHistory.Load(conversation.FilePath), false)
+            : ClaudeHistory.LoadRecent(conversation.FilePath));
+        if (earlier)
+            Items.Add(new EarlierChatItem(conversation));
         foreach (var ev in events)
             Apply(ev, live: false);
         // Calls that never got a result in the transcript are shown as finished, not as still running.
