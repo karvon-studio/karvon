@@ -34,6 +34,8 @@ public sealed class AgentsModule : AgentPanelModule
     /// <summary>The conversation, made the first time it is needed.</summary>
     public ClaudeViewModel Agents => _agents ??= Create();
 
+    public override bool IsAtWork => _agents?.IsAtWork == true;
+
     protected override string OutputName => "Agents";
 
     protected override void Started()

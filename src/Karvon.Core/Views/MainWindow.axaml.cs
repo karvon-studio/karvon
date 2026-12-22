@@ -72,6 +72,7 @@ public partial class MainWindow : Window, IDialogService
                 AttachModules(vm);
                 AttachOsView(vm);
                 AttachUpdateNotification(vm);
+                WatchRendering();
                 vm.InstallerRequested = (page, check) => ShowInstaller(page, check);
                 BuildToolSets(vm);
                 ApplySavedDockLayout(vm);

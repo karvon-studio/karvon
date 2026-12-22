@@ -16,6 +16,8 @@ static class Program
             return;
         }
         App.StartupArgs = args;
+        // What the window cannot show (it stopped drawing) the desktop does: Karvon Studio's own start only, as the tests start App too.
+        Services.DesktopNotification.IsOn = true;
         // Child tools that look up `dotnet` on PATH (vstest.console, MSBuild nodes) must find the same SDK Karvon uses,
         // not a distro package that happens to be first on a desktop session's PATH.
         Build.DotnetCli.ApplyToCurrentProcess();
@@ -27,7 +29,22 @@ static class Program
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
         .UsePlatformDetect()
-        .With(new X11PlatformOptions { WmClass = "Karvon" })
+        .With(new X11PlatformOptions { WmClass = "Karvon", RenderingMode = RenderingModes(Environment.GetEnvironmentVariable("KARVON_RENDERING")) })
         .WithInterFont()
-        .LogToTrace();
+        .LogToTrace()
+        // A window that stops drawing is noticed (MainWindow opens it again).
+        .AfterSetup(_ => Services.RenderWatch.Install());
+
+    /// <summary>
+    /// How Karvon draws on X11: EGL first, whose lost context Avalonia makes again (a GLX one that fails stays failed),
+    /// then GLX where EGL is not, then without the graphics card. KARVON_RENDERING (egl, glx, software, comma-separated)
+    /// chooses otherwise.
+    /// </summary>
+    internal static IReadOnlyList<X11RenderingMode> RenderingModes(string? chosen)
+    {
+        var modes = (chosen ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(m => m.ToLowerInvariant() switch { "egl" => X11RenderingMode.Egl, "glx" => X11RenderingMode.Glx, "software" => X11RenderingMode.Software, _ => (X11RenderingMode?)null })
+            .OfType<X11RenderingMode>().Distinct().ToList();
+        return modes.Count > 0 ? modes : [X11RenderingMode.Egl, X11RenderingMode.Glx, X11RenderingMode.Software];
+    }
 }

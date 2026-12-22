@@ -42,6 +42,8 @@ public sealed class ClaudeModule : AgentPanelModule, IClaudeService
     /// <summary>The conversation, made the first time it is needed.</summary>
     public ClaudeViewModel Claude => _claude ??= Create();
 
+    public override bool IsAtWork => _claude?.IsAtWork == true;
+
     /// <summary>Output (Claude): every call of Karvon's tools, what it was about and what it gave.</summary>
     protected override string OutputName => "Claude";
 

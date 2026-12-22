@@ -66,6 +66,9 @@ public partial class ClaudeViewModel
     /// Moves the conversation shown to the background if Claude is working on it or runs tasks in its background; false
     /// when it does neither.
     /// </summary>
+    /// <summary>A turn runs, here or in a conversation in the background.</summary>
+    public bool IsAtWork => IsRunning || _background.Count > 0;
+
     bool MoveToBackground()
     {
         if (_session is not { HasExited: false } session || !IsRunning && _backgroundTasks == 0)

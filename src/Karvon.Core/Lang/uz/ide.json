@@ -2899,5 +2899,7 @@
   "Claude Code's own size": "Claude Code’ning o‘z hajmi",
   "200K tokens": "200K token",
   "400K tokens": "400K token",
-  "600K tokens": "600K token"
+  "600K tokens": "600K token",
+  "Karvon Studio's window stopped drawing": "Karvon Studio oynasi chizishdan to‘xtadi",
+  "Its graphics context failed. It opens again by itself, with the solution and its conversation, as soon as no file is unsaved and no agent is at work: Ctrl+Shift+S saves every file.": "Uning grafik konteksti ishdan chiqdi. Saqlanmagan fayl qolmagach va hech bir agent ishlamayotganda u yechim va suhbati bilan o‘zi qayta ochiladi: Ctrl+Shift+S barcha fayllarni saqlaydi."
 }

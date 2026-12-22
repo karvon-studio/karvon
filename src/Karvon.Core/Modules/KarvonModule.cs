@@ -166,6 +166,9 @@ public abstract partial class KarvonModule : ObservableObject, IDisposable, IAsy
     /// <summary>The Material icon that stands for it (its workload's card in the installer: "csharp", "docker"); none by default.</summary>
     public virtual string? Icon => null;
 
+    /// <summary>Something of it is at work that closing Karvon Studio would cut short (an agent's turn).</summary>
+    public virtual bool IsAtWork => false;
+
     /// <summary>Its item in the status bar, or none (see <see cref="ModuleStatusItem"/>).</summary>
     public virtual ModuleStatusItem? StatusItem => null;
 

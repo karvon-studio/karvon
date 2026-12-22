@@ -83,6 +83,11 @@ Solution File. On projects: Pack, Publish to Folder, Add > Project Reference (Re
 Secrets; in Dependencies, Remove for packages and project references. A solution or project file changed elsewhere
 (an editor, git, `dotnet sln`) is read again, keeping what is expanded.
 
+On Linux Karvon draws with EGL, then GLX, then without the graphics card (`KARVON_RENDERING=egl,glx,software` chooses).
+A window that stops drawing (its graphics context failed) is said in a desktop notification, and opens again with its
+solution and conversation once no file is unsaved and no agent is at work; stopped again soon after, it opens drawing
+without the graphics card.
+
 ## Folders (File > Open Folder)
 
 Any folder as it is, built, run and tested by its tasks: `.vscode/tasks.json`'s (shell,
