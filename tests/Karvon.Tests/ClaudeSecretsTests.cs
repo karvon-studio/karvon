@@ -550,6 +550,23 @@ public class ClaudeSecretsTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task The_gateway_answers_while_the_windows_thread_is_busy()
+    {
+        // Started on the window's thread, as the Claude panel starts it.
+        await using var gateway = ClaudeGateway.Start("https://api.example.test", new Upstream());
+        var call = Task.Run(async () =>
+        {
+            using var client = new HttpClient();
+            using var response = await client.PostAsync(gateway.BaseUrl + "/v1/messages",
+                new StringContent("{\"model\":\"claude-opus-5-5\",\"messages\":[]}", System.Text.Encoding.UTF8, "application/json"));
+            return response.StatusCode;
+        });
+        // The window's thread held meanwhile: the request does not need it.
+        Assert.True(call.Wait(TimeSpan.FromSeconds(15)), "the gateway waits for the window's thread");
+        Assert.Equal(System.Net.HttpStatusCode.OK, call.Result);
+    }
+
     [Fact]
     public async Task The_gateway_hides_the_secrets_in_what_Claude_Code_sends_the_model()
     {

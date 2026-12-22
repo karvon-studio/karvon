@@ -76,7 +76,8 @@ public sealed partial class ClaudeGateway
         gateway._proxy = new TcpListener(IPAddress.Loopback, 0);
         gateway._proxy.Start();
         gateway.ProxyUrl = $"http://127.0.0.1:{((IPEndPoint)gateway._proxy.LocalEndpoint).Port}";
-        _ = gateway.ServeProxyAsync();
+        // On the thread pool, not the window's thread (as Start's).
+        _ = Task.Run(gateway.ServeProxyAsync);
         return gateway;
     }
 

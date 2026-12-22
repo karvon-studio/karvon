@@ -50,7 +50,9 @@ public sealed partial class ClaudeGateway : IAsyncDisposable
     {
         var gateway = new ClaudeGateway(new Uri((upstream is { Length: > 0 } ? upstream : "https://api.anthropic.com").TrimEnd('/') + "/"), handler);
         gateway._listener!.Start();
-        _ = gateway.ServeAsync();
+        // On the thread pool: started from the window's thread, every request would go on there (a failed write's stack
+        // read from the PDBs held the window for 5 s), and wait for it.
+        _ = Task.Run(gateway.ServeAsync);
         return gateway;
     }
 
