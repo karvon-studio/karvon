@@ -176,7 +176,8 @@ public sealed class TelegramSetupWindow : Window
             return;
         }
         _token.Text = "";
-        _remote.BeginPairing();
+        if (_remote.Pairing is null)
+            _remote.BeginPairing();
         Refresh();
     }
 
@@ -184,6 +185,8 @@ public sealed class TelegramSetupWindow : Window
     void Refresh()
     {
         var hasToken = _remote.Token is not null;
+        // The code first: once it was sent, the group is kept before the code goes.
+        var code = _remote.PairingCode;
         var pairing = _remote.Pairing;
         if (hasToken && _tokenState.Foreground != Bad)
         {
@@ -194,7 +197,7 @@ public sealed class TelegramSetupWindow : Window
         _groupStep.Opacity = _pairStep.Opacity = hasToken ? 1 : 0.5;
         var bot = _remote.BotName ?? L.T("your bot");
         _groupText.Text = L.F("Create a group (or use one of yours), turn Topics on in its settings, and add {0} to it as an administrator who may manage topics.", bot);
-        if (pairing is not null)
+        if (pairing is not null && code is null)
         {
             _code.Text = "";
             _code.IsVisible = _copy.IsVisible = false;
@@ -204,12 +207,12 @@ public sealed class TelegramSetupWindow : Window
         }
         else
         {
-            var code = hasToken ? _remote.PairingCode ?? _remote.BeginPairing() : null;
+            code = hasToken ? code ?? _remote.BeginPairing() : null;
             _code.Text = code is null ? "" : "/pair " + code;
             _code.IsVisible = _copy.IsVisible = true;
             // The state is in Karvon's language: compared with the waiting one as it says it.
             var state = _remote.State;
-            _pairState.Text = !hasToken ? "" : code is not null && state == L.F("Waiting for “/pair {0}” in your group", code) ? L.T("Waiting for it to be sent… (the code is good for 15 minutes)") : state;
+            _pairState.Text = !hasToken ? "" : pairing is not null ? L.F("Waiting for it to be sent… Until then Karvon stays paired with “{0}”.", pairing.ChatTitle) : code is not null && state == L.F("Waiting for “/pair {0}” in your group", code) ? L.T("Waiting for it to be sent… (the code is good for 15 minutes)") : state;
             _pairState.Foreground = Brush("VsGrayTextBrush", "#A7A7AE");
             _again.IsVisible = false;
         }

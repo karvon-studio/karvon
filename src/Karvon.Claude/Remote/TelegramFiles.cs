@@ -52,13 +52,14 @@ public sealed partial class TelegramRemote
         return true;
     }
 
+    /// <summary>What came from Telegram, taken; whatever goes wrong is said in Settings (it must not end the polling).</summary>
     async Task Guarded(Func<Task> work)
     {
         try
         {
             await work();
         }
-        catch (Exception ex) when (ex is TelegramException or HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
             _problem = "Telegram: " + ex.Message;
             Changed?.Invoke();

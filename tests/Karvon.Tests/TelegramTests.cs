@@ -45,6 +45,9 @@ sealed class FakeTelegram : IDisposable
     /// <summary>Whether the bot may manage the group's topics.</summary>
     public bool Admin { get; set; } = true;
 
+    /// <summary>Topics deleted in Telegram: nothing can be sent there.</summary>
+    public ConcurrentBag<int> DeletedTopics { get; } = [];
+
     public ConcurrentQueue<(string Method, JsonObject Args)> Calls { get; } = new();
 
     public IEnumerable<JsonObject> CallsOf(string method) => Calls.Where(c => c.Method == method).Select(c => c.Args);
@@ -152,6 +155,11 @@ sealed class FakeTelegram : IDisposable
         }
         if (method != "getUpdates")
             Calls.Enqueue((method, args));
+        if (args["message_thread_id"]?.GetValue<int>() is { } topic && DeletedTopics.Contains(topic))
+        {
+            await Reply(context, new JsonObject { ["ok"] = false, ["error_code"] = 400, ["description"] = "Bad Request: message thread not found" });
+            return;
+        }
         switch (method)
         {
             case "getMe":
@@ -737,6 +745,193 @@ public class TelegramTests
         Assert.StartsWith("On:", remote.State);
     }
 
+    static ClaudeViewModel Panel(TelegramRemote remote, out string log)
+    {
+        var (dir, kept) = FakeClaude.Workspace();
+        log = kept;
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable) { Remote = remote };
+        remote.AddHost("claude", () => vm, () => dir);
+        return vm;
+    }
+
+    static List<JsonObject> Questions(FakeTelegram telegram) => [.. telegram.CallsOf("sendMessage").Where(m => m["reply_markup"] is not null)];
+
+    /// <summary>What a question's first button (Allow) sends back.</summary>
+    static string Allow(JsonObject ask) => ask["reply_markup"]!["inline_keyboard"]![0]![0]!["callback_data"]!.GetValue<string>();
+
+    static int Answers(FakeTelegram telegram) => telegram.CallsOf("sendMessage").Count(m => m["text"]!.GetValue<string>().StartsWith("✅ <b>Done</b>", StringComparison.Ordinal));
+
+    [AvaloniaFact]
+    public async Task A_question_that_waits_is_asked_again_when_Telegram_is_turned_on_in_the_conversation_s_topic_and_answered_there()
+    {
+        using var telegram = new FakeTelegram();
+        await using var remote = await PairedAsync(telegram);
+        var vm = Panel(remote, out var log);
+        vm.Prompt = "run bash please";
+        await vm.SendCommand.ExecuteAsync(null);
+        await Until(() => Questions(telegram).Count == 1, Wait);
+
+        // Off: its message goes. On, at once: it is asked again, and the button there allows it.
+        remote.IsPaused = true;
+        remote.IsPaused = false;
+        await Until(() => Deleted(telegram, Questions(telegram)[0]) && Questions(telegram).Count == 2, Wait);
+        // The old one's button (the phone may still show it): said so that it is seen, and nothing is done.
+        telegram.Press(FakeTelegram.Me, Allow(Questions(telegram)[0]));
+        await Until(() => telegram.CallsOf("answerCallbackQuery").Any(), Wait);
+        var told = telegram.CallsOf("answerCallbackQuery").Single();
+        Assert.Equal(("It does not wait any more.", true), (told["text"]!.GetValue<string>(), told["show_alert"]!.GetValue<bool>()));
+        Assert.Contains(vm.Items, i => i is PermissionChatItem { IsPending: true });
+        telegram.Press(FakeTelegram.Me, Allow(Questions(telegram)[1]));
+        await Until(() => !vm.IsRunning && Answers(telegram) == 1, Wait);
+        Assert.Equal("allow", FakeClaude.LastDecision(log).GetProperty("behavior").GetString());
+
+        // Asked while it was off: asked there once it is on.
+        remote.IsPaused = true;
+        vm.Prompt = "run bash again";
+        await vm.SendCommand.ExecuteAsync(null);
+        await Until(() => vm.Items.OfType<PermissionChatItem>().Any(p => p.IsPending), Wait);
+        Assert.Equal(2, Questions(telegram).Count);
+        remote.IsPaused = false;
+        await Until(() => Questions(telegram).Count == 3, Wait);
+        telegram.Press(FakeTelegram.Me, Allow(Questions(telegram)[2]));
+        await Until(() => !vm.IsRunning, Wait);
+        Assert.Single(telegram.CallsOf("createForumTopic"));
+    }
+
+    [AvaloniaFact]
+    public async Task A_question_of_a_conversation_left_for_another_is_answered_by_its_button()
+    {
+        using var telegram = new FakeTelegram();
+        await using var remote = await PairedAsync(telegram);
+        var vm = Panel(remote, out var log);
+        vm.Prompt = "run bash please";
+        await vm.SendCommand.ExecuteAsync(null);
+        await Until(() => Questions(telegram).Count == 1, Wait);
+
+        // A message in General begins another conversation: the first goes on in the background, its question with it.
+        telegram.Message(FakeTelegram.Group, FakeTelegram.Me, "hello there");
+        await Until(() => vm.Items.OfType<UserChatItem>().Any(u => u.Text == "hello there") && vm.BackgroundCount == 1, Wait);
+        telegram.Press(FakeTelegram.Me, Allow(Questions(telegram)[0]));
+        await Until(() => telegram.CallsOf("answerCallbackQuery").Any(), Wait);
+        Assert.Equal("Allowed", telegram.CallsOf("answerCallbackQuery").Single()["text"]!.GetValue<string>());
+        await Until(() => vm.BackgroundCount == 0, Wait);
+        Assert.Equal("allow", FakeClaude.LastDecision(log).GetProperty("behavior").GetString());
+        await Until(() => Deleted(telegram, Questions(telegram)[0]), Wait);
+    }
+
+    [AvaloniaFact]
+    public async Task The_group_paired_again_keeps_its_topics_and_stays_paired_until_the_code_is_sent()
+    {
+        using var telegram = new FakeTelegram();
+        await using var remote = await PairedAsync(telegram);
+        var vm = Panel(remote, out _);
+        async Task Turn(string prompt, int answers)
+        {
+            vm.Prompt = prompt;
+            await vm.SendCommand.ExecuteAsync(null);
+            await Until(() => !vm.IsRunning && Answers(telegram) == answers, Wait);
+        }
+        await Turn("hello", 1);
+
+        // Another code asked for: the group is still there. The same token given again changes nothing either.
+        var code = remote.BeginPairing();
+        Assert.Equal(FakeTelegram.Group, remote.Pairing?.ChatId);
+        await Turn("hello again", 2);
+        Assert.Null(await remote.SetTokenAsync(FakeTelegram.Token));
+        Assert.Equal(FakeTelegram.Group, remote.Pairing?.ChatId);
+        telegram.Message(FakeTelegram.Group, FakeTelegram.Me, "/pair " + code);
+        await Until(() => remote.PairingCode is null, Wait);
+        await Turn("and again", 3);
+        Assert.Single(telegram.CallsOf("createForumTopic"));
+
+        // Turned off, a code is heard all the same: it is turned on for it. Another group: topics of its own.
+        remote.IsPaused = true;
+        code = remote.BeginPairing();
+        Assert.False(remote.IsPaused);
+        telegram.Message(-1005678, FakeTelegram.Me, "/pair " + code);
+        await Until(() => remote.Pairing?.ChatId == -1005678, Wait);
+        await Turn("in the other group", 4);
+        Assert.Equal([FakeTelegram.Group, -1005678], telegram.CallsOf("createForumTopic").Select(t => t["chat_id"]!.GetValue<long>()));
+    }
+
+    [AvaloniaFact]
+    public async Task A_topic_deleted_in_Telegram_is_made_again_and_its_question_asked_there()
+    {
+        using var telegram = new FakeTelegram();
+        await using var remote = await PairedAsync(telegram);
+        var vm = Panel(remote, out var log);
+        vm.Prompt = "hello";
+        await vm.SendCommand.ExecuteAsync(null);
+        await Until(() => !vm.IsRunning && Answers(telegram) == 1, Wait);
+        var first = telegram.CallsOf("sendMessage").Last(m => m["message_thread_id"] is not null)["message_thread_id"]!.GetValue<int>();
+
+        telegram.DeletedTopics.Add(first);
+        vm.Prompt = "run bash please";
+        await vm.SendCommand.ExecuteAsync(null);
+        await Until(() => Questions(telegram).Any(q => q["message_thread_id"]!.GetValue<int>() != first), Wait);
+        Assert.Equal(2, telegram.CallsOf("createForumTopic").Count());
+        telegram.Press(FakeTelegram.Me, Allow(Questions(telegram).Last()));
+        await Until(() => !vm.IsRunning && Answers(telegram) == 2, Wait);
+        Assert.Equal("allow", FakeClaude.LastDecision(log).GetProperty("behavior").GetString());
+        Assert.Equal(2, telegram.CallsOf("createForumTopic").Count());
+    }
+
+    [AvaloniaFact]
+    public async Task A_button_and_stop_are_taken_while_a_message_before_them_still_waits_for_its_agent()
+    {
+        using var telegram = new FakeTelegram();
+        await using var remote = await PairedAsync(telegram);
+        var host = new StuckHost();
+        var session = new QuietSession();
+        remote.Asked(host, session, "claude", new RemoteAsk("req-stuck", "Allow Claude to run this command?", "ls", null, false, false));
+        await Until(() => Questions(telegram).Count == 1, Wait);
+        var thread = Questions(telegram)[0]["message_thread_id"]!.GetValue<int>();
+        remote.Observe(host, session, "claude", new ClaudeAssistant("m1", [new ClaudeTextBlock("Looking.")], null));
+
+        telegram.Message(FakeTelegram.Group, FakeTelegram.Me, "a prompt that waits", thread);
+        await Until(() => host.Prompts == 1, Wait);
+        telegram.Press(FakeTelegram.Me, Allow(Questions(telegram)[0]));
+        await Until(() => host.Answered == "req-stuck", Wait);
+        telegram.Message(FakeTelegram.Group, FakeTelegram.Me, "/stop", thread);
+        await Until(() => host.Stops == 1, Wait);
+    }
+
+    /// <summary>An agent panel whose prompts never go (its agent does not start).</summary>
+    sealed class StuckHost : IRemoteHost
+    {
+        public int Prompts, Stops;
+
+        public string? Answered;
+
+        public string AgentName => "Claude";
+
+        public string Folder => "/src/app";
+
+        public Task<bool> AnswerAsync(string requestId, RemoteAnswer answer)
+        {
+            Answered = requestId;
+            return Task.FromResult(true);
+        }
+
+        public Task<bool> AnswerQuestionsAsync(string requestId, IReadOnlyList<RemoteReply> replies) => Task.FromResult(false);
+
+        public Task<bool> PromptAsync(IAgentSession session, string text, IReadOnlyList<RemoteImage> images)
+        {
+            Prompts++;
+            return new TaskCompletionSource<bool>().Task;
+        }
+
+        public Task<bool> ResumeAsync(string sessionId, string text, IReadOnlyList<RemoteImage> images) => Task.FromResult(false);
+
+        public Task InterruptAsync(IAgentSession session)
+        {
+            Stops++;
+            return Task.CompletedTask;
+        }
+
+        public Task NewConversationAsync(string text, IReadOnlyList<RemoteImage> images) => Task.CompletedTask;
+    }
+
     [AvaloniaFact]
     public void Its_toolbar_button_by_Settings_opens_a_menu_that_turns_it_on_and_off()
     {
@@ -746,7 +941,8 @@ public class TelegramTests
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         var button = vm.ToolbarButtons.Single(b => b.Icon == "Telegram");
         Assert.True(button.HasMenu);
-        Assert.Equal(["Telegram On", "Set Up..."], button.Menu!.Select(m => m.Header));
+        Assert.Equal(["Telegram On", "Unlock the Vault...", "Set Up..."], button.Menu!.Select(m => m.Header));
+        Assert.False(button.Menu![1].IsVisible);
         // Not set up: no switch yet, the icon dimmed, no dot.
         Assert.False(button.Menu[0].IsVisible);
         Assert.True(button.IsDimmed);

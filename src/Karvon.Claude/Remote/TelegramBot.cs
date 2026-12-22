@@ -204,12 +204,17 @@ public sealed class TelegramBot(string token, HttpClient http, Uri? api = null)
         };
     }
 
-    /// <summary>A pressed button answered (its spinner stopped), with a short note shown over the chat.</summary>
-    public Task AnswerCallbackAsync(string callbackId, string? text = null, CancellationToken ct = default)
+    /// <summary>
+    /// A pressed button answered (its spinner stopped), with a short note shown over the chat for a moment, or
+    /// (<paramref name="alert"/>) in a window the user closes: what was pressed was not done.
+    /// </summary>
+    public Task AnswerCallbackAsync(string callbackId, string? text = null, CancellationToken ct = default, bool alert = false)
     {
         var args = new JsonObject { ["callback_query_id"] = callbackId };
         if (text is { Length: > 0 })
             args["text"] = text;
+        if (alert)
+            args["show_alert"] = true;
         return CallAsync("answerCallbackQuery", args, ct);
     }
 
@@ -312,9 +317,18 @@ public sealed class TelegramBot(string token, HttpClient http, Uri? api = null)
     {
         if (node is null)
             return null;
-        var callback = node["callback_query"] is { } c && User(c["from"]) is { } from
-            ? new TelegramCallback(c["id"]?.GetValue<string>() ?? "", from, Message(c["message"]), c["data"]?.GetValue<string>())
-            : null;
-        return new(node["update_id"]?.GetValue<long>() ?? 0, Message(node["message"]), callback);
+        var id = node["update_id"]?.GetValue<long>() ?? 0;
+        try
+        {
+            var callback = node["callback_query"] is { } c && User(c["from"]) is { } from
+                ? new TelegramCallback(c["id"]?.GetValue<string>() ?? "", from, Message(c["message"]), c["data"]?.GetValue<string>())
+                : null;
+            return new(id, Message(node["message"]), callback);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or FormatException)
+        {
+            // One that cannot be read is passed over: asked for again and again, it would hold back those after it.
+            return new(id, null, null);
+        }
     }
 }

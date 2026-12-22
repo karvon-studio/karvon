@@ -64,6 +64,7 @@ public sealed class ClaudeModule : AgentPanelModule, IClaudeService
                 Remote.IsPaused = !Remote.IsPaused;
                 return Task.CompletedTask;
             }) { IsCheckable = true },
+            new ModuleToolbarMenuItem("Unlock the Vault...", () => Workbench.OpenSealedAsync()) { IsVisible = false },
             new ModuleToolbarMenuItem("Set Up...", ShowTelegramSetupAsync),
         ],
     };
@@ -79,6 +80,7 @@ public sealed class ClaudeModule : AgentPanelModule, IClaudeService
         button.ToolTip = L.T("Telegram remote control: ") + Remote.State;
         button.Menu![0].IsChecked = !Remote.IsPaused;
         button.Menu[0].IsVisible = Remote.Token is not null;
+        button.Menu[1].IsVisible = Remote.IsVaultLocked;
     }
 
     /// <summary>In Settings' Claude page: Telegram's remote control, set up in its window, and how it works.</summary>
@@ -119,8 +121,11 @@ public sealed class ClaudeModule : AgentPanelModule, IClaudeService
         ];
     }
 
-    static async Task ShowTelegramSetupAsync()
+    async Task ShowTelegramSetupAsync()
     {
+        // It is kept in the vault: locked, the window would show it as never set up.
+        if (Remote.IsVaultLocked && !await Workbench.OpenSealedAsync())
+            return;
         var lifetime = Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime;
         var owner = lifetime?.Windows.FirstOrDefault(w => w.IsActive) ?? lifetime?.MainWindow;
         var window = new TelegramSetupWindow(Remote);

@@ -186,7 +186,8 @@ public partial class ClaudeViewModel
                     p.IsResolved = true;
                     p.Outcome = outcome;
                     // If it was allowed there, the call comes: Karvon's tool server does not ask again.
-                    Approved(p.Request);
+                    if (!outcome.StartsWith("Denied", StringComparison.Ordinal))
+                        Approved(p.Request);
                     break;
                 case QuestionChatItem { IsPending: true } q when q.Request.RequestId == requestId:
                     q.IsResolved = true;

@@ -187,6 +187,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     /// <summary>What Telegram shows of the turns that run (their status, their questions) taken away: it is off.</summary>
     void Hush()
     {
+        _wasActive = false;
         foreach (var (key, ask) in _asks.ToList())
         {
             ask.Done = true;
@@ -212,8 +213,25 @@ public sealed partial class TelegramRemote : IAsyncDisposable
 
     DateTime _toldOff;
 
-    /// <summary>Conversations are shown in Telegram now: it is set up, paired, on, and this window polls (or another hands it its own).</summary>
-    public bool IsActive => (IsPolling || IsLinked) && Pairing is not null && IsOn();
+    /// <summary>
+    /// Conversations are shown in Telegram now: it is set up, paired, on, and this window polls (or another hands it its own:
+    /// the moment another takes the bot over from one that closed counts too, what happens in it is not lost).
+    /// </summary>
+    public bool IsActive => (IsPolling || IsLinked || DateTime.UtcNow - _linkLost < HandOver) && Pairing is not null && IsOn();
+
+    /// <summary>How long the windows have to find each other again after the one that polls closed.</summary>
+    public TimeSpan HandOver { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// It is active from now on (turned on, paired, the vault opened): the panels ask again what waits for the user, which
+    /// Telegram does not show (it was asked while it was off, or its message went as it was turned off).
+    /// </summary>
+    public event Action? Activated;
+
+    bool _wasActive;
+
+    /// <summary>The vault it is kept in has a passphrase that was not given yet.</summary>
+    public bool IsVaultLocked => _store.IsLocked;
 
     /// <summary>"@bot": the bot's name, once Telegram said it.</summary>
     public string? BotName => Pairing?.BotName ?? _me?.Display;
@@ -266,9 +284,10 @@ public sealed partial class TelegramRemote : IAsyncDisposable
                 return L.T("That token is not a bot's.");
             await StopAsync();
             KnownSecrets.Seal(TokenKey, token);
+            // Another bot is not in the group yet; the same one given again is.
+            if (token != Token)
+                _store.Delete(PairingKey);
             _store.Set(TokenKey, "Telegram bot", token);
-            _store.Delete(PairingKey);
-            _store.Delete(TopicsKey);
             _me = me;
             _problem = null;
             _refused = null;
@@ -285,14 +304,14 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         }
     }
 
-    /// <summary>A code for the user to send in their group, valid for 15 minutes: whoever sends it there is the one heard.</summary>
+    /// <summary>
+    /// A code for the user to send in their group, valid for 15 minutes: whoever sends it there is the one heard. The group
+    /// it is paired with, if any, is kept until then.
+    /// </summary>
     public string BeginPairing()
     {
-        // Another group: the one it had is let go.
-        _store.Delete(PairingKey);
-        _store.Delete(TopicsKey);
-        lock (_lock)
-            _chats.Clear();
+        // Turned off, nothing polls: the code sent would not be heard.
+        IsPaused = false;
         const string alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
         var code = string.Concat(Enumerable.Range(0, 6).Select(_ => alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)]));
         _store.Set(CodeKey, "Telegram pairing", code + " " + DateTime.UtcNow.AddMinutes(15).Ticks);
@@ -458,33 +477,43 @@ public sealed partial class TelegramRemote : IAsyncDisposable
 
     TelegramBot Bot(string token) => new(token, _http, _api);
 
-    /// <summary>An update: another window's handed to it (by the one that polls), this one's taken here.</summary>
-    async Task HandleAsync(TelegramBot bot, TelegramUpdate update, bool forwarded = false)
+    /// <summary>An update: another window's handed to it (by the one that polls), this one's taken here (on the UI thread).</summary>
+    Task HandleAsync(TelegramBot bot, TelegramUpdate update, bool forwarded = false) => Guarded(async () =>
     {
-        try
+        if (!forwarded && await ForwardAsync(update))
+            return;
+        if (update.Callback is { } callback)
+            await OnButtonAsync(bot, callback);
+        else if (update.Message is { } message)
+            Take(bot, message);
+    });
+
+    /// <summary>The last message taken in each topic (0: General); the next one waits for it.</summary>
+    readonly Dictionary<int, Task> _taken = [];
+
+    /// <summary>
+    /// A message taken after those before it in its topic, and apart from the rest: a prompt waits for its agent to start,
+    /// and a button pressed meanwhile (or /stop) must not.
+    /// </summary>
+    void Take(TelegramBot bot, TelegramMessage message)
+    {
+        var topic = message.IsTopicMessage ? message.ThreadId ?? 0 : 0;
+        var before = IsStop(message.Text) ? Task.CompletedTask : _taken.GetValueOrDefault(topic, Task.CompletedTask);
+        var taken = Guarded(async () =>
         {
-            if (!forwarded && await ForwardAsync(update))
-                return;
-            if (update.Callback is { } callback)
-                await OnButtonAsync(bot, callback);
-            else if (update.Message is { } message)
-                await OnMessageAsync(bot, message);
-        }
-        catch (Exception ex) when (ex is TelegramException or HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
-        {
-            _problem = "Telegram: " + ex.Message;
-            Changed?.Invoke();
-        }
+            await before;
+            await OnMessageAsync(bot, message);
+        });
+        if (!IsStop(message.Text))
+            _taken[topic] = taken;
     }
+
+    static bool IsStop(string? text) => text?.Trim() is { } said && (said == "/stop" || said.StartsWith("/stop@", StringComparison.Ordinal));
 
     async Task OnMessageAsync(TelegramBot bot, TelegramMessage message)
     {
-        if (Pairing is not { } pairing)
-        {
-            if (message.Text is { Length: > 0 })
-                await TryPairAsync(bot, message);
+        if (message.Text is { Length: > 0 } && await TryPairAsync(bot, message) || Pairing is not { } pairing)
             return;
-        }
         // Only the one who paired it, in that group.
         if (message.Chat.Id != pairing.ChatId || message.From?.Id != pairing.UserId)
             return;
@@ -551,7 +580,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             await ReplyAsync(question, new RemoteReply([], text));
             return;
         }
-        if (!hasFiles && (text == "/stop" || text.StartsWith("/stop@", StringComparison.Ordinal)))
+        if (!hasFiles && IsStop(text))
         {
             if (chat is { Running: true })
                 await chat.Host.InterruptAsync(chat.Session);
@@ -568,36 +597,41 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         await bot.SendMessageAsync(pairing.ChatId, thread, L.T("This conversation is not in Karvon any more. A message in General begins a new one."), silent: true);
     }
 
-    async Task TryPairAsync(TelegramBot bot, TelegramMessage message)
+    /// <summary>The code it waits for, sent: the group paired, or why not said there. False for any other message.</summary>
+    async Task<bool> TryPairAsync(TelegramBot bot, TelegramMessage message)
     {
         if (PairingCode is not { } code || message.From is not { IsBot: false } from)
-            return;
+            return false;
         var words = message.Text!.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var said = words.Length == 2 && words[0].Split('@')[0] == "/pair" ? words[1] : words.Length == 1 ? words[0] : null;
         if (!string.Equals(said, code, StringComparison.OrdinalIgnoreCase))
-            return;
+            return false;
         if (!message.Chat.IsGroup)
         {
             await bot.SendMessageAsync(message.Chat.Id, null, L.T("Send it in a group of yours with Topics on, where I am an administrator who may manage topics."));
-            return;
+            return true;
         }
         if (!message.Chat.IsForum)
         {
             await bot.SendMessageAsync(message.Chat.Id, null, L.T("Turn Topics on in this group's settings first, then send the code again."));
-            return;
+            return true;
         }
         _me ??= await bot.GetMeAsync();
         if (!await bot.CanManageTopicsAsync(message.Chat.Id, _me.Id))
         {
             await bot.SendMessageAsync(message.Chat.Id, null, L.T("Make me an administrator of this group who may manage topics, then send the code again."));
-            return;
+            return true;
         }
         var pairing = new RemotePairing(message.Chat.Id, message.Chat.Title ?? "the group", from.Id, from.Display, _me.Display);
+        // Another group: the topics the conversations had are not there (the other windows see it in a moment: Watch).
+        if (Pairing is { } before && before.ChatId != pairing.ChatId)
+            Drop();
         _store.Set(PairingKey, "Telegram group", JsonSerializer.Serialize(pairing));
         _store.Delete(CodeKey);
         await bot.SendMessageAsync(message.Chat.Id, message.IsTopicMessage ? message.ThreadId : null,
             L.F("Karvon Studio is paired with this group, and hears {0} alone here. Each conversation gets a topic of its own; a message in General begins a new one.", Html(from.Display)));
         Changed?.Invoke();
+        return true;
     }
 
     async Task OnButtonAsync(TelegramBot bot, TelegramCallback callback)
@@ -614,18 +648,18 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         }
         if (callback.Data is not { Length: > 2 } data || data[1] != ':' || !_asks.TryGetValue(data[2..], out var ask) || ask.Done)
         {
-            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."));
+            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."), alert: true);
             return;
         }
         if (!Approves() || !IsOn())
         {
-            await bot.AnswerCallbackAsync(callback.Id, L.T("This one is answered in Karvon."));
+            await bot.AnswerCallbackAsync(callback.Id, L.T("This one is answered in Karvon."), alert: true);
             return;
         }
         // Karvon warns about it: allowed once, never for the session.
         if (data[0] == 's' && (ask.Request.Warned || !ask.Request.CanAllowForSession))
         {
-            await bot.AnswerCallbackAsync(callback.Id, L.T("Allow it once, or deny it."));
+            await bot.AnswerCallbackAsync(callback.Id, L.T("Allow it once, or deny it."), alert: true);
             return;
         }
         var answer = data[0] switch { 'a' => RemoteAnswer.Allow, 's' => RemoteAnswer.AllowForSession, _ => RemoteAnswer.Deny };
@@ -643,7 +677,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         else
         {
             ask.Outcome = null;
-            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."));
+            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."), alert: true);
         }
     }
 
@@ -752,7 +786,13 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     public void Observe(IRemoteHost host, IAgentSession session, string kind, ClaudeEvent ev)
     {
         if (!IsActive)
+        {
+            // Nothing is told; but a session that ended is no conversation of a topic any more.
+            if (ev is ClaudeExited)
+                lock (_lock)
+                    _chats.RemoveAll(c => c.Session == session);
             return;
+        }
         var chat = ChatOf(host, session, kind);
         lock (_lock)
         {
@@ -1053,6 +1093,11 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             LinkSecret();
         if (changed)
             Changed?.Invoke();
+        var active = IsActive;
+        var began = active && !_wasActive;
+        _wasActive = active;
+        if (began)
+            Activated?.Invoke();
     }
 
     /// <summary>What it knew of the bot's group (its conversations' topics, their questions), dropped: the bot or the group is another now.</summary>
@@ -1064,6 +1109,7 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         lock (_lock)
             _chats.Clear();
         _problem = null;
+        _wasActive = false;
         Announce();
     }
 
@@ -1085,8 +1131,17 @@ public sealed partial class TelegramRemote : IAsyncDisposable
         foreach (var (chat, html) in due)
             Enqueue(chat, async (bot, pairing) =>
             {
-                if (chat.Running && chat.StatusId is { } id)
+                if (!chat.Running || chat.StatusId is not { } id)
+                    return;
+                try
+                {
                     await bot.EditMessageAsync(pairing.ChatId, id, html);
+                }
+                catch (TelegramException ex) when (ex.Code == 400 && ex.Message.Contains("not found", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Deleted there: the turn's answer comes all the same.
+                    chat.StatusId = null;
+                }
             });
     }
 
@@ -1119,24 +1174,40 @@ public sealed partial class TelegramRemote : IAsyncDisposable
     {
         var name = $"{chat.Host.AgentName} · {Path.GetFileName(chat.Host.Folder.TrimEnd('/', '\\'))}" + (chat.Title.Length > 0 ? " · " + chat.Title : "");
         name = Redaction.Text(name);
+        chat.SessionId ??= chat.Session.SessionId;
+        // It has one already (its session said who it is while nothing was told here).
+        if (chat.ThreadId is null && chat.SessionId is { } known && Topics().TryGetValue(known, out var kept))
+        {
+            chat.ThreadId = kept.Thread;
+            chat.Named = true;
+            Announce();
+        }
         if (chat.ThreadId is { } thread)
         {
             if (!chat.Named && chat.Title.Length > 0)
             {
                 chat.Named = true;
-                await bot.RenameTopicAsync(pairing.ChatId, thread, name);
+                try
+                {
+                    await bot.RenameTopicAsync(pairing.ChatId, thread, name);
+                }
+                catch (TelegramException ex) when (!IsTopicGone(ex))
+                {
+                    // Its name alone: what is to be said there is said all the same.
+                }
             }
             return;
         }
         chat.ThreadId = await bot.CreateTopicAsync(pairing.ChatId, name);
         chat.Named = chat.Title.Length > 0;
-        if ((chat.SessionId ?? chat.Session.SessionId) is { } id)
-        {
-            chat.SessionId = id;
+        if (chat.SessionId is { } id)
             Remember(id, chat.ThreadId.Value, chat.Kind, chat.Host.Folder);
-        }
         Announce();
     }
+
+    /// <summary>The topic was deleted in Telegram.</summary>
+    static bool IsTopicGone(TelegramException ex) => ex.Code == 400 && (ex.Message.Contains("thread not found", StringComparison.OrdinalIgnoreCase)
+        || ex.Message.Contains("TOPIC_DELETED", StringComparison.OrdinalIgnoreCase) || ex.Message.Contains("TOPIC_ID_INVALID", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Telegram told in the chat's order, by this window's bot; what goes wrong is shown in Settings.</summary>
     void Enqueue(Chat chat, Func<TelegramBot, RemotePairing, Task> work)
@@ -1145,7 +1216,21 @@ public sealed partial class TelegramRemote : IAsyncDisposable
             return;
         var bot = Bot(token);
         lock (_lock)
-            chat.Queue = chat.Queue.ContinueWith(_ => Run(() => work(bot, pairing)), TaskScheduler.Default).Unwrap();
+            chat.Queue = chat.Queue.ContinueWith(_ => Run(async () =>
+            {
+                try
+                {
+                    await work(bot, pairing);
+                }
+                catch (TelegramException ex) when (IsTopicGone(ex) && chat.ThreadId is not null)
+                {
+                    // Said again, in another topic: else nothing of this conversation would come any more.
+                    if (chat.SessionId is { } id)
+                        Forget(id);
+                    chat.ThreadId = chat.StatusId = null;
+                    await work(bot, pairing);
+                }
+            }), TaskScheduler.Default).Unwrap();
     }
 
     async Task Run(Func<Task> work)
@@ -1163,14 +1248,16 @@ public sealed partial class TelegramRemote : IAsyncDisposable
 
     // ---- The topics, by conversation --------------------------------------------------------------------------------
 
-    /// <summary>A conversation's topic, of an agent panel's kind, in a folder.</summary>
-    public sealed record Topic(int Thread, string Kind, string? Folder = null);
+    /// <summary>A conversation's topic, of an agent panel's kind, in a folder, in a group (0: kept before the group was).</summary>
+    public sealed record Topic(int Thread, string Kind, string? Folder = null, long Chat = 0);
 
+    /// <summary>The topics in the group it is paired with: the same group paired again has the ones it had.</summary>
     Dictionary<string, Topic> Topics()
     {
         try
         {
-            return _store.Get(TopicsKey) is { } json ? JsonSerializer.Deserialize<Dictionary<string, Topic>>(json) ?? [] : [];
+            return Pairing is { } pairing && _store.Get(TopicsKey) is { } json && JsonSerializer.Deserialize<Dictionary<string, Topic>>(json) is { } all
+                ? all.Where(t => t.Value.Chat == 0 || t.Value.Chat == pairing.ChatId).ToDictionary() : [];
         }
         catch (JsonException)
         {
@@ -1180,16 +1267,22 @@ public sealed partial class TelegramRemote : IAsyncDisposable
 
     void Remember(string sessionId, int thread, string kind, string folder)
     {
-        var topics = Topics();
-        topics[sessionId] = new Topic(thread, kind, Folder(folder));
-        _store.Set(TopicsKey, "Telegram topics", JsonSerializer.Serialize(topics));
+        lock (_lock)
+        {
+            var topics = Topics();
+            topics[sessionId] = new Topic(thread, kind, Folder(folder), Pairing?.ChatId ?? 0);
+            _store.Set(TopicsKey, "Telegram topics", JsonSerializer.Serialize(topics));
+        }
     }
 
     void Forget(string sessionId)
     {
-        var topics = Topics();
-        if (topics.Remove(sessionId))
-            _store.Set(TopicsKey, "Telegram topics", JsonSerializer.Serialize(topics));
+        lock (_lock)
+        {
+            var topics = Topics();
+            if (topics.Remove(sessionId))
+                _store.Set(TopicsKey, "Telegram topics", JsonSerializer.Serialize(topics));
+        }
     }
 
     // ---- Text ---------------------------------------------------------------------------------------------------

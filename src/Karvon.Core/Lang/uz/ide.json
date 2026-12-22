@@ -2872,5 +2872,7 @@
   "Copied": "Nusxalandi",
   "Publish Branch": "Branch’ni publish qilish",
   "Not published": "Publish qilinmagan",
-  "Not published: {0}": "Publish qilinmagan: {0}"
+  "Not published: {0}": "Publish qilinmagan: {0}",
+  "Unlock the Vault...": "Vault qulfini ochish...",
+  "Waiting for it to be sent… Until then Karvon stays paired with “{0}”.": "Yuborilishi kutilmoqda… Ungacha Karvon “{0}” bilan bog‘langan holda qoladi."
 }

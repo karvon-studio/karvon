@@ -3194,5 +3194,7 @@
   "Copy Info": "Копировать сведения",
   "Publish Branch": "Опубликовать ветку",
   "Not published": "Не опубликована",
-  "Not published: {0}": "Не опубликованы: {0}"
+  "Not published: {0}": "Не опубликованы: {0}",
+  "Unlock the Vault...": "Разблокировать хранилище...",
+  "Waiting for it to be sent… Until then Karvon stays paired with “{0}”.": "Ожидание отправки… До этого Karvon остаётся связан с «{0}»."
 }

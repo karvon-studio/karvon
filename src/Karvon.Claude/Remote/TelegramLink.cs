@@ -48,6 +48,13 @@ public sealed partial class TelegramRemote
     readonly Dictionary<string, Func<string>> _folders = [];
     Peer? _link;
     string? _announced;
+    Task _announcing = Task.CompletedTask;
+
+    /// <summary>When the window that polls was last lost (it closed): another takes the bot over in a moment.</summary>
+    DateTime _linkLost;
+
+    /// <summary>When this window took the bot.</summary>
+    DateTime _owned;
 
     /// <summary>Another window polls the bot, and this one gets what is its own from it.</summary>
     public bool IsLinked => _link is not null;
@@ -115,6 +122,7 @@ public sealed partial class TelegramRemote
 
     async Task OwnAsync(CancellationToken cancel)
     {
+        _owned = DateTime.UtcNow;
         using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         Task serving = Task.CompletedTask;
         try
@@ -218,8 +226,15 @@ public sealed partial class TelegramRemote
         if (update.Callback is { Data: { Length: > 2 } data } callback && callback.From.Id == pairing.UserId
             && data.Split(':') is [_, var key, ..] && !_asks.ContainsKey(key))
         {
-            lock (_lock)
-                to = _peers.FirstOrDefault(p => p.Keys.Contains(key));
+            // This window took the bot over a moment ago: the one whose question it is may not have reached it yet.
+            while (true)
+            {
+                lock (_lock)
+                    to = _peers.FirstOrDefault(p => p.Keys.Contains(key));
+                if (to is not null || DateTime.UtcNow - _owned > HandOver || _polling is not { IsCancellationRequested: false })
+                    break;
+                await Task.Delay(200);
+            }
         }
         else if (update.Message is { IsTopicMessage: true, ThreadId: { } thread } message && message.From?.Id == pairing.UserId && message.Chat.Id == pairing.ChatId)
         {
@@ -303,6 +318,7 @@ public sealed partial class TelegramRemote
         {
             if (link is not null)
             {
+                _linkLost = DateTime.UtcNow;
                 _link = null;
                 Changed?.Invoke();
             }
@@ -314,29 +330,33 @@ public sealed partial class TelegramRemote
     {
         if (_link is not { } link)
             return;
-        JsonObject own;
         lock (_lock)
-            own = new JsonObject
+        {
+            var own = new JsonObject
             {
                 ["t"] = "own",
                 ["threads"] = new JsonArray([.. _chats.Select(c => c.ThreadId).OfType<int>().Distinct().Select(t => (JsonNode)t)]),
                 ["keys"] = new JsonArray([.. _asks.Keys.Select(k => (JsonNode)k)]),
                 ["folders"] = new JsonArray([.. _folders.Values.Select(f => (JsonNode)Folder(f())).DistinctBy(n => n.GetValue<string>())]),
             };
-        var text = own.ToJsonString();
-        if (text == _announced)
-            return;
-        _announced = text;
-        _ = Task.Run(async () =>
+            var text = own.ToJsonString();
+            if (text == _announced)
+                return;
+            _announced = text;
+            // One after another: the last one said is what holds (an older one after it would lose a question's buttons).
+            _announcing = _announcing.ContinueWith(_ => SendOwnAsync(link, own), TaskScheduler.Default).Unwrap();
+        }
+    }
+
+    static async Task SendOwnAsync(Peer link, JsonObject own)
+    {
+        try
         {
-            try
-            {
-                await link.SendAsync(own, CancellationToken.None);
-            }
-            catch (Exception ex) when (ex is IOException or ObjectDisposedException or SocketException)
-            {
-            }
-        });
+            await link.SendAsync(own, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or SocketException)
+        {
+        }
     }
 
     // ---- Both sides ---------------------------------------------------------------------------------------------------

@@ -71,12 +71,12 @@ public sealed partial class TelegramRemote
         var parts = data.Split(':');
         if (parts.Length != 3 || !_asks.TryGetValue(parts[1], out var ask) || ask.Done || ask.Request.Questions is not { } questions || ask.Current >= questions.Count)
         {
-            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."));
+            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."), alert: true);
             return;
         }
         if (!Approves() || !IsOn())
         {
-            await bot.AnswerCallbackAsync(callback.Id, L.T("This one is answered in Karvon."));
+            await bot.AnswerCallbackAsync(callback.Id, L.T("This one is answered in Karvon."), alert: true);
             return;
         }
         var question = questions[ask.Current];
@@ -84,7 +84,7 @@ public sealed partial class TelegramRemote
         {
             if (ask.Picked.Count == 0)
             {
-                await bot.AnswerCallbackAsync(callback.Id, L.T("Tick one at least."));
+                await bot.AnswerCallbackAsync(callback.Id, L.T("Tick one at least."), alert: true);
                 return;
             }
             await bot.AnswerCallbackAsync(callback.Id);
@@ -93,7 +93,7 @@ public sealed partial class TelegramRemote
         }
         if (!int.TryParse(parts[2], out var index) || index < 0 || index >= question.Options.Count)
         {
-            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."));
+            await bot.AnswerCallbackAsync(callback.Id, L.T("It does not wait any more."), alert: true);
             return;
         }
         if (question.MultiSelect)

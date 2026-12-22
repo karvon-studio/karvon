@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Avalonia.Threading;
 using Karvon.Claude;
 using Karvon.Claude.Remote;
 using Karvon.Claude.Tools;
@@ -14,7 +15,42 @@ namespace Karvon.ViewModels;
 public partial class ClaudeViewModel : IRemoteHost
 {
     /// <summary>Telegram, when the panel's conversations are shown there.</summary>
-    public TelegramRemote? Remote { get; set; }
+    public TelegramRemote? Remote
+    {
+        get;
+        set
+        {
+            if (field is { } before)
+                before.Activated -= AskAgain;
+            field = value;
+            if (value is not null)
+                value.Activated += AskAgain;
+        }
+    }
+
+    /// <summary>Telegram is on (again): the questions that wait for the user are asked there, the ones in the background too.</summary>
+    void AskAgain() => Dispatcher.UIThread.Post(() =>
+    {
+        foreach (var request in Pending(Items).ToList())
+            ReportAsk(_session, request);
+        foreach (var conversation in _background.ToList())
+            foreach (var request in Pending(conversation).ToList())
+                ReportAsk(conversation.Session, request);
+    });
+
+    /// <summary>The questions whose cards wait for their answer.</summary>
+    static IEnumerable<ClaudePermissionRequest> Pending(IEnumerable<ChatItem> items) => items.Select(i => i switch
+    {
+        PermissionChatItem { IsPending: true } permission => permission.Request,
+        QuestionChatItem { IsPending: true } question => question.Request,
+        PlanChatItem { IsPending: true } plan => plan.Request,
+        _ => null,
+    }).OfType<ClaudePermissionRequest>();
+
+    /// <summary>The questions of a conversation in the background: those it was left with, and those asked since.</summary>
+    static IEnumerable<ClaudePermissionRequest> Pending(BackgroundConversation conversation) =>
+        Pending(conversation.Items).Concat(conversation.Events.OfType<ClaudePermissionRequest>())
+            .Where(r => !conversation.Events.OfType<ClaudePermissionCancelled>().Any(c => c.RequestId == r.RequestId));
 
     /// <summary>Which panel it is for Telegram ("claude", "agents"): a topic's conversation is opened again in its own.</summary>
     public string RemoteKind { get; set; } = "claude";
@@ -24,7 +60,7 @@ public partial class ClaudeViewModel : IRemoteHost
     /// <summary>What a conversation did, told to Telegram; and a question it asks, as its card says it.</summary>
     void Report(IAgentSession session, ClaudeEvent ev)
     {
-        if (Remote is not { IsActive: true } remote)
+        if (Remote is not { } remote)
             return;
         remote.Observe(this, session, RemoteKind, ev);
         if (ev is ClaudePermissionRequest request)
@@ -99,6 +135,8 @@ public partial class ClaudeViewModel : IRemoteHost
         if (WaitingInBackground(requestId) is not var (conversation, request))
             return false;
         var outcome = answer == RemoteAnswer.Deny ? "Denied from Telegram" : "Allowed from Telegram";
+        if (answer != RemoteAnswer.Deny)
+            Approved(request);
         if (_asks.TryRemove(requestId, out var asked))
             asked.TrySetResult(answer != RemoteAnswer.Deny);
         else
@@ -149,17 +187,15 @@ public partial class ClaudeViewModel : IRemoteHost
 
     /// <summary>The conversation in the background whose question this is, while it waits for its answer.</summary>
     (BackgroundConversation Conversation, ClaudePermissionRequest Request)? WaitingInBackground(string requestId) =>
-        _background.FirstOrDefault(b => b.Events.OfType<ClaudePermissionRequest>().Any(r => r.RequestId == requestId)
-            && !b.Events.OfType<ClaudePermissionCancelled>().Any(c => c.RequestId == requestId)) is { } conversation
-            ? (conversation, conversation.Events.OfType<ClaudePermissionRequest>().First(r => r.RequestId == requestId))
+        _background.FirstOrDefault(b => Pending(b).Any(r => r.RequestId == requestId)) is { } conversation
+            ? (conversation, Pending(conversation).First(r => r.RequestId == requestId))
             : null;
 
     /// <summary>Its card closed when it is shown again, saying how it was answered.</summary>
     void AnsweredInBackground(BackgroundConversation conversation, string requestId, string outcome)
     {
         conversation.Events.Add(new ClaudePermissionCancelled(requestId, outcome));
-        conversation.IsWaiting = conversation.Events.OfType<ClaudePermissionRequest>()
-            .Any(r => !conversation.Events.OfType<ClaudePermissionCancelled>().Any(c => c.RequestId == r.RequestId));
+        conversation.IsWaiting = Pending(conversation).Any();
         BackgroundChanged();
     }
 
