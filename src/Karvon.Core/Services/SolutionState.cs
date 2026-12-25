@@ -51,6 +51,9 @@ public sealed class SolutionState
     /// <summary>Per-file remembered encodings in this solution (relative paths on disk, full paths in memory).</summary>
     public Dictionary<string, string> FileEncodings { get; set; } = [];
 
+    /// <summary>The workspace's other folders, added beside the solution's own (File > Add Folder to Workspace), until removed.</summary>
+    public List<string> WorkspaceFolders { get; set; } = [];
+
     /// <summary>Before modules: the Claude Code conversation that was open. Read once, into <see cref="Modules"/>.</summary>
     public string? ClaudeConversation { get; set; }
 
@@ -165,6 +168,7 @@ public sealed class SolutionState
         ExpandedNodes = ExpandedNodes.Select(n => Convert(n)!).ToList();
         SelectedNode = Convert(SelectedNode);
         StartWith = StartWith.Select(p => Convert(p)!).ToList();
+        WorkspaceFolders = WorkspaceFolders.Select(p => Convert(p)!).ToList();
         return this;
     }
 }

@@ -26,6 +26,16 @@ public interface IWorkbench
     /// <summary>The open solution's folder, or null.</summary>
     string? Workspace { get; }
 
+    /// <summary>The workspace's other folders, added beside the solution's own (File > Add Folder to Workspace).</summary>
+    IReadOnlyList<string> WorkspaceFolders => [];
+
+    /// <summary>A folder was added to the workspace or removed from it.</summary>
+    event Action? WorkspaceFoldersChanged
+    {
+        add { }
+        remove { }
+    }
+
     /// <summary>The open solution (or folder) and its projects, or null.</summary>
     SolutionInfo? Solution { get; }
 

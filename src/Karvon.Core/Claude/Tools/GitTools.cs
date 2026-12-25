@@ -15,18 +15,21 @@ namespace Karvon.Claude.Tools;
 /// </summary>
 public static class GitClaudeTools
 {
-    public static IEnumerable<IClaudeTool> Create(Func<string?> workspace) =>
+    /// <param name="folders">The workspace's other folders (added beside the solution's own), whose repositories repo may name too.</param>
+    public static IEnumerable<IClaudeTool> Create(Func<string?> workspace, Func<IReadOnlyList<string>>? folders = null) => Tools(workspace, folders ?? (() => []));
+
+    static IEnumerable<IClaudeTool> Tools(Func<string?> workspace, Func<IReadOnlyList<string>> others) =>
     [
-        new GitStatusTool(workspace),
-        new GitDiffTool(workspace),
-        new GitLogTool(workspace),
-        new GitShowTool(workspace),
-        new GitCommitTool(workspace),
-        new GitBranchTool(workspace),
-        new GitMergeTool(workspace),
-        new GitFetchTool(workspace),
-        new GitPullTool(workspace),
-        new GitPushTool(workspace),
+        new GitStatusTool(workspace, others),
+        new GitDiffTool(workspace, others),
+        new GitLogTool(workspace, others),
+        new GitShowTool(workspace, others),
+        new GitCommitTool(workspace, others),
+        new GitBranchTool(workspace, others),
+        new GitMergeTool(workspace, others),
+        new GitFetchTool(workspace, others),
+        new GitPullTool(workspace, others),
+        new GitPushTool(workspace, others),
     ];
 
     /// <summary>The shell's git that writes or reaches a remote, which these tools do.</summary>
@@ -39,7 +42,7 @@ public static class GitClaudeTools
     ];
 }
 
-abstract class GitTool(Func<string?> workspace) : IClaudeTool
+abstract class GitTool(Func<string?> workspace, Func<IReadOnlyList<string>> others) : IClaudeTool
 {
     const int MaxOutput = 60_000;
 
@@ -58,7 +61,7 @@ abstract class GitTool(Func<string?> workspace) : IClaudeTool
             ((JsonObject)schema["properties"]!)["repo"] = new JsonObject
             {
                 ["type"] = "string",
-                ["description"] = "The repository, when the folder open in Karvon holds several: its folder, relative to that one (bek-os) or a full path in it.",
+                ["description"] = "The repository, when the workspace holds several: its folder, relative to the folder open in Karvon (bek-os, ../other) or a full path, in it or in a folder added to the workspace.",
             };
             return schema;
         }
@@ -80,16 +83,17 @@ abstract class GitTool(Func<string?> workspace) : IClaudeTool
         if (Str(input, "repo") is { Length: > 0 } repo)
         {
             var path = System.IO.Path.GetFullPath(System.IO.Path.IsPathRooted(repo) ? repo : System.IO.Path.Combine(folder, repo));
-            if (!Karvon.Services.FilePaths.IsSameOrUnder(path, folder))
-                return ClaudeToolOutput.Error($"{repo} is not in the folder open in Karvon ({folder}).");
+            if (!others().Prepend(folder).Any(root => Karvon.Services.FilePaths.IsSameOrUnder(path, root)))
+                return ClaudeToolOutput.Error($"{repo} is not in the folder open in Karvon ({folder}), nor in one added to the workspace.");
             return await GitRepository.OpenAsync(path) is { } named
                 ? await RunAsync(named, input, cancellationToken)
                 : ClaudeToolOutput.Error($"{repo} is not in a git repository.");
         }
         if (await GitRepository.OpenAsync(folder) is { } repository)
             return await RunAsync(repository, input, cancellationToken);
-        // A folder of several repositories: which one is said with repo.
-        var nested = await Task.Run(() => GitRepository.Nested(folder), cancellationToken);
+        // A folder of several repositories: which one is said with repo (those of the workspace's other folders too).
+        var nested = await Task.Run(() => GitRepository.Nested(folder).Concat(others().Where(Directory.Exists)
+            .SelectMany(f => Directory.Exists(System.IO.Path.Combine(f, ".git")) || File.Exists(System.IO.Path.Combine(f, ".git")) ? [f, .. GitRepository.Nested(f)] : GitRepository.Nested(f))).ToList(), cancellationToken);
         return ClaudeToolOutput.Error(nested.Count == 0
             ? "The folder open in Karvon is not in a git repository."
             : "The folder open in Karvon holds several repositories: give the one to work on as repo ("
@@ -119,7 +123,7 @@ abstract class GitTool(Func<string?> workspace) : IClaudeTool
 }
 
 /// <summary><c>git_status</c>: the branch, its remote and the changed files.</summary>
-sealed class GitStatusTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitStatusTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_status";
 
@@ -145,7 +149,7 @@ sealed class GitStatusTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_diff</c>: the changes not staged, or the staged ones, of one path or all.</summary>
-sealed class GitDiffTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitDiffTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_diff";
 
@@ -184,7 +188,7 @@ sealed class GitDiffTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_log</c>: the latest commits, of one file when given.</summary>
-sealed class GitLogTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitLogTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_log";
 
@@ -225,7 +229,7 @@ sealed class GitLogTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_commit</c>: the given files (or every change) committed with the message; asked first.</summary>
-sealed class GitCommitTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitCommitTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_commit";
 
@@ -270,7 +274,7 @@ sealed class GitCommitTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_branch</c>: a branch made (and switched to), or another one switched to; asked first.</summary>
-sealed class GitBranchTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitBranchTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_branch";
 
@@ -318,7 +322,7 @@ sealed class GitBranchTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_show</c>: a commit whole (message, author, files, diff), or a file as it was at a revision.</summary>
-sealed class GitShowTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitShowTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_show";
 
@@ -355,7 +359,7 @@ sealed class GitShowTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_merge</c>: a branch merged into the current one (or a merge in conflict given up); asked first.</summary>
-sealed class GitMergeTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitMergeTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_merge";
 
@@ -404,7 +408,7 @@ sealed class GitMergeTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_fetch</c>: the remotes' branches fetched (nothing of the user's changes).</summary>
-sealed class GitFetchTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitFetchTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_fetch";
 
@@ -417,7 +421,7 @@ sealed class GitFetchTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_pull</c>: the remote branch's commits brought in (fast-forward only); asked first.</summary>
-sealed class GitPullTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitPullTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_pull";
 
@@ -430,7 +434,7 @@ sealed class GitPullTool(Func<string?> workspace) : GitTool(workspace)
 }
 
 /// <summary><c>git_push</c>: the branch's commits pushed (its remote branch made the first time); asked first, never forced.</summary>
-sealed class GitPushTool(Func<string?> workspace) : GitTool(workspace)
+sealed class GitPushTool(Func<string?> workspace, Func<IReadOnlyList<string>> folders) : GitTool(workspace, folders)
 {
     public override string Name => "git_push";
 

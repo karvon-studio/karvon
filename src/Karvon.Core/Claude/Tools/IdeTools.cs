@@ -31,7 +31,7 @@ public static class IdeClaudeTools
         new CodeDiagnosticsTool(vm),
         new FindInFilesTool(vm),
         .. CodeClaudeTools.Create(vm),
-        .. GitClaudeTools.Create(() => ((Karvon.Modules.IWorkbench)vm).Workspace),
+        .. GitClaudeTools.Create(() => ((Karvon.Modules.IWorkbench)vm).Workspace, () => vm.WorkspaceFolders),
         .. PackageClaudeTools.Create(() => ((Karvon.Modules.IWorkbench)vm).Workspace),
     ];
 
@@ -95,13 +95,13 @@ abstract class IdeTool(MainViewModel vm) : IClaudeTool
     internal static string RelativeOf(MainViewModel vm, string path) =>
         vm.SolutionDirectoryForClaude is { } dir && Services.FilePaths.IsUnder(path, dir) ? Path.GetRelativePath(dir, path).Replace('\\', '/') : path;
 
-    /// <summary>A file of the solution's folder, from a path relative to it (or absolute inside it).</summary>
+    /// <summary>A file of the workspace (the solution's folder or one added beside it), from a path relative to the solution's folder (or absolute).</summary>
     protected string FileOf(string path)
     {
         var dir = SolutionDirectory;
         var full = Path.GetFullPath(path, dir);
-        if (!Services.FilePaths.IsUnder(full, dir))
-            throw new InvalidOperationException($"{path} is not in the solution's folder.");
+        if (!Vm.WorkspaceRoots.Any(root => Services.FilePaths.IsUnder(full, root)))
+            throw new InvalidOperationException($"{path} is not in the solution's folder (nor in a folder added to the workspace).");
         return full;
     }
 }
@@ -148,7 +148,7 @@ sealed class RunBuildTool(MainViewModel vm) : IdeTool(vm)
 
     public override JsonObject InputSchema => Schema("""
         {"type":"object","properties":{
-          "project":{"type":"string","description":"A project's name, or a solution or project path relative to the solution's folder; default the solution."},
+          "project":{"type":"string","description":"A project's name, or a solution or project path relative to the solution's folder (one of a folder added to the workspace too: ../other/Other.sln); default the solution."},
           "verb":{"type":"string","enum":["build","rebuild","clean"],"description":"Default build."}}}
         """);
 
@@ -162,16 +162,17 @@ sealed class RunBuildTool(MainViewModel vm) : IdeTool(vm)
         _ = SolutionDirectory;
         if (Vm.IsBuildingForClaude)
             return ClaudeToolOutput.Error("Karvon is building or running tests already; wait for it, then call run_build again.");
-        if (Vm.IsFolderWorkspace)
+        string? target = null;
+        if (Str(input, "project") is { } project && (target = Vm.ProjectPathForClaude(project)) is null)
+            return ClaudeToolOutput.Error($"{project} is not a project of the solution, nor a solution or project file in its folder or in a folder added to the workspace.");
+        // A folder opened as it is builds by its build task; a solution or project of a folder added beside it, with dotnet.
+        if (Vm.IsFolderWorkspace && !Vm.IsWorkspaceFolderBuild(target))
         {
             if (Vm.BuildTask is null)
                 return ClaudeToolOutput.Error("The open folder has no build task: give .vscode/tasks.json one (group build), or package.json a build script.");
-            if (Str(input, "project") is not null || Verb(input) == "clean")
-                return ClaudeToolOutput.Error($"A folder builds by its build task ({Vm.BuildTask.Name}) only: call run_build without project and verb.");
+            if (target is not null || Verb(input) == "clean")
+                return ClaudeToolOutput.Error($"A folder builds by its build task ({Vm.BuildTask.Name}) only: call run_build without project and verb (or give a solution or project of a folder added to the workspace).");
         }
-        string? target = null;
-        if (Str(input, "project") is { } project && (target = Vm.ProjectPathForClaude(project)) is null)
-            return ClaudeToolOutput.Error($"{project} is not a project of the solution, nor a solution or project file in its folder.");
         var ok = await Vm.BuildForClaudeAsync(Verb(input), target);
         return new ClaudeToolOutput(BuildReport.Describe(Vm, warnings: false), !ok);
     }
@@ -259,8 +260,8 @@ sealed class RunTestsTool(MainViewModel vm) : IdeTool(vm)
     public override string Name => "run_tests";
 
     public override string Description =>
-        "Builds the open solution and runs its tests (xUnit, NUnit, MSTest; Vitest in a package that depends on it) in Karvon's Test "
-        + "Explorer; returns only the counts, then each failure with its message, stack trace and file:line (nothing to cut down with "
+        "Builds the open solution and runs its tests (xUnit, NUnit, MSTest; Vitest in a package that depends on it), with the .NET test "
+        + "projects of the folders added to the workspace, in Karvon's Test Explorer; returns only the counts, then each failure with its message, stack trace and file:line (nothing to cut down with "
         + "tail or grep). noBuild runs them as the last build left them (dotnet test --no-build); repeat runs the same tests again, "
         + "building once, and says which failed in some runs only (flaky). A folder opened as it is with no test framework Karvon knows "
         + "runs its test task (.vscode/tasks.json's test group, or package.json's test script) and returns whether it passed and its "
@@ -916,7 +917,7 @@ sealed class FindInFilesTool(MainViewModel vm) : IdeTool(vm)
     public override string Name => "find_in_files";
 
     public override string Description =>
-        "Searches the solution folder's text files (not build output or dependencies) for text or a regular expression; returns file:line:column: line.";
+        "Searches the workspace's text files (the solution's folder and the folders added beside it; not build output or dependencies) for text or a regular expression; returns file:line:column: line, relative to the solution's folder.";
 
     public override JsonObject InputSchema => Schema("""
         {"type":"object","properties":{
@@ -932,6 +933,8 @@ sealed class FindInFilesTool(MainViewModel vm) : IdeTool(vm)
     protected override async Task<ClaudeToolOutput> RunAsync(JsonElement input, CancellationToken cancellationToken)
     {
         var root = SolutionDirectory;
+        // The workspace's other folders too; their files said from the solution's folder (../other/file).
+        var roots = Vm.WorkspaceRoots.ToList();
         var query = Str(input, "query") ?? throw new InvalidOperationException("Give the text to find.");
         var limit = Int(input, "limit", 200, 1, 2000);
         Regex pattern;
@@ -946,9 +949,9 @@ sealed class FindInFilesTool(MainViewModel vm) : IdeTool(vm)
         }
         try
         {
-            var (hits, more) = await Task.Run(() => Search(root, pattern, limit, cancellationToken), cancellationToken);
+            var (hits, more) = await Task.Run(() => Search(roots, root, pattern, limit, cancellationToken), cancellationToken);
             var found = hits.Select(h => h.Split(':', 4)).Where(p => p.Length == 4)
-                .Select(p => new FoundText(Path.Combine(root, p[0]), int.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture), int.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture), p[3].TrimStart()))
+                .Select(p => new FoundText(Path.GetFullPath(Path.Combine(root, p[0])), int.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture), int.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture), p[3].TrimStart()))
                 .ToList();
             if (hits.Count == 0)
                 return new ClaudeToolOutput("No matches.") { Detail = found };
@@ -960,10 +963,10 @@ sealed class FindInFilesTool(MainViewModel vm) : IdeTool(vm)
         }
     }
 
-    static (List<string> Hits, bool More) Search(string root, Regex pattern, int limit, CancellationToken cancellationToken)
+    static (List<string> Hits, bool More) Search(IReadOnlyList<string> roots, string root, Regex pattern, int limit, CancellationToken cancellationToken)
     {
         var hits = new List<string>();
-        var folders = new Stack<string>([root]);
+        var folders = new Stack<string>(roots.Reverse());
         while (folders.Count > 0)
         {
             var folder = folders.Pop();

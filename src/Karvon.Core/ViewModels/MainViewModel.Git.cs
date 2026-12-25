@@ -121,7 +121,7 @@ public partial class MainViewModel
 
     async Task OpenGitAsync(SolutionInfo solution)
     {
-        foreach (var repository in await FindRepositoriesAsync(solution))
+        foreach (var repository in await FindRepositoriesAsync(solution, _workspaceFolders))
             GitRepositories.Add(new GitRepoItem(repository));
         _git = GitRepositories.FirstOrDefault()?.Repository;
         HasGit = _git is not null;
@@ -152,12 +152,35 @@ public partial class MainViewModel
         {
             GitOutput.Append(L.F("Not watching the repository for outside changes: {0}", ex.Message));
         }
+        // The workspace's other folders: each with the repository it is in.
+        foreach (var folder in _workspaceFolders.ToList())
+        {
+            try
+            {
+                var gitDir = RepositoryOf(folder)?.Repository.GitDir;
+                var watcher = await Task.Run(() => new GitWatcher(folder, gitDir, TimeSpan.FromMilliseconds(400)));
+                if (Solution != solution || _gitWatcher is null || !_workspaceFolders.Contains(folder))
+                {
+                    watcher.Dispose();
+                    continue;
+                }
+                watcher.Changed += (repository, files) => Dispatcher.UIThread.Post(() => _ = OnRepositoryChangedAsync(watcher, repository, files));
+                _folderWatchers.Add(watcher);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                GitOutput.Append(L.F("Not watching {0} for outside changes: {1}", folder, ex.Message));
+            }
+        }
     }
+
+    /// <summary>Those of the workspace's other folders.</summary>
+    readonly List<GitWatcher> _folderWatchers = [];
 
     /// <summary>A commit, checkout or edit made outside Karvon (e.g. in the terminal): follow it right away.</summary>
     async Task OnRepositoryChangedAsync(GitWatcher watcher, bool repository, IReadOnlyCollection<string> files)
     {
-        if (_gitWatcher != watcher)
+        if (_gitWatcher != watcher && !_folderWatchers.Contains(watcher))
             return;
         // The solution or a project file changed outside Solution Explorer (an editor, git, dotnet sln, Claude): read again.
         if (ChangesStructure(files))
@@ -176,7 +199,7 @@ public partial class MainViewModel
     /// Every repository of the solution, as Git Changes finds them: the one its folder is in, those in its folders (a
     /// few levels down), and those of projects linked from folders outside them.
     /// </summary>
-    static async Task<List<GitRepository>> FindRepositoriesAsync(SolutionInfo solution)
+    static async Task<List<GitRepository>> FindRepositoriesAsync(SolutionInfo solution, IReadOnlyList<string> folders)
     {
         var found = new List<GitRepository>();
         bool Known(string directory) => found.Any(r => Services.FilePaths.IsSameOrUnder(directory, r.Root));
@@ -196,6 +219,15 @@ public partial class MainViewModel
         foreach (var project in solution.Projects)
             if (!Known(project.Directory))
                 await AddAsync(project.Directory);
+        // The workspace's other folders: the repository each is in, and those in it.
+        foreach (var folder in folders.ToList())
+        {
+            if (!Known(folder))
+                await AddAsync(folder);
+            // Each a repository of its own (a .git of its own), inside another or not, as in the solution's folder.
+            foreach (var inside in await Task.Run(() => GitRepository.Nested(folder)))
+                await AddAsync(inside);
+        }
         return [.. found.Take(1), .. found.Skip(1).OrderBy(r => Path.GetFileName(r.Root), StringComparer.OrdinalIgnoreCase)];
     }
 
@@ -207,6 +239,9 @@ public partial class MainViewModel
     {
         _gitWatcher?.Dispose();
         _gitWatcher = null;
+        foreach (var watcher in _folderWatchers)
+            watcher.Dispose();
+        _folderWatchers.Clear();
         _git = null;
         GitRepositories.Clear();
         SelectedGitRepository = null;

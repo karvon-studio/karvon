@@ -115,6 +115,9 @@ public abstract class AgentPanelModule : KarvonModule
     {
         // The window's, not the panel's: a sign-in started elsewhere opens its page with the panel closed too.
         panel.Confirm = Workbench.ConfirmAsync;
+        // The workspace's other folders: the sessions reach them; one added or removed, the session starts again with it.
+        panel.WorkspaceFolders = () => Workbench.WorkspaceFolders;
+        Workbench.WorkspaceFoldersChanged += () => _ = panel.OnWorkspaceFoldersChangedAsync();
         panel.OpenUrlRequested += url =>
         {
             if (Uri.TryCreate(url, UriKind.Absolute, out _))

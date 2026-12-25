@@ -28,7 +28,10 @@ public partial class MainViewModel
     /// <summary>The last build's errors and warnings (not IntelliSense's).</summary>
     internal IReadOnlyList<ErrorItem> BuildErrorsForClaude => _buildErrors.ToList();
 
-    /// <summary>The project a name stands for (or the path of a solution or project in the solution's folder).</summary>
+    /// <summary>
+    /// The project a name stands for (or the path of a solution or project in the workspace: the solution's folder, or a folder
+    /// added beside it; relative to the solution's folder, ../other/Other.sln, or full).
+    /// </summary>
     internal string? ProjectPathForClaude(string name)
     {
         if (Solution is not { } solution)
@@ -36,9 +39,14 @@ public partial class MainViewModel
         if (solution.Projects.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } project)
             return project.FilePath;
         var path = Path.GetFullPath(name, solution.Directory);
-        return Services.FilePaths.IsUnder(path, solution.Directory) && File.Exists(path)
-            && Path.GetExtension(path) is ".sln" or ".slnx" or ".csproj" or ".fsproj" or ".vbproj" ? path : null;
+        return WorkspaceRoots.Any(root => Services.FilePaths.IsUnder(path, root)) && File.Exists(path) && IsDotNetBuildFile(path) ? path : null;
     }
+
+    static bool IsDotNetBuildFile(string path) => Path.GetExtension(path).ToLowerInvariant() is ".sln" or ".slnx" or ".csproj" or ".fsproj" or ".vbproj";
+
+    /// <summary>A solution or project of a folder added to the workspace (not the solution's own folder): built as it is, in its folder.</summary>
+    internal bool IsWorkspaceFolderBuild(string? target) =>
+        target is not null && IsDotNetBuildFile(target) && _workspaceFolders.Any(f => Services.FilePaths.IsUnder(target, f));
 
     /// <summary>A folder's test task, run as Run All Tests runs it: its exit code (-1 when it did not run).</summary>
     internal async Task<int> RunTestTaskForClaudeAsync(Modules.WorkspaceTask task)

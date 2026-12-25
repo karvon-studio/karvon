@@ -67,6 +67,9 @@ public partial class ExplorerNode : ObservableObject
     /// <summary>The root of a folder opened as it is (Open Folder): it holds that folder's files, as a folder does.</summary>
     public bool IsFolderRoot { get; init; }
 
+    /// <summary>A folder added to the workspace beside the solution's own (a root of Solution Explorer of its own).</summary>
+    public bool IsWorkspaceFolder { get; init; }
+
     /// <summary>A file listed in the solution (in a solution folder) rather than found in a project's folder.</summary>
     public bool IsSolutionItem => Kind == NodeKind.File && SolutionFolder is not null;
     public ObservableCollection<ExplorerNode> Children { get; } = [];

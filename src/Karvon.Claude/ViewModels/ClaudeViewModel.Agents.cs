@@ -176,7 +176,7 @@ public sealed partial class ClaudeViewModel
         await StopSessionAsync();
         var session = await backend.StartAsync(new AgentStartOptions(CliPath!, cwd, SelectedModel?.Value, PermissionMode, _resumeId, Tools,
             _settings.ClaudeKeepSecretsAway, WorkspaceTrust.IsTrusted(_settings.TrustedFolders, cwd), Path.Combine(Settings.ConfigDirectory, "audit"), Effort,
-            AgentTranscripts.Folder(AgentsDirectory, cwd), _settings.SandboxFor(cwd)));
+            AgentTranscripts.Folder(AgentsDirectory, cwd), _settings.SandboxFor(cwd, workspaceFolders: WorkspaceFolders())));
         if (_settings.StrictSandbox && backend is not ModelBackend)
             Items.Add(new NoticeChatItem(L.F("Karvon's strict sandbox does not hold {0}: it runs its commands itself (in its own sandbox, if it has one).", backend.Name), isError: true));
         else if (_settings.StrictSandbox && ProjectSandbox.Problem() is { } problem)

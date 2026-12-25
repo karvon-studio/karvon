@@ -383,6 +383,7 @@ public partial class MainViewModel : ObservableObject
             try
             {
                 RestoreSolutionState(solution, _state);
+                RestoreWorkspaceFolders(_state);
             }
             finally
             {
@@ -449,6 +450,7 @@ public partial class MainViewModel : ObservableObject
         ActiveDocument = null;
         await StopModuleLanguageServersAsync();
         ExplorerRoots.Clear();
+        _workspaceFolders.Clear();
         StartupProjects.Clear();
         LaunchProfiles.Clear();
         ClearBuildErrors();
@@ -1029,6 +1031,11 @@ public partial class MainViewModel : ObservableObject
     {
         if (Solution is not { } solution || IsBuilding)
             return false;
+        // A solution or project of a folder added to the workspace: built as that solution is, in its own folder (not on the
+        // workspace's other machine, whose files these are not).
+        var added = IsWorkspaceFolderBuild(target);
+        if (added)
+            solution = new SolutionInfo { FilePath = target!, Projects = [], Root = new Workspace.ExplorerNode(Workspace.NodeKind.Solution, Path.GetFileName(target!), target) };
         if (solution.IsFolder)
         {
             if (verb is "build" or "rebuild" && BuildTask is { } task)
@@ -1060,7 +1067,7 @@ public partial class MainViewModel : ObservableObject
         {
             // On the workspace's machine when it has one (what changed here sent there first).
             var (program, arguments) = (command.Program, command.Arguments);
-            if (Remote is { } remote)
+            if (Remote is { } remote && !added)
             {
                 await remote.FlushAsync();
                 var there = remote.Run(new Karvon.Modules.WorkspaceTask(title, Karvon.Modules.WorkspaceTaskKind.Build, program, arguments, solution.Directory));
@@ -1211,10 +1218,12 @@ public partial class MainViewModel : ObservableObject
             return;
         SetStatus(L.F("Find all \"{0}\"...", text), StatusKind.Busy);
         var encodingPreferences = EncodingPreferences();
+        // The workspace's other folders too.
+        var roots = WorkspaceRoots;
         var hits = await Task.Run(() =>
         {
             var results = new List<FindResultItem>();
-            foreach (var file in Directory.EnumerateFiles(solution.Directory, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
+            foreach (var file in roots.SelectMany(root => Directory.EnumerateFiles(root, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })))
             {
                 if (file.Contains("/bin/", StringComparison.Ordinal) || file.Contains("/obj/", StringComparison.Ordinal)
                     || file.Contains("/.", StringComparison.Ordinal) || file.Contains("/node_modules/", StringComparison.Ordinal)

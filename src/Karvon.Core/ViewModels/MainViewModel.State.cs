@@ -77,6 +77,7 @@ public partial class MainViewModel
 
     void CaptureSolutionState(SolutionState state)
     {
+        state.WorkspaceFolders = [.. _workspaceFolders];
         // In the order of their groups' tabs, so each group comes back as it was.
         state.Documents = AllGroups.SelectMany(g => g.Tabs).OfType<DocumentViewModel>().Select(d =>
         {

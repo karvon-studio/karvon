@@ -925,6 +925,15 @@ public partial class MainWindow : Window, IDialogService
                     placed[extra.After!] = control;
                 }
             }
+        // The workspace's folders: another added beside the solution's own, or this one taken out.
+        if (node.Kind == NodeKind.Solution || node.IsWorkspaceFolder)
+        {
+            if (items.Count > 0)
+                items.Add(new Separator());
+            items.Add(Item(L.T("Add Folder to Workspace..."), () => vm.AddFolderToWorkspaceCommand.Execute(null)));
+            if (node.IsWorkspaceFolder && path is not null)
+                items.Add(Item(L.T("Remove Folder from Workspace"), () => _ = vm.RemoveWorkspaceFolderAsync(path)));
+        }
         if (folder is not null)
         {
             if (items.Count > 0)

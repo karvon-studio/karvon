@@ -255,7 +255,7 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                 _settings.ClaudeKeepSecretsAway, _settings.ClaudeSandbox, WorkspaceTrust.IsTrusted(_settings.TrustedFolders, cwd),
                 Path.Combine(Settings.ConfigDirectory, "audit"), _settings.ClaudeScanRequests,
                 _settings.SandboxFor(cwd, ClaudeSandbox.ShellSnapshots(SelectedAccount?.ConfigDirectory ?? ClaudeCli.ConfigDirectory),
-                    wsl is null ? null : [wsl.Unc(wsl.Home)]), wsl, _settings.ClaudeCompactWindow));
+                    wsl is null ? null : [wsl.Unc(wsl.Home)], WorkspaceFolders()), wsl, _settings.ClaudeCompactWindow, WorkspaceFolders()));
             session.Event += ev => Dispatcher.UIThread.Post(() => Handle(session, ev));
             _session = session;
             _sessionCwd = cwd;
@@ -851,6 +851,8 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                 _pendingModelCommand = null;
                 if (live)
                     ContinueAfterLimit(result);
+                if (live)
+                    Avalonia.Threading.Dispatcher.UIThread.Post(AfterTurnForFolders, Avalonia.Threading.DispatcherPriority.Background);
                 foreach (var tool in _tools.Values.Where(t => t.IsRunning))
                 {
                     tool.State = ToolState.Error;

@@ -24,21 +24,30 @@ sealed class DotNetTests(IWorkbench workbench, TestFrameworkStart start) : TestF
 
     public override bool CanDebug => true;
 
-    public override bool IsAvailable => workbench.Solution is { } solution && ProjectsOf(solution).Any(p => p.IsTestProject);
+    public override bool IsAvailable => workbench.Solution is { } solution && (ProjectsOf(solution).Any(p => p.IsTestProject) || FolderTestProjects().Any());
 
     /// <summary>A solution's projects; a folder's, those in it (it builds them as dotnet does, Debug).</summary>
     static IReadOnlyList<ProjectInfo> ProjectsOf(SolutionInfo solution) => solution.IsFolder ? DotNetFolder.Find(solution.Directory).Projects : solution.Projects;
+
+    /// <summary>The test projects of the folders added to the workspace beside the solution's own (each built as Karvon builds them, in the configuration chosen).</summary>
+    IEnumerable<ProjectInfo> FolderTestProjects() => workbench.WorkspaceFolders.SelectMany(f => DotNetFolder.Find(f).Projects).Where(p => p.IsTestProject);
 
     public override async Task<TestDiscovery> DiscoverAsync(CancellationToken ct)
     {
         if (workbench.Solution is not { } solution)
             return TestDiscovery.Failed("No solution is open.");
-        if (!await workbench.BuildAsync())
+        var own = ProjectsOf(solution).Where(p => p.IsTestProject).ToList();
+        var others = FolderTestProjects().ToList();
+        if (own.Count > 0 && !await workbench.BuildAsync())
             return TestDiscovery.Failed("Build failed; fix the errors to discover tests.");
+        // Those of the folders added to the workspace: each built (with what it references) as run_build builds it.
+        foreach (var project in others)
+            if (!await workbench.BuildAsync("build", project))
+                return TestDiscovery.Failed($"Build of {project.Name} failed; fix the errors to discover tests.");
         var assemblies = new List<string>();
         var built = new List<ProjectInfo>();
-        foreach (var project in ProjectsOf(solution).Where(p => p.IsTestProject))
-            if (await DotNetProjects.TargetPathAsync(project, solution.IsFolder ? "Debug" : workbench.Configuration) is { } dll && File.Exists(dll))
+        foreach (var (project, configuration) in own.Select(p => (p, solution.IsFolder ? "Debug" : workbench.Configuration)).Concat(others.Select(p => (p, workbench.Configuration))))
+            if (await DotNetProjects.TargetPathAsync(project, configuration) is { } dll && File.Exists(dll))
             {
                 assemblies.Add(dll);
                 built.Add(project);

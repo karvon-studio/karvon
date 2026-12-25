@@ -103,6 +103,12 @@ the `package.json` folders beside its projects (a frontend) in Solution Explorer
 its repository too (a backend's project opened with its frontend beside it); Start with the Solution on one runs its dev
 server beside the startup project, as VS's multiple startup projects do.
 
+**Add Folder to Workspace** (File, or the solution's menu in Solution Explorer): another folder beside the solution's own,
+as VS Code's workspaces, a root of Solution Explorer of its own. Git Changes has its repositories, Find in Files and
+Claude reach it (Claude Code's `--add-dir`, the sandbox's folders to change, `find_in_files`, `open_document`, git's
+`repo`), and it is kept with the solution in its `.vs` (state.json), opened again with it, until Remove Folder from
+Workspace on it.
+
 ## Build and run
 
 Build / Rebuild / Clean, Error List, launch profiles, Ctrl+F5; offers to trust the ASP.NET Core

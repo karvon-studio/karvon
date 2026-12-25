@@ -2901,5 +2901,15 @@
   "400K tokens": "400K token",
   "600K tokens": "600K token",
   "Karvon Studio's window stopped drawing": "Karvon Studio oynasi chizishdan to‘xtadi",
-  "Its graphics context failed. It opens again by itself, with the solution and its conversation, as soon as no file is unsaved and no agent is at work: Ctrl+Shift+S saves every file.": "Uning grafik konteksti ishdan chiqdi. Saqlanmagan fayl qolmagach va hech bir agent ishlamayotganda u yechim va suhbati bilan o‘zi qayta ochiladi: Ctrl+Shift+S barcha fayllarni saqlaydi."
+  "Its graphics context failed. It opens again by itself, with the solution and its conversation, as soon as no file is unsaved and no agent is at work: Ctrl+Shift+S saves every file.": "Uning grafik konteksti ishdan chiqdi. Saqlanmagan fayl qolmagach va hech bir agent ishlamayotganda u yechim va suhbati bilan o‘zi qayta ochiladi: Ctrl+Shift+S barcha fayllarni saqlaydi.",
+  "Add Folder to _Workspace...": "Papkani _ish maydoniga qo‘shish...",
+  "Add Folder to Workspace": "Papkani ish maydoniga qo‘shish",
+  "Add Folder to Workspace...": "Papkani ish maydoniga qo‘shish...",
+  "Remove Folder from Workspace": "Papkani ish maydonidan olib tashlash",
+  "Open a solution or a folder first.": "Avval yechim yoki papkani oching.",
+  "{0} is not a folder.": "{0} papka emas.",
+  "{0} is in the solution's folder already.": "{0} yechim papkasida allaqachon bor.",
+  "{0} holds the solution's folder: open it instead.": "{0} ichida yechim papkasi bor: o‘rniga uni oching.",
+  "{0} is in the workspace already.": "{0} ish maydonida allaqachon bor.",
+  "Not watching {0} for outside changes: {1}": "{0} tashqi o‘zgarishlar uchun kuzatilmayapti: {1}"
 }

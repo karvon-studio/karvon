@@ -134,8 +134,10 @@ public sealed class Settings
     public List<string> SandboxWriteFolders { get; set; } = [];
 
     /// <summary>The strict sandbox for a project in <paramref name="workspace"/>, when it is on.</summary>
-    public Karvon.Claude.ProjectSandbox? SandboxFor(string workspace, IEnumerable<string>? extraReadable = null, IEnumerable<string>? extraHidden = null) =>
-        StrictSandbox ? new Karvon.Claude.ProjectSandbox(workspace, SandboxReadFolders, SandboxWriteFolders, extraReadable: extraReadable, extraHidden: extraHidden) : null;
+    /// <param name="workspaceFolders">The workspace's other folders: the agents change them as the project's own.</param>
+    public Karvon.Claude.ProjectSandbox? SandboxFor(string workspace, IEnumerable<string>? extraReadable = null, IEnumerable<string>? extraHidden = null,
+        IEnumerable<string>? workspaceFolders = null) =>
+        StrictSandbox ? new Karvon.Claude.ProjectSandbox(workspace, SandboxReadFolders, SandboxWriteFolders.Concat(workspaceFolders ?? []), extraReadable: extraReadable, extraHidden: extraHidden) : null;
 
     /// <summary>
     /// What Claude Code sends the model goes through a gateway inside Karvon (its HTTPS proxy), which marks the

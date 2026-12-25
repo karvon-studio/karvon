@@ -54,6 +54,7 @@
         <MenuItem v:Loc.Header="_Open Project/Solution..." InputGesture="Ctrl+Shift+O" Command="{Binding OpenSolutionCommand}" />
         <MenuItem v:Loc.Header="Open F_ile..." InputGesture="Ctrl+O" Command="{Binding OpenFileCommand}" />
         <MenuItem v:Loc.Header="Open _Folder..." Command="{Binding OpenFolderCommand}" />
+        <MenuItem v:Loc.Header="Add Folder to _Workspace..." Command="{Binding AddFolderToWorkspaceCommand}" IsEnabled="{Binding HasSolution}" />
         <MenuItem v:Loc.Header="Clone _Repository..." Click="OnCloneRepository" />
         <MenuItem Name="RecentMenu" v:Loc.Header="Recent _Solutions" />
         <MenuItem v:Loc.Header="_Close Solution" Command="{Binding CloseSolutionCommand}" />

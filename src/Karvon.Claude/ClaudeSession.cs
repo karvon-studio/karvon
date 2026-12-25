@@ -22,7 +22,8 @@ public sealed record ClaudeStartOptions(
     bool Gateway = false,
     ProjectSandbox? Confine = null,
     ClaudeWsl.Target? Wsl = null,
-    int? CompactWindow = null);
+    int? CompactWindow = null,
+    IReadOnlyList<string>? AddDirectories = null);
 
 /// <summary>
 /// One running Claude Code CLI in headless streaming mode (the interface the Agent SDK uses): JSON lines on
@@ -189,6 +190,9 @@ public sealed class ClaudeSession : IAgentSession
             args.AddRange(["--model", model]);
         if (options.Resume is { Length: > 0 } resume)
             args.AddRange(["--resume", resume]);
+        // The workspace's other folders: Claude Code's tools reach them as the project's own.
+        foreach (var folder in options.AddDirectories ?? [])
+            args.AddRange(["--add-dir", options.Wsl is { } guest ? PathsOf(options, guest).ToGuest(folder) : folder]);
         // Its shell in Claude Code's sandbox: Karvon's strict one (the project alone), or the secrets out of its reach (beside
         // the user's own settings).
         // In WSL2 (Windows) they are as Linux has its paths.
@@ -219,7 +223,7 @@ public sealed class ClaudeSession : IAgentSession
 
     /// <summary>The paths between Karvon and Claude Code in WSL2: those under the project, the user's folder, Karvon's and the temporary folder go across.</summary>
     static WslPaths PathsOf(ClaudeStartOptions options, ClaudeWsl.Target wsl) => new(wsl,
-        [options.WorkingDirectory, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Karvon.Services.Settings.ConfigDirectory, Path.GetTempPath()]);
+        [options.WorkingDirectory, .. options.AddDirectories ?? [], Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Karvon.Services.Settings.ConfigDirectory, Path.GetTempPath()]);
 
     public static async Task<ClaudeSession> StartAsync(ClaudeStartOptions options, CancellationToken ct = default)
     {

@@ -3223,5 +3223,15 @@
   "400K tokens": "400K токенов",
   "600K tokens": "600K токенов",
   "Karvon Studio's window stopped drawing": "Окно Karvon Studio перестало отрисовываться",
-  "Its graphics context failed. It opens again by itself, with the solution and its conversation, as soon as no file is unsaved and no agent is at work: Ctrl+Shift+S saves every file.": "Его графический контекст отказал. Окно откроется заново само, с решением и его беседой, как только не останется несохранённых файлов и ни один агент не будет работать: Ctrl+Shift+S сохраняет все файлы."
+  "Its graphics context failed. It opens again by itself, with the solution and its conversation, as soon as no file is unsaved and no agent is at work: Ctrl+Shift+S saves every file.": "Его графический контекст отказал. Окно откроется заново само, с решением и его беседой, как только не останется несохранённых файлов и ни один агент не будет работать: Ctrl+Shift+S сохраняет все файлы.",
+  "Add Folder to _Workspace...": "Добавить папку в _рабочую область...",
+  "Add Folder to Workspace": "Добавить папку в рабочую область",
+  "Add Folder to Workspace...": "Добавить папку в рабочую область...",
+  "Remove Folder from Workspace": "Убрать папку из рабочей области",
+  "Open a solution or a folder first.": "Сначала откройте решение или папку.",
+  "{0} is not a folder.": "{0} не папка.",
+  "{0} is in the solution's folder already.": "{0} уже в папке решения.",
+  "{0} holds the solution's folder: open it instead.": "{0} содержит папку решения: откройте её вместо этого.",
+  "{0} is in the workspace already.": "{0} уже в рабочей области.",
+  "Not watching {0} for outside changes: {1}": "{0} не отслеживается на внешние изменения: {1}"
 }
