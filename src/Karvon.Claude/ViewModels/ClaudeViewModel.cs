@@ -852,7 +852,11 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
                 if (live)
                     ContinueAfterLimit(result);
                 if (live)
-                    Avalonia.Threading.Dispatcher.UIThread.Post(AfterTurnForFolders, Avalonia.Threading.DispatcherPriority.Background);
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        AfterTurnForFolders();
+                        AfterTurnForMessages();
+                    }, Avalonia.Threading.DispatcherPriority.Background);
                 foreach (var tool in _tools.Values.Where(t => t.IsRunning))
                 {
                     tool.State = ToolState.Error;

@@ -79,7 +79,7 @@ public abstract class AgentPanelModule : KarvonModule
     /// <summary>
     /// Karvon's tools for a session: the core's and those of the modules that are on (each module shows what its tools did).
     /// </summary>
-    public ClaudeToolServer ToolServer()
+    public ClaudeToolServer ToolServer(IEnumerable<IClaudeTool>? own = null)
     {
         var tools = Workbench.Modules.SelectMany(m => m.ClaudeTools().Select(t => (Module: m, Tool: t))).ToList();
         foreach (var (module, tool) in tools)
@@ -88,7 +88,7 @@ public abstract class AgentPanelModule : KarvonModule
         // (for the sessions started after).
         var settings = Workbench.Settings;
         var server = KarvonTools.Create([.. Workbench.ClaudeTools(), .. tools.Select(t => t.Tool),
-                new RunOutsideSandboxTool(() => Workbench.Workspace, () => settings.StrictSandbox)],
+                new RunOutsideSandboxTool(() => Workbench.Workspace, () => settings.StrictSandbox), .. own ?? []],
             [.. Karvon.Claude.Tools.IdeClaudeTools.ShellRules, .. Workbench.Modules.SelectMany(m => m.ClaudeShellRules())],
             () => settings.ClaudeKarvonToolsFirst);
         // The user's rules for them, as they are at each call.
@@ -98,11 +98,12 @@ public abstract class AgentPanelModule : KarvonModule
     }
 
     /// <summary>The panel's tool server, its calls shown as they run; null when the user keeps Karvon's tools from agents.</summary>
-    protected ClaudeToolServer? NewToolServer()
+    /// <param name="own">Tools of the panel's own besides (the agents' network's, which know the panel's agent).</param>
+    protected ClaudeToolServer? NewToolServer(IEnumerable<IClaudeTool>? own = null)
     {
         if (!Workbench.Settings.ClaudeKarvonTools)
             return null;
-        var server = ToolServer();
+        var server = ToolServer(own);
         server.Called += OnToolCalled;
         return server;
     }

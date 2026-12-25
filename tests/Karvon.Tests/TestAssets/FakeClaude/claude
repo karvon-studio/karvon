@@ -553,6 +553,10 @@ def turn(prompt, content, sent=None):
     if images:
         stream_text(f"I see {len(images)} image{'s' if len(images) != 1 else ''} ({images[0]['source']['media_type']}).")
         result("ok")
+    elif p.startswith("[a message from"):
+        # Another Karvon agent's message: taken, and answered in a line.
+        stream_text("Got the message.")
+        result("Got the message.")
     elif "hitlimit" in p:
         # What Claude Code says when the plan's 5-hour limit is used up: a message of its own, and a turn that failed.
         said = "You've hit your 5-hour limit · resets 7:20pm (Asia/Tashkent)"

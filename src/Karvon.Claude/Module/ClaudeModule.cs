@@ -143,13 +143,18 @@ public sealed class ClaudeModule : AgentPanelModule, IClaudeService
             await Remote.ForgetAsync();
     }
 
+    /// <summary>The panel's agent on the agents' network (<see cref="Network.AgentNetwork"/>), named by the folder open.</summary>
+    Network.AgentSeat? _seat;
+
     ClaudeViewModel Create()
     {
         var claude = new ClaudeViewModel(Workbench.Settings, WorkingDirectory, EditorContext, Files)
         {
-            Tools = NewToolServer(),
+            Tools = NewToolServer(Network.AgentTools.Create(() => _seat, Network.AgentNetwork.Shared)),
             McpServers = cwd => ExtraMcpServers?.Invoke(cwd),
         };
+        _seat = Network.AgentNetwork.Shared.Join(WorkingDirectory(), claude.ReceiveAgentMessageAsync);
+        Workbench.WorkspaceChanged += () => _seat?.MoveTo(WorkingDirectory());
         Wire(claude, ToolWindowId, "Claude Code", () => "Claude", "claude");
         claude.Remote = Remote;
         claude.RemoteKind = "claude";
@@ -201,6 +206,8 @@ public sealed class ClaudeModule : AgentPanelModule, IClaudeService
 
     public override async ValueTask DisposeAsync()
     {
+        _seat?.Leave();
+        _seat = null;
         if (_claude is { } claude)
             await claude.DisposeAsync();
     }

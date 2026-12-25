@@ -57,5 +57,7 @@ public static class KarvonTools
         new HashSet<string>(StringComparer.Ordinal)
         {
             "run_build", "run_tests", "code_map", "code_search", "code_symbols", "code_read_symbol", "code_references", "find_in_files",
+            // "Tell the other agent...": found at once, not behind a search.
+            "agents_list", "agent_send",
         };
 }

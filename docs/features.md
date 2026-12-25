@@ -587,6 +587,10 @@ For long work (Settings > Claude and Agents > Long work): a call not approved wi
 first) does not run and Claude is told to go on without it; a conversation the usage limit stopped is told to go on when
 the limit resets; and Claude Code can compact the conversation at a smaller context than its own (200K–600K tokens).
 Karvon's git tools take `repo` in a folder of several repositories.
+**The agents talk to each other**: each Karvon window's Claude is on a network of this computer's (a WebSocket on
+127.0.0.1, hosted by the first window, then by another when it closes; its key where only you read), named by its folder
+(`arche-agent_1`). "Tell the arche agent..." finds it (`agents_list`) and sends it the message (`agent_send`) once you
+allow it; it comes there as a prompt, said to be that agent's, after the turn at work, and its answer comes back the same way.
 Claude gets Karvon's own tools (`mcp__karvon__*`, an MCP server inside Karvon): the build and the tests (`run_build`,
 `build_errors`, `run_tests`, `test_failures`, `test_coverage`), running the app as Ctrl+F5 does (`app_control`: start, stop, restart,
 its URLs and output), the debugger where it stopped (`debug_state`, `debug_locals`, `debug_evaluate`,

@@ -52,7 +52,11 @@ public class ClaudeIdeToolsTests
 
         // The tools most sessions use are in the prompt from the start; the rest are behind Claude Code's tool search.
         var list = (await server.HandleAsync(JsonSerializer.SerializeToElement(new { jsonrpc = "2.0", id = 1, method = "tools/list" }), CancellationToken.None))["result"]!["tools"]!.AsArray();
-        Assert.Equal(KarvonTools.AlwaysLoaded.Order(), list.Where(t => t!["_meta"]?["anthropic/alwaysLoad"]?.GetValue<bool>() == true).Select(t => t!["name"]!.GetValue<string>()).Order());
+        var names = server.Tools.Select(t => t.Name).ToHashSet();
+        Assert.Equal(KarvonTools.AlwaysLoaded.Where(names.Contains).Order(), list.Where(t => t!["_meta"]?["anthropic/alwaysLoad"]?.GetValue<bool>() == true).Select(t => t!["name"]!.GetValue<string>()).Order());
+        // The panel's own server has the agents' network's too, in the prompt from the start.
+        Assert.Contains(ClaudeOf(vm).Claude.Tools!.Tools, t => t.Name == "agent_send");
+        Assert.Contains(ClaudeOf(vm).Claude.Tools!.Tools, t => t.Name == "agents_list");
 
         // The build, as Build > Build Solution, and its errors.
         Assert.Equal("No build has run since Karvon opened the solution; call run_build.", await Text(server, "build_errors", new { }));
