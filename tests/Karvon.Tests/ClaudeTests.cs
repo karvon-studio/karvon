@@ -334,6 +334,56 @@ public class ClaudeLinkTests
 public class ClaudeSessionTests
 {
     [Fact]
+    public async Task A_request_to_a_cli_that_is_ending_says_it_is_not_running_and_leaves_no_error_nobody_looked_at()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        List<Exception> unseen = [];
+        void Unseen(object? sender, UnobservedTaskExceptionEventArgs e)
+        {
+            // Other tests' tasks end here too: only this session's count.
+            if (e.Exception.ToString().Contains("Claude Code", StringComparison.Ordinal))
+                lock (unseen)
+                    unseen.Add(e.Exception);
+        }
+        TaskScheduler.UnobservedTaskException += Unseen;
+        try
+        {
+            await AskAnEndingSessionAsync(ct);
+
+            // What nobody looked at shows when the tasks are collected ("Something went wrong" in the status bar).
+            for (var i = 0; i < 5; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                await Task.Delay(50, ct);
+            }
+            lock (unseen)
+                Assert.Empty(unseen);
+        }
+        finally
+        {
+            TaskScheduler.UnobservedTaskException -= Unseen;
+        }
+    }
+
+    /// <summary>A request sent after the CLI closed its input, then its exit. Not inlined, so its tasks are collectable.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static async Task AskAnEndingSessionAsync(CancellationToken ct)
+    {
+        var (dir, _) = FakeClaude.Workspace();
+        await using var session = await ClaudeSession.StartAsync(new ClaudeStartOptions(FakeClaude.Executable, dir), ct);
+        var events = new ConcurrentQueue<ClaudeEvent>();
+        session.Event += events.Enqueue;
+        await session.SendUserMessageAsync("close your input");
+        await Eventually(() => events.OfType<ClaudeAssistant>().Any());
+        await Task.Delay(200, ct);
+
+        // Its input is closed: said as Claude Code not running (what the panel and Karvon's answers expect), not a broken pipe.
+        Assert.Equal("Claude Code is not running.", (await Assert.ThrowsAsync<InvalidOperationException>(() => session.SetModelAsync("sonnet"))).Message);
+        await Eventually(() => events.OfType<ClaudeExited>().Any());
+    }
+
+    [Fact]
     public async Task Runs_a_turn_with_a_permission_prompt()
     {
         var (dir, log) = FakeClaude.Workspace();

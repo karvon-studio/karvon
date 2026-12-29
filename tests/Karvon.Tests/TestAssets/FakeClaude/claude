@@ -829,6 +829,12 @@ def turn(prompt, content, sent=None):
         tool_result("toolu_background", "done" if allowed(decision) else "denied", not allowed(decision))
         stream_text("Finished in the background.")
         result("ok")
+    elif "close your input" in p:
+        # As Claude Code ending: its input closes first, and it exits a moment later.
+        stream_text("Closing")
+        os.close(0)
+        time.sleep(1.5)
+        sys.exit(3)
     elif "slow" in p:
         stream_text("Working on it")
         while True:

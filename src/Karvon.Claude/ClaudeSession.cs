@@ -435,8 +435,16 @@ public sealed class ClaudeSession : IAgentSession
         var tcs = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
         _pending[id] = tcs;
         using var registration = ct.Register(() => tcs.TrySetCanceled());
-        await WriteAsync(new { type = "control_request", request_id = id, request });
-        return await tcs.Task;
+        try
+        {
+            await WriteAsync(new { type = "control_request", request_id = id, request });
+            return await tcs.Task;
+        }
+        finally
+        {
+            // Not left waiting when it could not be sent: the CLI's exit would end it later with an error nobody awaits.
+            _pending.TryRemove(id, out _);
+        }
     }
 
     async Task WriteAsync(object message)
@@ -451,6 +459,11 @@ public sealed class ClaudeSession : IAgentSession
                 throw new InvalidOperationException("Claude Code is not running.");
             await _stdin.WriteLineAsync(line);
             await _stdin.FlushAsync();
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+        {
+            // Its input closed under the write: it exited, or is exiting. Said as the callers know it.
+            throw new InvalidOperationException("Claude Code is not running.", ex);
         }
         finally
         {
