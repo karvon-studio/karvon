@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Karvon.Claude;
 using static Karvon.Claude.Tools.ToolInput;
 
@@ -78,6 +79,12 @@ abstract class DocumentTool(DocumentSessions sessions, Func<string?> workspace) 
 
     string Opened() => sessions.Open is { Count: > 0 } open ? string.Join(", ", open.Select(d => $"{d.Id} {d.Title}")) : "none";
 
+    /// <summary>The characters of a text Claude gets at most from one call: a workbook read whole is millions.</summary>
+    protected const int MaxText = 100_000;
+
+    protected static string Cut(string text, string more) =>
+        text.Length > MaxText ? text[..MaxText] + $"\n… ({text.Length - MaxText} more characters: {more})" : text;
+
     protected static JsonObject DocumentProperty => new() { ["type"] = "integer", ["description"] = "The document's id from document_open." };
 
     /// <summary>What the engine said, as Claude gets it: its text, its pictures.</summary>
@@ -131,11 +138,14 @@ sealed class DocumentOpenTool(DocumentSessions sessions, Func<string?> workspace
             if (Str(input, "template") is { Length: > 0 } template && kind.NewArgument is { } argument)
                 arguments = new JsonObject { [argument] = template };
         }
+        // Another of its kind is open: its tools were listed then.
+        var like = Sessions.Open.FirstOrDefault(d => d.Kind == kind);
         var (document, opened) = await Sessions.OpenAsync(kind, path, arguments, cancellationToken);
         var text = new StringBuilder($"Document {document.Id}: {path ?? $"a new {kind.Name} document"} ({kind.Name}).\n");
         if (opened.Text.Length > 0 && opened.Text != "Done.")
             text.Append(opened.Text).Append('\n');
-        text.Append($"Its tools (document_call; document_tools gives one's arguments):\n{DocumentClaudeTools.ToolList(document)}");
+        text.Append(like is null ? $"Its tools (document_call; document_tools gives one's arguments):\n{DocumentClaudeTools.ToolList(document)}"
+            : $"Its tools are those of document {like.Id} (document_tools lists them).");
         return new ClaudeToolOutput(text.ToString());
     }
 }
@@ -193,7 +203,7 @@ sealed class DocumentCallTool(DocumentSessions sessions, Func<string?> workspace
         "Runs one of an open document's engine tools on it (document_open lists them; document_tools gives one's arguments), e.g. "
         + "Word's get_text, inspect_document or execute {command, params}; Excel's read_range or write_range; PowerPoint's inspect_slide "
         + "or add_slide; PDF's text_extract or page_render. Changes stay in memory until document_save. A tool that draws a page "
-        + "returns the picture.";
+        + "returns the picture. list_commands with a filter finds an engine's commands; a parameter a command does not have is refused.";
 
     public override JsonObject InputSchema => new()
     {
@@ -275,7 +285,9 @@ sealed class DocumentCallTool(DocumentSessions sessions, Func<string?> workspace
         Absolute(arguments, 0);
         if (document.Tools.All(t => t.Name != tool))
             throw new InvalidOperationException($"The {document.Kind.Name} engine has no tool {tool}. Its tools:\n{DocumentClaudeTools.ToolList(document)}");
-        return Output(await Sessions.CallAsync(document, tool, arguments, cancellationToken));
+        var result = await Sessions.CallCheckedAsync(document, tool, arguments, cancellationToken);
+        return Output(result with { Text = Cut(result.Text, document.Kind == DocumentKind.Excel ? "read a smaller range, such as \"A1:T200\""
+            : "ask for less, or document_convert the saved file to text with 'pages' or an 'output' file") });
     }
 
     /// <summary>The files the arguments name, made full (relative to the solution's folder, as Claude's are), as the plan asked about them.</summary>
@@ -304,7 +316,8 @@ sealed class DocumentSaveTool(DocumentSessions sessions, Func<string?> workspace
 
     public override string Description =>
         "Saves an open document: to the file it was opened from, or to 'path', whose extension gives the format (Word: .docx, .pdf, "
-        + ".odt, .rtf, .html, .md, .txt; Excel: .xlsx, .csv; PowerPoint: .pptx, .pdf; PDF: .pdf). The user is asked first.";
+        + ".odt, .rtf, .html, .md, .txt; Excel: .xlsx, .csv; PowerPoint: .pptx, .pdf; PDF: .pdf; an Excel PDF: document_convert the saved "
+        + "file). The user is asked first. A file that changed on disk since it was opened is not written over unless 'overwrite' says so.";
 
     public override JsonObject InputSchema => new()
     {
@@ -313,11 +326,20 @@ sealed class DocumentSaveTool(DocumentSessions sessions, Func<string?> workspace
         {
             ["document"] = DocumentProperty,
             ["path"] = new JsonObject { ["type"] = "string", ["description"] = "Where to save it; relative to the solution's folder. Default: the file it was opened from." },
+            ["overwrite"] = new JsonObject { ["type"] = "boolean", ["description"] = "Write over what another program (or another open document) changed in the file since it was opened. Default false." },
         },
         ["required"] = new JsonArray("document"),
     };
 
     string? PathOf(JsonElement input) => Str(input, "path") is { Length: > 0 } path ? FullPath(path) : DocumentOf(input)?.Path;
+
+    /// <summary>A save that would write over what something else wrote in the document's file since it was opened.</summary>
+    public override string? Refusal(JsonElement input) =>
+        DocumentOf(input) is { ChangedOutside: true } document && string.Equals(PathOf(input), document.Path, Karvon.Services.FilePaths.Comparison) && !Bool(input, "overwrite")
+            ? $"{Path.GetFileName(document.Path)} changed on disk since document {document.Id} was opened from it (another program, or another document "
+                + "open here, wrote it): saving would lose that. Open it again and make your changes there, save to another path, or, if the user "
+                + "wants this version kept, call it again with overwrite: true."
+            : null;
 
     public override ClaudeToolPlan Plan(JsonElement input)
     {
@@ -327,7 +349,9 @@ sealed class DocumentSaveTool(DocumentSessions sessions, Func<string?> workspace
             ? $"Allow Claude to save its changes to {Path.GetFileName(path)}?"
             : $"Allow Claude to write {Path.GetFileName(path)} ({document?.Title})?")
         {
-            Warning = path is not null && File.Exists(path) && document?.Path != path ? $"{path} exists: it is written over." : null,
+            Warning = path is null || !File.Exists(path) ? null
+                : document?.Path != path ? $"{path} exists: it is written over."
+                : document.ChangedOutside ? $"{path} changed since it was opened: those changes are written over." : null,
         };
     }
 
@@ -338,10 +362,26 @@ sealed class DocumentSaveTool(DocumentSessions sessions, Func<string?> workspace
         var document = Document(input);
         var path = PathOf(input) ?? throw new InvalidOperationException($"{document.Title} has no file yet: give the path to save it to.");
         if (!document.Kind.Saves.Contains(Path.GetExtension(path).ToLowerInvariant()))
-            throw new InvalidOperationException($"The {document.Kind.Name} engine saves {string.Join(", ", document.Kind.Saves)}, not {Path.GetExtension(path)}.");
+            throw new InvalidOperationException($"The {document.Kind.Name} engine saves {string.Join(", ", document.Kind.Saves)}, not {Path.GetExtension(path)}."
+                + (document.Kind == DocumentKind.Excel && Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase)
+                    ? " Save it as .xlsx, then document_convert that file to \"pdf\"." : ""));
+        // Changed while the user was asked.
+        if (Refusal(input) is { } changed)
+            throw new InvalidOperationException(changed);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var saved = await Sessions.SaveAsync(document, path, cancellationToken);
-        return saved.IsError ? Output(saved) : new ClaudeToolOutput($"Saved {path}.");
+        // What there is to say of it (the engine's own answer is where it wrote it).
+        return saved.IsError ? Output(saved) : new ClaudeToolOutput($"Saved {path}." + (saved.Text.StartsWith("It is in ", StringComparison.Ordinal) ? "\n" + saved.Text : "")
+            + (await PicturesOf(document, path, cancellationToken) is { } lost ? "\n" + lost : ""));
+    }
+
+    /// <summary>The pictures of a Word document saved as Markdown: WordCraft names files it does not write (<c>image.png</c>).</summary>
+    static async Task<string?> PicturesOf(OpenDocument document, string path, CancellationToken cancellationToken)
+    {
+        if (document.Kind != DocumentKind.Word || !Path.GetExtension(path).Equals(".md", StringComparison.OrdinalIgnoreCase))
+            return null;
+        var pictures = Regex.Count(await File.ReadAllTextAsync(path, cancellationToken), @"(?<!\\)!\[(?:\\.|[^\]\\])*\]\((?:image\.\w+)?\)");
+        return pictures == 0 ? null : $"Its {pictures} picture{(pictures == 1 ? " is" : "s are")} not in it, only named: .docx, .html and .pdf keep them.";
     }
 }
 
@@ -377,8 +417,6 @@ sealed class DocumentConvertTool(DocumentSessions sessions, Func<string?> worksp
 {
     /// <summary>The pages Claude sees at most in one call.</summary>
     const int MaxPictures = 6;
-
-    const int MaxText = 100_000;
 
     public override string Name => "document_convert";
 
@@ -529,7 +567,7 @@ sealed class DocumentConvertTool(DocumentSessions sessions, Func<string?> worksp
             File.WriteAllText(output, text);
             return new($"Wrote {output} ({text.Length} characters).");
         }
-        return new(text.Length > MaxText ? text[..MaxText] + $"\n… ({text.Length - MaxText} more characters: give pages, or an output file)" : text);
+        return new(Cut(text, "give pages, or an output file"));
     }
 }
 

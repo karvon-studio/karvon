@@ -21,6 +21,7 @@ public sealed record DocumentKind(string Id, string Name, IReadOnlyList<string> 
         new HashSet<string>(["open_document", "save_document", "new_document", "screenshot", "click", "key", "ui_inspect", "parity"]))
     {
         Password = new("execute", "this document is protected with a password", "the password is incorrect"),
+        Commands = ("execute", "query"),
     };
 
     public static readonly DocumentKind Excel = new("excel", "Excel", [".xlsx", ".xlsm", ".xls", ".xlsb", ".ods", ".csv", ".tsv"],
@@ -28,14 +29,24 @@ public sealed record DocumentKind(string Id, string Name, IReadOnlyList<string> 
         new HashSet<string>(["open_workbook", "save_workbook", "new_workbook", "screenshot"]))
     {
         Password = new("execute_command", "is password-protected", "The password is incorrect"),
+        Commands = ("execute_command", "search"),
     };
 
     /// <summary>How its engine opens a password-protected file; null when it opens none.</summary>
     public PasswordOpening? Password { get; init; }
 
+    /// <summary>
+    /// Its engine's tool that runs one of its commands ({command, params}), and the argument its list_commands filters
+    /// them by (each engine has its own); null for PdfCraft, whose every command is a tool.
+    /// </summary>
+    public (string Tool, string Filter)? Commands { get; init; }
+
     public static readonly DocumentKind Slides = new("slides", "PowerPoint", [".pptx"], [".pptx", ".pdf"],
         "open_presentation", "save_presentation", "new_presentation", "theme", "export",
-        new HashSet<string>(["open_presentation", "save_presentation", "new_presentation", "export", "screenshot", "call_app"]));
+        new HashSet<string>(["open_presentation", "save_presentation", "new_presentation", "export", "screenshot", "call_app"]))
+    {
+        Commands = ("run_command", "filter"),
+    };
 
     public static readonly IReadOnlyList<DocumentKind> All = [Pdf, Word, Excel, Slides];
 

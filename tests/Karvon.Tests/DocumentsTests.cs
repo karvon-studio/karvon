@@ -280,9 +280,10 @@ public class DocumentsTests
             Assert.True(refused.IsError);
             Assert.Equal("Locked.docx is password-protected, and the user did not give its password (they are asked for it in Karvon's window, and closed it).", refused.Text);
             Assert.True(engines.Servers[1].Disposed);
-            // Word's engine runs its command with "execute".
+            // Word's engine runs its command with "execute" (then its AutoCorrect is turned off: what Claude writes is not typed).
             Assert.False((await tools["document_open"].CallAsync(Input(new { path = "Locked.docx" }), default)).IsError);
-            Assert.Equal(["open_document", "execute"], engines.Servers[2].Calls.Select(c => c.Tool));
+            Assert.Equal([("open_document", null), ("execute", "file.open"), ("execute", "tools.autocorrect")],
+                engines.Servers[2].Calls.Select(c => (c.Tool, c.Arguments["command"]?.GetValue<string>())));
 
             // Nobody to ask: it does not open.
             sessions.AskPassword = null;
@@ -369,7 +370,7 @@ public class DocumentsTests
     }
 
     /// <summary>The library built from native/documents (cargo build --release), or the one KARVON_DOCUMENTS_LIBRARY names.</summary>
-    static string? BuiltLibrary()
+    internal static string? BuiltLibrary()
     {
         if (Environment.GetEnvironmentVariable("KARVON_DOCUMENTS_LIBRARY") is { Length: > 0 } given)
             return File.Exists(given) ? given : null;

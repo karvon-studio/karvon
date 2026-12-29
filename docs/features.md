@@ -462,9 +462,14 @@ one asks for its password in a window of its own. Claude is told the document in
   window of its own (again when it is wrong): it goes to the engine alone, and Claude learns only whether it opened.
 - `document_call` runs one of them on it: its text or structure, cells read and written, a page drawn (Claude sees the
   picture), any of the engine's commands. `document_tools` gives one's arguments only when they are needed, so few
-  tokens go to tools a session does not use.
+  tokens go to tools a session does not use. A command given a parameter it does not have is refused with those it has,
+  before anything changes (it would act on what is selected instead), and a batch with a wrong command runs none of it.
 - `document_save` writes it, to its own file or to another format by the extension (a .docx or a .pptx as .pdf); it
-  asks first, as does a command that names a file. `document_close` closes it.
+  asks first, as does a command that names a file. A file another program changed since it was opened is not written over
+  unless you want it. `document_close` closes it.
+- A `.csv` opened and saved holds what it held: codes with zeros in front, 14-digit numbers and dates stay as written,
+  columns of plain numbers add up, and its encoding (Windows-1251 too) is kept. A new Word or Excel document is on A4,
+  or on Letter where that is the paper.
 
 A file Claude opens or saves shows in Karvon (its tab drawn again if it is open), as the other tools' work does.
 

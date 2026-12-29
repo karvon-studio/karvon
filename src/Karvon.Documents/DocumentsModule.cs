@@ -18,7 +18,11 @@ public sealed class DocumentsModule : KarvonModule
     /// <summary>How documents are opened (the tests' fake engines); the library's otherwise.</summary>
     internal Func<CancellationToken, Task<IDocumentEngines>>? Engines { get; set; }
 
-    internal DocumentSessions Sessions => _sessions ??= new(ct => Engines is { } engines ? engines(ct) : LoadAsync(ct)) { AskPassword = AskPasswordAsync };
+    internal DocumentSessions Sessions => _sessions ??= new(ct => Engines is { } engines ? engines(ct) : LoadAsync(ct))
+    {
+        AskPassword = AskPasswordAsync,
+        EncodingPreferences = () => Workbench.FileEncodingPreferences,
+    };
 
     /// <summary>A password-protected file's password, asked of the user in Karvon's window (whoever opens it: Claude, a preview).</summary>
     Task<string?> AskPasswordAsync(string path, string? problem, CancellationToken ct) =>
@@ -58,7 +62,7 @@ public sealed class DocumentsModule : KarvonModule
         if (tool == "document_open" && output.Text.StartsWith("Document ", StringComparison.Ordinal) && int.TryParse(output.Text[9..output.Text.IndexOf(':')], out var opened))
             (id, file) = (opened, Sessions.Find(opened)?.Path);
         else if (tool == "document_save" && output.Text.StartsWith("Saved ", StringComparison.Ordinal))
-            (id, file) = (DocumentIn(input), output.Text[6..^1]);
+            (id, file) = (DocumentIn(input), output.Text.Split('\n')[0][6..^1]);
         // A file document_convert wrote (a PDF): shown as Claude's document_open's are, the user's to close.
         else if (tool == "document_convert" && output.Text.StartsWith("Wrote ", StringComparison.Ordinal) && Documents.Shows(output.Text[6..output.Text.IndexOf(" (", StringComparison.Ordinal)]))
             file = output.Text[6..output.Text.IndexOf(" (", StringComparison.Ordinal)];
