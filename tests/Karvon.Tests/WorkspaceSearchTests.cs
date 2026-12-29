@@ -23,6 +23,25 @@ public class WorkspaceSearchTests
     }
 
     [AvaloniaFact]
+    public async Task Find_in_files_shows_what_is_around_a_match_in_a_long_line()
+    {
+        var dir = Directory.CreateTempSubdirectory("karvon-long-").FullName;
+        // A log or a bundled script: a line of a megabyte is not what was asked for.
+        File.WriteAllText(Path.Combine(dir, "bundle.js"), new string('a', 400_000) + " before needle after " + new string('b', 400_000) + "\n  short needle  \n");
+        var vm = NewViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1200, Height = 800 };
+        window.Show();
+        await vm.OpenSolutionAsync(dir);
+        var found = (await ClaudeIdeToolsTests.Text(ClaudeOf(vm).Claude.Tools!, "find_in_files", new { query = "needle" })).Split('\n');
+        Assert.Equal(2, found.Length);
+        Assert.Matches(@"^bundle\.js:1:400009: …a+ before needle after b+…$", found[0]);
+        Assert.InRange(found[0].Length, 200, 400);
+        Assert.Equal("bundle.js:2:9: short needle", found[1]);
+        window.Close();
+        await TestTools.DeleteFolderAsync(dir);
+    }
+
+    [AvaloniaFact]
     public async Task Find_in_files_ends_in_a_folder_with_a_named_pipe()
     {
         if (OperatingSystem.IsWindows())

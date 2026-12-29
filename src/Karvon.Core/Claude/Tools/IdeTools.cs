@@ -917,7 +917,7 @@ sealed class FindInFilesTool(MainViewModel vm) : IdeTool(vm)
     public override string Name => "find_in_files";
 
     public override string Description =>
-        "Searches the workspace's text files (the solution's folder and the folders added beside it; not build output or dependencies) for text or a regular expression; returns file:line:column: line, relative to the solution's folder.";
+        "Searches the workspace's text files (the solution's folder and the folders added beside it; not build output or dependencies) for text or a regular expression; returns file:line:column: line (what is around the match in a long one), relative to the solution's folder.";
 
     public override JsonObject InputSchema => Schema("""
         {"type":"object","properties":{
@@ -963,6 +963,24 @@ sealed class FindInFilesTool(MainViewModel vm) : IdeTool(vm)
         }
     }
 
+    /// <summary>The characters of a line shown at most: a log's or a bundled script's line may be a megabyte.</summary>
+    const int MaxLine = 300;
+
+    /// <summary>The line without the spaces around it; of a long one, what is around the match.</summary>
+    static string Around(string line, Match match)
+    {
+        if (line.Trim() is { Length: <= MaxLine } whole)
+            return whole;
+        var start = Math.Max(0, match.Index - MaxLine / 3);
+        var end = Math.Min(line.Length, start + MaxLine);
+        // Not through a character of two parts.
+        if (start > 0 && char.IsLowSurrogate(line[start]))
+            start++;
+        if (end < line.Length && char.IsLowSurrogate(line[end]))
+            end--;
+        return (start > 0 ? "…" : "") + line[start..end].Trim() + (end < line.Length ? "…" : "");
+    }
+
     static (List<string> Hits, bool More) Search(IReadOnlyList<string> roots, string root, Regex pattern, int limit, CancellationToken cancellationToken)
     {
         var hits = new List<string>();
@@ -993,7 +1011,7 @@ sealed class FindInFilesTool(MainViewModel vm) : IdeTool(vm)
                         continue;
                     if (hits.Count == limit)
                         return (hits, true);
-                    hits.Add($"{Path.GetRelativePath(root, file).Replace('\\', '/')}:{number}:{match.Index + 1}: {line.Trim()}");
+                    hits.Add($"{Path.GetRelativePath(root, file).Replace('\\', '/')}:{number}:{match.Index + 1}: {Around(line, match)}");
                 }
             }
             foreach (var subfolder in subfolders)
