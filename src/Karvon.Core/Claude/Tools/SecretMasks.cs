@@ -92,8 +92,9 @@ public static partial class SecretMasks
                 case JsonArray a:
                     return new JsonArray([.. a.Select(Walk)]);
                 case JsonValue v when v.TryGetValue<string>(out var text):
-                    // An image's or a file's bytes are not text a secret is told in.
-                    var after = text.Length > 1_000_000 ? text : change(text);
+                    // An image's or a file's bytes (base64) are not text a secret is told in: a token's form found in them by
+                    // chance ("AIza..." in a JPEG's) would break them, and the model could not read the image any more.
+                    var after = text.Length > 1_000_000 || IsBase64Blob(text) ? text : change(text);
                     changed |= after != text;
                     return JsonValue.Create(after);
                 default:
@@ -102,6 +103,17 @@ public static partial class SecretMasks
         }
         var result = Walk(node);
         return changed ? result : null;
+    }
+
+    /// <summary>A long string of base64 alone (no space, no line break): bytes, not text.</summary>
+    internal static bool IsBase64Blob(string text)
+    {
+        if (text.Length < 1024)
+            return false;
+        foreach (var c in text)
+            if (!(char.IsAsciiLetterOrDigit(c) || c is '+' or '/' or '=' or '-' or '_'))
+                return false;
+        return true;
     }
 
     static string Value(Match m, string before, string value, string kind) => before + Masked(value, kind);

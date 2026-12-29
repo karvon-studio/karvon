@@ -1007,6 +1007,18 @@ public class ClaudeSecretsTests
         Assert.Matches(@"^PASSWORD=«secret: a password #\d+»$", (string?)masked["stdout"]);
         Assert.False((bool)masked["interrupted"]!);
         Assert.Null(SecretMasks.Map(JsonNode.Parse("""{"stdout":"hello"}"""), SecretMasks.Hide));
+
+        // An image Read gives (its bytes as base64) is left whole, though a token's form is in it by chance; text is marked as before.
+        var key = "AIza" + new string('S', 35);
+        var image = "/9j/4AAQSkZJRgAB" + new string('Q', 3000) + key + new string('w', 3000) + "==";
+        Assert.NotEqual(key, SecretMasks.Hide(key));
+        var read = JsonNode.Parse(JsonSerializer.Serialize(new { type = "image", file = new { base64 = image, type = "image/jpeg" }, note = "key " + key }));
+        var readMasked = SecretMasks.Map(read, SecretMasks.Hide)!;
+        Assert.Equal(image, (string?)readMasked["file"]!["base64"]);
+        Assert.DoesNotContain(key, (string?)readMasked["note"]);
+        // Text, however long, is still text.
+        Assert.False(SecretMasks.IsBase64Blob(string.Join(" ", Enumerable.Repeat(key, 100))));
+        Assert.False(SecretMasks.IsBase64Blob(key));
     }
 
     [Fact]
