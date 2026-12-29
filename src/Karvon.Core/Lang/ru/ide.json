@@ -1669,7 +1669,6 @@
   "Overview": "Обзор",
   "Overwrite": "Перезаписать",
   "Owner(s):": "Владельцы:",
-  "PDF, Word, Excel and PowerPoint files as Claude Code's tools: opened, read, changed and saved by document engines in Karvon's own process (PdfCraft, WordCraft, GridCraft and DeckCraft, open source), with fewer tokens than scripts; saving asks first. The engines download the first time a document is opened.": "Файлы PDF, Word, Excel и PowerPoint как инструменты Claude Code: открываются, читаются, изменяются и сохраняются движками документов в собственном процессе Karvon (PdfCraft, WordCraft, GridCraft и DeckCraft, с открытым исходным кодом) с меньшим числом токенов, чем скрипты; сохранение сначала спрашивает. Движки загружаются при первом открытии документа.",
   "P_ipelines": "_Конвейеры",
   "P_ush": "О_тправить",
   "Page {0} could not be drawn: {1}": "Не удалось отрисовать страницу {0}: {1}",
@@ -3233,5 +3232,7 @@
   "{0} is in the solution's folder already.": "{0} уже в папке решения.",
   "{0} holds the solution's folder: open it instead.": "{0} содержит папку решения: откройте её вместо этого.",
   "{0} is in the workspace already.": "{0} уже в рабочей области.",
-  "Not watching {0} for outside changes: {1}": "{0} не отслеживается на внешние изменения: {1}"
+  "Not watching {0} for outside changes: {1}": "{0} не отслеживается на внешние изменения: {1}",
+  "Documents shown in Karvon (PDF, Word, Excel, PowerPoint, OpenDocument, Pages, Visio, EPUB and more) and turned into PDF, pictures or text by MuCraft, part of Karvon. For Claude Code, PDF, Word, Excel and PowerPoint files are opened, read, changed and saved by document engines in Karvon's own process (PdfCraft, WordCraft, GridCraft and DeckCraft, open source), with fewer tokens than scripts; saving asks first. The engines download the first time Claude opens a document.": "Документы показываются в Karvon (PDF, Word, Excel, PowerPoint, OpenDocument, Pages, Visio, EPUB и другие), а MuCraft, входящий в Karvon, превращает их в PDF, изображения или текст. Для Claude Code файлы PDF, Word, Excel и PowerPoint открывают, читают, изменяют и сохраняют движки документов в собственном процессе Karvon (PdfCraft, WordCraft, GridCraft и DeckCraft, с открытым кодом) — с меньшим числом токенов, чем скрипты; перед сохранением спрашивается. Движки загружаются, когда Claude впервые открывает документ.",
+  "{0} is protected with a password: it was not given.": "{0} защищён паролем: пароль не был введён."
 }

@@ -4,9 +4,10 @@ using Karvon.Modules;
 namespace Karvon.Documents;
 
 /// <summary>
-/// Documents: PDF, Word, Excel and PowerPoint files as Claude Code's tools (<see cref="DocumentClaudeTools"/>), opened,
-/// read, changed and saved by document engines in Karvon's own process: PdfCraft, WordCraft, GridCraft and DeckCraft
-/// (open source, MIT or Apache-2.0), headless, in a library downloaded the first time a document is opened.
+/// Documents: shown in Karvon and turned into PDF, pictures or text by MuCraft (<see cref="Documents"/>, part of Karvon);
+/// PDF, Word, Excel and PowerPoint files read, changed and saved for Claude Code (<see cref="DocumentClaudeTools"/>) by
+/// document engines in Karvon's own process: PdfCraft, WordCraft, GridCraft and DeckCraft (open source, MIT or
+/// Apache-2.0), headless, in a library downloaded the first time Claude opens a document.
 /// </summary>
 public sealed class DocumentsModule : KarvonModule
 {
@@ -19,27 +20,17 @@ public sealed class DocumentsModule : KarvonModule
 
     internal DocumentSessions Sessions => _sessions ??= new(ct => Engines is { } engines ? engines(ct) : LoadAsync(ct)) { AskPassword = AskPasswordAsync };
 
-    /// <summary>The previews' documents, apart from Claude's.</summary>
-    DocumentSessions Previews => _previews ??= new(ct => Engines is { } engines ? engines(ct) : LoadAsync(ct)) { AskPassword = AskPasswordAsync };
-
     /// <summary>A password-protected file's password, asked of the user in Karvon's window (whoever opens it: Claude, a preview).</summary>
     Task<string?> AskPasswordAsync(string path, string? problem, CancellationToken ct) =>
         Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => Workbench.AskFilePasswordAsync(path, problem));
 
-    DocumentSessions? _previews;
-
-    /// <summary>The files a preview shows: those the engines open that are not text (a .csv stays in the editor).</summary>
-    static readonly HashSet<string> Shown = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".pdf", ".docx", ".doc", ".odt", ".rtf", ".xlsx", ".xlsm", ".xls", ".xlsb", ".ods", ".pptx",
-    };
-
     public override IReadOnlyList<Avalonia.Controls.Templates.IDataTemplate> DocumentTemplates =>
         [Document<DocumentPreviewTab>(_ => new Views.DocumentPreviewView())];
 
-    public override bool OpensFile(string path) => Shown.Contains(Path.GetExtension(path));
+    /// <summary>A document (not text, nor a picture) is shown as its pages, drawn by MuCraft: no engine is downloaded for it.</summary>
+    public override bool OpensFile(string path) => Documents.Shows(path);
 
-    public override ViewModels.DocumentTab OpenFile(string path) => new DocumentPreviewTab(path, Previews);
+    public override ViewModels.DocumentTab OpenFile(string path) => new DocumentPreviewTab(path, AskPasswordAsync);
 
     /// <summary>The previews Claude's documents opened, by file, each with the documents that show it: it closes with the last of them.</summary>
     readonly Dictionary<string, HashSet<int>> _claudePreviews = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
@@ -68,6 +59,9 @@ public sealed class DocumentsModule : KarvonModule
             (id, file) = (opened, Sessions.Find(opened)?.Path);
         else if (tool == "document_save" && output.Text.StartsWith("Saved ", StringComparison.Ordinal))
             (id, file) = (DocumentIn(input), output.Text[6..^1]);
+        // A file document_convert wrote (a PDF): shown as Claude's document_open's are, the user's to close.
+        else if (tool == "document_convert" && output.Text.StartsWith("Wrote ", StringComparison.Ordinal) && Documents.Shows(output.Text[6..output.Text.IndexOf(" (", StringComparison.Ordinal)]))
+            file = output.Text[6..output.Text.IndexOf(" (", StringComparison.Ordinal)];
         if (file is null || !File.Exists(file))
             return Task.CompletedTask;
         var open = Preview(file);
@@ -103,9 +97,10 @@ public sealed class DocumentsModule : KarvonModule
     public override string Icon => "folder-docs";
 
     public override string Description =>
-        "PDF, Word, Excel and PowerPoint files as Claude Code's tools: opened, read, changed and saved by document engines in "
-        + "Karvon's own process (PdfCraft, WordCraft, GridCraft and DeckCraft, open source), with fewer tokens than scripts; "
-        + "saving asks first. The engines download the first time a document is opened.";
+        "Documents shown in Karvon (PDF, Word, Excel, PowerPoint, OpenDocument, Pages, Visio, EPUB and more) and turned into PDF, "
+        + "pictures or text by MuCraft, part of Karvon. For Claude Code, PDF, Word, Excel and PowerPoint files are opened, read, changed and "
+        + "saved by document engines in Karvon's own process (PdfCraft, WordCraft, GridCraft and DeckCraft, open source), with fewer "
+        + "tokens than scripts; saving asks first. The engines download the first time Claude opens a document.";
 
     public override IReadOnlyList<ModuleComponent> Components =>
     [
@@ -139,8 +134,8 @@ public sealed class DocumentsModule : KarvonModule
                 return false;
             }
         }, "Karvon reads and changes PDF, Word, Excel and PowerPoint files itself: mcp__karvon__document_open opens one (or a new "
-            + "one), document_call runs its engine's tools on it (its text, its cells, a page drawn, a change), document_save writes it, "
-            + "to another format too (a .docx as .pdf). Use them, not a script."),
+            + "one), document_call runs its engine's tools on it (its text, its cells, a page drawn, a change), document_save writes it; "
+            + "document_convert turns any document (an Excel workbook too) into a PDF, pictures of its pages or its text. Use them, not a script."),
     ];
 
     async Task<IDocumentEngines> LoadAsync(CancellationToken ct)
@@ -165,7 +160,6 @@ public sealed class DocumentsModule : KarvonModule
     public override void Dispose()
     {
         _sessions?.Dispose();
-        _previews?.Dispose();
         _library?.Dispose();
         base.Dispose();
     }

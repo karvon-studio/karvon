@@ -1,6 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -35,9 +33,9 @@ public sealed partial class PreviewPage(int number, double width, double height)
 }
 
 /// <summary>
-/// A PDF, Word, Excel or PowerPoint file shown in a document of its own: its pages drawn by the document engines (a Word,
-/// Excel or PowerPoint file as its own engine writes it as a PDF), each while it is in view, zoomed, and drawn again
-/// when the file changes (Claude saved it, or another program did).
+/// A document (PDF, Word, Excel, PowerPoint, OpenDocument, Pages, Visio, EPUB... <see cref="Documents.Extensions"/>) shown in
+/// a tab of its own: its pages drawn by MuCraft, each while it is in view, zoomed, and drawn again when the file changes
+/// (Claude saved it, or another program did).
 /// </summary>
 public sealed partial class DocumentPreviewTab : DocumentTab
 {
@@ -48,21 +46,26 @@ public sealed partial class DocumentPreviewTab : DocumentTab
     public const int MaxPages = 2000;
 
     readonly string _path;
-    readonly DocumentSessions _sessions;
+    readonly Func<string, string?, CancellationToken, Task<string?>>? _askPassword;
     readonly Stack<PreviewPage> _toDraw = [];
     readonly FileSystemWatcher? _watcher;
     readonly DispatcherTimer _changed;
+    /// <summary>One at a time: a page drawn, the document opened in its place or let go.</summary>
+    readonly SemaphoreSlim _gate = new(1, 1);
     CancellationTokenSource? _loading;
-    OpenDocument? _pdf;
-    string? _temporary;
+    MuCraft.Document? _document;
+    string? _format;
     bool _drawing;
     bool _disposed;
 
-    public DocumentPreviewTab(string path, DocumentSessions sessions)
+    /// <param name="askPassword">A password-protected file's password, asked of the user; null: such a file is not opened.</param>
+    public DocumentPreviewTab(string path, Func<string, string?, CancellationToken, Task<string?>>? askPassword = null)
     {
+        if (!Documents.Shows(path))
+            throw new ArgumentException($"{path} is no document Karvon shows.", nameof(path));
         _path = path;
-        _sessions = sessions;
-        Kind = DocumentKind.Of(path) ?? throw new ArgumentException($"{path} is no document the engines show.", nameof(path));
+        _askPassword = askPassword;
+        Kind = DocumentKind.Of(path);
         // A change on disk is shown once it has settled (a save writes in steps).
         _changed = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _changed.Tick += (_, _) =>
@@ -90,13 +93,16 @@ public sealed partial class DocumentPreviewTab : DocumentTab
 
     public override string Key => _path;
 
+    public override string? ShownFile => _path;
+
     public override string Title => Path.GetFileName(_path);
 
     public override string? TabIcon => "material:" + Karvon.Views.MaterialIcons.ForFile(Path.GetFileName(_path));
 
-    public DocumentKind Kind { get; }
+    /// <summary>Its document engine's kind (the one Claude changes it with), or null for one only shown.</summary>
+    public DocumentKind? Kind { get; }
 
-    public string KindText => Kind.Name;
+    public string KindText => Documents.KindOf(_path, _format);
 
     public ObservableCollection<PreviewPage> Pages { get; } = [];
 
@@ -181,7 +187,7 @@ public sealed partial class DocumentPreviewTab : DocumentTab
         _changed.Start();
     }
 
-    /// <summary>The file read again: a Word, Excel or PowerPoint file written as a PDF, the PDF opened, its pages' sizes known (each is drawn once it is in view).</summary>
+    /// <summary>The file read again (a copy of it, so it may be written meanwhile), its pages' sizes known (each is drawn once it is in view).</summary>
     public async Task LoadAsync()
     {
         if (_disposed)
@@ -191,66 +197,57 @@ public sealed partial class DocumentPreviewTab : DocumentTab
         var ct = cts.Token;
         IsLoading = true;
         Status = L.F("Opening {0}...", Title);
-        string? temporary = null;
-        OpenDocument? pdf = null;
+        MuCraft.Document? document = null;
         try
         {
-            var file = _path;
-            if (Kind != DocumentKind.Pdf)
+            document = await Documents.OpenAsync(_path, _askPassword, ct);
+            if (document is null)
             {
-                temporary = Path.Combine(Path.GetTempPath(), $"karvon-preview-{Environment.ProcessId}-{Guid.NewGuid():N}.pdf");
-                var (document, _) = await _sessions.OpenAsync(Kind, _path, null, ct);
-                try
-                {
-                    var written = Kind == DocumentKind.Excel
-                        ? await _sessions.CallAsync(document, "execute_command", new JsonObject
-                        {
-                            ["command"] = "file.exportPdf",
-                            ["params"] = new JsonObject { ["path"] = temporary, ["sheets"] = "all" },
-                        }, ct)
-                        : await _sessions.SaveAsync(document, temporary, ct);
-                    if (written.IsError)
-                        throw new InvalidOperationException(written.Text);
-                }
-                finally
-                {
-                    _sessions.Close(document.Id);
-                }
-                file = temporary;
+                Status = L.F("{0} is protected with a password: it was not given.", Title);
+                return;
             }
-            (pdf, _) = await _sessions.OpenAsync(DocumentKind.Pdf, file, null, ct);
-            var info = await _sessions.CallAsync(pdf, "doc_info", [], ct);
-            if (info.IsError)
-                throw new InvalidOperationException(info.Text);
-            var sizes = (JsonNode.Parse(info.Text)?["pages"] as JsonArray ?? []).OfType<JsonObject>()
-                .Select(p => (Width: p["width"]?.GetValue<double>() ?? 612, Height: p["height"]?.GetValue<double>() ?? 792)).ToList();
+            var opened = document;
+            var count = opened.PageCount;
+            // Its pages' sizes, in points (a page is laid out as the document opens).
+            var sizes = await Task.Run(() => Enumerable.Range(0, Math.Min(count, MaxPages)).Select(i =>
+            {
+                using var page = opened[i];
+                return (Width: (double)page.Width, Height: (double)page.Height);
+            }).ToList(), ct);
             ct.ThrowIfCancellationRequested();
             // The new pages in place of the old ones: what was drawn goes, what is in view is drawn again.
-            Release();
-            (_pdf, pdf) = (pdf, _pdf);
-            (_temporary, temporary) = (temporary, _temporary);
+            await _gate.WaitAsync(ct);
+            try
+            {
+                Release();
+                (_document, document) = (document, null);
+                _format = opened.Format;
+            }
+            finally
+            {
+                _gate.Release();
+            }
+            OnPropertyChanged(nameof(KindText));
             _toDraw.Clear();
-            var pages = sizes.Take(MaxPages).Select((s, i) => new PreviewPage(i + 1, s.Width * 96 / 72, s.Height * 96 / 72)).ToList();
+            var pages = sizes.Select((s, i) => new PreviewPage(i + 1, s.Width * 96 / 72, s.Height * 96 / 72)).ToList();
             foreach (var page in pages)
                 page.Scale(Zoom);
             Pages.Clear();
             foreach (var page in pages)
                 Pages.Add(page);
             Fit();
-            Status = sizes.Count > MaxPages ? L.F("{0} pages (the first {1} shown)", sizes.Count, MaxPages) : sizes.Count == 1 ? L.T("1 page") : L.F("{0} pages", sizes.Count);
+            Status = count > MaxPages ? L.F("{0} pages (the first {1} shown)", count, MaxPages) : count == 1 ? L.T("1 page") : L.F("{0} pages", count);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
         }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or JsonException or FormatException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is MuCraft.MuCraftException or InvalidOperationException or IOException or UnauthorizedAccessException or ArgumentException)
         {
             Status = L.F("{0} could not be shown: {1}", Title, ex.Message);
         }
         finally
         {
-            if (pdf is not null)
-                _sessions.Close(pdf.Id);
-            Delete(temporary);
+            document?.Dispose();
             if (_loading == cts)
                 IsLoading = false;
         }
@@ -283,15 +280,39 @@ public sealed partial class DocumentPreviewTab : DocumentTab
         {
             while (!_disposed && _toDraw.TryPop(out var page))
             {
-                if (!page.Wanted || page.Image is not null || _pdf is not { } pdf || !Pages.Contains(page))
+                if (!page.Wanted || page.Image is not null || _document is null || !Pages.Contains(page))
                     continue;
-                var drawn = await _sessions.CallAsync(pdf, "page_render", new JsonObject { ["page"] = page.Number, ["dpi"] = Dpi }, _loading?.Token ?? default);
-                if (drawn.IsError || drawn.Images is not [var png, ..])
+                byte[]? png = null;
+                string? problem = null;
+                await _gate.WaitAsync();
+                try
                 {
-                    Status = L.F("Page {0} could not be drawn: {1}", page.Number, drawn.Text);
+                    if (_document is { } document)
+                        (png, problem) = await Task.Run(() =>
+                        {
+                            try
+                            {
+                                using var drawn = document[page.Number - 1];
+                                using var pixmap = drawn.Render(Dpi, 0, false, true, null);
+                                return (pixmap.Encode("png", 0), (string?)null);
+                            }
+                            catch (MuCraft.MuCraftException ex)
+                            {
+                                return (null, ex.Message);
+                            }
+                        });
+                }
+                finally
+                {
+                    _gate.Release();
+                }
+                if (png is null)
+                {
+                    if (problem is not null)
+                        Status = L.F("Page {0} could not be drawn: {1}", page.Number, problem);
                     continue;
                 }
-                using var stream = new MemoryStream(Convert.FromBase64String(png));
+                using var stream = new MemoryStream(png);
                 var image = new Bitmap(stream);
                 if (!page.Wanted || !Pages.Contains(page) || _disposed)
                 {
@@ -307,7 +328,7 @@ public sealed partial class DocumentPreviewTab : DocumentTab
                     Fit();
             }
         }
-        catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException or FormatException or ObjectDisposedException)
+        catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException or ArgumentException or ObjectDisposedException)
         {
         }
         finally
@@ -316,6 +337,7 @@ public sealed partial class DocumentPreviewTab : DocumentTab
         }
     }
 
+    /// <summary>What was drawn, and the document (with no page being drawn: under <see cref="_gate"/>, or once it is free).</summary>
     void Release()
     {
         foreach (var page in Pages)
@@ -323,24 +345,8 @@ public sealed partial class DocumentPreviewTab : DocumentTab
             page.Image?.Dispose();
             page.Image = null;
         }
-        if (_pdf is { } pdf)
-            _sessions.Close(pdf.Id);
-        _pdf = null;
-        Delete(_temporary);
-        _temporary = null;
-    }
-
-    static void Delete(string? file)
-    {
-        if (file is null)
-            return;
-        try
-        {
-            File.Delete(file);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-        }
+        _document?.Dispose();
+        _document = null;
     }
 
     public override void Dispose()
@@ -349,7 +355,19 @@ public sealed partial class DocumentPreviewTab : DocumentTab
         _loading?.Cancel();
         _changed.Stop();
         _watcher?.Dispose();
-        Release();
+        foreach (var page in Pages)
+        {
+            page.Image?.Dispose();
+            page.Image = null;
+        }
+        // The document goes once the page being drawn is.
+        _ = Task.Run(async () =>
+        {
+            await _gate.WaitAsync();
+            _document?.Dispose();
+            _document = null;
+            _gate.Release();
+        });
         base.Dispose();
     }
 }

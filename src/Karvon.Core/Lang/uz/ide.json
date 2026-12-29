@@ -1458,7 +1458,6 @@
   "Overview": "Umumiy ko‘rinish",
   "Overwrite": "Ustidan yozish",
   "Owner(s):": "Egalari:",
-  "PDF, Word, Excel and PowerPoint files as Claude Code's tools: opened, read, changed and saved by document engines in Karvon's own process (PdfCraft, WordCraft, GridCraft and DeckCraft, open source), with fewer tokens than scripts; saving asks first. The engines download the first time a document is opened.": "PDF, Word, Excel va PowerPoint fayllari Claude Code vositalari sifatida: Karvon’ning o‘z jarayonidagi hujjat dvigatellari (PdfCraft, WordCraft, GridCraft va DeckCraft, ochiq kodli) bilan ochiladi, o‘qiladi, o‘zgartiriladi va saqlanadi, skriptlardan kamroq token bilan; saqlash avval so‘raydi. Dvigatellar hujjat birinchi ochilganda yuklab olinadi.",
   "P_ipelines": "_Pipeline’lar",
   "P_ush": "_Push",
   "Page {0} could not be drawn: {1}": "{0}-sahifani chizib bo‘lmadi: {1}",
@@ -2911,5 +2910,7 @@
   "{0} is in the solution's folder already.": "{0} yechim papkasida allaqachon bor.",
   "{0} holds the solution's folder: open it instead.": "{0} ichida yechim papkasi bor: o‘rniga uni oching.",
   "{0} is in the workspace already.": "{0} ish maydonida allaqachon bor.",
-  "Not watching {0} for outside changes: {1}": "{0} tashqi o‘zgarishlar uchun kuzatilmayapti: {1}"
+  "Not watching {0} for outside changes: {1}": "{0} tashqi o‘zgarishlar uchun kuzatilmayapti: {1}",
+  "Documents shown in Karvon (PDF, Word, Excel, PowerPoint, OpenDocument, Pages, Visio, EPUB and more) and turned into PDF, pictures or text by MuCraft, part of Karvon. For Claude Code, PDF, Word, Excel and PowerPoint files are opened, read, changed and saved by document engines in Karvon's own process (PdfCraft, WordCraft, GridCraft and DeckCraft, open source), with fewer tokens than scripts; saving asks first. The engines download the first time Claude opens a document.": "Hujjatlar Karvon’da ko‘rsatiladi (PDF, Word, Excel, PowerPoint, OpenDocument, Pages, Visio, EPUB va boshqalar) va Karvon tarkibidagi MuCraft ularni PDF, rasm yoki matnga aylantiradi. Claude Code uchun PDF, Word, Excel va PowerPoint fayllarini Karvon’ning o‘z jarayonidagi hujjat dvigatellari (PdfCraft, WordCraft, GridCraft va DeckCraft, ochiq kodli) ochadi, o‘qiydi, o‘zgartiradi va saqlaydi — skriptlardan kamroq token bilan; saqlashdan oldin so‘raladi. Dvigatellar Claude birinchi marta hujjat ochganda yuklab olinadi.",
+  "{0} is protected with a password: it was not given.": "{0} parol bilan himoyalangan: parol berilmadi."
 }

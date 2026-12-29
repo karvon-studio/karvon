@@ -346,8 +346,9 @@ public partial class MainViewModel : IWorkbench
 
     EditorSelection? IWorkbench.ActiveEditorSelection()
     {
+        // A document shown as its pages (a workbook, a PDF): its file, as an editor's is.
         if (ActiveEditor is not { } doc)
-            return null;
+            return ActiveDocument?.ShownFile is { } shown ? new EditorSelection(shown, null, null, null) : null;
         var editor = doc.Host.Editor;
         if (editor.SelectionLength == 0)
             return new EditorSelection(doc.FilePath, null, null, null);

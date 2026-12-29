@@ -16,7 +16,7 @@ public static class DocumentClaudeTools
     public static IEnumerable<IClaudeTool> Create(DocumentSessions sessions, Func<string?> workspace) =>
     [
         new DocumentOpenTool(sessions, workspace), new DocumentToolsTool(sessions, workspace), new DocumentCallTool(sessions, workspace),
-        new DocumentSaveTool(sessions, workspace), new DocumentCloseTool(sessions, workspace),
+        new DocumentSaveTool(sessions, workspace), new DocumentCloseTool(sessions, workspace), new DocumentConvertTool(sessions, workspace),
     ];
 
     /// <summary>The engine's tools, each on its line: its name, title and whether it changes the document.</summary>
@@ -368,3 +368,168 @@ sealed class DocumentCloseTool(DocumentSessions sessions, Func<string?> workspac
         return Task.FromResult(new ClaudeToolOutput($"Closed {document.Title}."));
     }
 }
+
+/// <summary>
+/// <c>document_convert</c>: any document MuCraft opens (an Excel workbook, a Pages or Visio file, a PDF...) as a PDF file,
+/// pictures of its pages (seen by Claude, or written) or its text; what writes a file is asked first.
+/// </summary>
+sealed class DocumentConvertTool(DocumentSessions sessions, Func<string?> workspace) : DocumentTool(sessions, workspace)
+{
+    /// <summary>The pages Claude sees at most in one call.</summary>
+    const int MaxPictures = 6;
+
+    const int MaxText = 100_000;
+
+    public override string Name => "document_convert";
+
+    public override string Description =>
+        "Turns a document of any kind (PDF; Word, Excel, PowerPoint, old and new; OpenDocument; Pages, Numbers, Keynote; Visio, "
+        + "CorelDRAW; EPUB; XPS; HTML, Markdown...) into a PDF file, pictures of its pages, or its text, in Karvon (no LibreOffice "
+        + "needed). png without output: you see the pages (at most 6 a call). pdf, or an output for png or text, writes a file: "
+        + "the user is asked first.";
+
+    public override JsonObject InputSchema => Schema("""
+        {"type":"object","properties":{
+          "path":{"type":"string","description":"The document; relative to the solution's folder."},
+          "to":{"type":"string","enum":["pdf","png","text","markdown","html"],"description":"Default png: pictures of its pages."},
+          "pages":{"type":"string","description":"Which pages, counting from 1: \"1-3,7\", \"2-\", \"last\"; default all (png: the first 6)."},
+          "output":{"type":"string","description":"The file to write (pdf: default the document's name with .pdf beside it; png: page N goes to name-N.png when there are several)."},
+          "dpi":{"type":"integer","minimum":36,"maximum":300,"description":"png: default 110."}},
+         "required":["path"]}
+        """);
+
+    static string To(JsonElement input) => Str(input, "to")?.ToLowerInvariant() is "pdf" or "text" or "markdown" or "html" ? Str(input, "to")!.ToLowerInvariant() : "png";
+
+    /// <summary>The file it writes; null when it writes none (pictures seen, text read).</summary>
+    string? Output(JsonElement input) =>
+        Str(input, "output") is { Length: > 0 } output ? FullPath(output)
+        : To(input) == "pdf" && Str(input, "path") is { Length: > 0 } path ? Path.ChangeExtension(FullPath(path), ".pdf")
+        : null;
+
+    public override ClaudeToolPlan Plan(JsonElement input)
+    {
+        var source = Str(input, "path") is { Length: > 0 } path ? FullPath(path) : null;
+        return Output(input) is { } output
+            ? new(ToolAccess.Write, "Convert document", $"{source} → {output}", $"Write {Path.GetFileName(output)} from {Path.GetFileName(source)}?")
+            : new(ToolAccess.Read, "Convert document", $"{source} ({To(input)})", "");
+    }
+
+    public override string? Target(JsonElement input) => Str(input, "path") is { Length: > 0 } path ? FullPath(path) : null;
+
+    public override string? Refusal(JsonElement input) =>
+        new[] { Target(input), Output(input) }.OfType<string>().FirstOrDefault(Karvon.Claude.SealedFiles.Is) is { } sealedFile
+            ? $"{sealedFile} holds secrets: no agent reads or writes it." : null;
+
+    protected override async Task<ClaudeToolOutput> RunAsync(JsonElement input, CancellationToken cancellationToken)
+    {
+        var path = Target(input) ?? throw new InvalidOperationException("'path' is required: the document to convert.");
+        if (!File.Exists(path))
+            throw new InvalidOperationException($"{path} does not exist.");
+        var to = To(input);
+        var output = Output(input);
+        var pages = Str(input, "pages") is { Length: > 0 } selection ? selection : null;
+        MuCraft.Document? document;
+        try
+        {
+            document = await Documents.OpenAsync(path, Sessions.AskPassword, cancellationToken);
+        }
+        catch (Exception ex) when (ex is MuCraft.MuCraftException or IOException or UnauthorizedAccessException)
+        {
+            throw new InvalidOperationException($"{Path.GetFileName(path)} could not be opened: {ex.Message}");
+        }
+        if (document is null)
+            throw new InvalidOperationException($"{Path.GetFileName(path)} is protected with a password, which the user did not give.");
+        using (document)
+        {
+            try
+            {
+                return to switch
+                {
+                    "pdf" => await Task.Run(() => Pdf(document, output!, pages, cancellationToken), cancellationToken),
+                    "png" => await Task.Run(() => Pictures(document, path, output, pages, Int(input, "dpi", 110, 36, 300)), cancellationToken),
+                    _ => await Task.Run(() => Text(document, output, pages, to), cancellationToken),
+                };
+            }
+            catch (MuCraft.MuCraftException ex)
+            {
+                throw new InvalidOperationException($"{Path.GetFileName(path)} could not be converted: {ex.Message}");
+            }
+        }
+    }
+
+    static ClaudeToolOutput Pdf(MuCraft.Document document, string output, string? pages, CancellationToken ct)
+    {
+        var bytes = document.ToPdf(pages, null, ct);
+        Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+        File.WriteAllBytes(output, bytes);
+        return new($"Wrote {output} ({document.Format}, {(pages is null ? $"{document.PageCount} page(s)" : "pages " + pages)}, {bytes.Length / 1024} KB).");
+    }
+
+    /// <summary>The pages a selection names ("1-3,7", "2-", "-3", "odd", "even", "last"), in order, 0-based; all when none.</summary>
+    internal static List<int> PagesOf(string? selection, int count)
+    {
+        if (selection is null)
+            return [.. Enumerable.Range(0, count)];
+        var pages = new List<int>();
+        foreach (var raw in selection.ToLowerInvariant().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (raw is "odd" or "even")
+            {
+                pages.AddRange(Enumerable.Range(0, count).Where(i => i % 2 == 0 == (raw == "odd")));
+                continue;
+            }
+            var part = raw.Replace("last", count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            var (from, to) = part.Split('-') is [var a, var b] ? (Number(a, 1), Number(b, count)) : (Number(part, 0), Number(part, 0));
+            if (from < 1 || to > count || from > to)
+                throw new InvalidOperationException($"'{raw}' is not among its {count} page(s).");
+            pages.AddRange(Enumerable.Range(from - 1, to - from + 1));
+        }
+        return [.. pages.Distinct()];
+
+        static int Number(string text, int empty) => text.Trim().Length == 0 ? empty
+            : int.TryParse(text.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n
+            : throw new InvalidOperationException($"'{text}' is no page number.");
+    }
+
+    static ClaudeToolOutput Pictures(MuCraft.Document document, string path, string? output, string? selection, int dpi)
+    {
+        var pages = PagesOf(selection, document.PageCount);
+        if (output is null && pages.Count > MaxPictures)
+            pages = pages[..MaxPictures];
+        var images = new List<ClaudeToolImage>();
+        var written = new List<string>();
+        foreach (var index in pages)
+        {
+            using var page = document[index];
+            using var pixmap = page.Render(dpi, 0, false, true, null);
+            var png = pixmap.Encode("png", 0);
+            if (output is null)
+            {
+                images.Add(new ClaudeToolImage("image/png", Convert.ToBase64String(png)));
+                continue;
+            }
+            var file = pages.Count == 1 ? output : Path.Combine(Path.GetDirectoryName(output)!, $"{Path.GetFileNameWithoutExtension(output)}-{index + 1}.png");
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllBytes(file, png);
+            written.Add(file);
+        }
+        if (output is not null)
+            return new($"Wrote {written[0]} ({written.Count} page picture(s){(written.Count > 1 ? $": {string.Join(", ", written.Select(Path.GetFileName))}" : "")}).");
+        var shown = pages.Count == document.PageCount ? $"its {pages.Count} page(s)" : $"page(s) {string.Join(", ", pages.Select(p => p + 1))} of {document.PageCount}";
+        return new ClaudeToolOutput($"{Path.GetFileName(path)} ({document.Format}): {shown}, at {dpi} dpi.") { Images = images };
+    }
+
+    static ClaudeToolOutput Text(MuCraft.Document document, string? output, string? pages, string to)
+    {
+        var format = to switch { "markdown" => MuCraft.TextFormat.Markdown, "html" => MuCraft.TextFormat.Html, _ => MuCraft.TextFormat.Text };
+        var text = document.GetText(format, pages);
+        if (output is not null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+            File.WriteAllText(output, text);
+            return new($"Wrote {output} ({text.Length} characters).");
+        }
+        return new(text.Length > MaxText ? text[..MaxText] + $"\n… ({text.Length - MaxText} more characters: give pages, or an output file)" : text);
+    }
+}
+

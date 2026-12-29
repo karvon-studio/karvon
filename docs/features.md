@@ -446,10 +446,16 @@ are Claude Code's tools, through document engines in Karvon's own process: [PdfC
 [DeckCraft](https://github.com/storytold/deckcraft) (MIT or Apache-2.0), headless, in one library built from
 `native/documents` and downloaded the first time a document is opened (Tools > Get Tools and Features lists it).
 
-Opened from Solution Explorer or File > Open, such a file is a document of its own: its pages as the engines draw them
-(a Word, Excel or PowerPoint file as its engine writes it as a PDF), each while it is in view, as wide as the window or
-zoomed (Ctrl+wheel), drawn again when the file changes; Open Externally hands it to the system's program. A `.csv`
-stays in the editor.
+Opened from Solution Explorer or File > Open, a document is a tab of its own: its pages drawn by
+[MuCraft](https://github.com/portable-document-format/MuCraft) (MIT, part of Karvon: nothing is downloaded for it), each
+while it is in view, as wide as the window or zoomed (Ctrl+wheel), drawn again when the file changes; Open Externally
+hands it to the system's program. Besides PDF, Word, Excel and PowerPoint (old formats too) it shows OpenDocument,
+Pages, Numbers and Keynote, Visio, CorelDRAW, Publisher, XPS and PostScript, EPUB and other books. A password-protected
+one asks for its password in a window of its own. Claude is told the document in front is open, as an editor's file. A
+`.csv`, `.md` or `.html` stays in the editor.
+
+- `document_convert` turns any of them into a PDF file, pictures of its pages (Claude sees them, or they are written) or its
+  text (plain, Markdown, HTML): an Excel workbook as a PDF, a page to look at, without LibreOffice. What writes a file asks first.
 
 - `document_open` opens a file, or starts a new Word, Excel or PowerPoint document, in memory, and lists its engine's tools.
   A password-protected workbook or Word document (Claude's or a preview's) has Karvon ask you for its password in a
@@ -463,7 +469,8 @@ stays in the editor.
 A file Claude opens or saves shows in Karvon (its tab drawn again if it is open), as the other tools' work does.
 
 A script that reads or writes such files with python-docx, openpyxl, python-pptx or pypdf in the command, or
-`soffice --convert-to`, is sent to these tools while "Before the shell" (MCP Servers > karvon) is on.
+`soffice --convert-to`, is sent to these tools (`document_convert` for the conversion) while "Before the shell" (MCP
+Servers > karvon) is on.
 
 ## Browser (View > Browser)
 

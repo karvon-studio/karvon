@@ -9,6 +9,12 @@ public abstract partial class DocumentTab : ObservableObject, IDisposable
     /// <summary>Identity of the tab (a file path, or a virtual key like "nuget:Server").</summary>
     public abstract string Key { get; }
 
+    /// <summary>
+    /// The file on disk the tab shows as it is (a document's pages), not in an editor: what Claude is told the user has open,
+    /// as an editor's file is. Null for none.
+    /// </summary>
+    public virtual string? ShownFile => null;
+
     public abstract string Title { get; }
 
     /// <summary>The tab's name: the title without the * a change adds (the tab shows a dot for that).</summary>
