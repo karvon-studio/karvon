@@ -57,7 +57,23 @@ public sealed class JsonRpcConnection : IAsyncDisposable
         return await tcs.Task.ConfigureAwait(false);
     }
 
-    public Task NotifyAsync(string method, object? @params) => WriteAsync(Envelope(method, @params, null));
+    /// <summary>
+    /// A notification. A server that is gone does not get it, and that is no error of the caller's: its end is told once,
+    /// by <see cref="Disconnected"/>, not by each message that could not go (a file saved, a document changed).
+    /// </summary>
+    public async Task NotifyAsync(string method, object? @params)
+    {
+        try
+        {
+            await WriteAsync(Envelope(method, @params, null)).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (IsGone(ex))
+        {
+        }
+    }
+
+    /// <summary>What writing to a server that went away throws: its pipe broken, or closed.</summary>
+    static bool IsGone(Exception ex) => ex is IOException or ObjectDisposedException;
 
     static JsonObject Envelope(string method, object? @params, long? id)
     {
@@ -158,7 +174,14 @@ public sealed class JsonRpcConnection : IAsyncDisposable
             Unhandled?.Invoke(method);
             response["result"] = null;
         }
-        await WriteAsync(response).ConfigureAwait(false);
+        try
+        {
+            await WriteAsync(response).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (IsGone(ex))
+        {
+            // The server went away before its answer: nobody is left to read it.
+        }
     }
 
     static void SafeInvoke(Action action)

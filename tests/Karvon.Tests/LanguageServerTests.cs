@@ -87,6 +87,26 @@ sealed class FakeLanguageClient : LspClient
 /// <summary>A module's language server serves its files in the editor: it starts when the first opens, and stops with the workspace.</summary>
 public class LanguageServerTests
 {
+    [Fact]
+    public async Task A_server_that_went_away_is_not_an_error_with_each_message_it_does_not_get()
+    {
+        // The server's end of the pipes is gone, as when it crashed: what Karvon then sends it (a file changed, a
+        // document saved) is not an error each time ("Something went wrong" in the status bar); its end is told once.
+        using var fromServer = new System.IO.Pipes.AnonymousPipeServerStream(System.IO.Pipes.PipeDirection.In);
+        using var toServer = new System.IO.Pipes.AnonymousPipeServerStream(System.IO.Pipes.PipeDirection.Out);
+        var disconnected = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var rpc = new JsonRpcConnection(fromServer, toServer);
+        rpc.Disconnected += error => disconnected.TrySetResult(error);
+        rpc.Start();
+        toServer.DisposeLocalCopyOfClientHandle();
+        fromServer.DisposeLocalCopyOfClientHandle();
+
+        await disconnected.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        for (var i = 0; i < 3; i++)
+            await rpc.NotifyAsync("workspace/didChangeWatchedFiles", new { changes = new[] { new { uri = "file:///a.fake", type = 2 } } });
+        await Assert.ThrowsAnyAsync<IOException>(() => rpc.RequestAsync("textDocument/hover", new { }, TestContext.Current.CancellationToken));
+    }
+
     [AvaloniaFact]
     public async Task A_modules_language_server_serves_its_files()
     {
