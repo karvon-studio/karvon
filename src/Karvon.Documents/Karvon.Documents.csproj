@@ -14,6 +14,6 @@
 
   <!-- MuCraft (MIT, Rust with nothing but std): opens, draws and converts to PDF the documents a preview and document_convert show. -->
   <ItemGroup>
-    <PackageReference Include="MuCraft" Version="0.1.1" />
+    <PackageReference Include="MuCraft" Version="0.1.2" />
   </ItemGroup>
 </Project>

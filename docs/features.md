@@ -455,7 +455,8 @@ one asks for its password in a window of its own. Claude is told the document in
 `.csv`, `.md` or `.html` stays in the editor.
 
 - `document_convert` turns any of them into a PDF file, pictures of its pages (Claude sees them, or they are written) or its
-  text (plain, Markdown, HTML): an Excel workbook as a PDF, a page to look at, without LibreOffice. What writes a file asks first.
+  text (plain, Markdown, HTML): an Excel workbook as a PDF, a page to look at, without LibreOffice. A sheet's text is its cells,
+  whole, however narrow their columns are. What writes a file asks first.
 
 - `document_open` opens a file, or starts a new Word, Excel or PowerPoint document, in memory, and lists its engine's tools.
   A password-protected workbook or Word document (Claude's or a preview's) has Karvon ask you for its password in a

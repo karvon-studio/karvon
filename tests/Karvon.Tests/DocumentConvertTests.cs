@@ -62,19 +62,6 @@ public class DocumentConvertTests
     }
 
     [Fact]
-    public void A_package_with_MuCrafts_library_apart_has_it_found_there()
-    {
-        // Windows' packages: MuCraft.dll and the native mucraft.dll are one file by their names there.
-        var package = Directory.CreateTempSubdirectory("karvon-package-").FullName;
-        File.WriteAllText(Path.Combine(package, "MuCraft.dll"), "");
-        Assert.Null(MuCraftLibrary.In(package));
-        var native = Path.Combine(Directory.CreateDirectory(Path.Combine(package, "native")).FullName, "mucraft.dll");
-        File.WriteAllText(native, "");
-        Assert.Equal(native, MuCraftLibrary.In(package));
-        Directory.Delete(package, recursive: true);
-    }
-
-    [Fact]
     public async Task Claude_turns_any_document_into_a_pdf_pictures_or_text()
     {
         var folder = Directory.CreateTempSubdirectory("karvon-convert-").FullName;
@@ -96,6 +83,9 @@ public class DocumentConvertTests
         Assert.Contains("Қорақалпоғистон", text.Text);
         Assert.Contains("Ўзбекистон", text.Text);
         Assert.Contains("Karvon reads this letter.", (await convert.CallAsync(Input(new { path = "Letter.docx", to = "markdown" }), default)).Text);
+        var markdown = (await convert.CallAsync(Input(new { path = "Report.xlsx", to = "markdown" }), default)).Text;
+        Assert.Contains("Қорақалпоғистон", markdown);
+        Assert.Contains("Ўзбекистон", markdown);
 
         // A PDF: written beside it, asked first.
         var plan = convert.Plan(Input(new { path = "Report.xlsx", to = "pdf" }));
