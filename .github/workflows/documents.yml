@@ -39,6 +39,10 @@ jobs:
       - name: Version
         run: echo "VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" >> "$GITHUB_ENV"
 
+      # The engines Karvon patches (native/documents/README.md).
+      - name: Engines
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} prepare.py
+
       - name: Build
         env:
           MACOSX_DEPLOYMENT_TARGET: "12.0"

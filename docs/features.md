@@ -469,7 +469,8 @@ one asks for its password in a window of its own. Claude is told the document in
   unless you want it. `document_close` closes it.
 - A `.csv` opened and saved holds what it held: codes with zeros in front, 14-digit numbers and dates stay as written,
   columns of plain numbers add up, and its encoding (Windows-1251 too) is kept. A new Word or Excel document is on A4,
-  or on Letter where that is the paper.
+  or on Letter where that is the paper; `05.04.2026` in a cell is the 5th of April. A chart another program made, and
+  Claude did not change, stays as it was in the file, with the values of now.
 
 A file Claude opens or saves shows in Karvon (its tab drawn again if it is open), as the other tools' work does.
 

@@ -10,12 +10,13 @@ description = "Karvon Studio's document engines in its own process: PdfCraft, Wo
 [lib]
 crate-type = ["cdylib"]
 
-# The engines as their open-source repositories have them, each at the commit Karvon pins (Apache-2.0 or MIT).
+# The engines, each at the commit Karvon pins (Apache-2.0 or MIT): PdfCraft as its repository has it, the others with
+# Karvon's patches, in engines/ (prepare.py puts them there: run it before cargo).
 [dependencies]
 pdfcraft-automation = { git = "https://github.com/storytold/pdfcraft", rev = "6e910675c68dd5092e889065cfe8d0274c1b2742" }
-wordcraft-mcp = { git = "https://github.com/storytold/wordcraft", rev = "6c6ac698cacabbb41ec71afec47f10dba55bb08c" }
-gridcraft-mcp = { git = "https://github.com/storytold/gridcraft", rev = "fde057f8c21eea16e1ec7a8dd20d262f840db02c" }
-deckcraft-mcp = { git = "https://github.com/storytold/deckcraft", rev = "4f5607f7642e6d3e796f986ac31717d8a6f5c619" }
+wordcraft-mcp = { path = "engines/wordcraft/crates/mcp" }
+gridcraft-mcp = { path = "engines/gridcraft/crates/mcp" }
+deckcraft-mcp = { path = "engines/deckcraft/crates/mcp" }
 serde_json = "1"
 
 # The engines' own patched copies of these, as their workspaces build with them: storytold's craft-libs (the newest of
@@ -31,11 +32,6 @@ hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "0b8
 lopdf = { git = "https://github.com/storytold/pdfcraft", rev = "6e910675c68dd5092e889065cfe8d0274c1b2742" }
 vello_common = { git = "https://github.com/storytold/pdfcraft", rev = "6e910675c68dd5092e889065cfe8d0274c1b2742" }
 vello_cpu = { git = "https://github.com/storytold/pdfcraft", rev = "6e910675c68dd5092e889065cfe8d0274c1b2742" }
-
-# GridCraft's PDF writer, with embedded fonts: its own draws Uzbek's Cyrillic as "?" or wrongly (storytold/gridcraft#446). See
-# its README.
-[patch."https://github.com/storytold/gridcraft"]
-gridcraft-pdf = { path = "vendor/gridcraft-pdf" }
 
 [profile.release]
 lto = "thin"

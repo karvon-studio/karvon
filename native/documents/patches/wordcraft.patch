@@ -1,0 +1,425 @@
+diff --git a/crates/doc/src/props/char_props.rs b/crates/doc/src/props/char_props.rs
+index a4aaf88..03ebc31 100644
+--- a/crates/doc/src/props/char_props.rs
++++ b/crates/doc/src/props/char_props.rs
+@@ -350,6 +350,9 @@ pub struct CharProps {
+     /// Hyperlink target: a URL, or `#bookmark` for an internal link.
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub link: Option<String>,
++    /// The link's ScreenTip (`w:tooltip`): kept with the link, so a save writes it back.
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub link_tooltip: Option<std::sync::Arc<str>>,
+     /// Tracked insertion: index into `Document::revisions`.
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub ins: Option<u32>,
+@@ -486,6 +489,7 @@ impl CharProps {
+         if c.link.take().is_some() && c.style.as_deref() == Some("Hyperlink") {
+             c.style = None;
+         }
++        c.link_tooltip = None;
+         c
+     }
+ 
+@@ -513,7 +517,11 @@ impl CharProps {
+     }
+ 
+     fn minus_document_marks(&mut self, base: &CharProps) {
+-        drop_same_fields!(self, base; link, ins, del, ligatures);
++        if self.link == base.link && self.link_tooltip == base.link_tooltip {
++            self.link = None;
++            self.link_tooltip = None;
++        }
++        drop_same_fields!(self, base; ins, del, ligatures);
+     }
+ 
+     /// Apply every `Some` field of `patch` on top of `self`.
+@@ -544,7 +552,11 @@ impl CharProps {
+     }
+ 
+     fn overlay_document_marks(&mut self, patch: &CharProps) {
+-        overlay_fields!(self, patch; link, ins, del, fmt_change, ligatures);
++        if let Some(link) = &patch.link {
++            self.link = Some(link.clone());
++            self.link_tooltip = patch.link_tooltip.clone();
++        }
++        overlay_fields!(self, patch; ins, del, fmt_change, ligatures);
+     }
+     pub fn overlaid(mut self, patch: &CharProps) -> CharProps {
+         self.overlay(patch);
+@@ -569,6 +581,7 @@ impl CharProps {
+     pub fn cleared(&self) -> CharProps {
+         CharProps {
+             link: self.link.clone(),
++            link_tooltip: self.link_tooltip.clone(),
+             ins: self.ins,
+             del: self.del,
+             fmt_change: self.fmt_change.clone(),
+@@ -579,6 +592,6 @@ impl CharProps {
+     }
+     /// Just the formatting: without the link, revision marks and tracked formatting change.
+     pub fn formatting(&self) -> CharProps {
+-        CharProps { link: None, ins: None, del: None, fmt_change: None, ..self.clone() }
++        CharProps { link: None, link_tooltip: None, ins: None, del: None, fmt_change: None, ..self.clone() }
+     }
+ }
+diff --git a/crates/doc/src/section.rs b/crates/doc/src/section.rs
+index 0918cb9..05ef516 100644
+--- a/crates/doc/src/section.rs
++++ b/crates/doc/src/section.rs
+@@ -802,6 +802,10 @@ pub struct SectionProps {
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub form_prot: Option<bool>,
+     pub page_borders: Option<Borders>,
++    /// The page borders are measured from the text (`w:offsetFrom="text"`, the file's default)
++    /// rather than from the page's edge.
++    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
++    pub page_borders_from_text: bool,
+     /// Text direction / bidi section.
+     pub rtl: bool,
+     /// Which way the section's text runs (`w:textDirection`, ECMA-376 §17.6.20): vertical
+@@ -865,6 +869,7 @@ impl Default for SectionProps {
+             valign: PageVAlign::Top,
+             form_prot: None,
+             page_borders: None,
++            page_borders_from_text: false,
+             rtl: false,
+             text_direction: crate::props::TextDirection::Horizontal,
+             text_direction_set: false,
+diff --git a/crates/docx/tests/it/roundtrip.rs b/crates/docx/tests/it/roundtrip.rs
+index 649d70e..36aa723 100644
+--- a/crates/docx/tests/it/roundtrip.rs
++++ b/crates/docx/tests/it/roundtrip.rs
+@@ -145,6 +145,7 @@ fn every_char_prop_round_trips() {
+             vert_compress: Some(true),
+         }),
+         link: None,
++        link_tooltip: None,
+         ins: None,
+         del: None,
+         fmt_change: None,
+diff --git a/crates/engine/src/cmd/caret.rs b/crates/engine/src/cmd/caret.rs
+index c519c9e..1b9107e 100644
+--- a/crates/engine/src/cmd/caret.rs
++++ b/crates/engine/src/cmd/caret.rs
+@@ -333,6 +333,12 @@ fn select_all(s: &mut Session, v: &Value) -> CmdResult {
+ fn select_range(s: &mut Session, v: &Value) -> CmdResult {
+     let a = v.get("anchor").and_then(parse_pos).ok_or_else(|| CmdError::Params("bad `anchor`".into()))?;
+     let b = v.get("focus").and_then(parse_pos).ok_or_else(|| CmdError::Params("bad `focus`".into()))?;
++    // A place that is not there is an error, not the nearest one: what follows would change that.
++    for (name, p) in [("anchor", &a), ("focus", &b)] {
++        if s.doc.para(p.story, &p.path).is_none() {
++            return Err(CmdError::Params(format!("no paragraph at `{name}` {}", crate::cmd::pos_json(p))));
++        }
++    }
+     s.sel = Selection { anchor: s.doc.clamp(&a), focus: s.doc.clamp(&b) };
+     s.pending = None;
+     sel_result(s)
+diff --git a/crates/engine/src/cmd/edit.rs b/crates/engine/src/cmd/edit.rs
+index f2e51ea..1f4e886 100644
+--- a/crates/engine/src/cmd/edit.rs
++++ b/crates/engine/src/cmd/edit.rs
+@@ -742,7 +742,16 @@ fn need_query(s: &Session, v: &Value) -> Result<(), CmdError> {
+     Ok(())
+ }
+ 
++/// Replacing needs what to put in: left out, every match was deleted and the answer said "replaced".
++fn need_replacement(v: &Value) -> Result<(), CmdError> {
++    if v.get("text").is_some() && v.get("with").and_then(Value::as_str).is_none() {
++        return Err(CmdError::Params("`with` (string) is required: the text to put in, \"\" to delete what is found".into()));
++    }
++    Ok(())
++}
++
+ fn replace(s: &mut Session, v: &Value) -> CmdResult {
++    need_replacement(v)?;
+     need_query(s, v)?;
+     read_opts(s, v);
+     let story = s.sel.focus.story;
+@@ -768,6 +777,7 @@ fn replace(s: &mut Session, v: &Value) -> CmdResult {
+ /// Every match replaced, last first so earlier positions stay valid (one undo step). A `\r` in
+ /// the replacement (`^p`) splits the paragraph.
+ fn replace_all(s: &mut Session, v: &Value) -> CmdResult {
++    need_replacement(v)?;
+     need_query(s, v)?;
+     read_opts(s, v);
+     let story = s.sel.focus.story;
+diff --git a/crates/engine/src/cmd/insert/header_footer.rs b/crates/engine/src/cmd/insert/header_footer.rs
+index 2bdbeb5..c9650b5 100644
+--- a/crates/engine/src/cmd/insert/header_footer.rs
++++ b/crates/engine/src/cmd/insert/header_footer.rs
+@@ -23,6 +23,12 @@ pub(super) fn hf_part(s: &mut Session, header: bool) -> u32 {
+     if let Some(id) = existing.filter(|id| s.doc.parts.contains_key(id)) {
+         return id;
+     }
++    // A section without one shows the previous section's (Link to Previous). When none before it has
++    // one either, they are linked together: what is put here is put in the first of them, and shows
++    // in all, as in Word. Put in this section alone it was missing from every page before it.
++    let before: Vec<(usize, wordcraft_doc::SectionProps)> = s.doc.sections().into_iter().filter(|(end, _)| *end < block).map(|(end, x)| (end, x.clone())).collect();
++    let linked = before.into_iter().all(|(_, mut x)| slot_of(slot, if header { &mut x.headers } else { &mut x.footers }).is_none());
++    let block = if linked { 0 } else { block };
+     let style = if header { "Header" } else { "Footer" };
+     let id = s.doc.add_part(if header { PartKind::Header } else { PartKind::Footer }, vec![para_block(Paragraph::new().styled(style))]);
+     let sect = s.doc.section_mut(block);
+diff --git a/crates/engine/src/cmd/insert/links.rs b/crates/engine/src/cmd/insert/links.rs
+index f383365..5759b00 100644
+--- a/crates/engine/src/cmd/insert/links.rs
++++ b/crates/engine/src/cmd/insert/links.rs
+@@ -70,6 +70,7 @@ pub(super) fn link(s: &mut Session, v: &Value) -> CmdResult {
+         let start = Pos { off: end.off.saturating_sub(text.len()), ..end.clone() };
+         s.doc.format_range(&start, &end, &|c| {
+             c.link = Some(url.clone());
++            c.link_tooltip = None;
+             c.style = style.clone();
+         })?;
+         s.sel = Selection::caret(end);
+@@ -78,6 +79,7 @@ pub(super) fn link(s: &mut Session, v: &Value) -> CmdResult {
+         let (a, b) = s.sel.ordered();
+         s.doc.format_range(&a, &b, &|c| {
+             c.link = Some(url.clone());
++            c.link_tooltip = None;
+             c.style = style.clone();
+         })?;
+     }
+diff --git a/crates/engine/src/cmd/table.rs b/crates/engine/src/cmd/table.rs
+index 925e1f6..53ea551 100644
+--- a/crates/engine/src/cmd/table.rs
++++ b/crates/engine/src/cmd/table.rs
+@@ -97,7 +97,7 @@ pub fn specs() -> Vec<CommandSpec> {
+         })
+         .params(r#"{"color": "RRGGBB" | null}"#)),
+         t(CommandSpec::new("table.borders", "Borders", "Table Design › Borders", borders)
+-            .params(r#"{"kind": "all|outside|inside|none|top|bottom|left|right", "width"?: pt, "color"?: "RRGGBB"}"#)),
++            .params(r#"{"kind": "all|outside|inside|none|top|bottom|left|right", "width"?: pt, "color"?: "RRGGBB"}; the other sides stay as they are"#)),
+         t(CommandSpec::new("table.cellAlign", "Alignment", "Table Layout › Alignment", |s, v| {
+             let (h, va) = match p::str(v, "value").unwrap_or("topLeft") {
+                 "topLeft" => (Align::Left, VAlign::Top),
+diff --git a/crates/engine/src/cmd/table/layout.rs b/crates/engine/src/cmd/table/layout.rs
+index a5c712d..92c6497 100644
+--- a/crates/engine/src/cmd/table/layout.rs
++++ b/crates/engine/src/cmd/table/layout.rs
+@@ -252,18 +252,12 @@ pub(super) fn borders(s: &mut Session, v: &Value) -> CmdResult {
+                 cur.bottom = Some(b);
+                 cur.left = Some(b);
+                 cur.right = Some(b);
+-                // The cleared inside sides must not fall back to the table style (Word writes nil).
+-                cur.between = Some(none);
+-                cur.inside_v = Some(none);
++                // The inside sides stay as they are, the table's own or its style's, as with Word's
++                // Outside Borders: they went, and a grid became a bare frame.
+             }
+             "inside" => {
+                 cur.between = Some(b);
+                 cur.inside_v = Some(b);
+-                // The cleared outer sides must not fall back to the table style (Word writes nil).
+-                cur.top = Some(none);
+-                cur.bottom = Some(none);
+-                cur.left = Some(none);
+-                cur.right = Some(none);
+             }
+             "top" => cur.top = Some(b),
+             "bottom" => cur.bottom = Some(b),
+diff --git a/crates/engine/src/tests.rs b/crates/engine/src/tests.rs
+index 8bc0c3c..10cfd08 100644
+--- a/crates/engine/src/tests.rs
++++ b/crates/engine/src/tests.rs
+@@ -3408,10 +3408,9 @@ fn table_and_section_direction_commands() {
+ }
+ 
+ #[test]
+-fn table_border_presets_mask_the_sides_they_clear() {
+-    // On a default (TableGrid) table the "outside"/"inside" presets must write nil over the
+-    // sides they clear; without it those sides inherit the style's grid (#143) and every
+-    // preset renders like "all".
++fn table_border_presets_keep_the_other_sides() {
++    // The "outside"/"inside" presets set their sides and leave the others, as Word's Outside
++    // Borders and Inside Borders do; "none" first gives the frame or the inner rules alone.
+     let mut s = s();
+     run(&mut s, "insert.table", json!({"rows": 2, "cols": 2}));
+     // Distinct vertical/horizontal rule positions on page 0.
+@@ -3434,13 +3433,18 @@ fn table_border_presets_mask_the_sides_they_clear() {
+     assert_eq!((vx.len(), hy.len()), (3, 3), "baseline grid: {vx:?} {hy:?}");
+     run(&mut s, "table.borders", json!({"kind": "outside"}));
+     let (vx, hy) = rule_pos(&mut s);
+-    assert_eq!((vx.len(), hy.len()), (2, 2), "outside keeps only the frame: {vx:?} {hy:?}");
++    assert_eq!((vx.len(), hy.len()), (3, 3), "outside keeps the inner rules: {vx:?} {hy:?}");
++    run(&mut s, "table.borders", json!({"kind": "none"}));
++    run(&mut s, "table.borders", json!({"kind": "outside"}));
++    let (vx, hy) = rule_pos(&mut s);
++    assert_eq!((vx.len(), hy.len()), (2, 2), "only the frame: {vx:?} {hy:?}");
+     let b = s.doc.body.iter().find_map(|x| x.as_table()).unwrap().props.borders.unwrap();
+     assert!(b.between.is_some_and(|x| x.style == BorderStyle::None));
+     assert!(b.inside_v.is_some_and(|x| x.style == BorderStyle::None));
++    run(&mut s, "table.borders", json!({"kind": "none"}));
+     run(&mut s, "table.borders", json!({"kind": "inside"}));
+     let (vx, hy) = rule_pos(&mut s);
+-    assert_eq!((vx.len(), hy.len()), (1, 1), "inside keeps only the inner rules: {vx:?} {hy:?}");
++    assert_eq!((vx.len(), hy.len()), (1, 1), "only the inner rules: {vx:?} {hy:?}");
+     let b = s.doc.body.iter().find_map(|x| x.as_table()).unwrap().props.borders.unwrap();
+     for side in [b.top, b.bottom, b.left, b.right] {
+         assert!(side.is_some_and(|x| x.style == BorderStyle::None));
+diff --git a/crates/fonts/src/word.rs b/crates/fonts/src/word.rs
+index f9352a9..c6e823e 100644
+--- a/crates/fonts/src/word.rs
++++ b/crates/fonts/src/word.rs
+@@ -185,11 +185,35 @@ pub fn symbol_font_metrics(family: &str) -> Option<(f64, f64)> {
+     })
+ }
+ 
++static OFFICE_LINES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// From now on a line in one of Office's own fonts that isn't installed is as high as in that font, not as in its
++/// substitute: a page then holds as many lines as in Word.
++pub fn office_lines() {
++    OFFICE_LINES.store(true, std::sync::atomic::Ordering::Relaxed);
++}
++
++/// Ascent and descent (em) of Office's default fonts, which aren't open fonts.
++fn office_font_metrics(family: &str) -> Option<(f64, f64)> {
++    match family.trim().to_ascii_lowercase().as_str() {
++        "aptos" | "aptos display" | "aptos narrow" => Some((0.939, 0.282)),
++        "calibri" | "calibri light" => Some((0.952, 0.269)),
++        "cambria" => Some((0.95, 0.222)),
++        _ => None,
++    }
++}
++
+ /// The (ascent, descent) in em Word gives a line with a run in a symbol font, when that isn't the
+ /// resolved face's own: the font isn't installed (`resolved` is a substitute), or the installed
+ /// face is one em tall, as Apple's Symbol is (hhea 0.701 / -0.299, no gap). Word for Mac spaces
+ /// such lines like Windows' Symbol: 1.222 em at 11 and 20 pt on synthetic documents (#2681).
+ pub fn symbol_line(family: &str, resolved: &Resolved) -> Option<(f64, f64)> {
++    if resolved.substituted
++        && OFFICE_LINES.load(std::sync::atomic::Ordering::Relaxed)
++        && let Some(m) = office_font_metrics(family)
++    {
++        return Some(m);
++    }
+     let m = symbol_font_metrics(family)?;
+     (resolved.substituted || one_em(line_metrics(&resolved.face), resolved.face.upem)).then_some(m)
+ }
+diff --git a/crates/layout/src/page.rs b/crates/layout/src/page.rs
+index 7640f96..72e5a29 100644
+--- a/crates/layout/src/page.rs
++++ b/crates/layout/src/page.rs
+@@ -110,13 +110,23 @@ pub(crate) struct ColumnLines {
+     first_block: usize,
+ }
+ 
+-/// Page borders, measured from the page edge (Word's default), so they surround the header,
+-/// footer and line numbers. The first items of every printed page.
++/// Page borders, measured from the page edge (what Word's dialog gives), so they surround the
++/// header, footer and line numbers, or from the text when the section says so. The first items of
++/// every printed page.
+ pub(crate) fn page_border_rules(s: &SectionProps) -> Vec<Placed> {
+     let mut v = Vec::new();
+     if let Some(b) = &s.page_borders {
+         let sp = |e: &Option<Border>| e.map(|x| x.space).unwrap_or(24.0);
+-        let (x0, x1, y0, y1) = (sp(&b.left), s.page_w - sp(&b.right), sp(&b.top), s.page_h - sp(&b.bottom));
++        let (x0, x1, y0, y1) = if s.page_borders_from_text {
++            (
++                (s.margin_left - sp(&b.left)).max(0.0),
++                (s.page_w - s.margin_right + sp(&b.right)).min(s.page_w),
++                (s.margin_top - sp(&b.top)).max(0.0),
++                (s.page_h - s.margin_bottom + sp(&b.bottom)).min(s.page_h),
++            )
++        } else {
++            (sp(&b.left), s.page_w - sp(&b.right), sp(&b.top), s.page_h - sp(&b.bottom))
++        };
+         box_rules(&mut v, (x0, y0, x1, y1), [b.top, b.bottom, b.left, b.right], [false; 2]);
+     }
+     v
+diff --git a/crates/mcp/Cargo.toml b/crates/mcp/Cargo.toml
+index 6aef8c4..a64cd5a 100644
+--- a/crates/mcp/Cargo.toml
++++ b/crates/mcp/Cargo.toml
+@@ -11,6 +11,7 @@ workspace = true
+ [dependencies]
+ wordcraft-doc = { workspace = true }
+ wordcraft-engine = { workspace = true }
++wordcraft-fonts = { workspace = true }
+ wordcraft-render = { workspace = true }
+ craft-mcp-server = { workspace = true }
+ serde_json = { workspace = true }
+diff --git a/crates/mcp/src/lib.rs b/crates/mcp/src/lib.rs
+index bd86220..f5dc064 100644
+--- a/crates/mcp/src/lib.rs
++++ b/crates/mcp/src/lib.rs
+@@ -13,6 +13,7 @@ pub use backend::Backend;
+ #[cfg(not(target_arch = "wasm32"))]
+ pub use backend::Remote;
+ pub use server::Server;
++pub use wordcraft_fonts::word::office_lines;
+ 
+ use std::sync::Arc;
+ 
+@@ -77,6 +78,16 @@ fn answer_on(session: &mut Session, method: &str, params: Value) -> Result<Value
+             session.run(&id, &p).map_err(|e| e.to_string())
+         }
+         "engine.commands" => Ok(session.registry.describe()),
++        "engine.undoDepth" => {
++            // What is typed in a batch is its own, not more of what was typed before it.
++            session.close_typing();
++            Ok(json!(session.undo_mark()))
++        }
++        "engine.joinUndo" => {
++            session.merge_undo_since(params.get("depth").and_then(Value::as_u64).ok_or("missing `depth`")?);
++            session.close_typing();
++            Ok(Value::Null)
++        }
+         "document.inspect" => session.run("document.inspect", &params).map_err(|e| e.to_string()),
+         "ui.parity" => Ok(wordcraft_engine::catalog::parity(&session.registry)),
+         "ui.render" | "render.page" => {
+diff --git a/crates/mcp/src/tools.rs b/crates/mcp/src/tools.rs
+index 02537c8..51eb04c 100644
+--- a/crates/mcp/src/tools.rs
++++ b/crates/mcp/src/tools.rs
+@@ -195,6 +195,26 @@ pub fn tool_definitions() -> Value {
+     ])
+ }
+ 
++/// The undo depth before a call that runs several commands, for [`join_undo`]; `None` for a
++/// backend that can't say, and for commands that open, switch or undo: their steps are not its own.
++fn undo_depth(b: &mut dyn Backend, commands: &[Value]) -> Option<u64> {
++    let own = |c: &Value| {
++        let id = c.get("command").and_then(Value::as_str).unwrap_or_default();
++        !(id.starts_with("file.") || id.starts_with("window.") || matches!(id, "view.switchWindows" | "edit.undo" | "edit.redo" | "edit.undoTo"))
++    };
++    if !commands.iter().all(own) {
++        return None;
++    }
++    b.call("engine.undoDepth", json!({})).ok().as_ref().and_then(Value::as_u64)
++}
++
++/// What the call changed since `depth` as one undo step: one call, one Undo.
++fn join_undo(b: &mut dyn Backend, depth: Option<u64>) {
++    if let Some(depth) = depth {
++        let _ = b.call("engine.joinUndo", json!({"depth": depth}));
++    }
++}
++
+ fn exec(b: &mut dyn Backend, id: &str, params: Value, doc: Option<&Value>) -> Result<Value, String> {
+     b.call("engine.execute", addressed(json!({"command": id, "params": params}), doc))
+ }
+@@ -273,7 +293,9 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
+         "batch" => {
+             let keep = a.get("keepGoing").and_then(Value::as_bool).unwrap_or(false);
+             let mut out = Vec::new();
+-            for c in a.get("commands").and_then(Value::as_array).cloned().unwrap_or_default() {
++            let commands = a.get("commands").and_then(Value::as_array).cloned().unwrap_or_default();
++            let depth = if doc.is_none() { undo_depth(b, &commands) } else { None };
++            for c in commands {
+                 let id = c.get("command").and_then(Value::as_str).unwrap_or("");
+                 let r = exec(b, id, c.get("params").cloned().unwrap_or(json!({})), doc);
+                 let failed = r.is_err();
+@@ -282,9 +304,11 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
+                     Err(e) => json!({"command": id, "ok": false, "error": e}),
+                 });
+                 if failed && !keep {
++                    join_undo(b, depth);
+                     return ToolResult { content: vec![json!({"type": "text", "text": Value::Array(out).to_string()})], is_error: true };
+                 }
+             }
++            join_undo(b, depth);
+             ToolResult::json(&Value::Array(out))
+         }
+         "new_document" => {

@@ -21,7 +21,11 @@ impl Server {
         Some(match kind {
             // Compact: a core set of tools listed, every other one found with tool_search and run with tool_call.
             "pdf" => Server::Pdf(pdfcraft_automation::mcp::McpServer::new(pdfcraft_automation::Automation::new()).with_compact(true)),
-            "word" => Server::Word(wordcraft_mcp::Server::new(Box::new(wordcraft_mcp::Headless::default()))),
+            "word" => {
+                // As many lines on a page as in Word (and in Karvon's preview) without Office's fonts too.
+                wordcraft_mcp::office_lines();
+                Server::Word(wordcraft_mcp::Server::new(Box::new(wordcraft_mcp::Headless::default())))
+            }
             "excel" => Server::Excel(gridcraft_mcp::Server::new(Box::new(gridcraft_mcp::Headless::new()))),
             "slides" => Server::Slides(deckcraft_mcp::Server::new(Box::new(deckcraft_mcp::Headless::with_document()))),
             _ => return None,

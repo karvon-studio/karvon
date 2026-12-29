@@ -1,0 +1,300 @@
+diff --git a/crates/engine/src/cmd/inspect.rs b/crates/engine/src/cmd/inspect.rs
+index dabc833..1ceae3e 100644
+--- a/crates/engine/src/cmd/inspect.rs
++++ b/crates/engine/src/cmd/inspect.rs
+@@ -11,7 +11,7 @@ use crate::{Result, Session};
+ pub fn specs() -> Vec<CommandSpec> {
+     vec![
+         cmd!(query "document.inspect", "Inspect Presentation", [], None, "{} → slides with titles, layouts, shape counts; selection; size; theme", has_doc, document),
+-        cmd!(query "slide.inspect", "Inspect Slide", [], None, "{index?} → the slide's shapes with ids, kinds, boxes, text, fills, animations, transition, notes (text, and notesBody with its formatting)", has_doc, slide),
++        cmd!(query "slide.inspect", "Inspect Slide", [], None, "{index?, master?: index, layout?: index (a slide master or one of its layouts instead of a slide: name, background, shapes)} → the slide's shapes with ids, kinds, boxes, text, fills, animations, transition, notes (text, and notesBody with its formatting)", has_doc, slide),
+         cmd!(query "slide.actions", "Inspect Slide Actions", [], None, "{index?} → {index, slideId, actions: [{owner, event, type, target, hyperlink}]}; lists shape click/hover actions and text-run links/hover actions (including table cells) without executing them", has_doc, actions),
+         cmd!(query "shape.inspect", "Inspect Shape", [], None, "{id} → full shape JSON plus its effective box", has_doc, shape),
+         cmd!(query "commands.list", "List Commands", [], None, "{filter?: substring} → [{id, label, params, enabled}]", always, commands),
+@@ -111,16 +111,42 @@ fn round(v: f64) -> f64 {
+     (v * 100.0).round() / 100.0
+ }
+ 
++/// A slide master, or one of its layouts: what every slide on it shows, and where.
++fn master(s: &mut Session, p: &Value) -> Result<Value> {
++    let d = &s.doc()?.doc;
++    let mi = opt_usize_param(p, "master", "slide.inspect")?.unwrap_or(0);
++    let m = d.masters.get(mi).ok_or_else(|| bad("slide.inspect", format!("no master {mi}")))?;
++    let layout = match opt_usize_param(p, "layout", "slide.inspect")? {
++        Some(l) => Some((l, m.layouts.get(l).ok_or_else(|| bad("slide.inspect", format!("no layout {l}: master {mi} has {}", m.layouts.len())))?)),
++        None => None,
++    };
++    let ctx = layout.map_or_else(|| Ctx::for_master(d, m), |(_, l)| Ctx::for_layout(d, m, l));
++    let (name, shapes) = layout.map_or((&m.name, &m.shapes), |(_, l)| (&l.name, &l.shapes));
++    let mut v = json!({"master": mi, "name": name, "background": background(&ctx, None), "shapes": shapes.iter().map(|sh| shape_summary(Some(&ctx), sh, 0)).collect::<Vec<_>>()});
++    match layout {
++        Some((l, _)) => v["layout"] = json!(l),
++        None => v["layouts"] = json!(m.layouts.iter().map(|l| l.name.clone()).collect::<Vec<_>>()),
++    }
++    Ok(v)
++}
++
++fn background(c: &Ctx, slide: Option<&deckcraft_model::Slide>) -> Value {
++    match resolve::background(c, slide) {
++        (deckcraft_model::Fill::Solid { color }, ph) => json!(format!("#{}", c.color(&color, ph).hex())),
++        (f, _) => serde_json::to_value(&f).ok().and_then(|v| v.get("kind").cloned()).unwrap_or_default(),
++    }
++}
++
+ fn slide(s: &mut Session, p: &Value) -> Result<Value> {
++    if p.get("master").is_some() || p.get("layout").is_some() {
++        return master(s, p);
++    }
+     let st = s.doc()?;
+     let i = usize_param(p, "index").unwrap_or(st.selection.slide);
+     let sl = st.doc.slides.get(i).ok_or_else(|| bad("slide.inspect", format!("no slide {i}")))?;
+     let ctx = Ctx::for_slide(&st.doc, sl);
+     let shapes: Vec<Value> = sl.shapes.iter().map(|sh| shape_summary(ctx.as_ref(), sh, 0)).collect();
+-    let bg = ctx.as_ref().map(|c| match resolve::background(c, Some(sl)) {
+-        (deckcraft_model::Fill::Solid { color }, ph) => json!(format!("#{}", c.color(&color, ph).hex())),
+-        (f, _) => serde_json::to_value(&f).ok().and_then(|v| v.get("kind").cloned()).unwrap_or_default(),
+-    });
++    let bg = ctx.as_ref().map(|c| background(c, Some(sl)));
+     Ok(json!({
+         "index": i,
+         "id": sl.id,
+diff --git a/crates/engine/src/cmd/slide.rs b/crates/engine/src/cmd/slide.rs
+index 5f3fbc8..67cdc5a 100644
+--- a/crates/engine/src/cmd/slide.rs
++++ b/crates/engine/src/cmd/slide.rs
+@@ -111,7 +111,8 @@ fn current_master(doc: &Presentation, sel: &crate::Selection) -> usize {
+ }
+ 
+ fn new(s: &mut Session, p: &Value) -> Result<Value> {
+-    s.edit(|doc, sel| {
++    let mut filled: Vec<deckcraft_model::ShapeId> = Vec::new();
++    let made = s.edit(|doc, sel| {
+         let master = current_master(doc, sel);
+         let layout = match p.get("layout") {
+             Some(k) => find_layout(doc, k, master).ok_or_else(|| bad("slide.new", format!("no layout {k}")))?,
+@@ -126,14 +127,19 @@ fn new(s: &mut Session, p: &Value) -> Result<Value> {
+             }
+         };
+         let mut slide = defaults::new_slide(doc, layout).ok_or_else(|| bad("slide.new", NO_ID_SPACE))?;
+-        if let Some(t) = str_param(p, "title")
+-            && let Some(sh) = slide.shapes.iter_mut().find(|x| x.ph_type().is_some_and(|k| k.is_title()))
+-        {
++        // Text the layout has no place for is said, not left out.
++        let no_place = |what: &str| {
++            let name = doc.layout(layout).map(|(_, l)| l.name.clone()).unwrap_or_default();
++            bad("slide.new", format!("the layout {name} has no place for a {what}: choose another layout, or leave it out and add a text box"))
++        };
++        if let Some(t) = str_param(p, "title").filter(|t| !t.is_empty()) {
++            let sh = slide.shapes.iter_mut().find(|x| x.ph_type().is_some_and(|k| k.is_title())).ok_or_else(|| no_place("title"))?;
+             sh.text = Some(TextBody::from_text(t));
++            filled.push(sh.id);
+         }
+-        if let Some(b) = str_param(p, "body")
+-            && let Some(sh) = body_placeholder(&mut slide.shapes)
+-        {
++        if let Some(b) = str_param(p, "body").filter(|b| !b.is_empty()) {
++            let sh = body_placeholder(&mut slide.shapes).ok_or_else(|| no_place("body"))?;
++            filled.push(sh.id);
+             let mut body = TextBody::from_text(b);
+             // Leading tabs set the outline level, as in text.set.
+             for para in &mut body.paragraphs {
+@@ -165,13 +171,18 @@ fn new(s: &mut Session, p: &Value) -> Result<Value> {
+         sel.text = None;
+         sel.target = Target::Slides;
+         Ok(json!({"index": at, "id": id}))
+-    })
++    })?;
++    for id in filled {
++        super::text::fit_text_box(s, id)?;
++    }
++    Ok(made)
+ }
+ 
+ /// The placeholder a new slide's `body` goes into: the layout's main content placeholder.
+-/// Prefers `idx="1"` (the content slot PowerPoint fills), then a full-size text placeholder over
+-/// a `half`/`quarter` one, then a text placeholder over a picture/chart/table one; ties keep
+-/// shape order, so a layout with a single body placeholder behaves as before.
++/// Prefers a text placeholder over a picture/chart/table one (Picture with Caption's text went
++/// into its picture), then `idx="1"` (the content slot PowerPoint fills), then a full-size one over
++/// a `half`/`quarter` one; ties keep shape order, so a layout with a single body placeholder
++/// behaves as before.
+ fn body_placeholder(shapes: &mut [deckcraft_model::Shape]) -> Option<&mut deckcraft_model::Shape> {
+     use deckcraft_model::PhType;
+     let rank = |sh: &deckcraft_model::Shape| {
+@@ -181,7 +192,7 @@ fn body_placeholder(shapes: &mut [deckcraft_model::Shape]) -> Option<&mut deckcr
+         }
+         let text = matches!(ph.kind, PhType::Body | PhType::Obj | PhType::SubTitle);
+         let small = matches!(ph.size.as_deref(), Some("half" | "quarter"));
+-        Some((ph.idx != 1, small, !text))
++        Some((!text, ph.idx != 1, small))
+     };
+     let best = shapes.iter().enumerate().filter_map(|(i, sh)| rank(sh).map(|r| (r, i))).min()?.1;
+     shapes.get_mut(best)
+diff --git a/crates/engine/src/cmd/text/layout.rs b/crates/engine/src/cmd/text/layout.rs
+index 866eb73..22fec85 100644
+--- a/crates/engine/src/cmd/text/layout.rs
++++ b/crates/engine/src/cmd/text/layout.rs
+@@ -55,13 +55,15 @@ fn fit_shrink_scale(s: &mut Session, id: ShapeId) -> Result<()> {
+     let st = s.doc()?;
+     let Some(sh) = st.shape(id).cloned() else { return Ok(()) };
+     let Some(body) = sh.text.clone() else { return Ok(()) };
+-    let Some(AutoFit::Shrink { font_scale, line_reduction }) = body.body.autofit else { return Ok(()) };
+-    if !(font_scale.is_none() || (font_scale == Some(1.0) && line_reduction == 0.0)) {
+-        return Ok(());
+-    }
+     let doc = st.doc.clone();
+     let sel = st.selection.clone();
+     let Some(ctx) = ctx_for(&doc, &sel) else { return Ok(()) };
++    // Its own, or the layout's or master's: a new slide's placeholders have none of their own, and
++    // saved without the scale their text ran off the slide it was drawn within.
++    let Some(AutoFit::Shrink { font_scale, line_reduction }) = resolve::body(&ctx, &sh).autofit else { return Ok(()) };
++    if !(font_scale.is_none() || (font_scale == Some(1.0) && line_reduction == 0.0)) {
++        return Ok(());
++    }
+     let x = xfrm_of(&doc, &sel, &sh);
+     let tr = deckcraft_render::shape_geometry(&sh, x.w, x.h).text_rect;
+     // Lay out as if the scale had just been reset, so the fit is computed even for `None` (which
+@@ -79,9 +81,8 @@ fn fit_shrink_scale(s: &mut Session, id: ShapeId) -> Result<()> {
+     let stored = if let Some(list) = crate::shapes_mut(&mut d, &st.selection)
+         && let Some(target) = deckcraft_model::find_shape_mut(list, id)
+         && let Some(t) = target.text.as_mut()
+-        && let Some(AutoFit::Shrink { font_scale, line_reduction }) = &mut t.body.autofit
+     {
+-        (*font_scale, *line_reduction) = (Some(l.font_scale), l.line_reduction);
++        t.body.autofit = Some(AutoFit::Shrink { font_scale: Some(l.font_scale), line_reduction: l.line_reduction });
+         true
+     } else {
+         false
+diff --git a/crates/engine/src/tests.rs b/crates/engine/src/tests.rs
+index 52006b7..4cdb406 100644
+--- a/crates/engine/src/tests.rs
++++ b/crates/engine/src/tests.rs
+@@ -1406,6 +1406,21 @@ fn new_slide_body_tabs_match_text_set() {
+     assert_eq!(levels(&s).1, vec![(8, "Capped".to_string())]);
+ }
+ 
++/// The shapes of a master and of its layouts are listed too, not the current slide's.
++#[test]
++fn a_master_and_its_layouts_are_inspected() {
++    let mut s = session();
++    let slide = s.execute("slide.inspect", &json!({})).unwrap();
++    let m = s.execute("slide.inspect", &json!({"master": 0})).unwrap();
++    assert!(m["shapes"].as_array().unwrap().iter().any(|x| x["placeholder"] == "sldNum"), "{m}");
++    assert_ne!(m["shapes"], slide["shapes"]);
++    let names = m["layouts"].as_array().unwrap();
++    let last = names.len() - 1;
++    let l = s.execute("slide.inspect", &json!({"layout": last})).unwrap();
++    assert_eq!((&l["name"], &l["layout"], &l["master"]), (&names[last], &json!(last), &json!(0)));
++    assert!(s.execute("slide.inspect", &json!({"layout": names.len()})).is_err() && s.execute("slide.inspect", &json!({"master": 9})).is_err());
++}
++
+ #[test]
+ fn layout_change_keeps_text() {
+     let mut s = session();
+diff --git a/crates/mcp/src/headless.rs b/crates/mcp/src/headless.rs
+index bd1faf0..dece34e 100644
+--- a/crates/mcp/src/headless.rs
++++ b/crates/mcp/src/headless.rs
+@@ -152,6 +152,16 @@ impl Headless {
+                 self.exec(&id, &cp)
+             }
+             "engine.commands" => Ok(serde_json::to_value(self.session.commands()).unwrap_or_default()),
++            "engine.undoDepth" => Ok(json!(self.session.active().map_or(0, |d| d.history.undo.len()))),
++            // The first step taken since holds the presentation before them all.
++            "engine.joinUndo" => {
++                let depth = p.get("depth").and_then(Value::as_u64).ok_or("missing `depth`")?;
++                let keep = usize::try_from(depth).unwrap_or(usize::MAX).saturating_add(1);
++                if let Ok(d) = self.session.doc_mut() {
++                    d.history.undo.truncate(keep);
++                }
++                Ok(Value::Null)
++            }
+             "document.inspect" => self.exec("document.inspect", &json!({})),
+             "ui.pointer" => self.pointer(p),
+             "ui.key" => {
+diff --git a/crates/mcp/src/tools.rs b/crates/mcp/src/tools.rs
+index d09b2a4..9f09598 100644
+--- a/crates/mcp/src/tools.rs
++++ b/crates/mcp/src/tools.rs
+@@ -156,8 +156,11 @@ pub fn tool_definitions() -> Vec<Value> {
+         tool(
+             "inspect_slide",
+             "Inspect slide",
+-            "One slide's shapes with ids, kinds, boxes [x,y,w,h], placeholder types, text, fills, tables, charts; plus background, transition, animations, notes.",
+-            obj(json!({"index": int("Slide index (default: current)")}), &[]),
++            "One slide's shapes with ids, kinds, boxes [x,y,w,h], placeholder types, text, fills, tables, charts; plus background, transition, animations, notes. With master or layout, those of a slide master or its layout.",
++            obj(
++                json!({"index": int("Slide index (default: current)"), "master": int("Slide master index, instead of a slide (0 is the first)"), "layout": int("Layout index in that master")}),
++                &[],
++            ),
+             true,
+         ),
+         tool(
+@@ -290,6 +293,26 @@ pub fn tool_definitions() -> Vec<Value> {
+     ]
+ }
+ 
++/// The undo depth before a call that runs several commands, for [`join_undo`]; `None` for a
++/// backend that can't say, and for commands that open, switch or undo: their steps are not its own.
++fn undo_depth(b: &mut dyn Backend, commands: &[Value]) -> Option<u64> {
++    let own = |c: &Value| {
++        let id = c.get("command").and_then(Value::as_str).unwrap_or_default();
++        !(id.starts_with("file.") || id.starts_with("window.") || matches!(id, "view.switchWindows" | "edit.undo" | "edit.redo" | "edit.undoTo"))
++    };
++    if !commands.iter().all(own) {
++        return None;
++    }
++    b.call("engine.undoDepth", json!({})).ok().as_ref().and_then(Value::as_u64)
++}
++
++/// What the call changed since `depth` as one undo step: one call, one Undo.
++fn join_undo(b: &mut dyn Backend, depth: Option<u64>) {
++    if let Some(depth) = depth {
++        let _ = b.call("engine.joinUndo", json!({"depth": depth}));
++    }
++}
++
+ fn exec(b: &mut dyn Backend, cmd: &str, params: Value) -> Result<Value, String> {
+     b.call("engine.execute", json!({"command": cmd, "params": params}))
+ }
+@@ -363,6 +386,7 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
+             if commands.len() > MAX_BATCH_ITEMS {
+                 return ToolResult::error(format!("a batch holds at most {MAX_BATCH_ITEMS} commands"));
+             }
++            let depth = undo_depth(b, commands);
+             let mut out = vec![];
+             let mut used = 0usize;
+             for c in commands {
+@@ -377,13 +401,16 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
+                 if used > MAX_BATCH_BYTES {
+                     let shown: String = id.chars().take(128).collect();
+                     out.push(json!({"command": shown, "ok": false, "error": "the batch's results passed 64 MiB; stopped here"}));
++                    join_undo(b, depth);
+                     return ToolResult { content: vec![json!({"type": "text", "text": Value::Array(out).to_string()})], is_error: true };
+                 }
+                 out.push(entry);
+                 if failed && !keep {
++                    join_undo(b, depth);
+                     return ToolResult { content: vec![json!({"type": "text", "text": Value::Array(out).to_string()})], is_error: true };
+                 }
+             }
++            join_undo(b, depth);
+             // The reply is pretty-printed, which is longer than the compact entries counted above.
+             let reply = ToolResult::json(&Value::Array(out));
+             let text = reply.content[0]["text"].as_str().unwrap_or_default();
+@@ -410,6 +437,7 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
+         "add_slide" => wrap(exec(b, "slide.new", a)),
+         "go_to_slide" => wrap(exec(b, "slide.go", a)),
+         "add_shape" => {
++            let depth = undo_depth(b, &[]);
+             let r = exec(
+                 b,
+                 "shape.insert",
+@@ -428,6 +456,7 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
+                     return ToolResult::error(e);
+                 }
+             }
++            join_undo(b, depth);
+             ToolResult::json(&v)
+         }
+         "add_text_box" => {

@@ -1,0 +1,661 @@
+diff --git a/crates/core/src/parse.rs b/crates/core/src/parse.rs
+index a9901db..81744ad 100644
+--- a/crates/core/src/parse.rs
++++ b/crates/core/src/parse.rs
+@@ -287,6 +287,11 @@ fn parse_date(t: &str, sys: DateSystem) -> Option<(f64, &'static str)> {
+         }
+         if let (Some(m), Some(d), Some(y)) = (num(a), num(b), num(c)) {
+             let y = if c.len() <= 2 { if y < 30 { 2000 + y } else { 1900 + y } } else { y };
++            // Between dots the day comes first everywhere dates are written so: read month first,
++            // 05.04.2026 was May the 4th and 25.04.2026 beside it stayed text.
++            if t.matches('.').count() == 2 {
++                return valid_ymd(sys, y, d, m).map(|s| (s, "dd.mm.yyyy"));
++            }
+             return valid_ymd(sys, y, m, d).map(|s| (s, "m/d/yyyy"));
+         }
+         // 4-Mar-2026
+diff --git a/crates/core/src/value.rs b/crates/core/src/value.rs
+index 3ff852a..ef75382 100644
+--- a/crates/core/src/value.rs
++++ b/crates/core/src/value.rs
+@@ -414,9 +414,42 @@ fn digit(c: char) -> Option<(u16, char)> {
+     char::from_u32(u32::from(c) - zero + u32::from('0')).map(|d| (script, d))
+ }
+ 
+-/// The characters that decide text order before any tie-break.
+-fn primary_chars(s: &str) -> impl Iterator<Item = char> + '_ {
+-    lowercase_chars(s).filter_map(|c| if ignorable(c) || arabic_mark_rank(c).is_some() { None } else { Some(digit(c).map_or(c, |(_, d)| d)) })
++/// Cyrillic letters whose code points are out of alphabetical order (after я), with the letter each
++/// follows and its place after it: Unicode's root collation, so ё stands by е, and Uzbek's, Kazakh's
++/// and Karakalpak's ў, қ, ғ, ҳ by the letters they come from.
++const CYRILLIC_AFTER: [(char, char, u32); 20] = [
++    ('ә', 'а', 1),
++    ('ґ', 'г', 1),
++    ('ғ', 'г', 2),
++    ('ђ', 'д', 1),
++    ('ё', 'е', 1),
++    ('є', 'е', 2),
++    ('ѕ', 'з', 1),
++    ('і', 'и', 1),
++    ('ї', 'и', 2),
++    ('ј', 'й', 1),
++    ('қ', 'к', 1),
++    ('љ', 'л', 1),
++    ('њ', 'н', 1),
++    ('ң', 'н', 2),
++    ('ө', 'о', 1),
++    ('ў', 'у', 1),
++    ('ү', 'у', 2),
++    ('ұ', 'у', 3),
++    ('ҳ', 'х', 1),
++    ('һ', 'х', 2),
++];
++
++/// A letter's place in text order: its code point, or beside the letter it comes from.
++fn place(c: char) -> u32 {
++    let (letter, after) =
++        if ('\u{0450}'..='\u{04FF}').contains(&c) { CYRILLIC_AFTER.iter().find(|x| x.0 == c).map_or((c, 0), |x| (x.1, x.2)) } else { (c, 0) };
++    u32::from(letter) * 4 + after
++}
++
++/// The places of the characters that decide text order before any tie-break.
++fn primary_chars(s: &str) -> impl Iterator<Item = u32> + '_ {
++    lowercase_chars(s).filter_map(|c| if ignorable(c) || arabic_mark_rank(c).is_some() { None } else { Some(place(digit(c).map_or(c, |(_, d)| d))) })
+ }
+ 
+ /// The second level, for text whose primary characters are equal: per letter, its digit script and
+diff --git a/crates/engine/src/cmd/edit/cell.rs b/crates/engine/src/cmd/edit/cell.rs
+index c3fe443..7d2b601 100644
+--- a/crates/engine/src/cmd/edit/cell.rs
++++ b/crates/engine/src/cmd/edit/cell.rs
+@@ -211,6 +211,11 @@ fn clipped(text: &str) -> String {
+     out
+ }
+ 
++/// Input as an error names it: its first characters.
++fn shown(input: &str) -> String {
++    if input.chars().count() > 60 { input.chars().take(60).chain(['…']).collect() } else { input.to_string() }
++}
++
+ pub(super) fn range_set_values(s: &mut Session, p: &Json) -> Result<Json> {
+     let sheet = target_sheet(s, p)?;
+     let start = target_range(s, p)?.start;
+@@ -272,7 +277,8 @@ pub(super) fn range_set_values(s: &mut Session, p: &Json) -> Result<Json> {
+                             Some(Cell { value: Value::Text(text.as_str().into()), formula: None, style, py: None })
+                         }
+                     }
+-                    _ => input_to_cell(&input, sheet, at, &mut cx.wb)?,
++                    // Which of the many cells it is that can't be read.
++                    _ => input_to_cell(&input, sheet, at, &mut cx.wb).map_err(|e| EngineError::Other(format!("{at} ({}): {e}. Nothing was written.", shown(&input))))?,
+                 };
+                 // A string that became a formula was written as one (`=`), which is deliberate;
+                 // only a number (dates and times included), boolean or error is a reading of the
+diff --git a/crates/engine/src/cmd/edit/tests.rs b/crates/engine/src/cmd/edit/tests.rs
+index 160ce91..e094feb 100644
+--- a/crates/engine/src/cmd/edit/tests.rs
++++ b/crates/engine/src/cmd/edit/tests.rs
+@@ -178,7 +178,7 @@ fn set_values_can_store_strings_as_the_text_they_are() {
+ 
+     // The default is unchanged: the dates swap, the thousands separator is a decimal point.
+     s.execute("range.setValues", json!({"range": "A1", "values": [row.clone()]})).unwrap();
+-    assert_eq!(get(&mut s, "A1")["text"], "5/4/2026", "dd.mm.yyyy read as mm.dd.yyyy");
++    assert_eq!(get(&mut s, "A1")["text"], "05.04.2026", "dd.mm.yyyy read as such");
+     assert_eq!(get(&mut s, "C1")["value"], json!(2.5), "\"2.500\" read as a decimal");
+     assert_eq!(get(&mut s, "D1")["value"], json!(0.0425), "\"4.25 %\" read as a percentage");
+ 
+@@ -224,7 +224,7 @@ fn set_values_reports_the_strings_typed_input_read() {
+     let r = s.execute("range.setValues", json!({"range": "A1", "values": [row.clone()]})).unwrap();
+     assert_eq!(r["cells"], 6, "{r}");
+     assert_eq!(r["convertedCount"], 4, "{r}");
+-    assert_eq!(r["converted"][0], json!({"cell": "A1", "input": "05.04.2026", "stored": "5/4/2026"}), "{r}");
++    assert_eq!(r["converted"][0], json!({"cell": "A1", "input": "05.04.2026", "stored": "05.04.2026"}), "{r}");
+     assert_eq!(r["converted"][1], json!({"cell": "B1", "input": "02/11/2026", "stored": "2/11/2026"}), "{r}");
+     assert_eq!(r["converted"][2], json!({"cell": "C1", "input": "2.500", "stored": "2.5"}), "{r}");
+     assert_eq!(r["converted"][3], json!({"cell": "D1", "input": "4.25 %", "stored": "4.25%"}), "{r}");
+@@ -278,8 +278,8 @@ fn set_values_text_survives_an_xlsx_roundtrip() {
+     assert_eq!(sh.value(CellRef::new(0, 5)), Value::Bool(true));
+     // The default read the date, and the file keeps it as one.
+     let at = CellRef::new(2, 0);
+-    assert_eq!(crate::display::cell_text(&wb, sh, at), "5/4/2026");
+-    assert_eq!(wb.styles.get(sh.style_id(at)).num_fmt.as_str(), "m/d/yyyy");
++    assert_eq!(crate::display::cell_text(&wb, sh, at), "05.04.2026");
++    assert_eq!(wb.styles.get(sh.style_id(at)).num_fmt.as_str(), "dd.mm.yyyy");
+ }
+ 
+ #[test]
+diff --git a/crates/engine/src/cmd/format.rs b/crates/engine/src/cmd/format.rs
+index a5c79bb..43d23de 100644
+--- a/crates/engine/src/cmd/format.rs
++++ b/crates/engine/src/cmd/format.rs
+@@ -6,7 +6,7 @@ use serde_json::{Value as Json, json};
+ 
+ use super::{
+     CommandSpec, EngineError, Result, Session, bad, bool_param, cmd, edit, f64_param, has_doc, ok, parse_lines, split_sheet, str_param,
+-    target_ranges, target_sheet,
++    target_range, target_ranges, target_sheet,
+ };
+ 
+ pub fn specs() -> Vec<CommandSpec> {
+@@ -316,10 +316,27 @@ pub(crate) fn active_style(s: &Session) -> Result<Style> {
+     Ok(d.wb.styles.get(sh.style_id(d.selection.active)).clone())
+ }
+ 
++/// The cell a button's state is read from: the first of the range the call names, as if it were
++/// selected, else the active cell. A call that names other cells than the selected ones follows
++/// what those have: with a centered cell selected, centering H2:I17 took their alignment away.
++fn first_cell(s: &Session, p: &Json) -> Result<(usize, CellRef)> {
++    if str_param(p, "range").or_else(|| str_param(p, "cell")).is_some() {
++        return Ok((target_sheet(s, p)?, target_range(s, p)?.start));
++    }
++    let d = s.doc()?;
++    Ok((d.wb.active_sheet(), d.selection.active))
++}
++
++fn first_style(s: &Session, p: &Json) -> Result<Style> {
++    let (sheet, cell) = first_cell(s, p)?;
++    let d = s.doc()?;
++    Ok(d.wb.styles.get(d.wb.sheet(sheet).ok_or(EngineError::NoDocument)?.style_id(cell)).clone())
++}
++
+ fn toggle(s: &mut Session, p: &Json, get: fn(&Style) -> bool, set: fn(&mut Style, bool)) -> Result<Json> {
+     let on = match bool_param(p, "on") {
+         Some(v) => v,
+-        None => !get(&active_style(s)?),
++        None => !get(&first_style(s, p)?),
+     };
+     apply_style(s, p, |st| set(st, on))?;
+     Ok(json!({"on": on}))
+@@ -333,7 +350,7 @@ fn underline(s: &mut Session, p: &Json) -> Result<Json> {
+         "none" => Underline::None,
+         _ => Underline::Single,
+     };
+-    let cur = active_style(s)?.font.underline;
++    let cur = first_style(s, p)?.font.underline;
+     let on = bool_param(p, "on").unwrap_or(cur != style);
+     let u = if on { style } else { Underline::None };
+     apply_style(s, p, |st| st.font.underline = u)?;
+@@ -361,7 +378,7 @@ fn font_size(s: &mut Session, p: &Json) -> Result<Json> {
+ const SIZES: [f32; 16] = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 24.0, 28.0, 36.0, 48.0, 72.0, 96.0, 409.0];
+ 
+ fn step_font(s: &mut Session, p: &Json, up: bool) -> Result<Json> {
+-    let cur = active_style(s)?.font.size;
++    let cur = first_style(s, p)?.font.size;
+     let next =
+         if up { SIZES.iter().copied().find(|x| *x > cur).unwrap_or(409.0) } else { SIZES.iter().rev().copied().find(|x| *x < cur).unwrap_or(1.0) };
+     apply_style(s, p, |st| st.font.size = next)?;
+@@ -598,7 +615,7 @@ pub(crate) fn merge_json(mut base: Json, patch: &Json) -> Json {
+ 
+ fn halign(s: &mut Session, p: &Json, a: HAlign) -> Result<Json> {
+     // Clicking the active alignment again returns to General.
+-    let cur = active_style(s)?.align.h;
++    let cur = first_style(s, p)?.align.h;
+     let a = if cur == a && p.get("on").is_none() { HAlign::General } else { a };
+     apply_style(s, p, |st| st.align.h = a)
+ }
+@@ -635,8 +652,22 @@ fn orientation(s: &mut Session, p: &Json) -> Result<Json> {
+ fn merge(s: &mut Session, p: &Json, how: &str) -> Result<Json> {
+     let sheet = target_sheet(s, p)?;
+     let ranges = target_ranges(s, p)?;
++    let asked = how;
+     let how =
+         if how == "center" && s.doc()?.wb.sheet(sheet).is_some_and(|sh| ranges.iter().all(|r| sh.merges.contains(r))) { "unmerge" } else { how };
++    // The cells whose values go: a merged range keeps its first one alone. Excel warns of it; here the answer says it.
++    let lost: Vec<String> = match (how, s.doc()?.wb.sheet(sheet)) {
++        ("unmerge", _) | (_, None) => Vec::new(),
++        (_, Some(sh)) => ranges
++            .iter()
++            .flat_map(|r| sh.cells.iter_range(*r).map(move |(c, cell)| (r, c, cell)))
++            .filter(|(r, c, cell)| {
++                let kept = if how == "across" { CellRef::new(c.row, r.start.col) } else { r.start };
++                *c != kept && !r.is_single() && (!cell.value.is_empty() || cell.formula.is_some())
++            })
++            .map(|(_, c, _)| c.a1())
++            .collect(),
++    };
+     edit(s, |cx| {
+         let mut touched = Vec::new();
+         // Areas whose merging changes: a merged cell blocks a dynamic array's spill.
+@@ -702,7 +733,18 @@ fn merge(s: &mut Session, p: &Json, how: &str) -> Result<Json> {
+     if how == "center" {
+         apply_style(s, p, |st| st.align.h = HAlign::Center)?;
+     }
+-    ok()
++    if asked != how {
++        // The button's second press: whoever only meant to center it must see that.
++        return Ok(json!({"unmerged": true, "note": "It was merged, and Merge & Center unmerged it: call it again to merge it."}));
++    }
++    if lost.is_empty() {
++        return ok();
++    }
++    Ok(json!({
++        "cleared": lost.iter().take(50).collect::<Vec<_>>(),
++        "clearedCount": lost.len(),
++        "note": "A merged range keeps its first cell's value alone: these cells' values are gone (undo brings them back).",
++    }))
+ }
+ 
+ /// Ribbon format names → codes.
+@@ -804,9 +846,9 @@ pub fn adjust_decimals(code: &str, value: &gridcraft_core::Value, delta: i32) ->
+ }
+ 
+ fn decimals(s: &mut Session, p: &Json, delta: i32) -> Result<Json> {
++    let (sheet, a) = first_cell(s, p)?;
+     let d = s.doc()?;
+-    let sh = d.wb.active().ok_or(EngineError::NoDocument)?;
+-    let a = d.selection.active;
++    let sh = d.wb.sheet(sheet).ok_or(EngineError::NoDocument)?;
+     let code = d.wb.styles.get(sh.style_id(a)).num_fmt.as_str().to_string();
+     let new = adjust_decimals(&code, &sh.value(a), delta);
+     set_fmt(s, p, &new)
+diff --git a/crates/engine/src/cmd/insert/chart.rs b/crates/engine/src/cmd/insert/chart.rs
+index 66c9941..f1d1524 100644
+--- a/crates/engine/src/cmd/insert/chart.rs
++++ b/crates/engine/src/cmd/insert/chart.rs
+@@ -150,7 +150,7 @@ fn series_from_areas(sh: &Sheet, areas: &[RangeRef]) -> Result<(RangeRef, bool,
+             return Err(EngineError::Other("Select data for the chart first.".into()));
+         };
+         if item.name.is_none() {
+-            return Err(bad("insert.chart", "multi-area series columns require headers"));
++            return Err(bad("insert.chart", "each area of the range needs a heading in its first row (with a heading of two merged rows, start at its first row: \"B2:B17,G2:G17\")"));
+         }
+         item.categories = category.clone();
+         series.push(item);
+@@ -283,7 +283,8 @@ pub fn build_chart(s: &Session, p: &Json) -> Result<(usize, Chart)> {
+         data_labels: false,
+         data_table: None,
+         gridlines: !matches!(kind, ChartKind::Pie | ChartKind::Doughnut | ChartKind::Treemap | ChartKind::Sunburst | ChartKind::Funnel),
+-        style: 1,
++        // 1 is the gray one; 2, the default, is the theme's colors.
++        style: 2,
+         hole_size: 75,
+         first_slice_angle: 0,
+         x_title: None,
+diff --git a/crates/engine/src/cmd/pivot/charts.rs b/crates/engine/src/cmd/pivot/charts.rs
+index 5551c4d..22af3cb 100644
+--- a/crates/engine/src/cmd/pivot/charts.rs
++++ b/crates/engine/src/cmd/pivot/charts.rs
+@@ -69,7 +69,7 @@ pub(super) fn insert_pivot_chart(s: &mut Session, p: &Json) -> Result<Json> {
+         gridlines: !matches!(kind, ChartKind::Pie | ChartKind::Doughnut | ChartKind::Treemap | ChartKind::Sunburst | ChartKind::Funnel),
+         hole_size: 75,
+         first_slice_angle: 0,
+-        style: 1,
++        style: 2,
+         x_title: None,
+         y_title: None,
+         source: None,
+diff --git a/crates/engine/src/cmd/print.rs b/crates/engine/src/cmd/print.rs
+index 9729286..388cc29 100644
+--- a/crates/engine/src/cmd/print.rs
++++ b/crates/engine/src/cmd/print.rs
+@@ -434,6 +434,7 @@ fn page_setup(s: &mut Session, p: &Json) -> Result<Json> {
+         }
+         if let Some(pp) = &paper {
+             pr.paper = pp.clone();
++            pr.unset = false;
+         }
+         for (i, m) in margins.iter().enumerate() {
+             if let (Some(v), Some(slot)) = (m, pr.margins.get_mut(i)) {
+diff --git a/crates/engine/src/cmd/sheet/tabs.rs b/crates/engine/src/cmd/sheet/tabs.rs
+index 7785256..3318e1c 100644
+--- a/crates/engine/src/cmd/sheet/tabs.rs
++++ b/crates/engine/src/cmd/sheet/tabs.rs
+@@ -14,7 +14,13 @@ pub(super) fn insert_sheet(s: &mut Session, p: &Json) -> Result<Json> {
+     let idx = edit_doc(d, |cx| {
+         // Excel inserts before the active sheet; the "+" button appends after it.
+         let at = before.unwrap_or(cx.wb.active_sheet() + 1).min(cx.wb.sheets.len());
+-        cx.wb.sheets.insert(at, Arc::new(Sheet::new(name.clone())));
++        let mut sheet = Sheet::new(name.clone());
++        // On the paper of the sheet it is added beside, not Letter in a workbook of A4.
++        if let Some(beside) = cx.wb.active() {
++            sheet.print.paper = beside.print.paper.clone();
++            sheet.print.unset = beside.print.unset;
++        }
++        cx.wb.sheets.insert(at, Arc::new(sheet));
+         // Names scoped to later sheets shift.
+         for n in cx.wb.names.iter_mut() {
+             if let Some(sc) = n.scope.as_mut()
+diff --git a/crates/engine/src/cmd/view.rs b/crates/engine/src/cmd/view.rs
+index 3631d0e..5452fc8 100644
+--- a/crates/engine/src/cmd/view.rs
++++ b/crates/engine/src/cmd/view.rs
+@@ -299,7 +299,9 @@ fn paper(s: &mut Session, p: &Json) -> Result<Json> {
+     let paper = str_param(p, "paper").unwrap_or("Letter").to_string();
+     edit(s, |cx| {
+         let si = cx.sheet_index();
+-        cx.sheet_mut(si)?.print.paper = paper.clone();
++        let print = &mut cx.sheet_mut(si)?.print;
++        print.paper = paper.clone();
++        print.unset = false;
+         Ok(Json::Null)
+     })
+ }
+diff --git a/crates/engine/src/io.rs b/crates/engine/src/io.rs
+index e60efe7..149bdc1 100644
+--- a/crates/engine/src/io.rs
++++ b/crates/engine/src/io.rs
+@@ -95,10 +95,10 @@ pub fn open_bytes_with(name: &str, bytes: &[u8], password: Option<&str>, csv_as_
+     Ok((wb, warnings))
+ }
+ 
+-/// Excel auto-fits rows to their tallest font when opening a file: rows without a user-set
+-/// height grow to fit their content. Rows the file made taller keep their height — our
+-/// line-height estimate can differ from Excel's, and shrinking files that already look
+-/// right would be a visible regression. Custom-height rows are left alone entirely.
++/// Excel auto-fits rows to their tallest font when opening a file: rows it gives no height
++/// grow to fit their content. Rows the file gives a height keep it, user-set or not: Excel shows
++/// the height the file says until the row is edited, and our line-height estimate differs from
++/// its (a row of 30 points came back from a save as 409). Custom-height rows are left alone entirely.
+ fn fit_imported_rows(wb: &mut Workbook) {
+     // The whole pass shares one budget of merge comparisons: later sheets keep their heights once it is spent.
+     let mut left = crate::cmd::MERGE_FIT_WORK;
+@@ -114,7 +114,7 @@ fn fit_imported_rows(wb: &mut Workbook) {
+             crate::cmd::fit_row_height(wb, si, row, &mut sweep);
+             let Some(before) = before else { continue };
+             let after = wb.sheet(si).and_then(|sh| sh.rows.get(&row)).and_then(|i| i.size);
+-            if after.is_none_or(|a| before > a + 0.5)
++            if after != Some(before)
+                 && let Some(sh) = wb.sheet_mut(si)
+             {
+                 sh.rows.entry(row).or_default().size = Some(before);
+diff --git a/crates/mcp/src/headless.rs b/crates/mcp/src/headless.rs
+index 28a5cec..a406fb1 100644
+--- a/crates/mcp/src/headless.rs
++++ b/crates/mcp/src/headless.rs
+@@ -71,6 +71,25 @@ impl Backend for Headless {
+                 let target = Target::from_json(&params).map_err(|e| e.to_string())?;
+                 self.execute(target, &id, p)
+             }
++            // Several commands as one undo step: all of them, or none when one fails.
++            "engine.group" => {
++                let label = params.get("label").and_then(Value::as_str).unwrap_or("Edit").to_string();
++                let commands = params.get("commands").and_then(Value::as_array).cloned().unwrap_or_default();
++                let token = self.session.group_begin(&label).map_err(|e| e.to_string())?;
++                let mut results = Vec::new();
++                for c in &commands {
++                    let id = c.get("command").and_then(Value::as_str).unwrap_or_default().to_string();
++                    match self.execute(Target::Active, &id, c.get("params").cloned().unwrap_or_else(|| json!({}))) {
++                        Ok(r) => results.push(r),
++                        Err(e) => {
++                            let _ = self.session.group_rollback(token);
++                            return Err(format!("{id}: {e}"));
++                        }
++                    }
++                }
++                self.session.group_end(token).map_err(|e| e.to_string())?;
++                Ok(Value::Array(results))
++            }
+             "engine.commands" => Ok(self.commands(&params)),
+             "engine.journal" => Ok(Value::Array(self.session.journal.iter().map(|(id, p)| json!({"command": id, "params": p})).collect())),
+             m if m.starts_with("ui.") || m.starts_with("app.screenshot") => Err(format!("{m}: {NO_UI}")),
+diff --git a/crates/mcp/src/tests.rs b/crates/mcp/src/tests.rs
+index 9027fc5..9367361 100644
+--- a/crates/mcp/src/tests.rs
++++ b/crates/mcp/src/tests.rs
+@@ -265,7 +265,7 @@ fn write_range_can_store_strings_as_text() {
+     // Without it the strings are read like typed input, and the result says which.
+     let read = ok(&mut s, "write_range", json!({"range": "A3", "values": row}));
+     assert_eq!(read["convertedCount"], 3, "{read}");
+-    assert_eq!(read["converted"][0], json!({"cell": "A3", "input": "05.04.2026", "stored": "5/4/2026"}), "{read}");
++    assert_eq!(read["converted"][0], json!({"cell": "A3", "input": "05.04.2026", "stored": "05.04.2026"}), "{read}");
+ }
+ 
+ /// An agent builds a small monthly budget through MCP tool calls only.
+diff --git a/crates/mcp/src/tools.rs b/crates/mcp/src/tools.rs
+index 87f7fea..1449996 100644
+--- a/crates/mcp/src/tools.rs
++++ b/crates/mcp/src/tools.rs
+@@ -468,7 +468,8 @@ pub(crate) fn check_arguments(name: &str, args: &Value) -> Result<(), String> {
+     let props = schema["properties"].as_object();
+     for (k, v) in a {
+         let Some(p) = props.and_then(|p| p.get(k)) else {
+-            return Err(format!("{name}: unknown argument `{k}`"));
++            let known: Vec<&str> = props.into_iter().flatten().map(|(k, _)| k.as_str()).collect();
++            return Err(format!("{name}: unknown argument `{k}`; its arguments are: {}", known.join(", ")));
+         };
+         let ok = match &p["type"] {
+             Value::String(t) => type_matches(t, v),
+@@ -543,7 +544,8 @@ fn format_range(b: &mut dyn Backend, a: &Args) -> Result<Value, String> {
+             "justify" => "home.justify",
+             other => return Err(format!("horizontalAlign `{other}` must be left, center, right or justify")),
+         };
+-        steps.push((id, json!({"range": r})));
++        // Asked for, not pressed: a range that has it keeps it.
++        steps.push((id, json!({"range": r, "on": true})));
+     }
+     if let Some(v) = a.get("wrapText").and_then(Value::as_bool) {
+         steps.push(("home.wrapText", json!({"range": r, "on": v})));
+@@ -561,6 +563,13 @@ fn format_range(b: &mut dyn Backend, a: &Args) -> Result<Value, String> {
+     if steps.is_empty() {
+         return Err("nothing to apply: give at least one of bold, italic, underline, fontName, fontSize, fontColor, fillColor, numberFormat, horizontalAlign, wrapText, borders".into());
+     }
++    // One undo step for one call, where the session is this process's own.
++    let commands: Vec<Value> = steps.iter().map(|(id, p)| json!({"command": id, "params": p})).collect();
++    match b.call("engine.group", json!({"label": "Format Cells", "commands": commands})) {
++        Ok(_) => return Ok(json!({"range": range, "applied": steps.iter().map(|(id, _)| *id).collect::<Vec<_>>()})),
++        Err(e) if e.starts_with("unknown method") => {}
++        Err(e) => return Err(format!("{e} (nothing was applied)")),
++    }
+     let mut applied = Vec::new();
+     for (id, p) in steps {
+         exec(b, id, p).map_err(|e| format!("{id}: {e} (applied before the failure: {applied:?})"))?;
+diff --git a/crates/model/src/features/print.rs b/crates/model/src/features/print.rs
+index c4cf82b..f7d4342 100644
+--- a/crates/model/src/features/print.rs
++++ b/crates/model/src/features/print.rs
+@@ -58,6 +58,10 @@ pub struct PrintSettings {
+     /// out of a JSON workbook when Automatic, so files without it are written as before.
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub first_page_number: Option<u32>,
++    /// The file has no page setup, so the sheet prints on whatever paper the printer holds: a save
++    /// leaves it out again until the setup is changed (written, it would say Letter).
++    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
++    pub unset: bool,
+ }
+ 
+ fn yes() -> bool {
+@@ -193,6 +197,7 @@ impl Default for PrintSettings {
+             hf_align_with_margins: true,
+             page_order: PageOrder::DownThenOver,
+             first_page_number: None,
++            unset: false,
+         }
+     }
+ }
+diff --git a/crates/model/src/sheet.rs b/crates/model/src/sheet.rs
+index b28d0c2..a7a633a 100644
+--- a/crates/model/src/sheet.rs
++++ b/crates/model/src/sheet.rs
+@@ -141,6 +141,10 @@ pub struct Sheet {
+     #[serde(with = "crate::cellmap")]
+     pub hyperlinks: BTreeMap<CellRef, Hyperlink>,
+     pub charts: Vec<Chart>,
++    /// The charts as the file had them, each with the XML it was read from: one that is still so
++    /// is written with it, as it holds more than [`Chart`] does (colors, fonts, lines, axes).
++    #[serde(skip)]
++    pub file_charts: Vec<(Chart, std::sync::Arc<str>)>,
+     pub images: Vec<Image>,
+     pub shapes: Vec<Shape>,
+     pub sparklines: Vec<Sparkline>,
+@@ -219,6 +223,7 @@ impl Sheet {
+             comments: BTreeMap::new(),
+             hyperlinks: BTreeMap::new(),
+             charts: vec![],
++            file_charts: vec![],
+             images: vec![],
+             shapes: vec![],
+             sparklines: vec![],
+diff --git a/crates/xlsx/src/chart.rs b/crates/xlsx/src/chart.rs
+index f8511d6..cf19b64 100644
+--- a/crates/xlsx/src/chart.rs
++++ b/crates/xlsx/src/chart.rs
+@@ -9,7 +9,7 @@ use craft_drawingml::color::SchemeSlot;
+ use craft_drawingml::style::{ColorBase, ColorRef as DmlColor, Fill as DmlFill};
+ use gridcraft_core::{RangeRef, Value, category_levels};
+ use gridcraft_formula::{Expr, SheetSel};
+-use gridcraft_model::{Chart, ChartDataTable, ChartKind, Color, DefinedName, LegendPos, LineDash, Series, Trendline, TrendlineKind, Workbook};
++use gridcraft_model::{Chart, ChartDataTable, ChartKind, Color, DefinedName, LegendPos, LineDash, Series, Sheet, Trendline, TrendlineKind, Workbook};
+ 
+ use crate::drawing::{dml_color, srgb};
+ use crate::xml::{El, esc, num};
+@@ -980,6 +980,64 @@ fn strip_book(link: &str) -> &str {
+     link.strip_prefix('[').and_then(|r| r.split_once(']')).map_or(link, |(_, rest)| rest)
+ }
+ 
++/// Whether a chart's XML can be written again by itself: nothing in it is in another part (a
++/// picture, shapes of its own) or names the workbook (a PivotChart).
++pub(crate) fn stands_alone(xml: &str) -> bool {
++    xml.len() <= 4 << 20
++        && xml.contains("<c:chartSpace")
++        && xml.contains("\"http://schemas.openxmlformats.org/drawingml/2006/chart\"")
++        && !["<c:pivotSource", "r:id=", "r:embed=", "r:link=", "r:pict="].iter().any(|t| xml.contains(t))
++}
++
++/// The references of a chart's XML: where each one ends, its kind (`<c:numRef>`) and formula
++/// (without quotes and `$`), and its kept values (`None` when it has none), as they are written.
++fn references(xml: &str) -> Vec<(usize, (&str, String), Option<&str>)> {
++    let mut found = Vec::new();
++    let mut at = 0;
++    while let Some(start) = xml.get(at..).and_then(|x| x.find("<c:f>")).map(|i| at + i + 5) {
++        let Some(end) = xml.get(start..).and_then(|x| x.find("</c:f>")).map(|i| start + i) else { break };
++        at = end + 6;
++        let formula = xml.get(start..end).unwrap_or("").replace(['\'', '$'], "");
++        let kind = xml.get(..start - 5).map_or("", str::trim_end);
++        let kind = kind.rfind('<').and_then(|i| kind.get(i..)).unwrap_or("");
++        let rest = xml.get(at..).unwrap_or("");
++        let skipped = rest.len() - rest.trim_start().len();
++        let cache = ["numCache", "strCache", "multiLvlStrCache"].iter().find_map(|n| {
++            let body = rest.trim_start();
++            let close = format!("</c:{n}>");
++            body.starts_with(&format!("<c:{n}>")).then(|| body.find(&close)).flatten().and_then(|i| body.get(..i + close.len()))
++        });
++        found.push((at, (kind, formula), cache));
++        at += cache.map_or(0, |c| skipped + c.len());
++    }
++    found
++}
++
++/// The XML a chart was read from, when the chart is still as it was read, with the values its
++/// cells have now, taken from `made`, what [`write_chart`] makes of it.
++pub(crate) fn as_in_file(sheet: &Sheet, ch: &Chart, made: &str) -> Option<String> {
++    let (_, xml) = sheet.file_charts.iter().find(|(was, _)| was.id == ch.id && Chart { anchor: was.anchor, ..ch.clone() } == *was)?;
++    let now = references(made);
++    let format = |cache: &str| cache.find("<c:formatCode>").zip(cache.find("</c:formatCode>")).and_then(|(a, b)| cache.get(a..b + 15)).map(str::to_string);
++    let mut out = String::with_capacity(xml.len());
++    let mut done = 0;
++    for (at, what, was) in references(xml) {
++        let Some(cache) = now.iter().filter(|n| n.1 == what).find_map(|n| n.2) else { continue };
++        out.push_str(xml.get(done..at)?);
++        match (was.and_then(format), format(cache)) {
++            (Some(own), Some(new)) => out.push_str(&cache.replacen(&new, &own, 1)),
++            (Some(own), None) => out.push_str(&cache.replacen("<c:numCache>", &format!("<c:numCache>{own}"), 1)),
++            _ => out.push_str(cache),
++        }
++        done = match was {
++            Some(w) => at + xml.get(at..)?.find(w)? + w.len(),
++            None => at,
++        };
++    }
++    out.push_str(xml.get(done..)?);
++    Some(out)
++}
++
+ /// Chart part XML for a model chart on sheet `si`.
+ pub fn write_chart(wb: &Workbook, si: usize, ch: &Chart, book_name: &str) -> String {
+     let mut s = String::from(
+diff --git a/crates/xlsx/src/drawing.rs b/crates/xlsx/src/drawing.rs
+index d5f204a..793eb00 100644
+--- a/crates/xlsx/src/drawing.rs
++++ b/crates/xlsx/src/drawing.rs
+@@ -219,6 +219,12 @@ pub fn read_drawing(cx: &mut Ctx<'_>, part: &str, sheet: &mut Sheet) -> Result<(
+                                 Some(mut ch) => {
+                                     ch.id = cx.next_object_id();
+                                     ch.anchor = anchor;
++                                    if !chartex
++                                        && let Some(xml) = cx.pkg.read(&target)?.and_then(|b| String::from_utf8(b).ok())
++                                        && crate::chart::stands_alone(&xml)
++                                    {
++                                        sheet.file_charts.push((ch.clone(), xml.into()));
++                                    }
+                                     sheet.charts.push(ch);
+                                 }
+                                 None => cx.warn(format!("chart {target} has no supported plot and was skipped")),
+diff --git a/crates/xlsx/src/sheet_read.rs b/crates/xlsx/src/sheet_read.rs
+index 18ca593..77f21cd 100644
+--- a/crates/xlsx/src/sheet_read.rs
++++ b/crates/xlsx/src/sheet_read.rs
+@@ -557,6 +557,7 @@ fn apply_craft_print(print: &craft_xlsx::Print, fit_to_page: bool, sheet: &mut S
+             }
+         }
+     }
++    sheet.print.unset = print.setup.is_none();
+     if let Some(ps) = &print.setup {
+         if ps.orientation.as_deref() == Some("landscape") {
+             sheet.print.orientation = Orientation::Landscape;
+@@ -566,7 +567,8 @@ fn apply_craft_print(print: &craft_xlsx::Print, fit_to_page: bool, sheet: &mut S
+         if let Some(p) = ps.paper_size.and_then(paper_name) {
+             sheet.print.paper = p.to_string();
+         }
+-        if let Some(s) = ps.scale {
++        // 0 is no scale (some programs write every attribute): not the smallest one.
++        if let Some(s) = ps.scale.filter(|s| *s > 0) {
+             sheet.print.scale = s.clamp(10, 400) as u16;
+         }
+         if fit_to_page {
+@@ -729,9 +731,8 @@ fn read_craft_row(cx: &mut Ctx<'_>, sheet: &mut Sheet, st: &mut RowState, row: &
+     let mut info = LineInfo::default();
+     if let Some(ht) = row.height {
+         info.custom = row.custom_height;
+-        if info.custom || (pt_to_px(ht) - sheet.default_row_height).abs() > 0.5 {
+-            info.size = Some(pt_to_px(ht));
+-        }
++        // Kept though it is the default one: a row the file gives a height is not fitted anew.
++        info.size = Some(pt_to_px(ht));
+     }
+     info.hidden = row.hidden;
+     info.outline = row.outline_level.min(7);
+diff --git a/crates/xlsx/src/sheet_write.rs b/crates/xlsx/src/sheet_write.rs
+index 0de46e3..89bd43f 100644
+--- a/crates/xlsx/src/sheet_write.rs
++++ b/crates/xlsx/src/sheet_write.rs
+@@ -450,7 +450,8 @@ fn write_sheet_drawing_rel(wb: &Workbook, si: usize, sheet: &Sheet, rels: &mut R
+             drels.add_uri(crate::chartex::REL_CHARTEX, &format!("../charts/chartEx{n}.xml"))
+         } else {
+             let name = format!("xl/charts/chart{}.xml", out.charts);
+-            out.part(&name, Some(CT_CHART), crate::chart::write_chart(wb, si, ch, &out.book_name).into_bytes());
++            let made = crate::chart::write_chart(wb, si, ch, &out.book_name);
++            out.part(&name, Some(CT_CHART), crate::chart::as_in_file(sheet, ch, &made).unwrap_or(made).into_bytes());
+             drels.add("chart", &format!("../charts/chart{}.xml", out.charts))
+         };
+         objs.push(Obj::Chart(ch, rid));
+@@ -491,7 +492,7 @@ fn build_sheet_printing<'a>(sheet: &'a Sheet, print: &mut CraftPrint, rels: &mut
+         footer: Some(m(5)),
+         ..Default::default()
+     });
+-    print.setup = Some(CraftPageSetup {
++    let setup = CraftPageSetup {
+         paper_size: paper_id(&p.paper).filter(|&id| id != 1),
+         scale: (p.scale != 100 && (10..=400).contains(&p.scale)).then_some(u32::from(p.scale)),
+         first_page_number: p.first_page_number,
+@@ -502,7 +503,9 @@ fn build_sheet_printing<'a>(sheet: &'a Sheet, print: &mut CraftPrint, rels: &mut
+         use_first_page_number: p.first_page_number.map(|_| true),
+         rel_id: kept.page_setup_id().map(str::to_string),
+         ..Default::default()
+-    });
++    };
++    let nothing = CraftPageSetup { orientation: Some("portrait".to_string()), ..Default::default() };
++    print.setup = (!p.unset || setup != nothing).then_some(setup);
+     if p.has_header_footer() || p.different_first || p.different_odd_even || !p.hf_scale_with_doc || !p.hf_align_with_margins {
+         let opt = |t: &String| (!t.is_empty()).then(|| t.clone());
+         print.header_footer = Some(CraftHf {
+diff --git a/crates/xlsx/src/tests/roundtrip.rs b/crates/xlsx/src/tests/roundtrip.rs
+index d296cf8..7d61512 100644
+--- a/crates/xlsx/src/tests/roundtrip.rs
++++ b/crates/xlsx/src/tests/roundtrip.rs
+@@ -286,6 +286,7 @@ fn sample() -> Workbook {
+         ..Default::default()
+     });
+     s.print = PrintSettings {
++        unset: false,
+         orientation: Orientation::Landscape,
+         paper: "A4".into(),
+         margins: [0.5, 0.6, 0.7, 0.8, 0.2, 0.25],
