@@ -138,6 +138,22 @@ public class DockerWslTests
     }
 
     [Fact]
+    public async Task A_command_that_does_not_finish_in_time_ends_in_WSL_too_and_is_said_as_the_engines()
+    {
+        // wsl.exe is ended at the time; the docker it started there (not its child) ends with it, not left to pile up
+        // with each refresh's. What did not finish is said as docker's command, not wsl.exe's.
+        var (wsl, state, pids) = Create();
+        FakeDocker.Write(state, s => s["hang"] = new JsonArray("ps"));
+        var engine = new DockerEngine(wsl);
+        var late = await Assert.ThrowsAsync<DockerException>(() =>
+            engine.RunAsync(["ps", "-a"], timeout: TimeSpan.FromSeconds(2), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Equal("docker ps -a did not finish in 2 s.", late.Message);
+        var pid = File.ReadAllLines(pids)[0];
+        await WaitUntil(() => !Directory.Exists("/proc/" + pid), TimeSpan.FromSeconds(10));
+        Assert.False(Directory.Exists("/proc/" + pid));
+    }
+
+    [Fact]
     public async Task A_WSL_without_docker_says_so()
     {
         var (wsl, _, _) = Create(docker: false);

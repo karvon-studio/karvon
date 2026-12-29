@@ -94,7 +94,10 @@ public sealed class DockerEngine(string program)
     public async Task<DockerResult> RunAsync(IEnumerable<string> args, string? folder = null, TimeSpan? timeout = null,
         Action<string>? onLine = null, CancellationToken cancellationToken = default)
     {
-        using var process = new Process { StartInfo = StartInfo(args, folder) };
+        var command = args.ToList();
+        // In WSL beside a reader of its input (Follow), which wsl.exe ended closes: a command that did not finish in time
+        // ends there too, and is not left running (another, and another, at each refresh).
+        using var process = new Process { StartInfo = StartInfo(command, folder, follow: IsWsl) };
         try
         {
             process.Start();
@@ -103,8 +106,6 @@ public sealed class DockerEngine(string program)
         {
             throw new DockerException($"{Name} is not installed or not on the PATH ({ex.Message}).", DockerProblem.NotInstalled);
         }
-        if (IsWsl)
-            process.StandardInput.Close();
         var output = new StringBuilder();
         var error = new StringBuilder();
         async Task Read(StreamReader reader, StringBuilder into)
@@ -131,7 +132,7 @@ public sealed class DockerEngine(string program)
             Kill(process);
             if (cancellationToken.IsCancellationRequested)
                 throw;
-            throw new DockerException($"{Name} {string.Join(' ', process.StartInfo.ArgumentList)} did not finish in {(timeout ?? DefaultTimeout).TotalSeconds:0} s.");
+            throw new DockerException($"{Name} {string.Join(' ', command)} did not finish in {(timeout ?? DefaultTimeout).TotalSeconds:0} s.");
         }
         return new DockerResult(process.ExitCode, output.ToString().TrimEnd(), error.ToString().TrimEnd());
     }
@@ -151,7 +152,8 @@ public sealed class DockerEngine(string program)
     /// <summary>The engine's error, told apart: the daemon is not running, or the user may not use its socket.</summary>
     public DockerException Failure(string message)
     {
-        if (IsWsl && message.Contains("execvpe(", StringComparison.Ordinal))
+        // wsl.exe's own words when it has no such program, or its shell's (the command runs beside Follow's reader).
+        if (IsWsl && (message.Contains("execvpe(", StringComparison.Ordinal) || message.Contains($"{Name}: not found", StringComparison.Ordinal)))
             return new DockerException("docker is not on the PATH, nor in WSL's default distribution (wsl --status names it).", DockerProblem.NotInstalled);
         if (message.Contains("permission denied", StringComparison.OrdinalIgnoreCase) && message.Contains(".sock", StringComparison.Ordinal))
             return new DockerException(message, DockerProblem.PermissionDenied);

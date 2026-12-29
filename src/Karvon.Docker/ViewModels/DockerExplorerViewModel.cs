@@ -231,9 +231,77 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
     [RelayCommand]
     Task Retry() => ConnectAsync();
 
-    /// <summary>Everything again: containers, images and volumes (with their disk use), networks.</summary>
+    /// <summary>Everything again: containers, images and volumes (with their disk use), networks. A failure is said again.</summary>
     [RelayCommand]
-    public Task RefreshAllAsync() => Task.WhenAll(RefreshContainersAsync(), RefreshDiskAsync(), RefreshNetworksAsync());
+    public Task RefreshAllAsync()
+    {
+        _failuresSaid.Clear();
+        return Task.WhenAll(RefreshContainersAsync(), RefreshDiskAsync(), RefreshNetworksAsync());
+    }
+
+    /// <summary>
+    /// A read of the engine's that runs one at a time: asked while it runs (each event asks), it runs once more after, and
+    /// that ask ends with it. An engine slow to answer is not asked the same again and again meanwhile.
+    /// </summary>
+    sealed class OneAtATime(Func<Task> read)
+    {
+        bool _running;
+        TaskCompletionSource? _again;
+
+        public async Task RunAsync()
+        {
+            if (_running)
+            {
+                _again ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                await _again.Task;
+                return;
+            }
+            _running = true;
+            try
+            {
+                await read();
+                while (_again is { } again)
+                {
+                    _again = null;
+                    try
+                    {
+                        await read();
+                    }
+                    finally
+                    {
+                        again.TrySetResult();
+                    }
+                }
+            }
+            finally
+            {
+                _running = false;
+            }
+        }
+    }
+
+    OneAtATime? _containersReading, _diskReading, _networksReading;
+
+    /// <summary>
+    /// The reads (containers, disk, networks) that failed and were said so, since each last went well: one is not said
+    /// again with each event (an engine that does not answer would bring the toast back every few seconds). Refresh says
+    /// it again.
+    /// </summary>
+    readonly HashSet<string> _failuresSaid = [];
+
+    /// <summary>A read's failure: the engine gone is the page's; anything else the toast, once until that read goes well.</summary>
+    void ReportRead(string read, DockerException ex)
+    {
+        if (ex.Problem != DockerProblem.Failed)
+        {
+            SetStopped(ex);
+            return;
+        }
+        if (_failuresSaid.Add(read))
+            Error = ex.Message;
+    }
+
+    void ReadWell(string read) => _failuresSaid.Remove(read);
 
     /// <summary>
     /// Each refresh's number, by what it reads, and the newest one shown: a refresh that ends after a later one was shown
@@ -241,7 +309,9 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
     /// </summary>
     int _containersRead, _diskRead, _networksRead, _containersShown, _diskShown, _networksShown;
 
-    internal async Task RefreshContainersAsync()
+    internal Task RefreshContainersAsync() => (_containersReading ??= new OneAtATime(ReadContainersAsync)).RunAsync();
+
+    async Task ReadContainersAsync()
     {
         try
         {
@@ -250,6 +320,7 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
             if (read < _containersShown)
                 return;
             _containersShown = read;
+            ReadWell("containers");
             Containers.Apply(containers);
             Networks.ApplyContainers(containers);
             UpdateTotals();
@@ -258,11 +329,13 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         }
         catch (DockerException ex)
         {
-            Report(ex);
+            ReportRead("containers", ex);
         }
     }
 
-    internal async Task RefreshDiskAsync()
+    internal Task RefreshDiskAsync() => (_diskReading ??= new OneAtATime(ReadDiskAsync)).RunAsync();
+
+    async Task ReadDiskAsync()
     {
         try
         {
@@ -271,6 +344,7 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
             if (read < _diskShown)
                 return;
             _diskShown = read;
+            ReadWell("disk");
             Images.Apply(usage);
             Volumes.Apply(usage.Volumes);
             DiskText = L.F("Disk {0} used", DockerFormat.Size(usage.Total));
@@ -279,11 +353,13 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
         }
         catch (DockerException ex)
         {
-            Report(ex);
+            ReportRead("disk", ex);
         }
     }
 
-    internal async Task RefreshNetworksAsync()
+    internal Task RefreshNetworksAsync() => (_networksReading ??= new OneAtATime(ReadNetworksAsync)).RunAsync();
+
+    async Task ReadNetworksAsync()
     {
         try
         {
@@ -292,13 +368,14 @@ public sealed partial class DockerExplorerViewModel : ObservableObject, IDisposa
             if (read < _networksShown)
                 return;
             _networksShown = read;
+            ReadWell("networks");
             Networks.Apply(networks);
             SyncTree();
             CloseGone();
         }
         catch (DockerException ex)
         {
-            Report(ex);
+            ReportRead("networks", ex);
         }
     }
 

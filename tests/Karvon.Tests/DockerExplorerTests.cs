@@ -474,6 +474,45 @@ public class DockerExplorerTests
     }
 
     [AvaloniaFact]
+    public async Task A_read_that_keeps_failing_is_said_once_until_it_goes_well_and_is_not_asked_again_while_it_runs()
+    {
+        var (vm, _, window, state) = Open();
+        await vm.InitializeAsync();
+        await WaitUntil(() => vm.Containers.Count == 6, TimeSpan.FromSeconds(10));
+        const string busy = "Error response from daemon: a disk usage operation is already running";
+        static int Reads(string state, string command) => FakeDocker.Read(state)["calls"]!.AsArray().Count(c => (string?)c![0] == command);
+
+        // The engine fails one read each time (as one slow to answer does): each event's refresh would say it again.
+        FakeDocker.Write(state, s => s["fail"] = new JsonObject { ["system"] = busy });
+        await vm.RefreshDiskAsync();
+        Assert.Equal(busy, vm.Error);
+        vm.DismissErrorCommand.Execute(null);
+        await vm.RefreshDiskAsync();
+        await vm.RefreshContainersAsync();
+        Assert.Null(vm.Error);
+
+        // Refresh says it again; once that read goes well, its next failure is said.
+        await vm.RefreshAllCommand.ExecuteAsync(null);
+        Assert.Equal(busy, vm.Error);
+        vm.DismissErrorCommand.Execute(null);
+        FakeDocker.Write(state, s => s.Remove("fail"));
+        await vm.RefreshDiskAsync();
+        FakeDocker.Write(state, s => s["fail"] = new JsonObject { ["system"] = busy });
+        await vm.RefreshDiskAsync();
+        Assert.Equal(busy, vm.Error);
+        vm.DismissErrorCommand.Execute(null);
+
+        // Reads asked while one runs make one more after it, not one each.
+        FakeDocker.Write(state, s => s.Remove("fail"));
+        var before = Reads(state, "network");
+        await Task.WhenAll(vm.RefreshNetworksAsync(), vm.RefreshNetworksAsync(), vm.RefreshNetworksAsync());
+        Assert.Equal(before + 2, Reads(state, "network"));
+        Assert.Null(vm.Error);
+        vm.Dispose();
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task An_engine_that_is_not_running_says_so_and_is_tried_again()
     {
         var sample = FakeDocker.Sample();

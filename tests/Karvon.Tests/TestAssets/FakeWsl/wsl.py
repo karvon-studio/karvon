@@ -15,8 +15,14 @@ if args[:1] != ["--exec"] or os.environ.get("WSL_UTF8") != "1":
     sys.exit("fake wsl: no --exec, or its words not in UTF-8")
 command = args[1:]
 path = os.environ["FAKE_WSL_PATH"] + ":/usr/bin:/bin"
-# Its docker is its own, never this computer's.
-if command[0] == "docker" and not os.access(os.path.join(os.environ["FAKE_WSL_PATH"], "docker"), os.X_OK):
+# Its docker is its own, never this computer's: run as it is (wsl.exe has no such program then), or by a shell (sh -c
+# script docker ...: the shell has none).
+shell = command[:2] == ["sh", "-c"] and len(command) > 3
+program = command[3] if shell else command[0]
+if program == "docker" and not os.access(os.path.join(os.environ["FAKE_WSL_PATH"], "docker"), os.X_OK):
+    if shell:
+        sys.stderr.write("sh: 1: docker: not found\n")
+        sys.exit(127)
     sys.exit("<3>WSL (42 - Relay) ERROR: CreateProcessCommon:818: execvpe(%s) failed: No such file or directory" % command[0])
 
 in_read, in_write = os.pipe()

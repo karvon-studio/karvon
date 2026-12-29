@@ -5,7 +5,7 @@ It answers the commands Karvon runs (ps, system df, network ls, inspect, history
 rm, rmi, run, pull, volume and network create/rm, image prune, compose up/down, exec) the way Docker 29 prints them,
 from a JSON state file named by KARVON_FAKE_DOCKER_STATE. Changes are written back to it and recorded as events, which a
 running `events` prints; every command line is appended to the state's "calls". With "daemon": "down" it fails as
-docker does when the daemon is not running.
+docker does when the daemon is not running; the commands listed in "hang" never answer, and those in "fail" fail with the words given.
 """
 import json
 import os
@@ -112,6 +112,12 @@ def main():
     command = ARGS[0] if ARGS else ""
     rest = ARGS[1:]
 
+    if command in state.get("hang", []):
+        # A daemon that does not answer it (a container stuck): it waits until it is ended.
+        time.sleep(600)
+        return
+    if command in state.get("fail", {}):
+        fail(state["fail"][command])
     if command == "info":
         out(json.dumps({"ServerVersion": "29.1.0", "OperatingSystem": "Fake Linux 1.0", "NCPU": 8, "MemTotal": 16_000_000_000, "Name": "fake-host"}))
     elif command == "ps":
