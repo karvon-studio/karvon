@@ -46,4 +46,14 @@
     <ProjectReference Include="..\Karvon.Bek\Karvon.Bek.csproj" />
     <ProjectReference Include="..\Karvon.Claude\Karvon.Claude.csproj" />
   </ItemGroup>
+
+  <!-- On Windows MuCraft's native mucraft.dll and its MuCraft.dll are one file by their names: the native one goes in a
+       folder of its own, where Karvon.Documents' MuCraftLibrary loads it from. -->
+  <Target Name="MuCraftLibraryApart" AfterTargets="ComputeResolvedFilesToPublishList" Condition="$(RuntimeIdentifier.StartsWith('win-'))">
+    <ItemGroup>
+      <_MuCraftLibrary Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'mucraft.dll' And '%(ResolvedFileToPublish.AssetType)' == 'native'" />
+      <ResolvedFileToPublish Remove="@(_MuCraftLibrary)" />
+      <ResolvedFileToPublish Include="@(_MuCraftLibrary)" RelativePath="native/mucraft.dll" />
+    </ItemGroup>
+  </Target>
 </Project>

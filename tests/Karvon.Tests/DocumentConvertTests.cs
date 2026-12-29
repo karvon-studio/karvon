@@ -62,6 +62,19 @@ public class DocumentConvertTests
     }
 
     [Fact]
+    public void A_package_with_MuCrafts_library_apart_has_it_found_there()
+    {
+        // Windows' packages: MuCraft.dll and the native mucraft.dll are one file by their names there.
+        var package = Directory.CreateTempSubdirectory("karvon-package-").FullName;
+        File.WriteAllText(Path.Combine(package, "MuCraft.dll"), "");
+        Assert.Null(MuCraftLibrary.In(package));
+        var native = Path.Combine(Directory.CreateDirectory(Path.Combine(package, "native")).FullName, "mucraft.dll");
+        File.WriteAllText(native, "");
+        Assert.Equal(native, MuCraftLibrary.In(package));
+        Directory.Delete(package, recursive: true);
+    }
+
+    [Fact]
     public async Task Claude_turns_any_document_into_a_pdf_pictures_or_text()
     {
         var folder = Directory.CreateTempSubdirectory("karvon-convert-").FullName;

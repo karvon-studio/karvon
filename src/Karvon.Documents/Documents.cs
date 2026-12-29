@@ -43,6 +43,7 @@ public static class Documents
         if (info.Length > MaxBytes)
             throw new IOException($"{Path.GetFileName(path)} is larger than {MaxBytes >> 30} GB.");
         var bytes = await File.ReadAllBytesAsync(path, ct);
+        MuCraftLibrary.Ready();
         var document = await Task.Run(() => MuCraft.Document.Open(bytes, Path.GetFileName(path), null, ct), ct);
         try
         {
