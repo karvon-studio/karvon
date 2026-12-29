@@ -159,7 +159,7 @@ public static partial class SecretMasks
     /// password: value (YAML) and PASSWORD=value (.env, a shell's export), a line's whole value, its quotes kept; a line
     /// may begin with its number, as Read shows a file.
     /// </summary>
-    [GeneratedRegex(@"(?im)(?<before>^(?:\s*\d+(?:\t|→))?\s*(?:export\s+|-\s+)?[\w.-]*" + SecretKey + @"[\w.-]*\s*[:=]\s*(?<quote>['""]?))(?<value>[^'""\s#][^'""\r\n]*?)(?<after>\k<quote>)\s*$")]
+    [GeneratedRegex(@"(?im)(?<before>^(?:\s*\d+(?:\t|→))?\s*(?:export\s+|-\s+)?[\w.-]*" + SecretKey + @"[\w.-]*\s*[:=]\s*(?<quote>['""]?))(?<value>[^'""\s#][^'""\r\n]*?)(?<after>\k<quote>)(?=\s*$)")]
     private static partial Regex LineSecret();
 
     [GeneratedRegex("«secret: [^»\\n]{1,200}»")]

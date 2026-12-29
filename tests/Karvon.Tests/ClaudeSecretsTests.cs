@@ -1022,6 +1022,15 @@ public class ClaudeSecretsTests
     }
 
     [Fact]
+    public void A_marked_value_leaves_the_end_of_its_line_and_the_empty_line_after_it()
+    {
+        var text = "password: yaml-pa88  \r\n\r\nuser: app";
+        var hidden = SecretMasks.Hide(text);
+        Assert.Matches(@"^password: «sec" + @"ret: a secret #\d+»  \r\n\r\nuser: app$", hidden);
+        Assert.Equal(text, SecretMasks.Reveal(hidden));
+    }
+
+    [Fact]
     public async Task What_Claude_Codes_tools_read_is_marked_and_what_it_writes_or_runs_gets_the_value()
     {
         var (dir, log) = FakeClaude.Workspace();
