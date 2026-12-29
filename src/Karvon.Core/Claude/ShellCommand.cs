@@ -24,7 +24,7 @@ static class ShellCommand
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(workspace));
         // Null once a cd went somewhere this cannot tell ($VAR, cd -).
         string? folder = root;
-        foreach (var (text, all) in Commands(command))
+        foreach (var (text, all) in Commands(WithoutWrittenText(command, programs: true)))
         {
             var words = all.SkipWhile(w => w is "do" or "then" or "else" or "sudo" || IsAssignment(w)).ToList();
             if (words.Count == 0)
@@ -284,9 +284,12 @@ static class ShellCommand
     /// <summary>
     /// The command without the text its here-documents only write: a quoted one's (&lt;&lt;'EOF') given to cat or tee and not
     /// piped on, which goes into a file or is shown as it is, never run. An unquoted one's $(...) runs, and one given to a
-    /// shell or an interpreter is code: those are kept, as are the lines that end them (a newline stands for what is left out).
+    /// shell or an interpreter is code: those are kept, as are the lines that end them (a newline stands for what is left out,
+    /// and its &lt;&lt; goes too: read again, the command would lose what is up to the next one that ends the same way).
+    /// With <paramref name="programs"/>, a quoted one's given to an interpreter (python3 - &lt;&lt;'E') is left out as well: its
+    /// lines are no commands of the shell.
     /// </summary>
-    public static string WithoutWrittenText(string command)
+    public static string WithoutWrittenText(string command, bool programs = false)
     {
         if (!command.Contains("<<", StringComparison.Ordinal))
             return command;
@@ -297,9 +300,11 @@ static class ShellCommand
             var (lineStart, lineEnd) = (at, command.IndexOf('\n', at));
             if (lineEnd < 0)
                 lineEnd = command.Length;
+            var lineAt = kept.Length;
             kept.Append(command, at, lineEnd - at);
             at = lineEnd;
-            foreach (var (delimiter, tabs, written) in HereDocuments(command[lineStart..lineEnd]))
+            List<Range> leftOut = [];
+            foreach (var (delimiter, tabs, written, program, opened) in HereDocuments(command[lineStart..lineEnd]))
             {
                 // Its text: the lines after this one, up to the one that is the delimiter.
                 var end = -1;
@@ -324,12 +329,17 @@ static class ShellCommand
                     kept.Append(command, at, command.Length - at);
                     return kept.ToString();
                 }
-                if (written)
+                if (written || programs && program)
+                {
+                    leftOut.Add(opened);
                     kept.Append('\n');
+                }
                 else
                     kept.Append(command, at, end - at);
                 at = end;
             }
+            foreach (var opened in Enumerable.Reverse(leftOut))
+                kept.Remove(lineAt + opened.Start.Value, opened.End.Value - opened.Start.Value).Insert(lineAt + opened.Start.Value, ' ');
             if (at < command.Length)
             {
                 kept.Append('\n');
@@ -339,10 +349,16 @@ static class ShellCommand
         return kept.ToString();
     }
 
-    /// <summary>The here-documents a line opens, in order: each one's delimiter, whether its lines may start with tabs (&lt;&lt;-), and whether it is only written.</summary>
-    static List<(string Delimiter, bool Tabs, bool Written)> HereDocuments(string line)
+    /// <summary>The interpreters whose program a here-document may be: what is in it is theirs, not the shell's.</summary>
+    static readonly Regex Interpreter = new(@"^(?:python[\d.]*|node|deno|bun|perl|ruby|php|lua|Rscript)$", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The here-documents a line opens, in order: each one's delimiter, whether its lines may start with tabs (&lt;&lt;-),
+    /// whether it is only written, whether it is an interpreter's program, and where the line opens it.
+    /// </summary>
+    static List<(string Delimiter, bool Tabs, bool Written, bool Program, Range Opened)> HereDocuments(string line)
     {
-        var found = new List<(string, bool, bool)>();
+        var found = new List<(string, bool, bool, bool, Range)>();
         for (var i = 0; i < line.Length; i++)
         {
             var c = line[i];
@@ -396,7 +412,8 @@ static class ShellCommand
             var stop = line.IndexOfAny([';', '|', '&', ')'], j);
             var piped = stop >= 0 && line[stop] == '|' && !(stop + 1 < line.Length && line[stop + 1] == '|');
             var program = Words(line[start..i]).FirstOrDefault()?.FirstOrDefault();
-            found.Add((delimiter.ToString(), tabs, quoted && !piped && program is "cat" or "tee"));
+            found.Add((delimiter.ToString(), tabs, quoted && !piped && program is "cat" or "tee",
+                quoted && program is not null && Interpreter.IsMatch(Path.GetFileName(program)), i..Math.Min(j, line.Length)));
             i = j - 1;
         }
         return found;

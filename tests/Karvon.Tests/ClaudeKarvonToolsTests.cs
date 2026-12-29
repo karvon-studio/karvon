@@ -183,6 +183,8 @@ public class ClaudeKarvonToolsTests
         var deny = Assert.Single(answers, a => a.TryGetProperty("hookSpecificOutput", out _)).GetProperty("hookSpecificOutput");
         Assert.Equal(("PreToolUse", "deny"), (deny.GetProperty("hookEventName").GetString(), deny.GetProperty("permissionDecision").GetString()));
         Assert.EndsWith("run the same command again: Karvon lets it through then, and the commands of this kind after it too.", deny.GetProperty("permissionDecisionReason").GetString());
+        // An edit in the same command did not happen either: said, or it is taken for done.
+        Assert.Contains("Nothing of this command ran", deny.GetProperty("permissionDecisionReason").GetString());
         Assert.True(answers.IndexOf(answers.First(a => a.TryGetProperty("hookSpecificOutput", out _))) == 1);
         await vm.DisposeAsync();
         window.Close();
@@ -306,6 +308,12 @@ public class ClaudeKarvonToolsTests
     [InlineData("dotnet build \"../other app/Other.sln\"", null)]
     [InlineData("npm --prefix /tmp/site run build", null)]
     [InlineData("(cd /tmp/site && npm test)", null)]
+    // The same end of two here-documents: what is between them is not their text.
+    [InlineData("cd /tmp/probe && cat > Program.cs <<'E'\nvar s = $\"{a}: {b}\";\nE\ndotnet build -c Release -o out 2>&1 | grep -c error\npython3 - <<'E'\nprint(\"bo'yicha (18)\")\nE", null)]
+    [InlineData("cat > Program.cs <<'E'\nvar s = 1;\nE\ndotnet build -c Release\npython3 - <<'E'\nprint(1)\nE", "dotnet build")]
+    // A script's text is no command of the shell, a shell's is.
+    [InlineData("python3 - <<'E'\ntext = \"\"\"\ndotnet build App.csproj\n\"\"\"\nE", null)]
+    [InlineData("bash -s <<'E'\ndotnet build App.csproj\nE", "dotnet build")]
     // Other rules are not about the workspace.
     [InlineData("cd /tmp && docker ps", "docker")]
     public void Shell_rules_for_the_workspace_leave_other_folders_to_the_shell(string command, string? rule) =>

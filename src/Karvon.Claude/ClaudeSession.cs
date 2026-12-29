@@ -131,6 +131,9 @@ public sealed class ClaudeSession : IAgentSession
     /// <summary>The id of the PreToolUse hook Karvon answers for Bash (its shell rules).</summary>
     public const string ShellHook = "karvon_shell";
 
+    /// <summary>Said with each: an edit before the build in the same command is taken for done otherwise.</summary>
+    const string NothingRan = "Nothing of this command ran: what else it does, run on its own.";
+
     const string RedirectNote = "If they cannot do this one, run the same command again: Karvon lets it through then, and the commands of "
         + "this kind after it too.";
 
@@ -665,7 +668,7 @@ public sealed class ClaudeSession : IAgentSession
             Audit?.Decided(ClaudeProtocol.Str(input, "tool_use_id") ?? ClaudeProtocol.Str(request, "tool_use_id"), ClaudeProtocol.Str(input, "tool_name")!,
                 "deny", "Karvon's tools before the shell", rule.Name);
             answer = new { hookSpecificOutput = new { hookEventName = "PreToolUse", permissionDecision = "deny", permissionDecisionReason =
-                rule.Use + " " + RedirectNote } };
+                rule.Use + " " + NothingRan + " " + RedirectNote } };
         }
         try
         {

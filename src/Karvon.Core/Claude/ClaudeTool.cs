@@ -98,7 +98,7 @@ public sealed record ClaudeShellRule(string Name, Func<string, bool> Matches, st
     /// <summary>
     /// A rule for a program run as a command: at a line's start, after ; &amp;&amp; || | ( ` $( or a newline, after a loop's
     /// do or a condition's then and else, after sudo and variables set before it (A=1 dotnet build). <paramref name="pattern"/>
-    /// is the program and what follows it.
+    /// is the program and what follows it. The text of a script given to python3 or node is none of the shell's commands.
     /// </summary>
     public static ClaudeShellRule Command(string name, string pattern, string use)
     {
@@ -108,7 +108,7 @@ public sealed record ClaudeShellRule(string Name, Func<string, bool> Matches, st
         {
             try
             {
-                return regex.IsMatch(command);
+                return regex.IsMatch(ShellCommand.WithoutWrittenText(command, programs: true));
             }
             catch (RegexMatchTimeoutException)
             {

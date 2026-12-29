@@ -116,9 +116,14 @@ public sealed class DocumentsModule : KarvonModule
 
     public override IEnumerable<IClaudeTool> ClaudeTools() => DocumentClaudeTools.Create(Sessions, () => Workbench.Workspace);
 
-    /// <summary>A script that reads or writes such a file with Python's libraries in the command itself, their install, an office suite's conversion.</summary>
+    /// <summary>
+    /// A script that reads or writes such a file with Python's libraries in the command itself (an import and a document: its
+    /// file, or the library's call that opens or makes one; an import alone only asks whether the library is there), their
+    /// install, an office suite's conversion.
+    /// </summary>
     static readonly System.Text.RegularExpressions.Regex Scripted = new(
-        @"\b(?:import|from)\s+(?:docx|openpyxl|pptx|pypdf|PyPDF2|pdfplumber|fitz|xlsxwriter)\b|\bpip3?\s+install\b[^\n]*\b(?:python-docx|openpyxl|python-pptx|pypdf|PyPDF2|pdfplumber|xlsxwriter)\b"
+        @"(?s)\b(?:import|from)\s+(?:docx|openpyxl|pptx|pypdf|PyPDF2|pdfplumber|fitz|xlsxwriter)\b.*(?:\.(?:docx?|xls[xmb]?|pptx?|pdf)\b"
+        + @"|\b(?:load_workbook|Workbook|Document|Presentation|Pdf(?:File)?(?:Reader|Writer|Merger)|(?:pdfplumber|fitz)\.open)\s*\()|(?-s)\bpip3?\s+install\b[^\n]*\b(?:python-docx|openpyxl|python-pptx|pypdf|PyPDF2|pdfplumber|xlsxwriter)\b"
         + @"|\b(?:soffice|libreoffice)\b[^\n]*--convert-to\b", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200));
 
     public override IEnumerable<ClaudeShellRule> ClaudeShellRules() =>

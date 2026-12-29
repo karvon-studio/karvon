@@ -338,6 +338,10 @@ public class DocumentsTests
         Assert.True(rule.Matches("soffice --headless --convert-to pdf Report.docx"));
         Assert.False(rule.Matches("python3 -m pytest tests/test_report.py"));
         Assert.False(rule.Matches("pip install requests"));
+        // Whether the library is there, and no document: nothing the tools would do.
+        Assert.False(rule.Matches("which soffice; python3 -c \"import openpyxl, docx, pptx; print('ok')\""));
+        Assert.True(rule.Matches("python3 -c \"import openpyxl; wb = openpyxl.Workbook(); wb.save(p)\""));
+        Assert.True(rule.Matches("python3 -c \"import fitz, sys; print(fitz.open(sys.argv[1]).page_count)\" a"));
     }
 
     [Fact]
