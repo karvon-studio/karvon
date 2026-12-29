@@ -234,7 +234,8 @@ public sealed partial class PipelinesViewModel : ObservableObject, IDisposable
         try
         {
             repo.Provider?.Dispose();
-            repo.Provider = await Connector.ConnectAsync(repo.Remote!, default);
+            // Off the window's thread: a kept token is read from the keyring, which may take its time (or not answer).
+            repo.Provider = await Task.Run(() => Connector.ConnectAsync(repo.Remote!, default));
             repo.State = repo.Provider is null ? RepoState.NeedsToken : RepoState.Ready;
             repo.Error = null;
         }
@@ -392,7 +393,16 @@ public sealed partial class PipelinesViewModel : ObservableObject, IDisposable
     {
         if (Repository is not { Remote: { } remote } repo)
             return;
-        var dialog = new PipelineTokenDialog(remote, Connector.Secrets.HasKeyring, Connector.Secrets.Get(remote) is not null);
+        bool kept;
+        try
+        {
+            kept = await Task.Run(() => Connector.Secrets.Get(remote)) is not null;
+        }
+        catch (PipelineException)
+        {
+            kept = false;
+        }
+        var dialog = new PipelineTokenDialog(remote, Connector.Secrets.HasKeyring, kept);
         dialog.OpenPage += Host.OpenUrl;
         if (await ShowAsync(dialog) is not { } form)
             return;

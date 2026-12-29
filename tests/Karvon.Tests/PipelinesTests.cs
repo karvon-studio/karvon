@@ -200,6 +200,48 @@ public class PipelinesTests
         Assert.Equal("127.0.0.1 did not accept the token (401): give a new one.", (await Assert.ThrowsAsync<PipelineException>(() => ci.PipelinesAsync("main", 30, default))).Message);
     }
 
+    /// <summary>A keyring whose daemon goes away without a reply, as GNOME Keyring's did.</summary>
+    sealed class SilentKeyring : Bengine.Introspection.Servers.ICredentialStore
+    {
+        public int Asked;
+
+        public string Name => "silent";
+
+        public string? Get(string key)
+        {
+            Interlocked.Increment(ref Asked);
+            throw new InvalidOperationException("Message recipient disconnected from message bus without replying");
+        }
+
+        public bool Set(string key, string label, string secret) => false;
+
+        public void Delete(string key)
+        {
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task A_keyring_that_does_not_answer_is_said_in_the_window_not_as_something_gone_wrong()
+    {
+        // Opened with the solution, the window reads a kept token: a keyring that does not answer is the repository's
+        // error there (not "Something went wrong" in the status bar), and the window's thread does not wait for it.
+        var (repository, _) = await RepoAsync("https://gitlab.example.com/group/shop.git");
+        var host = new TestPipelinesHost();
+        host.States.Add(new GitRepositoryState(repository, "main"));
+        var keyring = new SilentKeyring();
+        using var pipelines = new PipelinesViewModel(host, keyring, () => null);
+        await WaitUntil(() => pipelines.Repository?.State == RepoState.Failed, TimeSpan.FromSeconds(10));
+        Assert.Equal("The keyring did not answer: Message recipient disconnected from message bus without replying", pipelines.Repository!.Error);
+        Assert.Equal(1, keyring.Asked);
+
+        // Sign In asks for a token as if none were kept.
+        var signing = pipelines.SignInCommand.ExecuteAsync(null);
+        await WaitUntil(() => pipelines.Dialog is PipelineTokenDialog, TimeSpan.FromSeconds(10));
+        Assert.False(Assert.IsType<PipelineTokenDialog>(pipelines.Dialog).HasToken);
+        Assert.IsType<PipelineTokenDialog>(pipelines.Dialog).Cancel();
+        await signing;
+    }
+
     static async Task<(GitRepository Repository, string Sha)> RepoAsync(string origin)
     {
         var repository = await TempRepo.CreateAsync();
@@ -322,6 +364,8 @@ public class PipelinesTests
 
             // Sign In: the token page has the scopes; the token is kept (the session's here: no keyring).
             var signing = pipelines.SignInCommand.ExecuteAsync(null);
+            // It asks once the keyring (read off the window's thread) said whether a token is kept.
+            await WaitUntil(() => pipelines.Dialog is PipelineTokenDialog, TimeSpan.FromSeconds(10));
             var dialog = Assert.IsType<PipelineTokenDialog>(pipelines.Dialog);
             Assert.Equal($"http://127.0.0.1:{gitlab.Port}/-/user_settings/personal_access_tokens?name=Karvon%20Studio&scopes=api", dialog.TokenPage);
             Snapshot(window, "pipelines-token");

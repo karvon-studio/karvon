@@ -15,12 +15,23 @@ public sealed class PipelineSecrets(ICredentialStore? keyring)
 
     static string Key(RepoRemote remote) => "karvon-pipelines/" + remote.Authority;
 
+    /// <summary>The service's token, given this session or kept; a keyring that does not answer is the service's error, said in its window.</summary>
     public string? Get(RepoRemote remote)
     {
         lock (_session)
             if (_session.TryGetValue(remote.Authority, out var token))
                 return token;
-        if (keyring?.Get(Key(remote)) is { Length: > 0 } kept)
+        string? kept;
+        try
+        {
+            kept = keyring?.Get(Key(remote));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Its daemon went away without a reply (D-Bus NoReply), did not answer in time, or is locked.
+            throw new PipelineException($"The keyring did not answer: {ex.Message}");
+        }
+        if (kept is { Length: > 0 })
         {
             lock (_session)
                 _session[remote.Authority] = kept;

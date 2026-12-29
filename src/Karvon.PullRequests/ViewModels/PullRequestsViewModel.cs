@@ -235,9 +235,11 @@ public sealed partial class PullRequestsViewModel : ObservableObject, IDisposabl
         try
         {
             repo.Provider?.Dispose();
-            repo.Provider = repo.Remote!.Provider == CiProvider.GitHub
-                ? await Connector.GitHubAsync(repo.Remote, default) is { } github ? new GitHubPullRequests(repo.Remote, github) : null
-                : Connector.GitLab(repo.Remote) is { } gitlab ? new GitLabMergeRequests(gitlab) : null;
+            // Off the window's thread: a kept token is read from the keyring, which may take its time (or not answer).
+            var remote = repo.Remote!;
+            repo.Provider = await Task.Run(async () => remote.Provider == CiProvider.GitHub
+                ? await Connector.GitHubAsync(remote, default) is { } github ? new GitHubPullRequests(remote, github) : null
+                : Connector.GitLab(remote) is { } gitlab ? (IPullRequestProvider?)new GitLabMergeRequests(gitlab) : null);
             repo.State = repo.Provider is null ? RepoState.NeedsToken : RepoState.Ready;
             repo.Error = null;
         }
