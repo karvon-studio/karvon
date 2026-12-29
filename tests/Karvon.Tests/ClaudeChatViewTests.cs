@@ -102,6 +102,57 @@ public class ClaudeChatViewTests
     }
 
     [AvaloniaFact]
+    public async Task A_compacted_conversation_keeps_its_earlier_subagents_on_the_map_and_its_files_open_from_links()
+    {
+        var (dir, _) = FakeClaude.Workspace();
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable);
+        var window = new Window { Width = 520, Height = 760, Content = new ClaudeView { DataContext = vm } };
+        window.Show();
+        await WaitUntil(() => vm.Commands.Count > 0, TimeSpan.FromSeconds(10));
+        // A file Claude wrote outside the folder it works in, and one in the home folder.
+        var away = Directory.CreateTempSubdirectory("karvon-away-").FullName;
+        var written = Path.Combine(away, "7_rollback.sql");
+        File.WriteAllText(written, "-- undo\n");
+        var path = Path.Combine(Directory.CreateTempSubdirectory("karvon-chat-").FullName, "agents.jsonl");
+        object Agent(string id, string description) => new { type = "assistant", message = new { id = "m" + id, role = "assistant",
+            content = new object[] { new { type = "tool_use", id, name = "Agent", input = new { description, subagent_type = "general-purpose", prompt = "look" } } } } };
+        object Done(string id) => new { type = "user", message = new { role = "user", content = new object[] { new { type = "tool_result", tool_use_id = id, content = "found it" } } } };
+        File.WriteAllLines(path,
+        [
+            Json(new { type = "user", message = new { role = "user", content = "Look into it" } }),
+            Json(Agent("a1", "Search the code")),
+            Json(Done("a1")),
+            Json(new { type = "assistant", message = new { id = "w1", role = "assistant", content = new object[] { new { type = "tool_use", id = "w1", name = "Write", input = new { file_path = written, content = "-- undo\n" } } } } }),
+            Json(new { type = "user", message = new { role = "user", content = new object[] { new { type = "tool_result", tool_use_id = "w1", content = "File created" } } } }),
+            Json(new { type = "system", subtype = "compact_boundary", content = "Conversation compacted" }),
+            Json(new { type = "user", isCompactSummary = true, message = new { role = "user", content = "This session is being continued from a previous conversation.\n\n## Summary\n- Searched." } }),
+            Json(new { type = "user", message = new { role = "user", content = "Now the tests" } }),
+            Json(Agent("a2", "Run the tests")),
+            Json(Done("a2")),
+        ]);
+
+        await vm.ResumeConversationAsync(new ClaudeConversation("agents", "", DateTime.Now, path));
+        Assert.True(vm.HasSubagents);
+        Assert.Equal(["Search the code", "Run the tests"], vm.Subagents.Select(s => s.Subagent!.Description));
+        // The earlier one is on the map, not in the conversation shown.
+        Assert.Single(vm.Items.OfType<ToolChatItem>(), t => t.Subagent is not null);
+        Assert.IsType<EarlierChatItem>(vm.Items[0]);
+
+        // Links: a bare name of a file this conversation's calls wrote, a path of the home folder; and none that is not there.
+        vm.Items.Insert(1, new ToolChatItem("w1", "Write", "Write", written, written));
+        Assert.Equal(written, vm.ResolveFileLink("7_rollback.sql")?.Path);
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (Path.GetRelativePath(home, written) is var fromHome && !fromHome.StartsWith("..", StringComparison.Ordinal))
+            Assert.Equal(written, vm.ResolveFileLink("~/" + fromHome.Replace('\\', '/'))?.Path);
+        Assert.Null(vm.ResolveFileLink("8_nowhere.sql"));
+
+        // Another conversation: the map is its own.
+        await vm.NewConversationAsync();
+        Assert.False(vm.HasSubagents);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task A_compacted_conversation_opens_from_its_last_compaction_and_shows_the_rest_when_asked()
     {
         var (dir, _) = FakeClaude.Workspace();

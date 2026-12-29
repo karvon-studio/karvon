@@ -289,6 +289,40 @@ public class TelegramTests
     }
 
     [AvaloniaFact]
+    public async Task A_call_asked_in_Telegram_waits_for_its_answer_there_past_the_approval_wait()
+    {
+        using var telegram = new FakeTelegram();
+        await using var remote = await PairedAsync(telegram);
+        var (dir, log) = FakeClaude.Workspace();
+        var vm = new ClaudeViewModel(new Karvon.Services.Settings { ClaudeSandbox = false, StrictSandbox = false }, () => dir, () => null, () => [], () => FakeClaude.Executable)
+        {
+            Remote = remote,
+            ApprovalWait = TimeSpan.FromSeconds(1),
+        };
+        remote.AddHost("claude", () => vm, () => dir);
+
+        vm.Prompt = "run bash please";
+        await vm.SendCommand.ExecuteAsync(null);
+        await Until(() => telegram.CallsOf("sendMessage").Any(m => m["reply_markup"] is not null), Wait);
+        var ask = telegram.CallsOf("sendMessage").Single(m => m["reply_markup"] is not null);
+        // Past the wait, three times over: still asked.
+        await Task.Delay(3000, TestContext.Current.CancellationToken);
+        Assert.Contains(vm.Items, i => i is PermissionChatItem { IsPending: true });
+        telegram.Press(FakeTelegram.Me, ask["reply_markup"]!["inline_keyboard"]![0]![0]!["callback_data"]!.GetValue<string>());
+        await Until(() => vm.Items.OfType<PermissionChatItem>().Any(p => !p.IsPending) && !vm.IsRunning, Wait);
+        Assert.Equal("allow", FakeClaude.LastDecision(log).GetProperty("behavior").GetString());
+
+        // Telegram turned off: the next one goes by the wait.
+        remote.IsPaused = true;
+        vm.Prompt = "run bash again";
+        await vm.SendCommand.ExecuteAsync(null);
+        await Until(() => vm.Items.OfType<PermissionChatItem>().Count() == 2, Wait);
+        await Until(() => vm.Items.OfType<PermissionChatItem>().Last().Outcome is { } outcome && outcome.StartsWith("Not answered in time", StringComparison.Ordinal), Wait);
+        await Until(() => FakeClaude.Log(log).Count(e => e.Kind == "decision") == 2, Wait);
+        Assert.Equal("deny", FakeClaude.LastDecision(log).GetProperty("behavior").GetString());
+    }
+
+    [AvaloniaFact]
     public async Task A_conversation_has_its_topic_its_progress_its_questions_answered_there_and_its_answer()
     {
         using var telegram = new FakeTelegram();

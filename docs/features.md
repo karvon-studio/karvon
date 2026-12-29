@@ -584,7 +584,7 @@ keep working in the background, Remote Control (go on from claude.ai or the Clau
 to, by `claude auth login` in the Terminal window, from the header), Ask Claude from Solution Explorer; English, Русский or O‘zbekcha. Old conversations open at their last message, compaction summaries and long
 prompts fold; a compacted one shows what follows its last compaction (what Claude works from), the rest a button away.
 For long work (Settings > Claude and Agents > Long work): a call not approved within the time you choose (10 minutes at
-first) does not run and Claude is told to go on without it; a conversation the usage limit stopped is told to go on when
+first) does not run and Claude is told to go on without it (one Telegram asks waits for your answer there); a conversation the usage limit stopped is told to go on when
 the limit resets; and Claude Code can compact the conversation at a smaller context than its own (200K–600K tokens).
 Karvon's git tools take `repo` in a folder of several repositories.
 **The agents talk to each other**: each Karvon window's Claude is on a network of this computer's (a WebSocket on

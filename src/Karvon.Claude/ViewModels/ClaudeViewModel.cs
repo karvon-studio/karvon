@@ -1654,7 +1654,13 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
             : whole ? (ClaudeHistory.Load(conversation.FilePath), false)
             : ClaudeHistory.LoadRecent(conversation.FilePath));
         if (earlier)
+        {
+            // The subagents before the compaction stay on the agent map, their rows not in the conversation shown.
+            foreach (var ev in await Task.Run(() => ClaudeHistory.EarlierSubagents(conversation.FilePath)))
+                Apply(ev, live: false);
+            KeepEarlierSubagents();
             Items.Add(new EarlierChatItem(conversation));
+        }
         foreach (var ev in events)
             Apply(ev, live: false);
         // Calls that never got a result in the transcript are shown as finished, not as still running.
@@ -1774,11 +1780,22 @@ public sealed partial class ClaudeViewModel : ObservableObject, IAsyncDisposable
         }
         if (target.Length == 0)
             return null;
+        // ~/x: the home folder's.
+        if (target == "~" || target.StartsWith("~/", StringComparison.Ordinal) || target.StartsWith("~\\", StringComparison.Ordinal))
+            target = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), target.Length > 2 ? target[2..] : "");
         var cwd = _sessionCwd ?? _workingDirectory();
-        var path = Path.IsPathRooted(target) ? target : Path.GetFullPath(Path.Combine(cwd, target));
-        if (File.Exists(path))
-            return (path, line);
-        // A bare file name ("Program.cs:12"): open it when exactly one project file has that name.
+        if (Path.IsPathRooted(target))
+            return File.Exists(target) ? (target, line) : null;
+        // From the folder Claude works in, or from a folder added to the workspace.
+        foreach (var root in WorkspaceFolders().Prepend(cwd))
+            if (Path.GetFullPath(Path.Combine(root, target)) is var path && File.Exists(path))
+                return (path, line);
+        // A file this conversation's calls read or wrote ("7_rollback.sql", "ANT-1/7_rollback.sql" said of one it wrote out of
+        // the project), the latest first; else a bare name of exactly one project file.
+        var tail = target.Replace('\\', '/');
+        if (Items.OfType<ToolChatItem>().Select(t => t.FilePath).Concat(_earlierSubagents.Select(t => t.FilePath)).OfType<string>().Reverse()
+                .FirstOrDefault(f => f.Replace('\\', '/').EndsWith("/" + tail, StringComparison.Ordinal) && File.Exists(f)) is { } touched)
+            return (touched, line);
         if (target.IndexOfAny(['/', Path.DirectorySeparatorChar]) < 0)
         {
             var candidates = _projectFiles().Where(f => Path.GetFileName(f).Equals(target, StringComparison.Ordinal)).Take(2).ToList();

@@ -251,7 +251,7 @@ public partial class MainViewModel
         new("Long work",
         [
             new ChoiceSetting("A call waits for your approval", "Not answered by then, it does not run, and Claude is told to go on with what needs no approval: you may be away. "
-                + "Telegram asks you too, when it is on.",
+                + "While Telegram answers questions, one asked there waits for your answer there.",
                 [new SettingChoice("5", "5 minutes"), new SettingChoice("10", "10 minutes"), new SettingChoice("30", "30 minutes"), new SettingChoice("60", "An hour"),
                  new SettingChoice("0", "Until you answer")],
                 () => Settings.ClaudeApprovalWaitMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture), minutes =>

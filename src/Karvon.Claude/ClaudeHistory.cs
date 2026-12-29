@@ -65,6 +65,46 @@ public static partial class ClaudeHistory
         return (Load(transcriptPath, from), from > 0);
     }
 
+    /// <summary>
+    /// The subagents Claude started before the transcript's last compaction, for the agent map of a conversation shown from
+    /// there on: each one's call, its result and the end of one sent to the background. Nothing else of those messages.
+    /// </summary>
+    public static IReadOnlyList<ClaudeEvent> EarlierSubagents(string transcriptPath)
+    {
+        var until = LastCompaction(transcriptPath);
+        var events = new List<ClaudeEvent>();
+        if (until == 0)
+            return events;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in ReadLines(transcriptPath).Take(until))
+        {
+            // Most lines are neither: not parsed.
+            if (!line.Contains("\"Agent\"", StringComparison.Ordinal) && !line.Contains("\"Task\"", StringComparison.Ordinal)
+                && !line.Contains("tool_result", StringComparison.Ordinal) && !line.Contains("task-notification", StringComparison.Ordinal))
+                continue;
+            using var doc = TryParse(line);
+            if (doc is null || IsSideChainOrMeta(doc.RootElement))
+                continue;
+            foreach (var ev in ClaudeProtocol.Parse(doc.RootElement))
+                switch (ev)
+                {
+                    case ClaudeAssistant { ParentToolUseId: null } assistant
+                        when assistant.Blocks.OfType<ClaudeToolUseBlock>().Where(b => b.Name is "Agent" or "Task").ToList() is { Count: > 0 } started:
+                        foreach (var block in started)
+                            ids.Add(block.Id);
+                        events.Add(assistant with { Blocks = started });
+                        break;
+                    case ClaudeToolResults { ParentToolUseId: null } results when results.Results.Where(r => ids.Contains(r.ToolUseId)).ToList() is { Count: > 0 } ended:
+                        events.Add(results with { Results = ended });
+                        break;
+                    case ClaudeUserText user when ClaudeProtocol.TaskNotificationOf(user.Text) is { ToolUseId: { } tool } done && ids.Contains(tool):
+                        events.Add(done);
+                        break;
+                }
+        }
+        return events;
+    }
+
     /// <summary>The line of the transcript's last compaction (of its main conversation, not a subagent's), or 0.</summary>
     static int LastCompaction(string path)
     {

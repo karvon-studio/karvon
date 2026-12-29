@@ -112,13 +112,37 @@ public partial class ClaudeViewModel
         }
     }
 
+    /// <summary>The subagents of a conversation shown from its last compaction on, from before it: on the map, their rows not shown.</summary>
+    List<ToolChatItem> _earlierSubagents = [];
+
+    bool _keepingEarlier;
+
+    /// <summary>The rows made of the subagents before the compaction, taken out of the conversation and kept for the map.</summary>
+    void KeepEarlierSubagents()
+    {
+        var rows = Items.OfType<ToolChatItem>().Where(t => t.Subagent is not null).ToList();
+        _keepingEarlier = true;
+        try
+        {
+            _earlierSubagents = rows;
+            Items.Clear();
+        }
+        finally
+        {
+            _keepingEarlier = false;
+        }
+    }
+
     /// <summary>The conversation's own subagents kept as its rows come and go.</summary>
     void TrackSubagents(NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Reset)
         {
+            // Another conversation (or none): those of before go too.
+            if (!_keepingEarlier)
+                _earlierSubagents = [];
             Subagents.Clear();
-            foreach (var tool in Items.OfType<ToolChatItem>().Where(t => t.Subagent is not null))
+            foreach (var tool in _earlierSubagents.Concat(Items.OfType<ToolChatItem>().Where(t => t.Subagent is not null)))
                 Subagents.Add(tool);
         }
         else

@@ -38,8 +38,19 @@ public partial class ClaudeViewModel
         DispatcherTimer.RunOnce(() => _ = ExpireAsync(request.RequestId, wait), wait);
     }
 
+    /// <summary>Telegram asks it too, and may answer it: the user is away with their phone, which is what it is for.</summary>
+    bool TelegramAnswers => Remote is { IsActive: true } remote && remote.Approves();
+
     async Task ExpireAsync(string requestId, TimeSpan waited)
     {
+        // Asked in Telegram: it waits for the answer there (looked at again after another wait, in case Telegram goes off).
+        if (TelegramAnswers)
+        {
+            if (Items.OfType<PermissionChatItem>().Any(p => p.IsPending && p.Request.RequestId == requestId) || _asks.ContainsKey(requestId)
+                || WaitingInBackground(requestId) is not null)
+                DispatcherTimer.RunOnce(() => _ = ExpireAsync(requestId, waited), waited);
+            return;
+        }
         var said = waited.TotalMinutes >= 1 ? $"{Math.Round(waited.TotalMinutes)} minutes" : $"{Math.Round(waited.TotalSeconds)} seconds";
         var message = $"The user did not answer this request in {said}: they are likely away from the computer, so it did not run. Do not wait for "
             + "them: go on with the work that needs no approval, and ask again when that is done (or list it in your report).";

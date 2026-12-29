@@ -3208,7 +3208,7 @@
   "You went on already.": "Вы уже продолжили.",
   "Long work": "Долгая работа",
   "A call waits for your approval": "Вызов ждёт вашего разрешения",
-  "Not answered by then, it does not run, and Claude is told to go on with what needs no approval: you may be away. Telegram asks you too, when it is on.": "Если к этому времени ответа нет, вызов не выполняется, и Claude велено продолжать то, что не требует разрешения: возможно, вас нет на месте. Если Telegram включён, он тоже спрашивает.",
+  "Not answered by then, it does not run, and Claude is told to go on with what needs no approval: you may be away. While Telegram answers questions, one asked there waits for your answer there.": "Если к этому времени ответа нет, вызов не выполняется, и Claude велено продолжать то, что не требует разрешения: возможно, вас нет на месте. Пока Telegram отвечает на вопросы, заданный там ждёт вашего ответа там.",
   "5 minutes": "5 минут",
   "10 minutes": "10 минут",
   "30 minutes": "30 минут",

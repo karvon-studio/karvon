@@ -2886,7 +2886,7 @@
   "You went on already.": "Siz allaqachon davom ettirgansiz.",
   "Long work": "Uzoq ish",
   "A call waits for your approval": "Chaqiruv ruxsatingizni kutadi",
-  "Not answered by then, it does not run, and Claude is told to go on with what needs no approval: you may be away. Telegram asks you too, when it is on.": "Shu vaqtgacha javob bo‘lmasa, u bajarilmaydi va Claude’ga ruxsat talab qilmaydigan ishlarni davom ettirish aytiladi: siz joyingizda bo‘lmasligingiz mumkin. Telegram yoqilgan bo‘lsa, u ham so‘raydi.",
+  "Not answered by then, it does not run, and Claude is told to go on with what needs no approval: you may be away. While Telegram answers questions, one asked there waits for your answer there.": "Shu vaqtgacha javob bo‘lmasa, u bajarilmaydi va Claude’ga ruxsat talab qilmaydigan ishlarni davom ettirish aytiladi: siz joyingizda bo‘lmasligingiz mumkin. Telegram savollarga javob berayotgan paytda u yerda so‘ralgani javobingizni o‘sha yerda kutadi.",
   "5 minutes": "5 daqiqa",
   "10 minutes": "10 daqiqa",
   "30 minutes": "30 daqiqa",
