@@ -72,6 +72,31 @@ public class WorkspaceFoldersTests
     }
 
     [AvaloniaFact]
+    public async Task Claude_builds_one_project_of_a_folder_opened_as_it_is()
+    {
+        var folder = Directory.CreateTempSubdirectory("karvon-folder-").FullName;
+        foreach (var name in new[] { "Lib", "Other" })
+        {
+            var project = Directory.CreateDirectory(Path.Combine(folder, name)).FullName;
+            File.WriteAllText(Path.Combine(project, name + ".csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>\n");
+            File.WriteAllText(Path.Combine(project, "Greeter.cs"), $"namespace {name};\npublic static class Greeter {{ public static string Hello() => \"hi\"; }}\n");
+        }
+        // The folder's own build would fail on it; the project asked for has nothing to do with it.
+        File.WriteAllText(Path.Combine(folder, "Other", "Broken.cs"), "namespace Other;\npublic static class Broken { public static int X() => \"text\"; }\n");
+        var (vm, window) = await OpenAsync(folder);
+        Assert.True(vm.IsFolderWorkspace);
+        var tools = ClaudeOf(vm).Claude.Tools!;
+
+        Assert.StartsWith("Build of Lib.csproj succeeded in ", await ClaudeIdeToolsTests.Text(tools, "run_build", new { project = "Lib/Lib.csproj" }));
+        Assert.StartsWith("Clean of Lib.csproj succeeded in ", await ClaudeIdeToolsTests.Text(tools, "run_build", new { project = "Lib/Lib.csproj", verb = "clean" }));
+        var (broken, failed) = await ClaudeIdeToolsTests.Call(tools, "run_build", new { project = "Other/Other.csproj" });
+        Assert.True(failed);
+        Assert.Contains("Other/Broken.cs(2,", broken);
+        Assert.Contains("error CS0029", broken);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task Claude_runs_the_tests_of_a_folder_added_to_the_workspace()
     {
         var (folder, _) = FakeClaude.Workspace();

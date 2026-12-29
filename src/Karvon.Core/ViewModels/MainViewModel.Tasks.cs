@@ -440,7 +440,7 @@ public partial class MainViewModel
     /// own dependencies before them; a background one is started and not waited for (a watch). Whether all succeeded; why
     /// not goes to <paramref name="output"/>.
     /// </summary>
-    async Task<bool> RunDependenciesAsync(WorkspaceTask task, Action<string> output, ImmutableStack<string>? chain = null)
+    async Task<bool> RunDependenciesAsync(WorkspaceTask task, Action<string> output, ImmutableStack<string>? chain = null, bool building = false)
     {
         if (task.DependsOn.Count == 0)
             return true;
@@ -457,7 +457,7 @@ public partial class MainViewModel
                 output($"The task '{task.Name}' depends on '{name}', which is not a task of the folder.");
                 return false;
             }
-            if (!await RunDependenciesAsync(dependency, output, chain))
+            if (!await RunDependenciesAsync(dependency, output, chain, building))
                 return false;
             if (dependency.IsCompound)
                 return true;
@@ -467,7 +467,7 @@ public partial class MainViewModel
                     _ = RunOtherTaskAsync(dependency, show: false, withDependencies: false);
                 return true;
             }
-            if (await RunOtherTaskAsync(dependency, show: false, withDependencies: false) is 0)
+            if (await RunOtherTaskAsync(dependency, show: false, withDependencies: false, building ? ProblemsOf(dependency) : null) is 0)
                 return true;
             output($"'{name}', which '{task.Name}' depends on, did not succeed, so '{task.Name}' does not run.");
             return false;
@@ -482,6 +482,21 @@ public partial class MainViewModel
         return (await Task.WhenAll(task.DependsOn.Select(RunOne))).All(ok => ok);
     }
 
+    /// <summary>
+    /// What reads a building task's lines into the Error List. tsc writes file(line,col): error CODE: message, as MSBuild
+    /// does, relative to where it ran (a module's task may read its own form). npm first echoes the script's command
+    /// ("> tsc -p ."), which is no error even when it reads like one.
+    /// </summary>
+    Action<string> ProblemsOf(WorkspaceTask task)
+    {
+        var problems = task.ProblemReader?.Invoke() ?? task.Problems ?? BuildOutputParser.Parse;
+        return line =>
+        {
+            if (!line.StartsWith("> ", StringComparison.Ordinal) && problems(line) is { } d)
+                Dispatcher.UIThread.Post(() => AddBuildError(d with { File = d.File is null ? null : LocalPathOf(Path.GetFullPath(d.File, task.WorkingDirectory)) }));
+        };
+    }
+
     /// <summary>A folder's Build: its build task, the Output window and the Error List fed as by a .NET build.</summary>
     async Task<bool> RunBuildTaskAsync(WorkspaceTask task)
     {
@@ -491,32 +506,32 @@ public partial class MainViewModel
         if (await AnswerInputsAsync(task, BuildOutput.Append) is not { } answered)
             return false;
         task = answered;
-        if (!await RunDependenciesAsync(task, BuildOutput.Append))
-            return ReportBuild("Build", task.Name, false, TimeSpan.Zero, null);
-        if (task.IsCompound)
-            return ReportBuild("Build", task.Name, true, TimeSpan.Zero, null);
+        var sw = Stopwatch.StartNew();
+        // The tasks it depends on are the build too (a folder's projects, one after another): their time, and their errors.
+        ClearBuildErrors();
+        RefreshErrorList();
+        var ready = await RunDependenciesAsync(task, BuildOutput.Append, building: true);
+        if (!ready || task.IsCompound)
+        {
+            await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+            return ReportBuild("Build", task.Name, ready, sw.Elapsed, null);
+        }
         IsBuilding = true;
         SelectedOutput = BuildOutput;
         ShowToolWindow(ToolWindows.Output);
         BuildOutput.Clear();
-        ClearBuildErrors();
-        RefreshErrorList();
         SetStatus("Build started...", StatusKind.Busy);
-        var sw = Stopwatch.StartNew();
         BuildOutput.Append($"Build started at {DateTime.Now:HH:mm}: {task.Name}");
         BuildOutput.Append("> " + task.CommandLine);
         var cts = _buildCts = new CancellationTokenSource();
         int exitCode;
         try
         {
-            // tsc writes file(line,col): error CODE: message, as MSBuild does, relative to where it ran (a module's task may
-            // read its own form). npm first echoes the script's command ("> tsc -p ."), which is no error even when it reads like one.
-            var problems = task.ProblemReader?.Invoke() ?? task.Problems ?? BuildOutputParser.Parse;
+            var problems = ProblemsOf(task);
             using var runner = await StartTaskAsync(task, line =>
             {
                 BuildOutput.Append(line);
-                if (!line.StartsWith("> ", StringComparison.Ordinal) && problems(line) is { } d)
-                    Dispatcher.UIThread.Post(() => AddBuildError(d with { File = d.File is null ? null : LocalPathOf(Path.GetFullPath(d.File, task.WorkingDirectory)) }));
+                problems(line);
             });
             exitCode = await runner.WaitAsync(cts.Token);
         }
@@ -684,7 +699,7 @@ public partial class MainViewModel
     /// A task of no kind or a background one, in Output (Tasks) beside the rest (put in front, unless it starts beside
     /// another); run again while it runs, it stops. Its exit code once it ends; null when it did not start, or was stopped.
     /// </summary>
-    async Task<int?> RunOtherTaskAsync(WorkspaceTask task, bool show = true, bool withDependencies = true)
+    async Task<int?> RunOtherTaskAsync(WorkspaceTask task, bool show = true, bool withDependencies = true, Action<string>? read = null)
     {
         if (_otherTasks.Remove(task.Name, out var running))
         {
@@ -708,7 +723,11 @@ public partial class MainViewModel
         ProcessRunner runner;
         try
         {
-            runner = await StartTaskAsync(task, TasksOutput.Append);
+            runner = await StartTaskAsync(task, line =>
+            {
+                TasksOutput.Append(line);
+                read?.Invoke(line);
+            });
         }
         catch (Exception ex) when (IsStartFailure(ex))
         {

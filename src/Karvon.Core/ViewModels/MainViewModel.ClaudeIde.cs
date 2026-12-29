@@ -48,6 +48,10 @@ public partial class MainViewModel
     internal bool IsWorkspaceFolderBuild(string? target) =>
         target is not null && IsDotNetBuildFile(target) && _workspaceFolders.Any(f => Services.FilePaths.IsUnder(target, f));
 
+    /// <summary>A solution or project of the folder that is open as it is: built by itself, where the folder's build task builds all of it.</summary>
+    internal bool IsOpenFolderBuild(string? target) =>
+        target is not null && IsDotNetBuildFile(target) && Solution is { IsFolder: true } folder && Services.FilePaths.IsUnder(target, folder.Directory);
+
     /// <summary>A folder's test task, run as Run All Tests runs it: its exit code (-1 when it did not run).</summary>
     internal async Task<int> RunTestTaskForClaudeAsync(Modules.WorkspaceTask task)
     {

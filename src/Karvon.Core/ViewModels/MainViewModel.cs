@@ -1034,7 +1034,7 @@ public partial class MainViewModel : ObservableObject
         // A solution or project of a folder added to the workspace: built as that solution is, in its own folder (not on the
         // workspace's other machine, whose files these are not).
         var added = IsWorkspaceFolderBuild(target);
-        if (added)
+        if (added || IsOpenFolderBuild(target))
             solution = new SolutionInfo { FilePath = target!, Projects = [], Root = new Workspace.ExplorerNode(Workspace.NodeKind.Solution, Path.GetFileName(target!), target) };
         if (solution.IsFolder)
         {

@@ -425,6 +425,40 @@ public class WorkspaceTaskTests
     }
 
     [AvaloniaFact]
+    public async Task A_build_of_other_tasks_took_as_long_as_they_did_and_has_their_errors()
+    {
+        var dir = NewFolder();
+        File.WriteAllText(VsCodeTasks.FileOf(dir), """
+            { "version": "2.0.0", "tasks": [
+              { "label": "slow", "type": "shell", "command": "sleep 1.2", "windows": { "command": "ping -n 3 127.0.0.1 > nul" } },
+              { "label": "web", "type": "shell", "command": "test ! -f broken || { echo 'src/app.ts(3,7): error TS2322: Not a number.'; exit 2; }",
+                "windows": { "command": "if exist broken (echo src/app.ts^(3,7^): error TS2322: Not a number.& exit /b 2)" } },
+              { "label": "all", "dependsOn": ["slow", "web"], "dependsOrder": "sequence", "group": { "kind": "build", "isDefault": true } }
+            ] }
+            """);
+        var vm = NewViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
+        window.Show();
+        await vm.OpenSolutionAsync(dir);
+        var server = ClaudeOf(vm).ToolServer();
+        Assert.Matches(@"^Build of all succeeded in [1-9]\d*\.\d s\.$", await Text(server, "run_build", new { }));
+
+        // One of them does not build: its errors are the build's, in the Error List and in Claude's answer.
+        File.WriteAllText(Path.Combine(dir, "broken"), "");
+        var (failed, isError) = await Call(server, "run_build", new { });
+        Assert.True(isError);
+        Assert.StartsWith("Build of all failed: 1 error(s)", failed);
+        Assert.Contains("src/app.ts(3,7): error TS2322: Not a number.", failed);
+        Assert.Equal("TS2322", Assert.Single(vm.Errors).Code);
+
+        // Built again, they are gone.
+        File.Delete(Path.Combine(dir, "broken"));
+        await vm.BuildSolutionCommand.ExecuteAsync(null);
+        Assert.Empty(vm.Errors);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task A_folder_builds_runs_and_tests_by_its_tasks()
     {
         var dir = NewFolder();

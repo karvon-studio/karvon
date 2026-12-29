@@ -144,7 +144,7 @@ sealed class RunBuildTool(MainViewModel vm) : IdeTool(vm)
     public override string Description =>
         "Builds the open solution (or a project) in Karvon with dotnet build, as Build > Build Solution does, and returns the result: "
         + "whether it succeeded, then each error as path(line,column): error CODE: message. The Output window and the Error List show it too. "
-        + "A folder opened as it is builds by its build task (.vscode/tasks.json's build group, or package.json's build script).";
+        + "A folder opened as it is builds by its build task (.vscode/tasks.json's build group, or package.json's build script), or one .NET solution or project of it by its path.";
 
     public override JsonObject InputSchema => Schema("""
         {"type":"object","properties":{
@@ -165,13 +165,13 @@ sealed class RunBuildTool(MainViewModel vm) : IdeTool(vm)
         string? target = null;
         if (Str(input, "project") is { } project && (target = Vm.ProjectPathForClaude(project)) is null)
             return ClaudeToolOutput.Error($"{project} is not a project of the solution, nor a solution or project file in its folder or in a folder added to the workspace.");
-        // A folder opened as it is builds by its build task; a solution or project of a folder added beside it, with dotnet.
-        if (Vm.IsFolderWorkspace && !Vm.IsWorkspaceFolderBuild(target))
+        // A folder opened as it is builds by its build task; a solution or project in it or in a folder added beside it, with dotnet.
+        if (Vm.IsFolderWorkspace && !Vm.IsWorkspaceFolderBuild(target) && !Vm.IsOpenFolderBuild(target))
         {
             if (Vm.BuildTask is null)
                 return ClaudeToolOutput.Error("The open folder has no build task: give .vscode/tasks.json one (group build), or package.json a build script.");
             if (target is not null || Verb(input) == "clean")
-                return ClaudeToolOutput.Error($"A folder builds by its build task ({Vm.BuildTask.Name}) only: call run_build without project and verb (or give a solution or project of a folder added to the workspace).");
+                return ClaudeToolOutput.Error($"A folder builds by its build task ({Vm.BuildTask.Name}) only: call run_build without project and verb (or give a .NET solution's or project's path).");
         }
         var ok = await Vm.BuildForClaudeAsync(Verb(input), target);
         return new ClaudeToolOutput(BuildReport.Describe(Vm, warnings: false), !ok);
